@@ -49,11 +49,12 @@ Then open http://127.0.0.1:8765/.
 ## Decisions recorded (24 Dec 2026)
 
 1. **The Assessment**: the Cohen book scans were removed from this copy and replaced by a citation, a paraphrase of the page and a drawing after it (your choice: "replace with a citation and paraphrase"). The original folder still holds them.
-2. **WebSOGICE** is a separate contribution, not part of Just Change, so it is not in the arcade.
+2. **WebSOGICE and Tend** belong to separate web work, not Just Change, so they are not in the arcade.
 3. **Public address**: the arcade is public on GitHub Pages. The hub carries `noindex`; the game pages do not.
 4. **Remote audio**: several games stream music from the public `sergioroxo/Just-Change` repository, which must stay public.
 5. **Where To?**: the live build is from 18 Dec, with 28 uncommitted local changes.
 6. **Dates and tools** were checked against the claude.ai export, the Codex and Claude Code logs and the YUHF archive. ZAP!, The Cost of Amen and Who Wants were designed in claude.ai; the four August WebXR trials belong to the YOUR UPDATE HAS FAILED strand and are marked so.
+7. **Turn For Me**: the song was made in Suno on 17 March 2025 (your check), not 2024.
 
 ## Not yet in the arcade
 
