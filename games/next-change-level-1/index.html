@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Next Change — Level 1</title>
+  <link rel="stylesheet" href="./styles/style.css"/>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Gate / Consent -->
+    <section id="gate" class="screen">
+      <h1 data-text="Next Change">Next Change</h1>
+      <p class="purpose">
+        A critical, satirical rhythm experience about how pop aesthetics can normalize coercive narratives.
+      </p>
+
+      <details class="notice">
+        <summary>Safety & privacy</summary>
+        <ul>
+          <li>Contains themes of coercion and identity erasure presented critically.</li>
+          <li>Keyboard and on-screen touch controls only. No camera, no tracking.</li>
+          <li>You can pause or exit any time.</li>
+        </ul>
+      </details>
+
+      <label class="toggle">
+        <input id="lowMotion" type="checkbox"> Low-motion/low-glitch visuals
+      </label>
+
+      <button id="startIntro">Continue</button>
+    </section>
+
+    <!-- Intro -->
+    <section id="intro" class="screen hidden">
+      <div class="intro-frame">
+        <h2 data-text="TOP OF THE BOTS">TOP OF THE BOTS</h2>
+        <p>Tonight’s lineup: brightest beats, darkest tactics.</p>
+        <div class="mode-hint">Input: Keyboard or Touch</div>
+      </div>
+      <button id="playLevel">Play Level 1 — “Clay and Soul (Level Edit)”</button>
+    </section>
+
+    <!-- Play -->
+    <section id="play" class="screen hidden">
+      <div class="stage">
+        <canvas id="overlay"></canvas>
+
+        <!-- HUD -->
+        <div class="hud">
+          <div class="score">Score: <span id="scoreValue">0</span></div>
+          <div class="msg" id="msg">Stay grounded. You define you.</div>
+        </div>
+
+        <!-- Captions & overlays (injected via JS) -->
+        <div id="captionLayer" class="caption-layer"></div>
+
+        <!-- On-screen touch controls -->
+        <div id="touchControls" class="touch-controls" aria-label="Touch controls" role="group">
+          <button class="btn dir up"    data-key="ArrowUp"    aria-label="Up">▲</button>
+          <div class="middle-row">
+            <button class="btn dir left"  data-key="ArrowLeft"  aria-label="Left">◀</button>
+            <button class="btn hit"       data-key="Space"      aria-label="Hit">●</button>
+            <button class="btn dir right" data-key="ArrowRight" aria-label="Right">▶</button>
+          </div>
+          <button class="btn dir down"  data-key="ArrowDown"  aria-label="Down">▼</button>
+        </div>
+      </div>
+
+      <audio id="track" preload="auto">
+        <source src="./assets/music/level1_full.wav" type="audio/wav" />
+      </audio>
+
+      <div class="controls">
+        <button id="pauseBtn">Pause</button>
+        <button id="endBtn">End</button>
+        <label class="toggle small">
+          <input id="showTouch" type="checkbox"> Show on-screen controls
+        </label>
+      </div>
+    </section>
+
+    <!-- Explainer -->
+    <section id="explainer" class="screen hidden">
+      <h2>What just happened?</h2>
+      <div id="explainerText"></div>
+      <button id="nextLevel">Back to Intro</button>
+    </section>
+
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

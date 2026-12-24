@@ -132,17 +132,17 @@ const STATUS={
 const SHELVES=[
   {id:'origins',when:'Mar – Apr 2026',t:'Origins: Turn For Me and the first arcade',why:'Turn For Me (your own song, made on 17 March 2025) opened the project. Just Change was conceived on 12 March as a Just Dance parody with AI-written songs. On 19 March Codex made ten campaign versions overnight in about 70 minutes, and by that afternoon it was one mini-game per genre, starting with ZAP!.'},
   {id:'bergen',when:'May – Jun 2026',t:'Bergen Pride edition and the Bodø talk',why:'Just-Change-Star went live on the morning of 26 May 2026, the day of the Northern Star Symposium talk in Bodø. It became the four-game Conference Edition on 2 June for the Bergen Pride workshop "Queer Games and AI Resistance". Fruit Pie Fury, made to ease the mood of the keynote, is a different genre: a real person and a real event.'},
-  {id:'summer',when:'Jul – Aug 2026',t:'Arcade expansion and single-model trials',why:'Reorganised on 10 July for an article, then more levels with their own songs. The August "one model, one game" WebXR trials belong to the YOUR UPDATE HAS FAILED strand and are kept here for comparison.'},
+  {id:'summer',when:'Jul – Aug 2026',t:'Arcade expansion',why:'Reorganised on 10 July for an article, then more levels with their own songs and the first model test benches. YOUR UPDATE HAS FAILED and its August WebXR trials are a separate project and are not in this arcade.'},
   {id:'marker'},
   {id:'september',when:'Sep 2026',t:'After arcade.gov: model relays',why:'Once a government was shipping propaganda games, the risk raised in Bodø (that AI makes such games cheap) became real. The September builds pass one brief between several models and compare variants.'},
-  {id:'counter',when:'Nov – Dec 2026',t:'The counter-arcade',why:'Arena rounds, Lemmings-style satires, tower defence, rhythm games, and the anger-work collections (Sissy, Who Decides?), leading to Transformation Park and Where To?. WebSOGICE and Tend belong to separate web work and are not part of this arcade.'},
+  {id:'counter',when:'Nov – Dec 2026',t:'The counter-arcade',why:'Arena rounds, Lemmings-style satires, tower defence, rhythm games, and the anger-work collections (Sissy, Who Decides?), leading to Transformation Park and Where To?. WebSOGICE, Tend and YOUR UPDATE HAS FAILED are separate projects and are not part of this arcade.'},
   {id:'tools',when:'Ongoing',t:'Music and tools',why:'The jukebox and the makers behind the songs and rhythm levels.'}
 ];
 // id, title, shelf, dates, tools, status, play (url), alt [[label,url]], src, note
 const G=[
  // origins
  {id:'turn-for-me',t:'Turn For Me',s:'origins',d:'22 Mar – 19 Sep 2026 · song 17 Mar 2025',tools:'Copilot, Codex, Claude Code',st:'copy',play:'games/turn-for-me/',src:'Whispering/Codex/Turn For Me/Vscode/turn-for-me copilottry.html',n:'Where it started; a main project in its own right.'},
- {id:'next-change-level-1',t:'Next Change · Level 1',s:'origins',d:'13 Mar 2026',tools:'to confirm',st:'missing',play:GH+'Next-Change-Level-1/',src:'GitHub: Next-Change-Level-1',n:'The repo has Pages switched on but the URL returns 404.'},
+ {id:'next-change-level-1',t:'Next Change · Level 1',s:'origins',d:'13 Mar 2026',tools:'to confirm',st:'copy',play:'games/next-change-level-1/',src:'GitHub: Next-Change-Level-1 (private), folder next-change-level1',n:'Its own Pages address returns 404 because the repo is private and the game sits in a subfolder, so this is a copy.'},
  {id:'next-change-clay',t:'Next Change · Clay and Soul',s:'origins',d:'14 Mar 2026',tools:'to confirm',st:'live',play:GH+'Next-Change-Clay-And-Soul/',src:'GitHub: Next-Change-Clay-And-Soul'},
  {id:'clay-and-soul',t:'Clay and Soul',s:'origins',d:'18 Mar – 20 Sep 2026',tools:'to confirm',st:'live',play:GH+'Clay-And-Soul/',alt:[['May build (copy)','games/clay-and-soul-2026-05/']],src:'GitHub: Clay-And-Soul · Whispering/Clay And Soul/clay-and-soul.html',n:'The live site and the May copy differ; check both.'},
  {id:'first-prototype',t:'First prototype (no audio)',s:'origins',d:'12 – 19 Mar 2026',tools:'claude.ai',st:'copy',play:'games/first-prototype/',src:'Whispering/just-change-no-audio__8_.html'},
@@ -162,15 +162,10 @@ const G=[
  {id:'the-repair',t:'The Repair',s:'bergen',d:'24 May – 3 Aug 2026',tools:'Sonauto (music); code tools to confirm',st:'copy',play:'games/the-repair/',src:'Whispering/…/Level 19 Redo'},
  {id:'garden-gate',t:'The Garden Gate (Hope TV Revival)',s:'bergen',d:'3 Jun – 11 Aug 2026',tools:'Claude Code, Codex, ChatGPT Images',st:'copy',play:'games/garden-gate/',alt:[['First design: Come Home, two acts (Mar–Jun)','games/come-home-early/']],src:'Whispering/Trans_Comehome_Claude · first design: New Restructuring Ideas/Games to be Made/Come Home'},
  {id:'bloom',t:'Bloom: Wiring and Walls',s:'bergen',d:'3 Jun – 11 Jul 2026',tools:'Claude Opus 4.8, Claude Code, Codex',st:'copy',play:'games/bloom/',n:'To include after checking.'},
- {id:'update-available',t:'YOUR UPDATE HAS FAILED',s:'bergen',d:'7 Jun – 22 Dec 2026',tools:'Claude Opus 5.5 / 5 / 4.8, Fable 5, Sonnet 5.5 / 4.6, Codex',st:'live',play:GH+'update-available/',src:'~/update-available (+7 worktrees, 2,271 commits)',n:'A separate artwork that split off on 7–12 June. Lamby was born here and returns in Lambie Law and Lamb\'s Dig.'},
  // summer
  {id:'lambie-law',t:'Lambie Law: Streak Keeper',s:'summer',d:'1 – 10 Jul 2026',tools:'Claude Code, Treblo',st:'copy',play:'games/lambie-law/',src:'Whispering/Lambie!/dist',n:'You noted: "Don\'t remember this one." Its Lamby comes from YOUR UPDATE HAS FAILED (14 Jun).'},
  {id:'switch-up',t:'The Switch Up (Choose Your Life)',s:'summer',d:'11 Jul 2026',tools:'Codex (gpt-5.6)',st:'copy',play:'games/switch-up/',src:'Whispering/choose-your-life'},
  {id:'fixers-lake',t:'The Fixer\'s Lake',s:'summer',d:'11 Jul 2026',tools:'Codex (gpt-5.6)',st:'copy',play:'games/fixers-lake/'},
- {id:'qwen-webxr',t:'Qwen 3.8 · WebXR (YUHF strand)',s:'summer',d:'12 – 13 Aug 2026',tools:'Qwen 3.8',st:'live',play:GH+'Qwen3.8WebXR/',src:'GitHub: Qwen3.8WebXR'},
- {id:'qwen-webxr-game',t:'Qwen 3.8 · WebXR game (YUHF strand)',s:'summer',d:'12 – 13 Aug 2026',tools:'Qwen 3.8',st:'live',play:GH+'Qwen3.8WebXRGame/',src:'GitHub: Qwen3.8WebXRGame'},
- {id:'grok-sogice',t:'Grok 4.5 · SOGICE game (YUHF strand)',s:'summer',d:'12 – 13 Aug 2026',tools:'Grok 4.5',st:'live',play:GH+'Grok4.5_SOGICE_Game/',src:'GitHub: Grok4.5_SOGICE_Game'},
- {id:'gemini-sogice',t:'Gemini 3.6 Flash · SOGICE game (YUHF strand)',s:'summer',d:'12 – 13 Aug 2026',tools:'Gemini 3.6 Flash',st:'live',play:GH+'Gemini3.6_Flash_SOGICE/',src:'GitHub: Gemini3.6_Flash_SOGICE'},
  {id:'fragments',t:'Fragments of SOGICE (model test bench)',s:'summer',d:'Aug 2026',tools:'Arena (several models)',st:'build',src:'~/Fragments_SOGICE · GitHub: Fragments_of_SOGICE (no Pages)'},
  {id:'seedbed',t:'SEEDBED: Testimony Funnel',s:'summer',d:'22 – 23 Aug 2026',tools:'to confirm',st:'copy',play:'games/seedbed/',src:'~/Free_SOGICE',n:'Occupant, the second piece in that folder, is not included yet.'},
  {id:'untuned',t:'The Diptych: Un-Morph Me + UnTuned',s:'summer',d:'23 Aug 2026',tools:'Arena',st:'build',src:'~/UnTuned',n:'Source only. Needs a build before it can be played here.'},
@@ -204,7 +199,7 @@ const G=[
 ];
 
 // atlas card ids, where they differ from the arcade ids
-const AT={'the-assessment':'assessment','the-repair':'repair','tap-tap-change':'tap-tap','taptap-maker':'tap-tap','pride-always-wins':'pride-wins','still-here':'pride-wins','containment-protocol':'containment','protect-from-them':'protect','journey-to-wholeness':'wholeness','hold-for-applause':'applause','sogice-atlas':'atlas','restoration-springs':'overworld','next-change-level-1':'next-change','next-change-clay':'next-change','update-available':'yuhf','qwen-webxr':'webxr-trials','qwen-webxr-game':'webxr-trials','grok-sogice':'webxr-trials','gemini-sogice':'webxr-trials','just-change-star':'','lyricforge':''};
+const AT={'the-assessment':'assessment','the-repair':'repair','tap-tap-change':'tap-tap','taptap-maker':'tap-tap','pride-always-wins':'pride-wins','still-here':'pride-wins','containment-protocol':'containment','protect-from-them':'protect','journey-to-wholeness':'wholeness','hold-for-applause':'applause','sogice-atlas':'atlas','restoration-springs':'overworld','next-change-level-1':'next-change','next-change-clay':'next-change','just-change-star':'','lyricforge':''};
 const ATLAS='https://claude.ai/artifact/8JnWmroLgMAvGgQ2CQQWDS';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
