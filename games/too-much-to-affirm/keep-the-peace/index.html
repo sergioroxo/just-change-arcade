@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Too Much To Affirm: Keep The Peace</title>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SETUP SCREEN
+══════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div id="hallway">
+    <div id="setup-door"></div>
+    <div class="wall-sconce" id="sconce-left"></div>
+    <div class="wall-sconce" id="sconce-right"></div>
+    <div id="door-silhouette">
+      <svg width="50" height="55" viewBox="0 0 50 55" fill="none">
+        <ellipse cx="12" cy="18" rx="6" ry="7" class="sil-head"/>
+        <rect x="6" y="24" width="12" height="22" rx="3" class="sil-body"/>
+        <ellipse cx="38" cy="20" rx="6" ry="7" class="sil-head"/>
+        <rect x="32" y="26" width="12" height="22" rx="3" class="sil-body"/>
+        <ellipse cx="25" cy="30" rx="5" ry="6" class="sil-head"/>
+        <rect x="20" y="35" width="10" height="18" rx="2" class="sil-body"/>
+      </svg>
+    </div>
+  </div>
+  <div class="setup-text">
+    <h1>Too Much To Affirm</h1>
+    <div class="subtitle">Keep The Peace</div>
+    <p class="invite">Your family has invited you to dinner.<br>
+    They have been planning this for weeks.<br>
+    They just want to talk.</p>
+    <p class="warning">
+      Keep everyone comfortable. Keep the peace.<br>
+      No one will attack you. No one will say they hate you.<br>
+      <em>They love you too much to let you go.</em>
+    </p>
+    <button class="btn-primary" id="btn-start">Sit at the Table</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME SCREEN
+══════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <!-- Cinematic Letterbox Container -->
+  <div id="game-container">
+    
+    <!-- Parallax Scene -->
+    <div id="scene">
+      <!-- Room layers -->
+      <div id="room-walls"></div>
+      <div id="room-ceiling"></div>
+      <div id="room-glow"></div>
+      <div id="tension-vig"></div>
+      <div id="warmth-flash"></div>
+      <div id="cold-flash"></div>
+      <div id="prayer-wash"></div>
+      <div id="bridge-vignette"></div>
+
+      <!-- Wall decor -->
+      <div id="frame-cross" class="wall-frame"></div>
+      <div id="photo-left" class="family-photo"></div>
+      <div id="photo-right" class="family-photo"></div>
+
+      <!-- Lamp -->
+      <div id="lamp-rig">
+        <div id="lamp-cord"></div>
+        <div id="lamp-body"></div>
+      </div>
+      <div id="lamp-bulb-glow"></div>
+
+      <!-- Dust Motes Layer -->
+      <div id="dust-layer"></div>
+
+      <!-- Table (perspective) -->
+      <div id="table-wrapper">
+        <div id="table-surface">
+          <div id="table-runner"></div>
+          <div id="table-edge"></div>
+
+          <!-- Candles -->
+          <div class="candle-group" id="c1">
+            <div class="flame"></div>
+            <div class="candle-wax"><div class="candle-drip"></div></div>
+          </div>
+          <div class="candle-group" id="c2">
+            <div class="flame"></div>
+            <div class="candle-wax"><div class="candle-drip"></div></div>
+          </div>
+          <div class="candle-group" id="c3">
+            <div class="flame"></div>
+            <div class="candle-wax"></div>
+          </div>
+
+          <!-- Plates -->
+          <div class="plate-item plate-outer" id="plate-dad"><div class="plate-item plate-inner"><div class="food-dot f1"></div><div class="food-dot f2"></div></div></div>
+          <div class="glass-item" id="glass-dad"></div>
+          <div class="plate-item plate-outer" id="plate-mom"><div class="plate-item plate-inner"><div class="food-dot f1"></div><div class="food-dot f2"></div></div></div>
+          <div class="glass-item" id="glass-mom"></div>
+          <div class="plate-item plate-outer" id="plate-center"><div class="plate-item plate-inner"><div class="food-dot center-food"></div></div></div>
+          
+          <div class="plate-item plate-outer small-plate" id="plate-gma"></div>
+          <div class="plate-item plate-outer small-plate" id="plate-pas"></div>
+          <div class="plate-item plate-outer small-plate" id="plate-sib"></div>
+
+          <div class="plate-item plate-outer" id="plate-player"><div class="plate-item plate-inner"></div></div>
+          <div class="cutlery c-left"></div>
+          <div class="cutlery c-right"></div>
+        </div>
+      </div>
+
+      <!-- ─── Characters ─── -->
+      <div id="characters-layer">
+
+        <!-- DAD -->
+        <div class="seat" id="seat-dad">
+          <svg id="char-dad" viewBox="0 0 130 180" preserveAspectRatio="xMidYMax meet">
+            <path d="M20 120 Q65 108 110 120 L115 180 L15 180 Z" class="svg-shirt"/>
+            <path d="M52 115 L65 128 L78 115" class="svg-line"/>
+            <rect x="57" y="96" width="16" height="22" rx="5" class="svg-skin-dark"/>
+            <ellipse cx="65" cy="78" rx="32" ry="34" class="svg-skin"/>
+            <path d="M33 68 Q65 44 97 68" class="svg-hair-stroke"/>
+            <path d="M36 62 Q65 40 94 62" class="svg-hair"/>
+            <ellipse cx="33" cy="78" rx="6" ry="8" class="svg-skin"/>
+            <ellipse cx="34" cy="78" rx="3" ry="5" class="svg-ear-inner"/>
+            <ellipse cx="97" cy="78" rx="6" ry="8" class="svg-skin"/>
+            <ellipse cx="96" cy="78" rx="3" ry="5" class="svg-ear-inner"/>
+            <path d="M45 64 Q50 59 56 63" class="svg-brow"/>
+            <path d="M74 63 Q80 59 85 64" class="svg-brow"/>
+            <path d="M60 61 L62 57" class="svg-crease"/>
+            <path d="M68 61 L70 57" class="svg-crease"/>
+            <ellipse cx="51" cy="74" rx="7" ry="7.5" class="svg-eye"/>
+            <ellipse cx="79" cy="74" rx="7" ry="7.5" class="svg-eye"/>
+            <ellipse cx="51" cy="73" rx="5" ry="5.5" class="svg-pupil"/>
+            <ellipse cx="79" cy="73" rx="5" ry="5.5" class="svg-pupil"/>
+            <circle cx="53" cy="71" r="2" class="svg-eye-shine"/>
+            <circle cx="81" cy="71" r="2" class="svg-eye-shine"/>
+            <path d="M61 82 Q65 88 69 82" class="svg-nose"/>
+            <path d="M53 93 Q65 91 77 93" class="svg-mouth"/>
+            <ellipse cx="65" cy="78" rx="32" ry="34" class="svg-rim-light"/>
+            <path d="M57 116 Q65 112 73 116" class="svg-shadow"/>
+          </svg>
+          <div class="seat-label">Dad</div>
+        </div>
+
+        <!-- MOM -->
+        <div class="seat" id="seat-mom">
+          <svg id="char-mom" viewBox="0 0 120 175" preserveAspectRatio="xMidYMax meet">
+            <path d="M14 118 Q60 106 106 118 L110 175 L10 175 Z" class="svg-shirt"/>
+            <path d="M48 112 L60 126 L72 112" class="svg-line"/>
+            <path d="M60 126 L60 118" class="svg-line"/>
+            <rect x="53" y="95" width="14" height="20" rx="5" class="svg-skin-dark"/>
+            <circle cx="26" cy="84" r="3" class="svg-earring"/>
+            <circle cx="94" cy="84" r="3" class="svg-earring"/>
+            <ellipse cx="60" cy="72" rx="30" ry="32" class="svg-skin"/>
+            <ellipse cx="60" cy="47" rx="28" ry="18" class="svg-hair"/>
+            <ellipse cx="60" cy="36" rx="17" ry="15" class="svg-hair-dark"/>
+            <ellipse cx="60" cy="32" rx="12" ry="10" class="svg-hair-darker"/>
+            <path d="M30 60 Q26 72 28 84" class="svg-hair-strand"/>
+            <path d="M90 60 Q94 72 92 84" class="svg-hair-strand"/>
+            <ellipse cx="30" cy="72" rx="5" ry="7" class="svg-skin"/>
+            <ellipse cx="90" cy="72" rx="5" ry="7" class="svg-skin"/>
+            <ellipse cx="46" cy="68" rx="7" ry="8" class="svg-eye"/>
+            <ellipse cx="74" cy="68" rx="7" ry="8" class="svg-eye"/>
+            <ellipse cx="46" cy="67" rx="5" ry="6" class="svg-pupil"/>
+            <ellipse cx="74" cy="67" rx="5" ry="6" class="svg-pupil"/>
+            <circle cx="48" cy="64" r="2.5" class="svg-eye-shine"/>
+            <circle cx="76" cy="64" r="2.5" class="svg-eye-shine"/>
+            <path d="M42 74 Q46 76 50 74" class="svg-tear-shine"/>
+            <path d="M70 74 Q74 76 78 74" class="svg-tear-shine"/>
+            <path d="M40 59 Q46 54 52 59" class="svg-brow"/>
+            <path d="M68 59 Q74 54 80 59" class="svg-brow"/>
+            <path d="M56 76 Q60 81 64 76" class="svg-nose"/>
+            <path d="M50 88 Q60 85 70 88" class="svg-mouth"/>
+            <ellipse cx="60" cy="72" rx="30" ry="32" class="svg-rim-light"/>
+          </svg>
+          <div class="seat-label">Mom</div>
+        </div>
+
+        <!-- GRANDMOTHER (Depth of Field Blur) -->
+        <div class="seat dof-blur" id="seat-grandma">
+          <svg id="char-grandma" viewBox="0 0 100 145" preserveAspectRatio="xMidYMax meet">
+            <path d="M12 100 Q50 90 88 100 L92 145 L8 145 Z" class="svg-shirt-dark"/>
+            <rect x="44" y="82" width="12" height="18" rx="4" class="svg-skin-darker"/>
+            <path d="M12 100 Q30 95 50 98 Q70 95 88 100" class="svg-shawl"/>
+            <ellipse cx="50" cy="62" rx="26" ry="28" class="svg-skin"/>
+            <ellipse cx="50" cy="40" rx="26" ry="18" class="svg-hair-white"/>
+            <ellipse cx="50" cy="30" rx="20" ry="14" class="svg-hair-white-light"/>
+            <ellipse cx="50" cy="25" rx="14" ry="12" class="svg-hair-white-lighter"/>
+            <path d="M24 48 Q22 62 24 76" class="svg-hair-white-stroke"/>
+            <path d="M76 48 Q78 62 76 76" class="svg-hair-white-stroke"/>
+            <ellipse cx="24" cy="62" rx="5" ry="6" class="svg-skin"/>
+            <ellipse cx="76" cy="62" rx="5" ry="6" class="svg-skin"/>
+            <rect x="24" y="58" width="20" height="14" rx="7" class="svg-glasses"/>
+            <rect x="56" y="58" width="20" height="14" rx="7" class="svg-glasses"/>
+            <path d="M44 65 L56 65" class="svg-glasses-bridge"/>
+            <ellipse cx="34" cy="65" rx="4.5" ry="5" class="svg-eye"/>
+            <ellipse cx="66" cy="65" rx="4.5" ry="5" class="svg-eye"/>
+            <circle cx="35" cy="63" r="1.5" class="svg-eye-shine"/>
+            <circle cx="67" cy="63" r="1.5" class="svg-eye-shine"/>
+            <path d="M26 56 Q34 52 42 56" class="svg-brow"/>
+            <path d="M58 56 Q66 52 74 56" class="svg-brow"/>
+            <path d="M46 72 Q50 78 54 72" class="svg-nose"/>
+            <path d="M41 82 Q50 80 59 82" class="svg-mouth"/>
+            <path d="M28 60 Q34 55 40 60" class="svg-wrinkle"/>
+            <path d="M60 60 Q66 55 72 60" class="svg-wrinkle"/>
+            <path d="M40 84 Q50 81 60 84" class="svg-wrinkle-light"/>
+          </svg>
+          <div class="seat-label">Grandmother</div>
+        </div>
+
+        <!-- PASTOR (Depth of Field Blur) -->
+        <div class="seat dof-blur" id="seat-pastor">
+          <svg id="char-pastor" viewBox="0 0 100 145" preserveAspectRatio="xMidYMax meet">
+            <path d="M10 100 Q50 88 90 100 L94 145 L6 145 Z" class="svg-jacket"/>
+            <rect x="38" y="92" width="24" height="12" rx="2" class="svg-collar"/>
+            <path d="M38 92 L50 102 L62 92" class="svg-jacket"/>
+            <rect x="44" y="80" width="12" height="16" rx="4" class="svg-skin-dark"/>
+            <ellipse cx="50" cy="60" rx="27" ry="30" class="svg-skin"/>
+            <path d="M23 52 Q50 30 77 52" class="svg-hair-dark"/>
+            <rect x="23" y="38" width="54" height="18" rx="12" class="svg-hair"/>
+            <path d="M23 44 Q50 30 77 44" class="svg-hair-darker"/>
+            <ellipse cx="23" cy="60" rx="5" ry="7" class="svg-skin"/>
+            <ellipse cx="77" cy="60" rx="5" ry="7" class="svg-skin"/>
+            <ellipse cx="38" cy="58" rx="7" ry="7.5" class="svg-eye"/>
+            <ellipse cx="62" cy="58" rx="7" ry="7.5" class="svg-eye"/>
+            <ellipse cx="38" cy="57" rx="5" ry="5.5" class="svg-pupil"/>
+            <ellipse cx="62" cy="57" rx="5" ry="5.5" class="svg-pupil"/>
+            <circle cx="40" cy="54" r="2" class="svg-eye-shine"/>
+            <circle cx="64" cy="54" r="2" class="svg-eye-shine"/>
+            <path d="M31 49 Q38 46 45 49" class="svg-brow"/>
+            <path d="M55 49 Q62 46 69 49" class="svg-brow"/>
+            <path d="M46 66 Q50 71 54 66" class="svg-nose"/>
+            <path d="M40 77 Q50 82 60 77" class="svg-mouth-smile"/>
+            <ellipse cx="50" cy="83" rx="14" ry="6" class="svg-beard"/>
+            <path d="M23 56 Q22 68 24 76" class="svg-sideburn"/>
+            <path d="M77 56 Q78 68 76 76" class="svg-sideburn"/>
+          </svg>
+          <div class="seat-label">Pastor Friend</div>
+        </div>
+
+        <!-- SIBLING -->
+        <div class="seat dof-blur" id="seat-sibling">
+          <svg id="char-sibling" viewBox="0 0 80 110" preserveAspectRatio="xMidYMax meet">
+            <path d="M8 82 Q40 72 72 82 L75 110 L5 110 Z" class="svg-shirt"/>
+            <rect x="34" y="67" width="12" height="16" rx="4" class="svg-skin-dark"/>
+            <ellipse cx="40" cy="52" rx="24" ry="26" class="svg-skin"/>
+            <circle cx="26" cy="40" r="12" class="svg-hair"/>
+            <circle cx="40" cy="28" r="14" class="svg-hair-darker"/>
+            <circle cx="54" cy="40" r="12" class="svg-hair"/>
+            <ellipse cx="40" cy="46" rx="22" ry="12" class="svg-hair-dark"/>
+            <path d="M16 48 Q14 58 16 68" class="svg-hair-strand-thick"/>
+            <path d="M64 48 Q66 58 64 68" class="svg-hair-strand-thick"/>
+            <ellipse cx="16" cy="52" rx="4" ry="6" class="svg-skin"/>
+            <ellipse cx="64" cy="52" rx="4" ry="6" class="svg-skin"/>
+            <ellipse cx="30" cy="50" rx="7" ry="8" class="svg-eye"/>
+            <ellipse cx="50" cy="50" rx="7" ry="8" class="svg-eye"/>
+            <ellipse cx="30" cy="49" rx="5" ry="6" class="svg-pupil"/>
+            <ellipse cx="50" cy="49" rx="5" ry="6" class="svg-pupil"/>
+            <circle cx="32" cy="46" r="2.5" class="svg-eye-shine"/>
+            <circle cx="52" cy="46" r="2.5" class="svg-eye-shine"/>
+            <path d="M24 42 Q30 38 36 42" class="svg-brow"/>
+            <path d="M44 42 Q50 38 56 42" class="svg-brow"/>
+            <path d="M37 57 Q40 61 43 57" class="svg-nose"/>
+            <path d="M33 68 Q40 66 47 68" class="svg-mouth"/>
+            <ellipse cx="40" cy="69" rx="4" ry="2.5" class="svg-mouth-open"/>
+          </svg>
+          <div class="seat-label">Sibling</div>
+        </div>
+
+      </div><!-- /characters-layer -->
+
+      <!-- Player over-the-shoulder -->
+      <div id="player-fg">
+        <div id="player-body">
+          <div id="player-shoulders">
+            <div id="player-head">
+              <div id="player-hair"></div>
+            </div>
+            <div id="player-pin"></div>
+            <div id="player-clip"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Player hands on table -->
+      <div id="player-hands">
+        <div class="hand hand-left"></div>
+        <div class="hand hand-right"></div>
+      </div>
+
+      <!-- Bridge freeze -->
+      <div id="bridge-freeze">
+        <div id="freeze-text">The Old You Is Dead</div>
+        <div id="freeze-sub">and gone</div>
+      </div>
+      
+      <!-- Panic Overlay -->
+      <div id="panic-overlay"></div>
+      <div id="white-flash"></div>
+
+    </div> <!-- /scene -->
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-meter">
+        <div class="hud-row">
+          <span class="hud-name">Room Peace</span>
+          <span class="hud-val" id="val-peace">55%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-peace" style="width:55%"></div></div>
+      </div>
+      <div class="hud-meter">
+        <div class="hud-row">
+          <span class="hud-name">Belonging</span>
+          <span class="hud-val" id="val-belonging">10%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-belonging" style="width:10%"></div></div>
+      </div>
+      <div class="hud-meter">
+        <div class="hud-row">
+          <span class="hud-name">Self</span>
+          <span class="hud-val" id="val-self">100%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-self" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div id="phase-tag">Dinner Begins</div>
+
+    <!-- RPG DIALOGUE UI -->
+    <div id="rpg-ui">
+      <!-- Top edge timer -->
+      <div id="dialogue-timer-bar"><div id="dialogue-timer-fill"></div></div>
+      
+      <div class="rpg-content">
+        <div class="rpg-speaker" id="rpg-speaker-name">Mom</div>
+        <div class="rpg-text" id="rpg-text-content">"Eat something. You look tired."</div>
+        
+        <div class="rpg-choices" id="rpg-choices-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /game-container -->
+</div> <!-- /screen-game -->
+
+<!-- ══════════════════════════════════════════
+     DOSSIER
+══════════════════════════════════════════ -->
+<div id="screen-dossier" class="screen">
+  <div id="dossier-card">
+    <div id="dossier-chapter">Chapter 4 · Family Home · Tactic Classification</div>
+    <hr class="dos-hr">
+    <div id="dossier-outcome"></div>
+    <div id="dossier-main"></div>
+    <div class="dos-stats" id="dossier-stats"></div>
+    <div id="dossier-research"></div>
+    <div style="text-align:center;margin-top:36px;border-top:1px solid var(--border-light);padding-top:28px;">
+      <button class="btn-primary" id="btn-restart">End Session</button>
+    </div>
+  </div>
+</div>
+
+<audio id="bg-audio" src="sonauto.ogg" preload="auto"></audio>
+
+<script src="game.js"></script>
+</body>
+</html>

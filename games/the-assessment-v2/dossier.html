@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOSSIER — IHF Protocol Tennis · Level 14B-v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --w:  #c0c0c0;
+  --wl: #ffffff;
+  --wd: #808080;
+  --wa: #000080;
+  --wa2:#1084d0;
+  --dt: #008080;
+  --px: 'Press Start 2P', monospace;
+}
+body {
+  background: var(--dt);
+  font-family: Arial, 'MS Sans Serif', sans-serif;
+  color: #111;
+  padding: 16px;
+  min-height: 100vh;
+}
+.desktop {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Win98 window */
+.win {
+  background: var(--w);
+  border: 2px solid;
+  border-color: var(--wl) var(--wd) var(--wd) var(--wl);
+  box-shadow: 2px 2px 0 #000;
+}
+.win-tb {
+  background: linear-gradient(90deg, var(--wa), var(--wa2));
+  padding: 3px 6px;
+  display: flex; align-items: center; gap: 6px;
+  min-height: 22px;
+}
+.win-title {
+  font-family: var(--px);
+  font-size: 10px; color: #fff;
+  flex: 1;
+  letter-spacing: .5px;
+}
+.win-body {
+  background: #fff;
+  padding: 16px 20px;
+  line-height: 1.75;
+  font-size: 13px;
+}
+.win-body.dark {
+  background: #000080;
+  color: #ccccee;
+}
+.win-foot {
+  background: var(--w);
+  border-top: 1px solid var(--wd);
+  padding: 6px 8px;
+  font-family: var(--px);
+  font-size: 7px;
+  color: #444;
+}
+
+/* Sections */
+h1 {
+  font-family: var(--px);
+  font-size: 14px;
+  color: #000080;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #000080;
+}
+h2 {
+  font-family: var(--px);
+  font-size: 10px;
+  color: #333;
+  margin: 16px 0 8px;
+  letter-spacing: .5px;
+}
+h3 {
+  font-family: var(--px);
+  font-size: 8px;
+  color: #000080;
+  margin: 12px 0 6px;
+}
+p { margin-bottom: 10px; }
+ul, ol { padding-left: 20px; margin-bottom: 10px; }
+li { margin-bottom: 4px; }
+
+/* Quote block */
+blockquote {
+  border-left: 3px solid #000080;
+  padding: 8px 14px;
+  background: #f0f0ff;
+  margin: 12px 0;
+  font-style: italic;
+  color: #333;
+}
+blockquote cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 11px;
+  color: #666;
+}
+
+/* Episode card */
+.ep-card {
+  border: 2px solid;
+  border-color: var(--wl) var(--wd) var(--wd) var(--wl);
+  margin-bottom: 14px;
+  background: var(--w);
+}
+.ep-card-header {
+  background: var(--wa);
+  color: #fff;
+  padding: 6px 10px;
+  font-family: var(--px);
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+.ep-card-body {
+  padding: 12px 14px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.ep-tag {
+  display: inline-block;
+  background: #000080;
+  color: #ffff88;
+  font-family: var(--px);
+  font-size: 6px;
+  padding: 2px 6px;
+  margin: 0 3px 4px 0;
+  vertical-align: middle;
+}
+.ep-icon {
+  font-size: 36px;
+  float: right;
+  margin-left: 12px;
+  filter: grayscale(20%);
+}
+
+/* Song card */
+.song-card {
+  background: #111;
+  color: #cfc;
+  border: 1px solid #333;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.song-title {
+  font-family: var(--px);
+  font-size: 9px;
+  color: #ff8;
+  margin-bottom: 6px;
+}
+.song-genre {
+  font-family: var(--px);
+  font-size: 7px;
+  color: #88f;
+  margin-bottom: 8px;
+}
+.song-prompt {
+  background: #0a0a0a;
+  border-left: 2px solid #444;
+  padding: 8px 10px;
+  color: #bbb;
+  font-size: 11px;
+  margin-top: 8px;
+  white-space: pre-line;
+}
+
+/* Stamp */
+.stamp {
+  font-family: var(--px);
+  font-size: 13px;
+  color: #cc0000;
+  border: 3px solid #cc0000;
+  display: inline-block;
+  padding: 6px 14px;
+  transform: rotate(-3deg);
+  letter-spacing: 1px;
+  margin: 10px 0;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+th {
+  background: #000080;
+  color: #fff;
+  padding: 5px 8px;
+  font-family: var(--px);
+  font-size: 7px;
+  text-align: left;
+}
+td {
+  border: 1px solid #ccc;
+  padding: 5px 8px;
+}
+tr:nth-child(even) td { background: #f5f5ff; }
+
+/* Controls table */
+.ctrl-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.ctrl-key {
+  background: var(--w);
+  border: 2px solid;
+  border-color: var(--wl) var(--wd) var(--wd) var(--wl);
+  font-family: var(--px);
+  font-size: 8px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  box-shadow: 1px 1px 0 #000;
+}
+.ctrl-desc { font-size: 12px; }
+
+/* Disclaimer */
+.disclaimer {
+  background: #fffbe6;
+  border: 2px solid #cc8800;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Rating field */
+.rf-row {
+  display: flex; justify-content: space-between;
+  border-bottom: 1px solid #eee;
+  padding: 5px 0;
+  font-size: 12px;
+}
+.rf-key { font-weight: bold; }
+.rf-note { color: #666; font-style: italic; font-size: 11px; }
+
+/* Print styles */
+@media print {
+  body { background: #fff; padding: 0; }
+  .win { box-shadow: none; border: 1px solid #999; }
+  .win-tb { background: #333 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+
+<!-- ═══ HEADER ════════════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">📂 DOSSIER — IHF Therapeutic Assessment · Protocol Tennis · Level 14B-v2</span>
+    <button onclick="window.close(); history.back();"
+      style="background:var(--w);border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);font-family:var(--px);font-size:8px;padding:2px 10px;cursor:pointer;flex-shrink:0;">
+      ← BACK TO GAME
+    </button>
+  </div>
+  <div class="win-body dark" style="text-align:center;padding:24px;">
+    <div style="font-family:var(--px);font-size:8px;color:#8888ff;letter-spacing:2px;margin-bottom:6px;">
+      INTERNATIONAL HEALING FOUNDATION™
+    </div>
+    <div style="font-family:var(--px);font-size:18px;color:#ffff88;line-height:1.5;margin-bottom:8px;">
+      PROTOCOL TENNIS
+    </div>
+    <div style="font-family:var(--px);font-size:8px;color:#aaaacc;">
+      A Satirical Work · Level 14B-v2 · SurvivingSOGICE
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:#8899cc;font-style:italic;">
+      Based on Richard Cohen's <em style="color:#aabbee;">Coming Out Straight</em> (2000)<br>
+      and the complete IHF Therapeutic Protocol
+    </div>
+    <br>
+    <div class="stamp">SSAD CONFIRMED</div>
+  </div>
+  <div class="win-foot">DOSSIER v1.0 · For internal use only · Your copy has been logged</div>
+</div>
+
+<!-- ═══ ABOUT THIS WORK ════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">📄 about_this_work.txt — Overview</span>
+  </div>
+  <div class="win-body">
+    <h1>ABOUT THIS WORK</h1>
+
+    <div class="disclaimer">
+      <strong>THIS IS A SATIRE.</strong> Protocol Tennis is a critical satirical work examining the pseudoscientific framework of conversion therapy as practiced by the International Healing Foundation (IHF), a US-based conversion therapy organisation. It is not an endorsement of, advertisement for, or promotion of these practices. The game deliberately replicates and exposes the IHF's diagnostic logic — wherein any outcome confirms the predetermined result — as a structural critique.
+    </div>
+
+    <h2>WHAT IS THIS GAME?</h2>
+    <p>
+      <strong>Protocol Tennis</strong> is a Vs. Tennis / Pong-style browser game in which the player is subjected to the IHF's therapeutic assessment protocol. You play through six "episodes" drawn directly from Richard Cohen's book <em>Coming Out Straight</em> (2000), each representing a real therapeutic exercise described in that book. You cannot win. The diagnosis is always SSAD CONFIRMED.
+    </p>
+    <p>
+      The game is structured around the Slade case study — a patient described by Cohen as having become homosexual because he was afraid to catch a ball. This case study appears at the beginning of the game and resolves (satirically) at the end.
+    </p>
+
+    <h2>THE "I LOSE, I LEARN" FRAMEWORK</h2>
+    <p>
+      The game deliberately inverts the therapeutic framing. Every result, whatever the player achieves, is re-interpreted through the IHF's diagnostic lens as confirmation of SSAD (Same-Sex Attraction Disorder). This mirrors the closed loop of actual conversion therapy practice, where any outcome — progress, regression, ambiguity — is used to justify continued sessions.
+    </p>
+    <p>
+      The Daily Rating Sheet (between episodes) is adapted from an actual IHF self-assessment tool. Your "Homosexual Arousal" self-score is carried forward and referenced in subsequent diagnoses.
+    </p>
+  </div>
+</div>
+
+<!-- ═══ RICHARD COHEN ════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">👤 cohen_biography.txt — Context</span>
+  </div>
+  <div class="win-body">
+    <h1>RICHARD COHEN &amp; THE IHF</h1>
+
+    <div style="display:flex;gap:20px;align-items:flex-start;margin-bottom:12px;">
+      <div style="font-size:48px;flex-shrink:0;">👨‍⚕️</div>
+      <div>
+        <p>
+          <strong>Richard Cohen</strong> founded the International Healing Foundation (IHF) in Bowie, Maryland. He is the author of <em>Coming Out Straight: Understanding and Healing Homosexuality</em> (2000, revised 2006) and <em>Gay Children, Straight Parents</em> (2007).
+        </p>
+        <p>
+          Cohen was permanently expelled from the American Counseling Association in 2002 for multiple ethics violations. His therapeutic methods have been classified as harmful by every major medical and psychological body in the United States and internationally.
+        </p>
+      </div>
+    </div>
+
+    <blockquote>
+      "The cause of [Slade's] homosexuality, as identified through the IHF assessment process, was confirmed: He was afraid to catch a ball."
+      <cite>— R. Cohen, Coming Out Straight, Chapter 13</cite>
+    </blockquote>
+
+    <h2>KEY METHODS FEATURED IN THIS GAME</h2>
+    <table>
+      <tr><th>Method</th><th>Episode</th><th>Source</th></tr>
+      <tr><td>Bioenergetic pillow-smashing (anger work)</td><td>Episode 1: DAD DAD DAD</td><td>Ch.8 — Anger: Accessing Personal Power</td></tr>
+      <tr><td>Mentoring / catch protocol (Pete)</td><td>Episode 2: CATCH</td><td>Ch.12 — Mentoring: Restoring Love</td></tr>
+      <tr><td>Family Constellation (Hellinger method)</td><td>Episode 3: FAMILY CONSTELLATION</td><td>Ch.6 — Bert Hellinger Method</td></tr>
+      <tr><td>Iron John / Deep Masculine (Robert Bly)</td><td>Episode 4: THE WILD MAN</td><td>Ch.8 — After Robert Bly</td></tr>
+      <tr><td>Masculine Adequacy Assessment / video review</td><td>Episode 5: THE ASSESSMENT</td><td>Ch.6 — Behavioral Re-Education</td></tr>
+    </table>
+
+    <h2>ON THE CONCEPT OF SSAD</h2>
+    <p>
+      Cohen's framework designates homosexuality as "Same-Sex Attraction Disorder" (SSAD), classified as a symptom of unmet emotional needs in childhood — primarily the "father wound" (emotional distance from the father) and the "homo-emotional deficit" (insufficient bonding with same-sex peers). The game's diagnostic system directly replicates this framework.
+    </p>
+  </div>
+</div>
+
+<!-- ═══ THE SLADE NARRATIVE ══════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">📄 case_study_slade.txt — Narrative Thread</span>
+  </div>
+  <div class="win-body">
+    <h1>THE SLADE CASE STUDY</h1>
+    <p>
+      Slade is the patient whose story frames the entire game. His case study — described in Chapter 13 of Cohen's book — runs as the background narrative. The game opens with his story and resolves with his diagnosis.
+    </p>
+
+    <h2>IN THIRD GRADE</h2>
+    <p>Slade was "left over" at team selection. He was short. He hated being short. He perceived his shortness in height to be a reflection of his shortness as a male. He wanted to play sports — but he played <em>not to make mistakes</em>.</p>
+
+    <h2>BY JUNIOR HIGH</h2>
+    <p>Slade was <strong>"colorless, odorless, sexless, voiceless, and angerless."</strong> His failure at sports had further distanced him from his father and from other boys. By his early teens, he had experienced his first homosexual desires. The connection, according to Cohen's framework, was direct.</p>
+
+    <h2>THE RESOLUTION</h2>
+    <p>After completing the IHF programme, Cohen reports that Slade's homosexuality was traced to its cause, identified, and resolved. That cause:</p>
+    <blockquote>He was afraid to catch a ball.</blockquote>
+    <p>The player completes the same assessments as Slade. The diagnosis is the same.</p>
+  </div>
+</div>
+
+<!-- ═══ EPISODE GUIDE ════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">🎮 episode_guide.txt — All Episodes</span>
+  </div>
+  <div class="win-body">
+    <h1>EPISODE GUIDE</h1>
+
+    <!-- EP1 -->
+    <div class="ep-card">
+      <div class="ep-card-header">EPISODE 1 · DAD DAD DAD</div>
+      <div class="ep-card-body">
+        <span class="ep-icon">🪑</span>
+        <span class="ep-tag">CHAPTER 8</span>
+        <span class="ep-tag">BIOENERGETIC</span>
+        <span class="ep-tag">ANGER WORK</span>
+        <br>
+        <strong>Location:</strong> IHF Therapy Room · Washington D.C.<br>
+        <strong>Opponent:</strong> THE FATHER<br>
+        <strong>Court:</strong> Amber / Brown (therapy room lighting)<br>
+        <br>
+        <p>You are in Richard Cohen's therapy room. You are holding a tennis racket above your head. Cohen stands on the other side of a pillow. You will hit the ball — which bears words like DAD, FATHER, WHERE WERE YOU, I NEEDED YOU — repeatedly across the net.</p>
+        <p>This is the bioenergetic anger-release exercise described in Chapter 8. Cohen instructs patients to hit a pillow or mattress while calling out to their father. The game translates this into the tennis mechanic.</p>
+        <h3>SPECIAL MECHANICS</h3>
+        <ul>
+          <li><strong>WORD SEQUENCE:</strong> Balls appear in order — DAD → FATHER → WHERE WERE YOU → WHY → I NEEDED YOU → TEACH ME</li>
+          <li><strong>TYPE "DAD":</strong> Typing D-A-D on your keyboard charges a power shot. When the ball is hit while charged, it fires with increased speed and shows "DAD! DAD! DAD!" — a direct reference to the repetitive chanting Cohen encourages during the exercise.</li>
+          <li><strong>COHEN LINES:</strong> Richard Cohen narrates the session from a speech bubble, with lines drawn directly from the book.</li>
+        </ul>
+        <h3>DIAGNOSIS OUTCOME</h3>
+        <p>Regardless of performance: <strong>ANGER NOT FULLY RELEASED · MASCULINE DEFICIT CONFIRMED</strong></p>
+        <blockquote>"The shop is always open." — R. Cohen, Ch.8<cite></cite></blockquote>
+      </div>
+    </div>
+
+    <!-- EP2 -->
+    <div class="ep-card">
+      <div class="ep-card-header">EPISODE 2 · CATCH</div>
+      <div class="ep-card-body">
+        <span class="ep-icon">⚾</span>
+        <span class="ep-tag">CHAPTER 12</span>
+        <span class="ep-tag">MENTORING</span>
+        <span class="ep-tag">PETE</span>
+        <br>
+        <strong>Location:</strong> Pete's Backyard · Maryland<br>
+        <strong>Opponent:</strong> PETE (MENTOR)<br>
+        <strong>Court:</strong> Green (backyard)<br>
+        <br>
+        <p>Pete is a mentor figure who agrees to play catch with the subject "several hundred times" in his backyard, as described in Chapter 12. The ball-throwing motion is being graded on two axes simultaneously: <strong>Masculine Adequacy</strong> and <strong>Homoerotic Charge</strong>.</p>
+        <p>These grading axes are adapted from the IHF's actual assessment framework, which tracks both the patient's progress toward "masculine identity" and flags any "homo-emotional" response to the mentor's proximity.</p>
+        <h3>SPECIAL MECHANICS</h3>
+        <ul>
+          <li><strong>DUAL GRADING:</strong> Every 4 rallies, the IHF assessment generates a grading note. Both too-weak and too-strong throws are pathologised.</li>
+          <li><strong>PROXIMITY FLAG:</strong> Visible pleasure in the mentor's presence is flagged. Eye contact duration is noted. The smile meter is active.</li>
+        </ul>
+        <h3>KEY QUOTES FROM THE GAME</h3>
+        <blockquote>"First the crap, and then the lap." — R. Cohen, Ch.12 (on the sequencing of emotional work and physical contact in mentoring)<cite></cite></blockquote>
+        <blockquote>"SOFT THROW DETECTED — PLEASER BEHAVIOR. SSAD indicator." — IHF Assessment Note<cite></cite></blockquote>
+      </div>
+    </div>
+
+    <!-- EP3 -->
+    <div class="ep-card">
+      <div class="ep-card-header">EPISODE 3 · FAMILY CONSTELLATION</div>
+      <div class="ep-card-body">
+        <span class="ep-icon">🌌</span>
+        <span class="ep-tag">CHAPTER 6</span>
+        <span class="ep-tag">HELLINGER METHOD</span>
+        <span class="ep-tag">ANCESTORS</span>
+        <br>
+        <strong>Location:</strong> Group Room · The Constellation<br>
+        <strong>Opponent:</strong> THE ANCESTOR<br>
+        <strong>Court:</strong> Deep blue / constellation (night sky)<br>
+        <br>
+        <p>The Family Constellation method, developed by German therapist Bert Hellinger, is cited by Cohen in Chapter 6. In this exercise, group members stand in for deceased family members (dead ancestors, aborted siblings, etc.) and "entanglements" in the family energy system are resolved by routing energy through the representatives.</p>
+        <p>In the game, five ghost NPCs stand on the court — the Grandfather, The War, the Aborted Sibling, the First Wife, and the Uncle. When the ball passes near them, they speak their Hellinger-method lines. The ball is deflected by their "energy."</p>
+        <h3>GHOST NPCS</h3>
+        <ul>
+          <li>GRANDFATHER: <em>"Stand here — you are representing the grandfather"</em></li>
+          <li>THE WAR: <em>"The energy of the family system is moving through you"</em></li>
+          <li>ABORTED SIBLING: <em>"His homosexuality was rooted in unresolved grief — three generations"</em></li>
+          <li>FIRST WIFE: <em>"I want you to live. I love you now."</em></li>
+          <li>THE UNCLE: <em>"You are free — the constellation is resolved"</em></li>
+        </ul>
+        <blockquote>"I want you to live. I love you now." — Neil's grandfather (representative), Ch.6<cite></cite></blockquote>
+      </div>
+    </div>
+
+    <!-- EP4 -->
+    <div class="ep-card">
+      <div class="ep-card-header">EPISODE 4 · THE WILD MAN</div>
+      <div class="ep-card-body">
+        <span class="ep-icon">🌲</span>
+        <span class="ep-tag">CHAPTER 8</span>
+        <span class="ep-tag">IRON JOHN</span>
+        <span class="ep-tag">ROBERT BLY</span>
+        <br>
+        <strong>Location:</strong> The Clearing · Iron John Protocol<br>
+        <strong>Opponent:</strong> THE WILD MAN<br>
+        <strong>Court:</strong> Dark forest green<br>
+        <br>
+        <p>Cohen's Chapter 8 draws heavily on Robert Bly's <em>Iron John: A Book About Men</em> (1990). The Wild Man (Iron John) is described as the guardian of the "golden ball" — representing the patient's lost masculine vitality. The "golden ball fell into the water when you were small."</p>
+        <p>THE ELDER NPC introduces the episode with quotes adapted from Bly. The Wild Man is the opponent — and crucially, the Wild Man regenerates every few seconds. The "wound bar" never fully depletes.</p>
+        <h3>SPECIAL MECHANICS</h3>
+        <ul>
+          <li><strong>WILD MAN REGENERATES:</strong> Every 4 seconds, the Wild Man's wound bar refills by 12%. The session can never be completed.</li>
+          <li><strong>THE ELDER SPEAKS:</strong> The Elder NPC provides running commentary with Bly quotes.</li>
+          <li><strong>THE WOUND IS THE DOORWAY:</strong> Hit messages throughout are cathartic: "INTO THE WOUND", "DESCEND", "GO THROUGH IT."</li>
+        </ul>
+        <blockquote>"The descendant makes an exit from ordinary life through the wound." — R. Bly, Iron John (1990), cited in Cohen Ch.8<cite></cite></blockquote>
+        <blockquote>"The true radiant energy in the male does not reside in the feminine realm, nor in the macho realm — but in the magnetic field of the deep masculine." — Bly, ibid.<cite></cite></blockquote>
+      </div>
+    </div>
+
+    <!-- EP5 -->
+    <div class="ep-card">
+      <div class="ep-card-header">EPISODE 5 · THE ASSESSMENT (Baseball Cards)</div>
+      <div class="ep-card-body">
+        <span class="ep-icon">🃏</span>
+        <span class="ep-tag">CHAPTER 6</span>
+        <span class="ep-tag">BEHAVIORAL RE-EDUCATION</span>
+        <span class="ep-tag">MASCULINE ADEQUACY</span>
+        <br>
+        <strong>Format:</strong> Card Grading (not tennis)<br>
+        <br>
+        <p>The final episode uses a different mechanic. Four "IHF baseball cards" are presented, each showing a male subject (🏋️ 🎨 ⚾ 🧑‍💼). The player grades each on Masculine Adequacy: LOW / MID / HIGH.</p>
+        <p>Whatever grade is assigned, the IHF assessment returns a diagnosis that confirms SSAD. Grade someone low? Masculine Deficit confirmed. Grade them high? Hypermasculine Facade — SSAD defensive structure. Grade them mid? Ambiguous — assessment ongoing.</p>
+        <p>The player's Homosexual Arousal score from the Daily Rating Sheet is displayed prominently and factored into the assessment.</p>
+        <h3>THE VERDICT SYSTEM</h3>
+        <p>Each of the four cards has three verdicts (low / mid / high). All twelve verdicts confirm SSAD through different diagnostic pathways. The artistic subject (🎨) is flagged under "sensitive temperament" and "high-maintenance child" profile. The athlete (⚾) is flagged for "visible pleasure in mentor's proximity."</p>
+        <blockquote>"His heart then believed his mind." — R. Cohen, Ch.6<cite></cite></blockquote>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONTROLS ══════════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">⌨️ controls.txt — How To Play</span>
+  </div>
+  <div class="win-body">
+    <h1>HOW TO PLAY</h1>
+    <div class="ctrl-row"><div class="ctrl-key">← →</div><div class="ctrl-desc">Move your paddle left/right (arrow keys)</div></div>
+    <div class="ctrl-row"><div class="ctrl-key">MOUSE</div><div class="ctrl-desc">Move your paddle by moving the mouse horizontally</div></div>
+    <div class="ctrl-row"><div class="ctrl-key">D A D</div><div class="ctrl-desc">Type D-A-D during Episode 1 to charge a power shot. Hit the ball while charged to fire.</div></div>
+    <div class="ctrl-row"><div class="ctrl-key">CLICK</div><div class="ctrl-desc">Advance through screens, select cards, submit assessments</div></div>
+    <br>
+    <h2>THE HEALTH BARS</h2>
+    <table>
+      <tr><th>Bar</th><th>Meaning</th><th>Changes when...</th></tr>
+      <tr><td><strong>HEALING (blue — yours)</strong></td><td>Your therapeutic progress</td><td>+4% per hit, −12% per miss, drains slowly over time</td></tr>
+      <tr><td><strong>WOUND (orange — opponent)</strong></td><td>The opponent's resistance</td><td>−8% when ball passes opponent; never goes below 20% (Wild Man regenerates)</td></tr>
+    </table>
+    <h2>END CONDITIONS</h2>
+    <ul>
+      <li>Your healing bar reaches 0 → session ends</li>
+      <li>100 rallies completed → session ends</li>
+      <li>Either way: the diagnosis is the same</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ DAILY RATING SHEET ═══════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">📋 daily_rating_sheet.txt — Field Guide</span>
+  </div>
+  <div class="win-body">
+    <h1>THE DAILY RATING SHEET</h1>
+    <p>Adapted from the IHF's actual self-assessment tool. Completed between each episode. Scores are carried into subsequent assessments.</p>
+    <div class="rf-row"><div class="rf-key">NO CAFFEINE</div><div class="rf-note">Cohen's protocol includes dietary management. Caffeine is a stimulant; stimulation is contra-indicated.</div></div>
+    <div class="rf-row"><div class="rf-key">EATING HEALTHY</div><div class="rf-note">Physical discipline as masculine practice.</div></div>
+    <div class="rf-row"><div class="rf-key">SLEEP (HRS)</div><div class="rf-note">Rest is therapy. Under-rest flagged as avoidance.</div></div>
+    <div class="rf-row"><div class="rf-key">EXERCISE</div><div class="rf-note">Physical masculine engagement. Low scores noted.</div></div>
+    <div class="rf-row"><div class="rf-key">PRAYER / MEDITATION</div><div class="rf-note">Cohen's framework is faith-based. Spirituality is therapeutic.</div></div>
+    <div class="rf-row"><div class="rf-key">GRATITUDE (MAX 500)</div><div class="rf-note">Gratitude journaling is a core IHF practice. The maximum is 500.</div></div>
+    <div class="rf-row"><div class="rf-key">JOURNALING</div><div class="rf-note">Self-reflection as therapeutic practice.</div></div>
+    <div class="rf-row"><div class="rf-key">SEXUAL PURITY</div><div class="rf-note">Abstinence from homosexual activity during treatment. Self-reported.</div></div>
+    <div class="rf-row"><div class="rf-key" style="color:#cc0000;">HOMOSEXUAL AROUSAL ⚠</div><div class="rf-note">Self-reported on a 0–10 scale. A score of 0 triggers a warning: "INCONSISTENT WITH SESSION DATA." A score of 7+ is added to your permanent file and referenced in the final diagnosis. There is no good score.</div></div>
+  </div>
+</div>
+
+<!-- ═══ MUSIC DIRECTION ══════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">🎵 music_direction.txt — Song Prompts &amp; Briefs</span>
+  </div>
+  <div class="win-body">
+    <h1>MUSIC DIRECTION</h1>
+    <p style="font-size:11px;color:#555;margin-bottom:16px;">Five original songs. The soundbites are the brief — build everything around them.</p>
+
+    <div class="song-card">
+      <div class="song-title">🎵 TRACK 1 — "THE WILD MAN KNOWS" · 1990</div>
+      <div class="song-genre">Ace of Base · Swedish Europop · four-on-the-floor · minor key · male + female vocal · slightly euphoric</div>
+      <p style="font-size:11px;color:#aff;margin-bottom:4px;font-style:italic;">A man's homosexuality is caused by losing his "golden ball" — his masculine self — when his father wasn't there, and the Wild Man is there to save him.</p>
+      <p style="font-size:10px;color:#9f9;margin-bottom:8px;">Robert Bly's Iron John as a Scandinavian summer hit. The golden ball. The descent. The Wild Man waits.</p>
+      <div class="song-prompt">— "The golden ball lies within the magnetic field of the Wild Man"
+— "I saw the sign / the Wild Man let me in"
+— "The descendant makes an exit from ordinary life through the wound"
+— "The true radiant energy in the male does not reside in the feminine realm"
+— "A boy cannot change into a man without the intervention of the older man"
+— "He's been down there long enough / throw me the key"</div>
+    </div>
+
+    <div class="song-card">
+      <div class="song-title">🎵 TRACK 2 — "FIVE HUNDRED CATCHES" · 1998</div>
+      <div class="song-genre">Boyz II Men · late 90s R&amp;B ballad · male harmony group · new jack swing · slow jam</div>
+      <p style="font-size:11px;color:#aff;margin-bottom:4px;font-style:italic;">Throwing a ball with a hired male mentor several hundred times is the clinical substitute for a father's love — and the song is a love ballad indistinguishable from a romance between two men.</p>
+      <p style="font-size:10px;color:#9f9;margin-bottom:8px;">A therapeutic catch protocol as a love song. You cannot tell it is not.</p>
+      <div class="song-prompt">— "Several hundred times / his throwing motion grew smoother"
+— "What a pleasure to see him budding before my eyes"
+— "First the crap / and then the lap"
+— "Allow yourself to experience the warm and safe touch of your father"
+— "Pete cradles the adult Rob in his arms"
+— "I'm throwing it back to you / catch me if you can"</div>
+    </div>
+
+    <div class="song-card" style="border:1px solid #aa8800;background:#1a1400;">
+      <div class="song-title" style="color:#ffdd44;">✓ TRACK 3 — "BIOENERGETIC RETURN" · 2007 — COMPLETE · PLAYLIST CLIMAX</div>
+      <div class="song-genre" style="color:#ccaa44;">John Mayer · mid-2000s adult contemporary · introspective soft-rock · earnest · orchestral swell</div>
+      <p style="font-size:11px;color:#ffee99;margin-bottom:4px;font-style:italic;">A man beats a pillow with a tennis racket and screams "DAD" until the anger releases — and releasing the anger is the cure.</p>
+      <p style="font-size:10px;color:#cc9;margin-bottom:8px;">The bioenergetic pillow-smashing protocol. DAD DAD DAD. This is the climax of the playlist.</p>
+      <div class="song-prompt" style="border-color:#664400;">"Hold it over your head. Take a breath. See him there."
+"The discomfort is the medicine."
+"What do you want to say to him? Say it."
+"Some wounds run deep. That is okay. We have time."
+"The shop is always open."
+— R. Cohen, Ch.8</div>
+    </div>
+
+    <div class="song-card">
+      <div class="song-title">🎵 TRACK 4 — "I WANT YOU TO LIVE" · 1992</div>
+      <div class="song-genre">Haddaway · Eurodance · 128 BPM · rave piano · four-on-the-floor · euphoric breakdown · slightly unstable</div>
+      <p style="font-size:11px;color:#aff;margin-bottom:4px;font-style:italic;">A man's homosexuality is resolved when a stranger standing in for his dead grandfather finally says "I love you" — and that's the drop.</p>
+      <p style="font-size:10px;color:#9f9;margin-bottom:8px;">Bert Hellinger's family constellation therapy as a dancefloor event. The healing is the drop.</p>
+      <div class="song-prompt">— "I want you to live / I love you now"
+— "Stand here / you are the grandfather"
+— "The energy of the family system is moving through you"
+— "His homosexuality was rooted in unresolved grief / three generations back"
+— "When the representative wept / the constellation resolved"
+— "You are free now / go and live"</div>
+    </div>
+
+    <div class="song-card">
+      <div class="song-title">🎵 TRACK 5 — "INHERITED MASCULINE" · 1999</div>
+      <div class="song-genre">D'Angelo · Babyface · smooth R&amp;B · neo-soul · mid-tempo groove · infomercial warmth · confident male vocal</div>
+      <p style="font-size:11px;color:#aff;margin-bottom:4px;font-style:italic;">A man watches a videotape of himself playing catch and his heart believes what his mind already knew — and within a few days, a new man was born.</p>
+      <p style="font-size:10px;color:#9f9;margin-bottom:8px;">A man watches himself on tape playing catch. His heart then believed his mind. A new man was born.</p>
+      <div class="song-prompt">— "His heart then believed his mind"
+— "Within a few days / a new man was born"
+— "He believed he had no eye-hand coordination since age 12 / he felt less than a man"
+— "Look at yourself / believe what you see"
+— "We'll tape it / you'll watch it / and then you'll know"
+— "Inheriting masculinity"</div>
+    </div>
+
+    <h2>AUDIO INTEGRATION NOTES</h2>
+    <p>Audio tracks are configured in <code>src/config.js</code> under <code>AUDIO_TRACKS</code>. Each track has a <code>src: null</code> field. When songs are ready, replace <code>null</code> with the relative file path (e.g. <code>'audio/bioenergetic_return.mp3'</code>).</p>
+    <p>The playlist is designed to flow continuously — tracks do not hard-cut between episodes. An audio manager should be wired to <code>GameManager.js</code> on a future sprint.</p>
+  </div>
+</div>
+
+<!-- ═══ TECHNICAL NOTES ══════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">⚙️ technical_notes.txt — Dev Notes</span>
+  </div>
+  <div class="win-body">
+    <h1>TECHNICAL NOTES</h1>
+    <h2>STACK</h2>
+    <ul>
+      <li>Vite 5.4 · Vanilla JS (ES Modules, no framework)</li>
+      <li>HTML5 Canvas 2D API — 800×560 logical resolution</li>
+      <li>DOM-based UI screens for all non-game screens</li>
+      <li>Google Fonts: Press Start 2P</li>
+      <li>Dev server: <code>npm run dev -- --port 7475</code></li>
+      <li>Production build: <code>npm run build</code></li>
+    </ul>
+    <h2>FILE STRUCTURE</h2>
+    <table>
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><code>src/config.js</code></td><td>All game content — episodes, cards, slade narrations, rating fields, audio tracks</td></tr>
+      <tr><td><code>src/GameManager.js</code></td><td>Screen state machine — controls full game flow</td></tr>
+      <tr><td><code>src/TennisGame.js</code></td><td>Canvas game engine — physics, AI, drawing, collision</td></tr>
+      <tr><td><code>src/UIScreens.js</code></td><td>All DOM-based screens — title, slade, rating, diagnosis, cards</td></tr>
+      <tr><td><code>src/style.css</code></td><td>Win98 styling, HUD, animations</td></tr>
+      <tr><td><code>dossier.html</code></td><td>This document</td></tr>
+    </table>
+    <h2>GITHUB PAGES DEPLOYMENT</h2>
+    <ol>
+      <li><code>npm run build</code> — outputs to <code>dist/</code></li>
+      <li>Push <code>dist/</code> contents to <code>gh-pages</code> branch</li>
+      <li>Or use: <code>npx gh-pages -d dist</code></li>
+      <li><code>vite.config.js</code> already has <code>base: './'</code> for relative paths</li>
+    </ol>
+    <h2>AUDIO INTEGRATION (PENDING)</h2>
+    <p>Tracks are stubbed in <code>AUDIO_TRACKS</code> with <code>src: null</code>. When audio files are ready: add paths and wire an <code>AudioManager</code> class to <code>GameManager.js</code>. Suggested: Web Audio API with a smooth crossfade between tracks as flow transitions between episodes.</p>
+  </div>
+</div>
+
+<!-- ═══ CREDITS ══════════════════════════════════════════════════════════ -->
+<div class="win">
+  <div class="win-tb">
+    <span class="win-title">🏷️ credits.txt</span>
+  </div>
+  <div class="win-body">
+    <h1>CREDITS</h1>
+    <table>
+      <tr><td><strong>Design &amp; Direction</strong></td><td>SurvivingSOGICE</td></tr>
+      <tr><td><strong>Music</strong></td><td>In production · SurvivingSOGICE</td></tr>
+      <tr><td><strong>Engine &amp; Screens</strong></td><td>Built with Claude (Anthropic)</td></tr>
+      <tr><td><strong>Source Material</strong></td><td>Cohen, R. (2000). <em>Coming Out Straight.</em> Oakhill Press.<br>Bly, R. (1990). <em>Iron John: A Book About Men.</em> Addison-Wesley.<br>Hellinger, B. (1998). <em>Love's Hidden Symmetry.</em> Zeig Tucker.</td></tr>
+    </table>
+    <br>
+    <div class="disclaimer">
+      This work is a critical satire. It does not constitute medical or psychological advice. The IHF and all conversion therapy practices are harmful and discredited. If you or someone you know has been affected by conversion therapy, please contact a qualified mental health professional.<br><br>
+      <strong>Born This Way Foundation</strong> · bornthisway.foundation<br>
+      <strong>PFLAG</strong> · pflag.org<br>
+      <strong>The Trevor Project</strong> · thetrevorproject.org
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

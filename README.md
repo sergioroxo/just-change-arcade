@@ -55,6 +55,7 @@ Then open http://127.0.0.1:8765/.
 5. **Where To?**: the live build is from 18 Dec, with 28 uncommitted local changes.
 6. **Dates and tools** were checked against the claude.ai export, the Codex and Claude Code logs and the YUHF archive. ZAP!, The Cost of Amen and Who Wants were designed in claude.ai; the four August WebXR trials belong to the YOUR UPDATE HAS FAILED strand and are marked so.
 7. **Turn For Me**: the song was made in Suno on 17 March 2025 (your check), not 2024.
+8. **Variants added after a full folder recheck**: `games/come-home-early/` (the first two-act Come Home, `New Restructuring Ideas/Games to be Made/Come Home`), `games/too-much-to-affirm/keep-the-peace/` (the ChatGPT redesign, `…/Too Much To Affirm/ChatGPT`, without its .rtf, .lrc and spec), and `games/the-assessment-v2/` (Protocol Tennis, built with `vite build --base ./` from `…/Slip Ideas/Level 14B-v2 - The Assessment`; its dossier paraphrases Cohen and has no scans).
 
 ## Not yet in the arcade
 

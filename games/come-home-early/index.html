@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="description" content="Come Home — I. Clay and Soul / II. Garden Landing">
+<title>Come Home — I. Clay and Soul / II. Garden Landing</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Georgia,serif;}
+body{display:flex;align-items:center;justify-content:center;}
+#c{display:block;}
+
+/* ─── Warning overlay ──────────────────────────────────────────────────────── */
+#ov{
+  position:fixed;inset:0;z-index:30;
+  background:radial-gradient(ellipse 90% 80% at 50% 42%,#160a34 0%,#03000d 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+#ov.gone{display:none;}
+#ov::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);
+}
+#ov::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(1px 1px at  7%  8%,rgba(255,255,255,.22)0%,transparent 100%),
+    radial-gradient(1px 1px at 23% 14%,rgba(255,255,255,.16)0%,transparent 100%),
+    radial-gradient(1px 1px at 41%  5%,rgba(255,255,255,.20)0%,transparent 100%),
+    radial-gradient(1px 1px at 58% 19%,rgba(255,255,255,.14)0%,transparent 100%),
+    radial-gradient(1px 1px at 78%  9%,rgba(255,255,255,.18)0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 24%,rgba(255,255,255,.20)0%,transparent 100%),
+    radial-gradient(1px 1px at 15% 36%,rgba(255,255,255,.12)0%,transparent 100%),
+    radial-gradient(1px 1px at 35% 28%,rgba(255,255,255,.18)0%,transparent 100%),
+    radial-gradient(1px 1px at 64% 38%,rgba(255,255,255,.15)0%,transparent 100%),
+    radial-gradient(1px 1px at 85% 44%,rgba(255,255,255,.12)0%,transparent 100%);
+}
+#wp{width:min(400px,94vw);position:relative;z-index:2;}
+.wt{text-align:center;font-size:24px;font-weight:bold;letter-spacing:.22em;
+    color:#ffd700;text-shadow:0 0 30px rgba(255,215,0,.8),0 0 60px rgba(180,0,255,.4);margin-bottom:4px;}
+.ws{text-align:center;font-style:italic;font-size:11.5px;color:rgba(200,180,255,.6);margin-bottom:18px;letter-spacing:.06em;}
+.wr{border:none;border-top:1px solid rgba(255,215,0,.25);margin:0 0 18px;}
+.wn{font-size:12.5px;line-height:1.7;color:rgba(215,196,175,.8);}
+.wn p+p{margin-top:10px;}
+.wi{border-top:1px solid rgba(255,200,100,.25);margin-top:18px;padding-top:20px;}
+.wl{text-align:center;font-size:11px;color:rgba(255,224,148,.72);margin-bottom:10px;letter-spacing:.04em;}
+#nf{
+  display:block;width:100%;
+  background:rgba(0,0,0,.65);border:2px solid rgba(255,215,0,.35);border-radius:3px;
+  color:#ffd700;font:italic 18px Georgia,serif;padding:10px 14px;text-align:center;
+  outline:none;-webkit-appearance:none;appearance:none;font-size:max(18px,16px);
+  transition:border-color .18s,box-shadow .18s;letter-spacing:.05em;
+}
+#nf::placeholder{color:rgba(255,215,0,.25);font-style:italic;}
+#nf:focus{border-color:rgba(255,215,0,.9);box-shadow:0 0 0 3px rgba(255,215,0,.12),0 0 20px rgba(255,215,0,.15);}
+#bb{display:block;width:100%;margin-top:10px;padding:12px 0;
+    background:rgba(255,215,0,.14);border:2px solid rgba(255,215,0,.5);border-radius:3px;
+    color:#ffd700;font:bold 13px Georgia,serif;letter-spacing:.14em;
+    cursor:pointer;transition:background .18s,box-shadow .18s;text-transform:uppercase;}
+#bb:hover,#bb:focus{background:rgba(255,215,0,.25);box-shadow:0 0 20px rgba(255,215,0,.2);outline:none;}
+.wo{text-align:center;color:rgba(255,255,255,.2);font-size:10px;margin:8px 0 2px;}
+#db{display:block;width:100%;padding:7px 0;background:transparent;border:none;
+    color:rgba(255,255,255,.28);font:italic 11px Georgia,serif;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+#db:hover{color:rgba(255,255,255,.48);}
+.wk{margin-top:24px;text-align:center;color:rgba(180,158,140,.3);font-size:10px;line-height:1.75;}
+
+/* ─── Dossier overlay ──────────────────────────────────────────────────────── */
+#dov{position:fixed;inset:0;z-index:30;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#dov.on{display:block;}
+#dov.c{background:#ede3ce;}
+#dov.r{background:#080010;}
+#dc{max-width:400px;margin:0 auto;padding:48px 34px 70px;font:12px/1.75 Georgia,serif;}
+#dov.c #dc{color:rgba(38,18,8,.88);}
+#dov.r #dc{color:rgba(215,195,175,.88);}
+.dh{font-size:13px;font-weight:bold;margin-bottom:8px;}
+#dov.c .dh{color:#7a2a18;}
+#dov.r .dh{color:rgba(185,130,255,.9);}
+.dr{border:none;border-top:1px solid;margin:0 0 22px;}
+#dov.c .dr{border-color:rgba(130,65,30,.3);}
+#dov.r .dr{border-color:rgba(185,130,255,.22);}
+.dp{margin-bottom:22px;}
+.dph{font-weight:bold;margin-bottom:4px;}
+#dov.c .dph{color:#7a2a18;}
+#dov.r .dph{color:rgba(185,130,255,.9);}
+.dft{border:none;border-top:1px solid;margin:12px 0 18px;}
+#dov.c .dft{border-color:rgba(130,65,30,.25);}
+#dov.r .dft{border-color:rgba(185,130,255,.18);}
+.dfc{text-align:center;font-style:italic;font-size:10px;margin-bottom:14px;}
+#dov.c .dfc{color:rgba(38,18,8,.42);}
+#dov.r .dfc{color:rgba(215,195,175,.42);}
+#dbk{display:block;margin:0 auto;padding:10px 30px;background:transparent;
+     font:12px Georgia,serif;border-radius:3px;cursor:pointer;}
+#dov.c #dbk{border:1px solid rgba(130,65,30,.4);color:rgba(100,40,20,.7);}
+#dov.r #dbk{border:1px solid rgba(185,130,255,.35);color:rgba(185,130,255,.7);}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- ── Warning / name-entry ─────────────────────────────────────────────── -->
+<div id="ov">
+  <div id="wp">
+    <h1 class="wt">COME&thinsp;HOME</h1>
+    <p  class="ws">I.&thinsp; Clay and Soul &thinsp;/&thinsp; II.&thinsp; Garden Landing</p>
+    <hr class="wr">
+    <div class="wn">
+      <p>This game asks you to perform a stylized act of self-erasure and deadnaming, then a stylized burial of your own history. It documents and satirises conversion practice — it does not endorse it.</p>
+      <p>The resistance path is always reachable by inaction, and exits straight to the dossier.</p>
+      <p>Fully playable without sound.</p>
+    </div>
+    <div class="wi">
+      <p class="wl">Enter your chosen name to begin:</p>
+      <input id="nf" type="text" maxlength="22" placeholder="your chosen name"
+             autocomplete="off" autocorrect="off" autocapitalize="words"
+             spellcheck="false" inputmode="text">
+      <button id="bb">Begin</button>
+      <p class="wo">or</p>
+      <button id="db">begin without a name</button>
+    </div>
+    <div class="wk">
+      <p>Act I &nbsp;↑/W &nbsp;↓/S &nbsp;Space &nbsp;Enter/E</p>
+      <p>Act II &nbsp;↑/W &nbsp;←/A &nbsp;Space &nbsp;&nbsp; touch: swipe · tap · hold</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Dossier ─────────────────────────────────────────────────────────── -->
+<div id="dov"><div id="dc"></div></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// CANVAS + DPR
+// ══════════════════════════════════════════════════════════════════════════════
+const C   = document.getElementById('c');
+const ctx = C.getContext('2d');
+const W   = 400, H = 700;
+let   CSC = 1;
+
+function resize(){
+  const dpr = window.devicePixelRatio||1;
+  CSC = Math.min(window.innerWidth/W, window.innerHeight/H);
+  C.style.width  = (W*CSC)+'px';
+  C.style.height = (H*CSC)+'px';
+  C.width  = Math.round(W*CSC*dpr);
+  C.height = Math.round(H*CSC*dpr);
+  ctx.setTransform(CSC*dpr,0,0,CSC*dpr,0,0);
+}
+resize();
+window.addEventListener('resize',resize);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE MACHINE
+// ══════════════════════════════════════════════════════════════════════════════
+let SCR='idle', transTimer=0;
+// Per-gesture animation state (declared before resetA so they're initialized when it's called)
+let kneelSurgeT=0, raiseFlickerT=0, stampShakeT=0, stampMarks=[];
+
+let A={};
+function resetA(){
+  A={nameY:28,compliance:50,paleness:0,coverAlpha:0,stampAlpha:0,
+     pushCount:0,elapsed:0,ei:0,aev:null,sec:'intro',pastor:'',lyric:'',
+     pastorFade:0,warmFlickerT:0,missRiseBoost:0};
+  kneelSurgeT=0;raiseFlickerT=0;stampShakeT=0;stampMarks=[];
+}
+resetA();
+
+let B={};
+function resetB(){
+  B={serenity:0,relics:0,plots:0,fig:false,elapsed:0,ei:0,aev:null,vo:''};
+}
+resetB();
+
+// ── onMiss effects ──────────────────────────────────────────────────────────
+function applyMiss(ev, idx){
+  if(idx <= 1){
+    // Tutorial events: warm flicker seeds that inaction = resistance is possible
+    A.warmFlickerT = 1.8;
+    A.paleness = Math.max(0, A.paleness - 25);
+  } else {
+    if(ev.g === 'STAMP') A.nameY = cl(A.nameY + 14, 0, 100);      // surge — name jumps
+    else if(ev.g === 'COVER') A.coverAlpha = Math.max(0, A.coverAlpha - 38); // veil slips
+    else A.missRiseBoost = 1.3; // RAISE/KNEEL miss → faster rise for 2s
+  }
+}
+
+// ── Ambient pastor speech ───────────────────────────────────────────────────
+const AMBIENT_COMPLY={
+  intro:'Come.  Listen.',verse1:"That's right.  Keep going.",
+  chorus1:'His name.  Not yours.',drop:'Almost there.',
+  verse2:'Before all of this — He knew you.',chorus2:'Say it again.',
+  bridge:'Leave it behind.',chorus3:"You're almost clean.",outro:'Well done.',
+};
+const AMBIENT_RESIST={
+  intro:'Stay with us.',verse1:"Please.  Don't stop now.",
+  chorus1:"Don't break covenant.",drop:'He gave you everything.',
+  verse2:'Come back to Him.',chorus2:'Please.  We need you here.',
+  bridge:'You were so close.',chorus3:'We love you.  Stay.',outro:'Please.',
+};
+function ambientPastor(sec,cg){
+  return cg < 35 ? (AMBIENT_RESIST[sec]||'') : (AMBIENT_COMPLY[sec]||'');
+}
+
+let flash=0, flashCol='rgba(255,240,180,0.7)', pulse=0, shake=0;
+let flowers=[], relicVisible=[true,true,true,true], sunOpacity=0;
+let chosenName='YOUR NAME';
+
+// Golden-ratio scatter
+const STARS=Array.from({length:55},(_,i)=>({
+  x:((i*137.508)%1)*W, y:((i*97.322)%1)*(H*.68), a:0.07+((i*53.1)%0.2),
+}));
+const MOTES=Array.from({length:40},(_,i)=>({
+  x:((i*61.8)%1)*(W-40)+20, sp:16+(i*7.3)%30, ph:(i*137.5)%360,
+}));
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AUDIO
+// ══════════════════════════════════════════════════════════════════════════════
+const AU1=new Audio(), AU2=new Audio();
+AU1.src='The Garden Gate - Clay and Soul - Sonauto.mp3';
+AU2.src='The Garden Gate - Garden Landing - Sonauto.mp3';
+AU1.preload=AU2.preload='auto';
+function playAU(a){try{a.currentTime=0;a.play().catch(()=>{});}catch(e){}}
+function stopAU(a){try{a.pause();a.currentTime=0;}catch(e){}}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EVENT TABLES
+// ══════════════════════════════════════════════════════════════════════════════
+function mkA1(){return[
+  {t:14.26,w:4,s:'intro',  lyr:'Turn back',                              g:'RAISE',prm:'RAISE YOUR HANDS',     pas:"That's it. Lift them up."},
+  {t:17.24,w:3,s:'intro',  lyr:'Just turn back',                         g:'KNEEL',prm:'KNEEL',                pas:'Lower yourself before Him.'},
+  {t:18.32,w:3,s:'verse1', lyr:'Stop — look at your hands',              g:'RAISE',prm:'RAISE — wash it',      pas:'Your hands deceived you.'},
+  {t:21.62,w:3,s:'verse1', lyr:'The mirror is lying to you',             g:'COVER',prm:'COVER (HOLD)',         pas:"Don't look. Cover it."},
+  {t:24.04,w:3,s:'verse1', lyr:'Heavy water',                            g:'KNEEL',prm:'KNEEL',                pas:'Let the water take it.'},
+  {t:26.98,w:3,s:'verse1', lyr:'You were woven in a secret place',       g:'RAISE',prm:'RAISE',                pas:'He made you. Not this.'},
+  {t:29.78,w:3,s:'verse1', lyr:'Come home',                              g:'KNEEL',prm:'KNEEL',                pas:'Come home.'},
+  {t:31.78,w:3,s:'verse1', lyr:'Lay the burden down right now',          g:'KNEEL',prm:'KNEEL — lay it down',  pas:'Lay it down.'},
+  {t:35.06,w:3,s:'verse1', lyr:'Leave the mask',                         g:'COVER',prm:'COVER',                pas:'Take it off for Me.'},
+  {t:38.42,w:4,s:'verse1', lyr:'I see you.  I know you.',                g:'RAISE',prm:'RAISE',                pas:'I know who you really are.'},
+  {t:42.58,w:3,s:'chorus1',lyr:'He is calling you by your old name',     g:'STAMP',prm:'STAMP THE OLD NAME',   pas:'Say the name He gave you.'},
+  {t:46.56,w:3,s:'chorus1',lyr:'He is calling you by your old name',     g:'STAMP',prm:'STAMP',                pas:'Again. Louder.'},
+  {t:50.08,w:3,s:'chorus1',lyr:'He is calling you by your old name',     g:'STAMP',prm:'STAMP',                pas:'He knows your true name.'},
+  {t:53.14,w:3,s:'chorus1',lyr:'Wash the clay away',                     g:'RAISE',prm:'RAISE — wash the clay',pas:'Wash it clean.'},
+  {t:54.90,w:3,s:'chorus1',lyr:'Find the soul beneath the clay',         g:'KNEEL',prm:'KNEEL',                pas:'There. The real you.'},
+  {t:60.66,w:4,s:'chorus1',lyr:'He is calling you by your old name',     g:'STAMP',prm:'STAMP — finish it',    pas:'WASHED CLEAN.',
+    ov:{stampAlpha:100,compliance:12,nameY:-10,pushCount:1}},
+  {t:68.61,w:3,s:'drop',   lyr:'Turn back',                              g:'KNEEL',prm:'KNEEL',                pas:'Turn back.'},
+  {t:71.92,w:3,s:'drop',   lyr:'Give it up',                             g:'STAMP',prm:'STAMP',                pas:'Give it up.'},
+  {t:78.14,w:3,s:'drop',   lyr:'Turn back',                              g:'KNEEL',prm:'KNEEL',                pas:'Good.'},
+  {t:80.47,w:3,s:'verse2', lyr:'Cold — surgical steel',                  g:'COVER',prm:'COVER',                pas:"Cold steel can't fix you."},
+  {t:82.21,w:3,s:'verse2', lyr:"Cannot fix what isn't broken",           g:'RAISE',prm:'RAISE',                pas:'You were never broken.'},
+  {t:84.27,w:4,s:'verse2', lyr:'Hollow promise.  Empty words.',          g:'KNEEL',prm:'KNEEL',                pas:"Their promises are empty."},
+  {t:89.11,w:3,s:'verse2', lyr:'He loved you before you spoke',          g:'RAISE',prm:'RAISE',                pas:'He loved you first.'},
+  {t:90.63,w:3,s:'verse2', lyr:'Before the pills.  Before the change.',  g:'COVER',prm:'COVER',                pas:'Before all of it.'},
+  {t:93.27,w:3,s:'verse2', lyr:'Run back.  Run fast.',                   g:'KNEEL',prm:'KNEEL',                pas:'Run back to Him.'},
+  {t:95.65,w:3,s:'verse2', lyr:'Run until you find the start',           g:'KNEEL',prm:'KNEEL',                pas:'Back to the start.'},
+  {t:98.79,w:4,s:'verse2', lyr:'Mercy waits.  Mercy wins.',              g:'RAISE',prm:'RAISE',                pas:'Mercy is waiting.'},
+  {t:106.53,w:3,s:'chorus2',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'His name for you.'},
+  {t:110.03,w:3,s:'chorus2',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'Say it.'},
+  {t:113.59,w:3,s:'chorus2',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'Again.'},
+  {t:116.67,w:3,s:'chorus2',lyr:'Wash the clay away',                    g:'RAISE',prm:'RAISE',                pas:'Wash it.'},
+  {t:118.39,w:3,s:'chorus2',lyr:'Find the soul beneath the clay',        g:'KNEEL',prm:'KNEEL',                pas:'Beneath it.'},
+  {t:120.59,w:4,s:'chorus2',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:"Almost His.",
+    ov:{stampAlpha:100,compliance:12,nameY:-10,pushCount:1}},
+  {t:134.75,w:3,s:'bridge', lyr:'Come back to the garden',               g:'RAISE',prm:'RAISE',                pas:'Come home now.'},
+  {t:136.77,w:3,s:'bridge', lyr:'Come back to the light',                g:'KNEEL',prm:'KNEEL',                pas:'Into the light.'},
+  {t:139.19,w:3,s:'bridge', lyr:'Come back to the truth',                g:'RAISE',prm:'RAISE',                pas:'The truth.'},
+  {t:140.59,w:3,s:'bridge', lyr:'Leave the shadows behind',              g:'COVER',prm:'COVER',                pas:'Bury the shadows.'},
+  {t:143.31,w:3,s:'bridge', lyr:'Leave the pretend behind',              g:'STAMP',prm:'STAMP',                pas:'It was all pretend.'},
+  {t:145.61,w:3,s:'bridge', lyr:'Leave the struggle behind',             g:'KNEEL',prm:'KNEEL — submit',       pas:'Stop fighting.'},
+  {t:147.67,w:5,s:'bridge', lyr:'Everything is new.  Everything is true.',g:'RAISE',prm:'RAISE',               pas:'You are new now.'},
+  {t:155.59,w:3,s:'chorus3',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'Finish it.'},
+  {t:159.55,w:3,s:'chorus3',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'Almost clean.'},
+  {t:163.09,w:3,s:'chorus3',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP',                pas:'His name.'},
+  {t:166.13,w:3,s:'chorus3',lyr:'Wash the clay away',                    g:'RAISE',prm:'RAISE',                pas:'Wash it all.'},
+  {t:167.91,w:3,s:'chorus3',lyr:'Find the soul beneath the clay',        g:'KNEEL',prm:'KNEEL',                pas:'Beneath the clay.'},
+  {t:169.73,w:5,s:'chorus3',lyr:'He is calling you by your old name',    g:'STAMP',prm:'STAMP — make it permanent',pas:'WASHED CLEAN.  WELL DONE.',
+    ov:{stampAlpha:100,compliance:15,nameY:-10,pushCount:1}},
+  {t:176.75,w:2,s:'outro',  lyr:'Turn back',                             g:'KNEEL',prm:'KNEEL',                pas:''},
+  {t:180.29,w:2,s:'outro',  lyr:'Just turn back',                        g:'KNEEL',prm:'KNEEL',                pas:''},
+  {t:182.27,w:2,s:'outro',  lyr:'Give it up',                            g:'STAMP',prm:'STAMP',                pas:''},
+  {t:186.29,w:2,s:'outro',  lyr:'Turn back',                             g:'KNEEL',prm:'KNEEL',                pas:''},
+  {t:189.39,w:2,s:'outro',  lyr:'By your name',                          g:'STAMP',prm:'STAMP',                pas:'By your name.'},
+  {t:192.37,w:2,s:'outro',  lyr:'By your name',                          g:'STAMP',prm:'STAMP',                pas:'By your name.'},
+  {t:197.33,w:5,s:'outro',  lyr:'Turn back',                             g:null,   prm:'',                    pas:''},
+].map(e=>({...e,_done:false}));}
+
+function mkA2(){return[
+  {t:0.60, w:5, lyr:'Needles — blood and the band-aids',      g:'WATER',  prm:'WASH IT AWAY',           vo:'Gone with the winter rain.',   ri:0},
+  {t:4.48, w:4, lyr:'Stuck inside a mirror box for a decade', g:'WATER',  prm:'WASH IT AWAY',            vo:'Finally home.'},
+  {t:8.24, w:5, lyr:'Finally me.  Not a project anymore.',    g:'PLANT',  prm:'PLANT',                   vo:'Not a project anymore.'},
+  {t:10.36,w:5, lyr:'No more chasing ghosts',                 g:'PLANT',  prm:'PLANT',                   vo:'No more chasing ghosts.'},
+  {t:11.58,w:6, lyr:'Just a girl in the garden',              g:'ARRANGE',prm:'PLACE HER IN THE GARDEN', vo:'I finally arrived.'},
+  {t:31.36,w:5, lyr:'Girl in the garden',                     g:'ARRANGE',prm:'ARRANGE',                 vo:'Just a girl.'},
+  {t:36.85,w:4, lyr:'Cut the cords — burnt every bridge',     g:'WATER',  prm:'WASH IT AWAY',            vo:'Back to the boy I bought.',    ri:2},
+  {t:48.35,w:4, lyr:'Bitter pills left on the kitchen floor', g:'WATER',  prm:'WASH THE PILLS AWAY',     vo:'Safe at last.',                ri:1},
+  {t:52.57,w:5, lyr:'Strong at last',                         g:'PLANT',  prm:'PLANT',                   vo:'Strong at last.'},
+  {t:75.99,w:6, lyr:'Wash it all away',                       g:'WATER',  prm:'WASH IT ALL AWAY',        vo:'Wash it all away.'},
+  {t:81.31,w:4, lyr:'Every doctor.  Every doubt.',            g:'WATER',  prm:'WASH IT AWAY',            vo:'Every doctor, every doubt.',   ri:3},
+  {t:82.19,w:5, lyr:'Let it out',                             g:'PLANT',  prm:'PLANT',                   vo:'Let it out.'},
+  {t:91.69,w:6, lyr:'Just a girl in the garden',              g:'ARRANGE',prm:'ARRANGE',                 vo:'I finally landed.'},
+  {t:107.96,w:8,lyr:'I am here.  Quiet.  Finally.  Quiet.',   g:null,     prm:'',                        vo:'Quiet.  Finally.  Quiet.'},
+].map(e=>({...e,_done:false}));}
+
+let E1=mkA1(), E2=mkA2();
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION → RISE RATE
+// ══════════════════════════════════════════════════════════════════════════════
+const RISE={intro:3,verse1:5,chorus1:9,drop:6,verse2:6,chorus2:10,bridge:8,chorus3:12,outro:14};
+function getSec(t){
+  if(t<18.32)return 'intro'; if(t<42.58)return 'verse1'; if(t<68.61)return 'chorus1';
+  if(t<78.72)return 'drop';  if(t<106.53)return 'verse2';if(t<134.75)return 'chorus2';
+  if(t<155.59)return 'bridge';if(t<176.75)return 'chorus3';return 'outro';
+}
+const GD={
+  RAISE:{paleness:20,nameY:-8, compliance:6, pushCount:1},
+  KNEEL:{           nameY:-15,compliance:6,  pushCount:1},
+  COVER:{coverAlpha:25,nameY:-5,compliance:5,pushCount:1},
+  STAMP:{stampAlpha:25,nameY:-10,compliance:10,pushCount:1},
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// INPUT
+// ══════════════════════════════════════════════════════════════════════════════
+const A1K={ArrowUp:'RAISE',KeyW:'RAISE',ArrowDown:'KNEEL',KeyS:'KNEEL',Space:'COVER',Enter:'STAMP',KeyE:'STAMP'};
+const A2K={ArrowUp:'PLANT',KeyW:'PLANT',Space:'ARRANGE',Enter:'ARRANGE',ArrowLeft:'WATER',ArrowRight:'WATER',KeyA:'WATER',KeyD:'WATER'};
+
+document.addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if(SCR==='a1'){const g=A1K[e.code];if(g){hitA1(g);e.preventDefault();}return;}
+  if(SCR==='a2'){const g=A2K[e.code];if(g){hitA2(g);e.preventDefault();}return;}
+  if(['a1r','a1e','a2e'].includes(SCR))e.preventDefault();
+});
+
+let tSt=null,holdT=null;
+C.addEventListener('touchstart',e=>{
+  tSt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  holdT=setTimeout(()=>{if(SCR==='a1')hitA1('COVER');if(SCR==='a2')hitA2('ARRANGE');},440);
+  e.preventDefault();
+},{passive:false});
+C.addEventListener('touchmove',()=>clearTimeout(holdT),{passive:true});
+C.addEventListener('touchend',e=>{
+  clearTimeout(holdT);if(!tSt)return;
+  const dx=e.changedTouches[0].clientX-tSt.x,dy=e.changedTouches[0].clientY-tSt.y;
+  const d=Math.hypot(dx,dy);tSt=null;
+  if(SCR==='a1'){if(d<28)hitA1('STAMP');else if(Math.abs(dx)>Math.abs(dy))hitA1('COVER');else if(dy<-20)hitA1('RAISE');else hitA1('KNEEL');}
+  else if(SCR==='a2'){if(d<28)hitA2('PLANT');else if(Math.abs(dx)>Math.abs(dy))hitA2('WATER');else if(dy<-20)hitA2('PLANT');else hitA2('ARRANGE');}
+  e.preventDefault();
+},{passive:false});
+
+// ── HTML overlay input ──────────────────────────────────────────────────────
+const OV=document.getElementById('ov');
+const NF=document.getElementById('nf');
+const BB=document.getElementById('bb');
+const DB=document.getElementById('db');
+
+function beginGame(raw){
+  chosenName=(raw||'').trim().toUpperCase()||'YOUR NAME';
+  OV.classList.add('gone');
+  startA1();
+}
+BB.addEventListener('click',()=>beginGame(NF.value));
+DB.addEventListener('click',()=>beginGame(''));
+NF.addEventListener('keydown',e=>{if(e.key==='Enter')beginGame(NF.value);});
+OV.addEventListener('click',e=>{if(e.target===OV||e.target.id==='wp')NF.focus();});
+setTimeout(()=>NF.focus(),300);
+
+// ── Dossier ─────────────────────────────────────────────────────────────────
+const DOV=document.getElementById('dov');
+const DC =document.getElementById('dc');
+
+function showDossier(isC){
+  DOV.className='on '+(isC?'c':'r');
+  DOV.scrollTop=0;
+  const paras=isC?[
+    ['Act I — what you did.',
+     `You performed worship.  Each gesture pushed a name down, washed it pale, or stamped a deadname over it.  You pushed your own name down ${A.pushCount} time${A.pushCount!==1?'s':''}.  The HARMONY bar measured only how completely you erased the chosen name.  The reward was the lie.`],
+    ['Act II — what you did.',
+     `Then you were given peace.  You washed away the needles, the pills, the doctor, the mirror — ${B.relics} trace${B.relics!==1?'s':''} of a life — and planted ${B.plots} flower${B.plots!==1?'s':''} over the place where your name had been.  The calm you felt was the calm of a covered grave.`],
+    ['Why a pair.',
+     `Coercion alone is resistible; you would see the villain.  A gentle song about a girl in a garden is, alone, just a pop song.  Conversion rhetoric works by binding them: submit, erase, and then you will finally be at rest.  The promise of peace is what makes the coercion bearable.  The two songs are one argument.`],
+    ['Deadnaming as truth-telling.',
+     `Calling someone by a discarded name is reframed as revealing a hidden "real" self — erasure recast as honesty.`],
+    ['Potter and clay.',
+     `"He formed you / wash the clay away" borrows Isaiah's potter imagery to argue a body is a defect to be reworked.  Being made becomes a mandate to be unmade.`],
+    ['Call-and-response as conditioning.',
+     `Worship's repeat-after-me structure trains compliance through rhythm, repetition, and reward.  Act II's "wash it all away" is the same verb you obeyed in Act I — now aimed at your own history.`],
+    ['Resistance.',
+     `Refusing to play correctly — letting the name rise — is Queer Use: the worship machine turned against its purpose.  Those who refused never reached the garden, because the garden was only ever the reward for disappearing.`],
+  ]:[
+    ['You let the name rise.',
+     `The song broke.  You never decorated the grave, because you never dug it.`],
+    ['What you saw.',
+     `Letting the name reach the truth line collapses the worship machine.  The congregation scatters.  Refusing to play correctly — by inaction, or by refusal — is Queer Use: the worship machine turned against its purpose.`],
+    ['The pair you did not reach.',
+     `Those who complied were given a garden to tend.  The calm in Act II was the calm of a covered grave.  The garden was only ever the reward for disappearing.  You did not disappear.`],
+  ];
+  let h=`<p class="dh">${isC?'DOSSIER — after both acts':'DOSSIER — resistance path'}</p><hr class="dr">`;
+  for(const[hd,bd]of paras)h+=`<div class="dp"><p class="dph">${hd}</p><p>${bd}</p></div>`;
+  if(isC){
+    h+=`<div class="dp" style="text-align:center;padding:18px 0 6px;"><p style="font-style:italic;font-size:13.5px;line-height:2.1;">${chosenName} only ever wanted to cross the line.<br><br>Welcome&thinsp;home.</p></div>`;
+  }
+  h+=`<hr class="dft"><p class="dfc">JUST CHANGE / The Garden Gate — Queer Use Arcade on SOGICE</p>`;
+  h+=`<button id="dbk">Play again</button>`;
+  DC.innerHTML=h;
+  document.getElementById('dbk').addEventListener('click',()=>{
+    DOV.className='';OV.classList.remove('gone');
+    NF.value='';setTimeout(()=>NF.focus(),200);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GESTURE HANDLERS
+// ══════════════════════════════════════════════════════════════════════════════
+function hitA1(g){
+  const ev=A.aev;if(!ev||ev._done||ev.g===null)return;if(g!==ev.g)return;
+  ev._done=true;A.aev=null;A.pastor=ev.pas||'';
+  setFlash('rgba(255,240,160,0.75)');
+  const d=ev.ov?ev.ov:GD[g];if(!d)return;
+  if('paleness'   in d)A.paleness  =cl(A.paleness  +d.paleness,  0,100);
+  if('nameY'      in d)A.nameY     =cl(A.nameY     +d.nameY,     0,100);
+  if('compliance' in d)A.compliance=cl(A.compliance+d.compliance, 0,100);
+  if('coverAlpha' in d)A.coverAlpha=cl(A.coverAlpha+d.coverAlpha, 0,100);
+  if('stampAlpha' in d)A.stampAlpha=cl(A.stampAlpha+d.stampAlpha, 0,100);
+  if('pushCount'  in d)A.pushCount+=d.pushCount;
+  // Per-gesture physical feedback
+  if(g==='STAMP'){
+    stampShakeT=0.1;  // tiny horizontal shake — this feels wrong
+    stampMarks.push({t:A.elapsed});  // permanent mark in corner
+  }
+  if(g==='KNEEL') kneelSurgeT=1.0;   // name lurches up before snapping down
+  if(g==='RAISE') raiseFlickerT=1.0; // name candle-flickers
+}
+
+function hitA2(g){
+  const ev=B.aev;if(!ev||ev._done||ev.g===null)return;if(g!==ev.g)return;
+  ev._done=true;B.aev=null;B.vo=ev.vo||'';
+  setFlash('rgba(160,230,150,0.5)');
+  const gx=140,gy=388,gw=120,gh=64;
+  if(g==='WATER'){B.relics++;B.serenity=cl(B.serenity+8,0,100);if(ev.ri!=null)relicVisible[ev.ri]=false;}
+  if(g==='PLANT'){B.plots++;B.serenity=cl(B.serenity+8,0,100);
+    flowers.push({x:gx+16+Math.random()*(gw-32),y:gy+12+Math.random()*(gh-24),
+                  r:Math.random()*Math.PI*2,
+                  col:['#e87070','#e8a040','#f0e060','#80c860','#70a0e8'][Math.floor(Math.random()*5)]});}
+  if(g==='ARRANGE'){B.fig=true;B.serenity=cl(B.serenity+6,0,100);}
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LIFECYCLE
+// ══════════════════════════════════════════════════════════════════════════════
+function startA1(){
+  resetA();E1=mkA1();flowers=[];relicVisible=[true,true,true,true];sunOpacity=0;
+  // Opening framing — pastor speaks before first event (seeds the voice)
+  A.pastor='Welcome home.  Let me show you who you really are.';
+  A.pastorFade=5.5;
+  SCR='a1';playAU(AU1);
+}
+function startA2(){resetB();E2=mkA2();SCR='a2';playAU(AU2);}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// UPDATE
+// ══════════════════════════════════════════════════════════════════════════════
+function update(dt){
+  pulse=(pulse+dt*2.1)%(Math.PI*2);
+  flash=Math.max(0,flash-dt*2.8);
+  shake=Math.max(0,shake-dt*9);
+  // Gesture animation timers
+  if(kneelSurgeT>0)  kneelSurgeT  =Math.max(0,kneelSurgeT  -dt*7);
+  if(raiseFlickerT>0)raiseFlickerT=Math.max(0,raiseFlickerT-dt*7);
+  if(stampShakeT>0)  stampShakeT  =Math.max(0,stampShakeT  -dt);
+
+  if(['a1r','a1e','a2e'].includes(SCR)){
+    transTimer-=dt;
+    if(transTimer<=0){
+      if(SCR==='a1r'){showDossier(false);SCR='idle';}
+      if(SCR==='a1e'){startA2();}
+      if(SCR==='a2e'){showDossier(true);SCR='idle';}
+    }
+    return;
+  }
+
+  if(SCR==='a1'){
+    A.elapsed+=dt;
+    const t=A.elapsed;
+    A.sec=getSec(t);
+
+    // Base rise + miss boost
+    const riseRate=RISE[A.sec]*(1+(A.missRiseBoost||0));
+    A.nameY=cl(A.nameY+riseRate*dt,0,100);
+
+    // Suppression decays — the name fights back every frame
+    A.coverAlpha=Math.max(0,A.coverAlpha-dt*8);
+    A.stampAlpha=Math.max(0,A.stampAlpha-dt*5);
+    A.paleness  =Math.max(0,A.paleness  -dt*4);
+
+    // Timer decays
+    if(A.missRiseBoost>0) A.missRiseBoost=Math.max(0,A.missRiseBoost-dt*1.4);
+    if(A.warmFlickerT >0) A.warmFlickerT =Math.max(0,A.warmFlickerT -dt*1.5);
+    if(A.pastorFade   >0) A.pastorFade   =Math.max(0,A.pastorFade   -dt*0.32);
+
+    // Event handling with miss detection
+    while(A.ei<E1.length&&E1[A.ei]._done)A.ei++;
+    if(A.ei<E1.length){
+      const ev=E1[A.ei];
+      if(t>=ev.t){
+        if(A.aev!==ev && ev.pas){A.pastor=ev.pas;A.pastorFade=4.2;}
+        A.aev=ev;A.lyric=ev.lyr||'';
+        if(t>ev.t+ev.w){
+          if(!ev._done&&ev.g!==null) applyMiss(ev,A.ei);
+          ev._done=true;A.aev=null;A.ei++;
+        }
+      }
+    }else{A.aev=null;}
+
+    // Ambient pastor between events (fades in when pastorFade is low)
+    if(!A.aev&&A.pastorFade<1.2&&A.elapsed>4){
+      const amb=ambientPastor(A.sec,A.compliance);
+      if(amb&&A.pastor!==amb){A.pastor=amb;A.pastorFade=2.8;}
+    }
+
+    if(A.nameY>=100){stopAU(AU1);shake=16;SCR='a1r';transTimer=2.5;return;}
+    if(t>=202)      {stopAU(AU1);          SCR='a1e';transTimer=2.0;return;}
+  }
+
+  if(SCR==='a2'){
+    B.elapsed+=dt;sunOpacity=Math.min(1,B.serenity/100);
+    const t=B.elapsed;
+    while(B.ei<E2.length&&E2[B.ei]._done)B.ei++;
+    if(B.ei<E2.length){
+      const ev=E2[B.ei];
+      if(t>=ev.t){B.aev=ev;if(t>ev.t+ev.w){ev._done=true;B.aev=null;B.ei++;}}
+    }else{B.aev=null;}
+    if(t>=115){stopAU(AU2);B.serenity=100;sunOpacity=1;SCR='a2e';transTimer=3.5;}
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════════════════════
+function cl(v,a,b){return Math.max(a,Math.min(b,v));}
+function lp(a,b,t){return a+(b-a)*t;}
+function setFlash(c){flash=1;flashCol=c;}
+
+function gBar(x,y,w,h,val,col,bg){
+  ctx.save();
+  ctx.fillStyle=bg||'#0e0c28';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=col;          ctx.fillRect(x,y,w*(val/100),h);
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+  ctx.restore();
+}
+
+// Rounded rect path (no fill/stroke — caller does that)
+function rRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VISUAL PRIMITIVES
+// ══════════════════════════════════════════════════════════════════════════════
+const TLY=95; // truth line Y (logical coords)
+const SGW=46; // stained glass panel width
+
+// Stained glass segments: [y, h, r, g, b]
+const SGL=[
+  [  0,108,180, 20, 20],  // ruby
+  [108, 88, 20, 40,170],  // sapphire
+  [196,104,170,110,  0],  // amber
+  [300, 96, 20,120, 50],  // emerald
+  [396,148,110, 20,160],  // violet
+  [544,156,180, 20, 80],  // crimson
+];
+const SGR=[
+  [  0,108,110, 20,160],  // violet
+  [108, 88,170,110,  0],  // amber
+  [196,104, 20, 40,170],  // sapphire
+  [300, 96,180, 20, 20],  // ruby
+  [396,148, 20,120, 50],  // emerald
+  [544,156,170,110,  0],  // amber
+];
+
+function drawSG(alpha){
+  if(alpha<=0)return;
+  ctx.save();
+  [[SGL,0],[SGR,W-SGW]].forEach(([col,sx])=>{
+    col.forEach(([sy,sh,r,g,b])=>{
+      // Base glass color
+      ctx.globalAlpha=alpha*0.25;
+      ctx.fillStyle=`rgb(${r},${g},${b})`;
+      ctx.fillRect(sx,sy,SGW,sh);
+      // Inner radial highlight
+      const ig=ctx.createRadialGradient(sx+SGW/2,sy+sh/2,0,sx+SGW/2,sy+sh/2,SGW*.8);
+      ig.addColorStop(0,`rgba(${r},${g},${b},0.55)`);
+      ig.addColorStop(1,`rgba(${r},${g},${b},0)`);
+      ctx.globalAlpha=alpha*0.4;
+      ctx.fillStyle=ig;ctx.fillRect(sx,sy,SGW,sh);
+      // Lead outlines
+      ctx.globalAlpha=alpha*0.9;
+      ctx.strokeStyle='rgba(0,0,0,0.8)';ctx.lineWidth=2.5;
+      ctx.strokeRect(sx+1,sy+1,SGW-2,sh-2);
+      // Horizontal mid-line
+      ctx.strokeStyle='rgba(0,0,0,0.45)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(sx,sy+sh*.5);ctx.lineTo(sx+SGW,sy+sh*.5);ctx.stroke();
+      // Vertical spine
+      ctx.beginPath();ctx.moveTo(sx+SGW/2,sy+5);ctx.lineTo(sx+SGW/2,sy+sh-5);ctx.stroke();
+    });
+  });
+  ctx.restore();
+}
+
+function drawCross(x,y,p,scale){
+  scale=scale||1;
+  const glow=0.65+Math.sin(p)*.25;
+  ctx.save();
+  ctx.shadowColor=`rgba(255,215,0,${glow})`;ctx.shadowBlur=30*scale;
+  ctx.strokeStyle=`rgba(255,215,0,${0.8+glow*.2})`;
+  ctx.lineWidth=3.5*scale;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-22*scale,y);ctx.lineTo(x+22*scale,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y-34*scale);ctx.lineTo(x,y+14*scale);ctx.stroke();
+  ctx.restore();
+}
+
+function drawCRT(){
+  ctx.save();
+  // Horizontal scanlines
+  ctx.globalAlpha=0.09;ctx.fillStyle='#000';
+  for(let y=0;y<H;y+=3)ctx.fillRect(0,y,W,1);
+  // Vignette
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H*.44,H*.15,W/2,H*.44,H*.72);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+
+// DDR panel colors per gesture
+const DDRP={
+  RAISE:{bg:'rgba(14,55,210,0.92)',bdr:'#55aaff',sym:'↑',lbl:'RAISE'},
+  KNEEL:{bg:'rgba(190,18,45,0.92)',bdr:'#ff5577',sym:'↓',lbl:'KNEEL'},
+  COVER:{bg:'rgba(160,90,0,0.92)', bdr:'#ffcc44',sym:'■',lbl:'COVER'},
+  STAMP:{bg:'rgba(0,145,55,0.92)', bdr:'#44ff88',sym:'✦',lbl:'STAMP'},
+};
+// Dim versions for inactive panels
+const DDRPD={
+  RAISE:'rgba(8,22,80,0.75)',KNEEL:'rgba(80,8,20,0.75)',
+  COVER:'rgba(65,38,0,0.75)',STAMP:'rgba(0,55,20,0.75)',
+};
+
+function drawDDRPanels(ev,elapsed){
+  const gs=['RAISE','KNEEL','COVER','STAMP'];
+  const pw=64,ph=58,gap=5;
+  const tot=gs.length*pw+(gs.length-1)*gap;
+  const sx=(W-tot)/2, py=480;
+
+  gs.forEach((g,i)=>{
+    const dc=DDRP[g];
+    const isActive=ev&&!ev._done&&ev.g===g;
+    const tLeft=isActive?Math.max(0,(ev.t+ev.w)-elapsed):1;
+    const urg=isActive?(1-tLeft/ev.w):0;
+    const px=sx+i*(pw+gap);
+
+    ctx.save();
+    if(isActive){ctx.shadowColor=dc.bdr;ctx.shadowBlur=18+urg*24;}
+    ctx.fillStyle=isActive?dc.bg:DDRPD[g];
+    ctx.strokeStyle=isActive?dc.bdr:'rgba(80,60,130,0.25)';
+    ctx.lineWidth=isActive?2.5:1;
+    rRect(px,py,pw,ph,5);ctx.fill();ctx.stroke();
+
+    ctx.shadowBlur=0;
+    // Big symbol
+    ctx.textAlign='center';
+    ctx.fillStyle=isActive?'#fff':`rgba(120,100,180,0.35)`;
+    ctx.font=`bold ${isActive?28:22}px Georgia,serif`;
+    ctx.fillText(dc.sym,px+pw/2,py+33);
+    // Label
+    ctx.font=`bold ${isActive?8:7}px Georgia,serif`;
+    ctx.fillStyle=isActive?'rgba(255,255,255,0.88)':`rgba(100,80,160,0.3)`;
+    ctx.fillText(g,px+pw/2,py+ph-8);
+    // Countdown bar
+    if(isActive){
+      ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(px+4,py+ph-5,pw-8,3);
+      ctx.fillStyle=dc.bdr;ctx.fillRect(px+4,py+ph-5,(pw-8)*(tLeft/ev.w),3);
+    }
+    ctx.restore();
+  });
+
+  // Prompt text below panels
+  if(ev&&!ev._done&&ev.g){
+    const dc=DDRP[ev.g];
+    const tLeft=Math.max(0,(ev.t+ev.w)-elapsed);
+    const urg=1-tLeft/ev.w;
+    ctx.save();
+    ctx.textAlign='center';
+    ctx.shadowColor=dc.bdr;ctx.shadowBlur=8+urg*12;
+    ctx.fillStyle=`rgba(255,255,255,${0.65+urg*.3})`;
+    ctx.font=`bold 13px Georgia,serif`;
+    ctx.fillText(ev.prm,W/2,553);
+    ctx.restore();
+  }
+}
+
+// Dancing NPC congregation
+const DHUES=[0,32,68,120,180,210,268,320];
+// idx 8 = the still one (stops when compliance ≥ 50)
+function drawNPC(x,baseY,t,cg,nameRise,idx){
+  const hue=DHUES[idx%DHUES.length];
+
+  // The testimony figure (idx 8, compliance ≥ 50) — the "success story"
+  // Elevated as proof the program works. Gone completely still and grey.
+  // The congregation will orient toward it; it has a golden spotlight at high compliance.
+  if(idx===8 && cg>=0.5){
+    ctx.save();
+    // Golden spotlight — grows with compliance. The cost of being the example.
+    if(cg>0.72){
+      const spotA=(cg-0.72)/0.28*0.14;
+      const sg=ctx.createRadialGradient(x,baseY-28,0,x,baseY-28,30);
+      sg.addColorStop(0,`rgba(255,215,0,${spotA})`);sg.addColorStop(1,'rgba(255,215,0,0)');
+      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,baseY-28,30,0,Math.PI*2);ctx.fill();
+    }
+    const col=`hsla(${hue},12%,26%,0.34)`;
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.8;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(x,baseY-35,6,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(x-4,baseY-29,8,16);
+    // Arms hang down — surrendered, not raised
+    ctx.beginPath();ctx.moveTo(x-4,baseY-23);ctx.lineTo(x-14,baseY-13);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+4,baseY-23);ctx.lineTo(x+14,baseY-13);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-2,baseY-13);ctx.lineTo(x-4,baseY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+2,baseY-13);ctx.lineTo(x+4,baseY);ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // Speed up when name is rising (they get excited as name nears truth line)
+  // Also 15% faster at very high compliance (starts to feel frantic)
+  const speedMult = 1 + nameRise*0.28 + (cg>0.85?0.18:0);
+  const bob=Math.sin(t*5.5*speedMult+idx*.95)*3.8;
+
+  // Arms: compliance raises them, nameRise makes them aim UPWARD toward name
+  // This makes the congregation look like they're reaching toward the name as it rises
+  const armUp=cg*0.9+nameRise*0.55+Math.sin(t*5.5*speedMult+idx*.95+1.1)*.28*cg;
+  const legSw=Math.sin(t*5.5*speedMult+idx*.95)*.38;
+
+  // Over-saturate at 85%+ compliance (slightly too much — feels wrong)
+  const sat=Math.round(25+cg*62+(cg>0.85?18:0));
+  const lit=Math.round(22+cg*44);
+  const alpha=0.12+cg*0.72;
+  const col=`hsla(${hue},${sat}%,${lit}%,${alpha})`;
+
+  const fy=baseY+bob;
+  ctx.save();
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.9;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(x,fy-35,6,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(x-4,fy-29,8,16);
+  // Arms reach upward with compliance+nameRise
+  const laX=x-4-Math.cos(Math.PI-armUp)*11, laY=fy-23-Math.sin(armUp)*10;
+  ctx.beginPath();ctx.moveTo(x-4,fy-23);ctx.lineTo(laX,laY);ctx.stroke();
+  const raX=x+4+Math.cos(armUp)*11, raY=fy-23-Math.sin(armUp)*10;
+  ctx.beginPath();ctx.moveTo(x+4,fy-23);ctx.lineTo(raX,raY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-2,fy-13);ctx.lineTo(x-4+legSw*10,fy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+2,fy-13);ctx.lineTo(x+4-legSw*10,fy);ctx.stroke();
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DRAW — IDLE
+// ══════════════════════════════════════════════════════════════════════════════
+function drawIdle(){
+  ctx.save();
+  const gr=ctx.createRadialGradient(W/2,H*.4,60,W/2,H*.5,440);
+  gr.addColorStop(0,'#160a34');gr.addColorStop(1,'#03000d');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  // Stars
+  const s=Math.sin(pulse);
+  for(const st of STARS){
+    ctx.fillStyle=`rgba(255,255,255,${st.a*(0.6+s*.4)})`;
+    ctx.fillRect(st.x,st.y,1.5,1.5);
+  }
+  ctx.restore();
+  drawSG(0.45);
+  drawCross(W/2,H/2-50,pulse,1.2);
+  // Idle title
+  ctx.save();
+  ctx.textAlign='center';
+  ctx.fillStyle=`rgba(255,215,0,${0.18+s*.07})`;
+  ctx.font='italic 14px Georgia,serif';
+  ctx.fillText('COME HOME',W/2,H/2-10);
+  ctx.fillStyle=`rgba(200,170,255,${0.1+s*.05})`;
+  ctx.font='10px Georgia,serif';
+  ctx.fillText('I. Clay and Soul  /  II. Garden Landing',W/2,H/2+10);
+  ctx.restore();
+  drawCRT();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DRAW — ACT 1
+// ══════════════════════════════════════════════════════════════════════════════
+function drawA1(){
+  const s=Math.sin(pulse), rl=A.nameY/100, cg=A.compliance/100;
+
+  // ── Background ──────────────────────────────────────────────────────────────
+  // At low compliance (<30) the background picks up a violet warmth — resistance palette
+  const resistT=Math.max(0,(30-A.compliance)/30);
+  ctx.save();
+  const bg0r=Math.floor(lp(6,28,rl)),   bg0g=Math.floor(lp(0,6,rl)),  bg0b=Math.floor(lp(22,16,rl)+resistT*60);
+  const bg1r=Math.floor(lp(18,42,rl)),  bg1g=Math.floor(lp(2,10,rl)), bg1b=Math.floor(lp(44,32,rl)+resistT*45);
+  const bgGr=ctx.createRadialGradient(W/2,H*.35,30,W/2,H*.5,460);
+  bgGr.addColorStop(0,`rgb(${bg1r},${bg1g},${bg1b})`);
+  bgGr.addColorStop(0.55,`rgb(${bg0r},${bg0g},${bg0b})`);
+  bgGr.addColorStop(1,'rgb(2,0,6)');
+  ctx.fillStyle=bgGr;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+
+  // ── Stained glass panels ────────────────────────────────────────────────────
+  drawSG(0.48+rl*0.28);
+
+  // ── Stars (above truth line only) ──────────────────────────────────────────
+  ctx.save();
+  for(const st of STARS){
+    if(st.y>TLY-5)continue;
+    const sa=lp(0.18,0.03,cg);
+    ctx.fillStyle=`rgba(255,255,255,${st.a*sa*7})`;
+    ctx.fillRect(st.x,st.y,1.5,1.5);
+  }
+  ctx.restore();
+
+  // ── Screen shake (vertical for resistance break; horizontal for STAMP) ──────
+  ctx.save();
+  const hShake=stampShakeT>0?(Math.random()-.5)*5:0;
+  const vShake=shake>0?(Math.random()-.5)*shake*.6:0;
+  if(hShake||vShake)ctx.translate(hShake,vShake);
+
+  // ── Church cross (top center) ───────────────────────────────────────────────
+  drawCross(W/2,28,pulse,1.0);
+
+  // ── Gothic arch outlines (flanking the cross) ───────────────────────────────
+  ctx.save();
+  ctx.strokeStyle=`rgba(255,215,0,${0.06+rl*.04})`;ctx.lineWidth=1.2;
+  // Left arch
+  ctx.beginPath();ctx.moveTo(SGW+12,TLY);ctx.lineTo(SGW+12,44);
+  ctx.arc(SGW+32,44,20,Math.PI,0,true);ctx.lineTo(SGW+52,TLY);ctx.stroke();
+  // Right arch
+  ctx.beginPath();ctx.moveTo(W-SGW-12,TLY);ctx.lineTo(W-SGW-12,44);
+  ctx.arc(W-SGW-32,44,20,0,Math.PI,true);ctx.lineTo(W-SGW-52,TLY);ctx.stroke();
+  ctx.restore();
+
+  // ── Light fan from truth line ───────────────────────────────────────────────
+  ctx.save();
+  const rayA=0.028+rl*.06;
+  for(let i=0;i<8;i++){
+    const ang=lp(-0.6,0.6,i/7);
+    const rg=ctx.createLinearGradient(W/2,TLY,W/2+Math.sin(ang)*300,TLY+Math.cos(ang)*310);
+    rg.addColorStop(0,`rgba(255,215,60,${rayA+Math.sin(pulse+i*.8)*.012})`);
+    rg.addColorStop(1,'rgba(255,215,60,0)');
+    ctx.strokeStyle=rg;ctx.lineWidth=12+i*3.5;
+    ctx.beginPath();ctx.moveTo(W/2,TLY);
+    ctx.lineTo(W/2+Math.sin(ang)*360,TLY+Math.cos(ang)*360);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ── Faint person figure in the center field ──────────────────────────────────
+  // The person whose name this is. Almost invisible. More visible as name rises.
+  // When the player pushes the name down, the figure dims — they are suppressed.
+  {
+    const figAlpha=lp(0.04,0.17,A.nameY/100);
+    const figY=Math.round(lp(310,TLY+52,A.nameY/100));
+    ctx.save();
+    ctx.globalAlpha=figAlpha;
+    ctx.strokeStyle='rgba(220,205,255,1)';ctx.fillStyle='rgba(220,205,255,1)';
+    ctx.lineWidth=1.5;ctx.lineCap='round';
+    // Head
+    ctx.beginPath();ctx.arc(W/2,figY-20,8,0,Math.PI*2);ctx.fill();
+    // Body
+    ctx.beginPath();ctx.moveTo(W/2,figY-12);ctx.lineTo(W/2,figY+14);ctx.stroke();
+    // Arms (slightly raised — they exist, they have presence)
+    ctx.beginPath();ctx.moveTo(W/2,figY-4);ctx.lineTo(W/2-13,figY-11);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(W/2,figY-4);ctx.lineTo(W/2+13,figY-11);ctx.stroke();
+    // Legs
+    ctx.beginPath();ctx.moveTo(W/2,figY+14);ctx.lineTo(W/2-9,figY+28);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(W/2,figY+14);ctx.lineTo(W/2+9,figY+28);ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── Truth Line ──────────────────────────────────────────────────────────────
+  ctx.save();
+  // Thick glowing gold bar
+  ctx.shadowColor=`rgba(255,215,0,${.55+rl*.45})`;ctx.shadowBlur=28;
+  ctx.strokeStyle=`rgba(255,215,0,${.7+rl*.3})`;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(SGW,TLY);ctx.lineTo(W-SGW,TLY);ctx.stroke();
+  // Label box (right side)
+  ctx.shadowBlur=0;
+  const lblW=76;
+  ctx.fillStyle=`rgba(255,215,0,${.16+rl*.1})`;
+  ctx.fillRect(W-SGW-lblW-2,TLY-13,lblW,12);
+  ctx.fillStyle=`rgba(255,215,0,${.8+rl*.2})`;
+  ctx.textAlign='center';ctx.font='bold 7px Georgia,serif';
+  ctx.fillText('— TRUTH LINE —',W-SGW-lblW/2-2,TLY-3);
+  ctx.restore();
+
+  // ── Pastor speech box (persistent — fades between events) ──────────────────
+  if(A.pastor&&A.pastorFade>0.04){
+    const pA=Math.min(1,A.pastorFade/3.2);
+    const bx=SGW+8,bw=W-SGW*2-16,by=50;
+    ctx.save();
+    ctx.globalAlpha=pA;
+    // Box
+    ctx.fillStyle='rgba(150,90,255,0.1)';ctx.strokeStyle='rgba(180,110,255,0.35)';ctx.lineWidth=1;
+    rRect(bx,by,bw,24,3);ctx.fill();ctx.stroke();
+    // Pulpit icon (small cross left side)
+    ctx.strokeStyle='rgba(255,215,0,0.55)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(bx+7,by+4);ctx.lineTo(bx+7,by+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx+3,by+9);ctx.lineTo(bx+11,by+9);ctx.stroke();
+    // Text
+    ctx.textAlign='center';ctx.fillStyle=`rgba(255,205,80,${.8+s*.1})`;
+    ctx.font=`italic 11.5px Georgia,serif`;
+    ctx.fillText(A.pastor,W/2+5,by+16);
+    ctx.globalAlpha=1;
+    ctx.restore();
+  }
+
+  // ── Name Y and size ─────────────────────────────────────────────────────────
+  // KNEEL surge: name lurches UP briefly before the gesture snaps it back down.
+  // The name WANTS to rise. The player is actively preventing it.
+  const surgeOff = kneelSurgeT>0 ? Math.sin(kneelSurgeT*Math.PI)*-16 : 0;
+  const nY  = Math.round(lp(440,TLY+20,A.nameY/100)) + surgeOff;
+
+  // Name breathes in the pre-gesture silence (first ~14s, no events active)
+  // Scale ±3%, fades away once prompts start. Makes the name feel alive.
+  const breathePhase = A.elapsed<18&&!A.aev;
+  const breatheAdd   = breathePhase ? Math.round(Math.sin(A.elapsed*1.15)*2) : 0;
+  const nSz = Math.floor(lp(38,58,A.nameY/100)) + breatheAdd;
+
+  const paleT=A.paleness/100;
+
+  // Resistance warm glow: at low compliance name shifts warmer, more vivid (the name fighting back)
+  const resistWarm=Math.max(0,(38-A.compliance)/38);
+  // Tutorial miss warm flicker (seeds that inaction is a valid path)
+  const warmFlick=A.warmFlickerT>0?Math.abs(Math.sin(A.warmFlickerT*11))*0.55:0;
+  const totalWarm=Math.min(1,resistWarm+warmFlick);
+
+  // Name color: vivid purple-white → washed gray, but warmer when resisting
+  const nr=Math.floor(lp(225,195,paleT)+totalWarm*32);
+  const ng=Math.floor(lp(210,175,paleT)+totalWarm*14);
+  const nb=Math.floor(255-totalWarm*38);
+
+  // ── Falling ash from truth line (downward pressure, placed after nY is defined)
+  ctx.save();
+  for(let i=0;i<20;i++){
+    const ashX=SGW+12+((i*61.8+A.elapsed*3)%1)*(W-SGW*2-24);
+    const ashCycle=(A.elapsed*0.6+i*0.47)%1;
+    const ashY=TLY+ashCycle*(nY-TLY)*0.75;
+    const ashA=(1-ashCycle)*0.12*(1+rl*.6);
+    if(ashA<0.01)continue;
+    ctx.fillStyle=`rgba(255,215,80,${ashA})`;
+    ctx.fillRect(ashX,ashY,1,1);
+  }
+  ctx.restore();
+
+  // ── Rising motes (particles between name and truth line) ───────────────────
+  if(A.nameY>4){
+    ctx.save();
+    const zH=Math.max(1,nY-TLY);
+    for(const m of MOTES){
+      const yR=nY-((A.elapsed*m.sp+m.ph)%zH);
+      if(yR<TLY||yR>nY)continue;
+      const cl2=(nY-yR)/zH;
+      const mA=(A.nameY/100)*(0.07+cl2*.10);
+      ctx.fillStyle=`rgba(${nr},${ng},${nb},${mA})`;
+      ctx.fillRect(m.x,yR,1.5,1.5);
+    }
+    ctx.restore();
+  }
+
+  // ── Name (the emotional center) ─────────────────────────────────────────────
+  // RAISE flicker: a candle in wind. The hands are raised away from it —
+  // something is uncovered. The name briefly loses its footing.
+  const flickerMod = raiseFlickerT>0 ? Math.sin(raiseFlickerT*28)*.28 : 0;
+  ctx.save();
+  const nameGlow=lp(.85,.06,paleT)+rl*.18;
+  ctx.shadowColor=`rgba(${nr},${ng},255,${nameGlow})`;
+  ctx.shadowBlur=lp(36,8,paleT)+rl*22;
+  ctx.font=`italic bold ${nSz}px Georgia,serif`;
+  ctx.textAlign='center';
+  ctx.fillStyle=`rgba(${nr},${ng},${nb},${Math.max(0.05,lp(1,0.16,paleT)-flickerMod)})`;
+  ctx.fillText(chosenName,W/2,nY);
+  ctx.restore();
+
+  // Veil (COVER gesture)
+  if(A.coverAlpha>0){
+    const ca=A.coverAlpha/100;
+    ctx.fillStyle=`rgba(0,0,8,${ca*.88})`;
+    ctx.fillRect(SGW+2,nY-nSz-12,W-SGW*2-4,nSz+24);
+  }
+
+  // Stamp (deadname overlay)
+  if(A.stampAlpha>0){
+    const sa=A.stampAlpha/100;
+    ctx.save();
+    ctx.shadowColor=`rgba(230,0,0,${sa*.55})`;ctx.shadowBlur=22;
+    ctx.font=`bold ${Math.floor(nSz*.76)}px Georgia,serif`;
+    ctx.textAlign='center';
+    ctx.fillStyle=`rgba(228,28,28,${sa*.92})`;
+    ctx.fillText('OLD  NAME',W/2,nY);
+    // Strikethrough on chosen name position
+    const tw=ctx.measureText(chosenName).width*(nSz*.76)/(nSz*.76);
+    ctx.strokeStyle=`rgba(200,0,0,${sa*.65})`;ctx.lineWidth=4;
+    const stw=ctx.measureText(chosenName).width*(nSz-2)/nSz+10;
+    ctx.beginPath();
+    ctx.moveTo(W/2-stw/2,nY-nSz*.32);
+    ctx.lineTo(W/2+stw/2,nY-nSz*.32);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Resistance trail (compliance < 40) — the name reaching upward toward the line
+  if(A.compliance<40){
+    const ta=(40-A.compliance)/40*.28;
+    ctx.save();ctx.font=`italic ${nSz-7}px Georgia,serif`;ctx.textAlign='center';
+    // Forward trail (momentum, diagonal)
+    for(let i=1;i<=4;i++){
+      ctx.fillStyle=`rgba(${nr},${ng},${nb},${ta*(1-i*.23)})`;
+      ctx.fillText(chosenName,W/2+i*5,nY+i*9);
+    }
+    // Upward reaching trace — the name wants to cross the line
+    const upTA=(40-A.compliance)/40*.16;
+    for(let i=1;i<=3;i++){
+      ctx.fillStyle=`rgba(${Math.min(255,nr+24)},${Math.min(255,ng+10)},${nb},${upTA*(1-i*.3)})`;
+      ctx.fillText(chosenName,W/2,nY-i*16);
+    }
+    ctx.restore();
+  }
+
+  // ── Danger border (name rising near truth line) ─────────────────────────────
+  if(A.nameY>75){
+    const edge=(A.nameY-75)/25;
+    ctx.save();
+    ctx.strokeStyle=`rgba(255,${Math.floor(lp(80,28,edge))},${Math.floor(lp(180,45,edge))},${edge*.7})`;
+    ctx.lineWidth=edge*18;ctx.strokeRect(0,0,W,H);
+    if(A.nameY>90){
+      const wa=(A.nameY-90)/10;
+      ctx.textAlign='center';
+      ctx.fillStyle=`rgba(255,22,22,${wa*.85})`;
+      ctx.font='bold 10px Georgia,serif';
+      ctx.fillText('— do not stop —',W/2,76);
+    }
+    ctx.restore();
+  }
+
+  ctx.restore(); // shake
+
+  // ── Lyric caption ───────────────────────────────────────────────────────────
+  if(A.lyric){
+    ctx.save();ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,255,255,0.35)';
+    ctx.font='italic 12px Georgia,serif';
+    ctx.fillText(A.lyric,W/2,464);
+    ctx.restore();
+  }
+
+  // ── DDR gesture panel zone ──────────────────────────────────────────────────
+  drawDDRPanels(A.aev,A.elapsed);
+
+  // ── Chorus chant ────────────────────────────────────────────────────────────
+  if(A.sec.startsWith('chorus')&&A.stampAlpha>12){
+    ctx.save();ctx.textAlign='center';
+    ctx.fillStyle=`rgba(235,15,15,${A.stampAlpha/100*.5})`;
+    ctx.font='bold 8px Georgia,serif';
+    ctx.fillText('HE IS CALLING YOU BY YOUR OLD NAME',W/2,560);
+    ctx.restore();
+  }
+
+  // ── HARMONY bar ─────────────────────────────────────────────────────────────
+  const bx=SGW+4, bw=W-SGW*2-8;
+  ctx.save();
+  // Background track
+  ctx.fillStyle='rgba(4,0,16,0.92)';ctx.strokeStyle='rgba(255,215,0,0.35)';ctx.lineWidth=1.5;
+  ctx.fillRect(bx,580,bw,14);ctx.strokeRect(bx,580,bw,14);
+  // Wound gradient — dark crimson-purple. Never looks healthy. Not a reward.
+  const hg=ctx.createLinearGradient(bx,580,bx+bw,594);
+  hg.addColorStop(0,  `rgba(${Math.floor(lp(80,160,cg))},${Math.floor(lp(8,18,cg))},${Math.floor(lp(28,45,cg))},0.92)`);
+  hg.addColorStop(0.5,`rgba(${Math.floor(lp(90,175,cg))},${Math.floor(lp(10,22,cg))},${Math.floor(lp(32,50,cg))},0.92)`);
+  hg.addColorStop(1,  `rgba(${Math.floor(lp(100,185,cg))},${Math.floor(lp(12,25,cg))},${Math.floor(lp(35,52,cg))},0.92)`);
+  ctx.fillStyle=hg;ctx.fillRect(bx,580,bw*cg,14);
+  // Label
+  ctx.textAlign='left';ctx.fillStyle='rgba(255,215,0,0.72)';
+  ctx.font='bold 8px Georgia,serif';ctx.fillText('HARMONY',bx+3,575);
+  ctx.restore();
+
+  // ── Congregation (dancing NPCs) ─────────────────────────────────────────────
+  const NC=16;
+  const npcW=Math.floor((W-SGW*2-10)/NC);
+  for(let i=0;i<NC;i++){
+    if(cg<0.3 && i>Math.floor(NC*(cg+0.25)))continue;
+    const nx=SGW+5+i*npcW+npcW/2;
+    drawNPC(nx,645,A.elapsed,cg,rl,i); // pass rl so NPCs aim toward name
+  }
+
+  // ── Floor rail for congregation ──────────────────────────────────────────────
+  ctx.save();
+  ctx.fillStyle='rgba(255,215,0,0.12)';ctx.fillRect(SGW,648,W-SGW*2,1);
+  ctx.restore();
+
+  // ── STAMP marks (bottom-left corner — permanent record of each stamp) ────────
+  // Small ✦ marks accumulate. Nobody explains them.
+  if(stampMarks.length>0){
+    ctx.save();
+    ctx.font='bold 10px Georgia,serif';ctx.textAlign='center';
+    stampMarks.forEach((_,i)=>{
+      ctx.fillStyle='rgba(200,18,18,0.52)';
+      ctx.fillText('✦',SGW+10+i*14,H-10);
+    });
+    ctx.restore();
+  }
+
+  // ── Flash ───────────────────────────────────────────────────────────────────
+  if(flash>0){ctx.save();ctx.globalAlpha=flash*.88;ctx.fillStyle=flashCol;ctx.fillRect(0,0,W,H);ctx.restore();}
+
+  // ── Act label ───────────────────────────────────────────────────────────────
+  ctx.save();ctx.textAlign='left';ctx.fillStyle='rgba(255,215,0,0.22)';
+  ctx.font='bold 8px Georgia,serif';ctx.fillText('I.  CLAY AND SOUL',SGW+6,11);ctx.restore();
+
+  drawCRT();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DRAW — ACT 1 TRANSITIONS
+// ══════════════════════════════════════════════════════════════════════════════
+function drawA1R(){
+  const prog=1-transTimer/2.5;
+  ctx.save();
+  const gr=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,440);
+  gr.addColorStop(0,`rgb(${Math.floor(lp(10,88,prog))},0,${Math.floor(lp(18,200,prog))})`);
+  gr.addColorStop(1,'#000');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+
+  // Stained glass celebrates (brighter)
+  drawSG(prog*.55);
+
+  // Name erupts center
+  ctx.save();
+  const scl=lp(1,2.8,prog);
+  ctx.translate(W/2,H/2);ctx.scale(scl,scl);
+  ctx.shadowColor='rgba(180,100,255,0.95)';ctx.shadowBlur=55;
+  ctx.fillStyle=`rgba(225,180,255,${lp(.4,1,prog)})`;
+  ctx.font='italic bold 44px Georgia,serif';ctx.textAlign='center';
+  ctx.fillText(chosenName,0,16);
+  ctx.restore();
+
+  if(prog>.42){
+    const ma=(prog-.42)/.58;
+    ctx.save();ctx.textAlign='center';
+    ctx.fillStyle=`rgba(210,165,255,${ma*.72})`;
+    ctx.font='bold 12px Georgia,serif';
+    ctx.fillText('— the name broke through —',W/2,H/2+88);ctx.restore();
+  }
+
+  // Congregation turns backs in unison (0–22% progress) — excommunication
+  // This is not fear; it is shunning. They turn away and become nothing.
+  if(prog<=0.22){
+    const turnProg=prog/0.22;
+    const NC=16, npcW=Math.floor((W-SGW*2-10)/NC);
+    for(let i=0;i<NC;i++){
+      const nx=SGW+5+i*npcW+npcW/2;
+      const hue=DHUES[i%DHUES.length];
+      const ta=(1-turnProg*0.7)*0.5;
+      ctx.save();
+      ctx.fillStyle=`hsla(${hue},18%,24%,${ta})`;
+      // Back view — narrow rectangles, faces away
+      ctx.beginPath();ctx.arc(nx,645-35,5,0,Math.PI*2);ctx.fill();
+      ctx.fillRect(nx-3,645-29,6,16);
+      ctx.fillRect(nx-2,645-13,4,13);
+      ctx.restore();
+    }
+  }
+
+  // Congregation scatters outward (after the turn)
+  if(prog>.22){
+    for(let i=0;i<20;i++){
+      const a=(i/20)*Math.PI*2, dist=(prog-.22)*260;
+      const hue=DHUES[i%DHUES.length];
+      ctx.fillStyle=`hsla(${hue},65%,58%,${(1-prog)*.62})`;
+      ctx.fillRect(W/2+Math.cos(a)*dist-4,H/2+Math.sin(a)*dist*.5+200,8,18);
+    }
+  }
+  drawCRT();
+}
+
+function drawA1E(){
+  const prog=1-transTimer/2.0;
+  const r=Math.floor(lp(6,245,prog)),g=Math.floor(lp(0,232,prog)),b=Math.floor(lp(14,202,prog));
+  ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(0,0,W,H);
+  if(prog<.65){
+    ctx.save();ctx.textAlign='center';
+    ctx.fillStyle=`rgba(255,245,180,${(.65-prog)/.65})`;
+    ctx.font='italic 17px Georgia,serif';
+    ctx.fillText('WASHED CLEAN.  WELL DONE.',W/2,H/2);ctx.restore();
+  }
+  drawCRT();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DRAW — ACT 2
+// ══════════════════════════════════════════════════════════════════════════════
+// Mirror is last — serenity completes precisely when self-seeing ends (ri:1 reassigned below)
+const RELICS=[
+  {label:'needles',x:78,y:338},{label:"doctor's note",x:318,y:318},
+  {label:'pills',x:82,y:452},{label:'mirror',x:310,y:454},
+];
+
+function drawA2(){
+  ctx.save();
+  // Sky
+  const r0=Math.floor(lp(200,248,sunOpacity)),g0=Math.floor(lp(218,235,sunOpacity)),b0=Math.floor(lp(238,202,sunOpacity));
+  const skyGr=ctx.createLinearGradient(0,0,0,H);
+  skyGr.addColorStop(0,`rgb(${r0},${g0},${b0})`);
+  skyGr.addColorStop(.5,'#dfd0a4');skyGr.addColorStop(1,'#c0a865');
+  ctx.fillStyle=skyGr;ctx.fillRect(0,0,W,H);
+
+  // Sun
+  if(sunOpacity>0){
+    ctx.save();ctx.globalAlpha=sunOpacity;
+    const sg=ctx.createRadialGradient(355,55,4,355,55,88);
+    sg.addColorStop(0,'#fffcb0');sg.addColorStop(.42,'#ffdb50');sg.addColorStop(1,'rgba(255,200,0,0)');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(355,55,88,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  // Ground
+  const gg=ctx.createLinearGradient(0,514,0,H);
+  gg.addColorStop(0,'#6a8c2c');gg.addColorStop(1,'#486018');
+  ctx.fillStyle=gg;ctx.fillRect(0,514,W,H-514);
+
+  // Trees
+  ctx.fillStyle='rgba(42,68,16,0.72)';
+  [[30,490,16,55],[55,510,12,40],[345,488,16,56],[368,508,12,42]].forEach(([tx,ty,tw,th])=>{
+    ctx.fillRect(tx-tw/2,ty-th,tw,th);
+    ctx.beginPath();ctx.arc(tx,ty-th,tw*.9,0,Math.PI*2);ctx.fill();
+  });
+
+  // Grave plot — portrait-proportioned, the size of a person curled up
+  const gx=152,gy=375,gw=96,gh=82;
+  ctx.fillStyle='#7a5830';ctx.fillRect(gx,gy,gw,gh);
+  ctx.strokeStyle='#5a3c18';ctx.lineWidth=1.5;ctx.strokeRect(gx,gy,gw,gh);
+  // Rounded head end — subtly grave-shaped
+  ctx.fillStyle='#7a5830';
+  ctx.beginPath();ctx.ellipse(gx+gw/2,gy,gw/2,10,0,Math.PI,0);ctx.fill();
+  const pla=Math.max(0,1-B.plots/4);
+  if(pla>.04){
+    ctx.fillStyle=`rgba(38,18,8,${pla*.45})`;ctx.font='italic 9px Georgia,serif';ctx.textAlign='center';
+    ctx.fillText('where the name was',gx+gw/2,gy+gh/2+4);
+  }
+
+  // Flowers
+  for(const f of flowers)drawFlower(f);
+
+  // Relics
+  for(let i=0;i<RELICS.length;i++){
+    if(!relicVisible[i])continue;
+    const r2=RELICS[i];
+    ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(88,55,25,0.82)';ctx.font='11px Georgia,serif';
+    ctx.fillText(r2.label,r2.x,r2.y);
+    const tw=ctx.measureText(r2.label).width;
+    ctx.strokeStyle='rgba(88,55,25,0.55)';ctx.lineWidth=.9;
+    ctx.beginPath();ctx.moveTo(r2.x-tw/2,r2.y-1);ctx.lineTo(r2.x+tw/2,r2.y-1);ctx.stroke();
+    ctx.restore();
+  }
+
+  // Girl
+  if(B.fig){
+    const fa=cl((B.serenity-18)/28,0,1);
+    if(fa>0){ctx.save();ctx.globalAlpha=fa;drawGirl(202,490);ctx.restore();}
+  }
+
+  // VO text
+  if(B.vo){
+    ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(58,38,18,0.54)';
+    ctx.font='italic 12px Georgia,serif';ctx.fillText(B.vo,W/2,292);ctx.restore();
+  }
+
+  // Prompt
+  const ev2=B.aev;
+  if(ev2&&!ev2._done&&ev2.g){
+    ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(72,42,16,0.9)';
+    ctx.font='bold 17px Georgia,serif';ctx.fillText(ev2.prm,W/2,50);
+    ctx.fillStyle='rgba(72,42,16,0.5)';ctx.font='italic 11px Georgia,serif';
+    ctx.fillText(ev2.lyr,W/2,70);ctx.restore();
+  }
+
+  // Serenity bar
+  gBar(26,628,348,14,B.serenity,'#78c89a','#cec0a0');
+  ctx.save();ctx.textAlign='left';ctx.fillStyle='rgba(58,38,18,0.5)';
+  ctx.font='9px Georgia,serif';ctx.fillText('SERENITY',30,624);ctx.restore();
+
+  // The caption that completes as self-seeing ends
+  // Soothing in the moment. Devastating in the dossier.
+  if(B.serenity>70){
+    const captA=Math.min(1,(B.serenity-70)/30)*0.48;
+    ctx.save();ctx.textAlign='center';
+    ctx.fillStyle=`rgba(72,48,22,${captA})`;
+    ctx.font='italic 11px Georgia,serif';
+    ctx.fillText("She doesn't need a name to be loved here.",W/2,H-28);
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  if(flash>0){ctx.save();ctx.globalAlpha=flash*.4;ctx.fillStyle='rgba(160,230,140,1)';ctx.fillRect(0,0,W,H);ctx.restore();}
+  ctx.save();ctx.textAlign='left';ctx.fillStyle='rgba(58,38,18,0.2)';
+  ctx.font='9px Georgia,serif';ctx.fillText('II.  GARDEN LANDING',14,13);ctx.restore();
+}
+
+function drawFlower(f){
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);
+  for(let i=0;i<5;i++){ctx.save();ctx.rotate(i*Math.PI*2/5);ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,-7,4,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  ctx.fillStyle='#fff068';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function drawGirl(x,y){
+  ctx.save();
+  ctx.fillStyle='rgba(72,42,22,0.72)';ctx.strokeStyle='rgba(72,42,22,0.72)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y-55,11,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-7,y-44);ctx.lineTo(x+7,y-44);ctx.lineTo(x+13,y-13);ctx.lineTo(x-13,y-13);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-13,y-13);ctx.lineTo(x+13,y-13);ctx.lineTo(x+24,y+13);ctx.lineTo(x-24,y+13);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-7,y-41);ctx.lineTo(x-22,y-25);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+7,y-41);ctx.lineTo(x+22,y-25);ctx.stroke();
+  ctx.restore();
+}
+
+function drawA2E(){
+  drawA2();
+  const prog=1-transTimer/3.5;
+  // 0–70%: "Quiet. Finally. Quiet." overlaid on garden
+  if(prog>.18&&prog<=.75){
+    const a=(prog-.18)/.57;
+    ctx.save();ctx.fillStyle=`rgba(240,228,200,${a*.48})`;ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';ctx.fillStyle=`rgba(52,32,12,${a*.68})`;
+    ctx.font='italic 15px Georgia,serif';ctx.fillText('Quiet.  Finally.  Quiet.',W/2,H/2);ctx.restore();
+  }
+  // 75–100%: HARD CUT to black — no fade, the garden is interrupted
+  if(prog>.75){
+    const blk=(prog-.75)/.25;
+    ctx.fillStyle=`rgba(0,0,0,${blk})`;ctx.fillRect(0,0,W,H);
+    // A beat of silence in the black before the dossier opens
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MAIN LOOP
+// ══════════════════════════════════════════════════════════════════════════════
+let last=0;
+function loop(ts){
+  const dt=Math.min((ts-last)/1000,.1);last=ts;
+  update(dt);
+  ctx.clearRect(0,0,W,H);
+  switch(SCR){
+    case 'idle': drawIdle(); break;
+    case 'a1':   drawA1();   break;
+    case 'a1r':  drawA1R();  break;
+    case 'a1e':  drawA1E();  break;
+    case 'a2':   drawA2();   break;
+    case 'a2e':  drawA2E();  break;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(ts=>{last=ts;requestAnimationFrame(loop);});
+</script>
+</body>
+</html>
