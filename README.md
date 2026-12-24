@@ -53,6 +53,7 @@ Then open http://127.0.0.1:8765/.
 3. **Public address**: the arcade is public on GitHub Pages. The hub carries `noindex`; the game pages do not.
 4. **Remote audio**: several games stream music from the public `sergioroxo/Just-Change` repository, which must stay public.
 5. **Where To?**: the live build is from 18 Dec, with 28 uncommitted local changes.
+6. **Dates and tools** were checked against the claude.ai export, the Codex and Claude Code logs and the YUHF archive. ZAP!, The Cost of Amen and Who Wants were designed in claude.ai; the four August WebXR trials belong to the YOUR UPDATE HAS FAILED strand and are marked so.
 
 ## Not yet in the arcade
 
