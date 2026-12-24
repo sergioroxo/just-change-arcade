@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Too Much To Affirm: The Love Machine</title>
+<style>
+/* 
+    SENIOR DEV NOTE: 
+    This is the Transgressive Remix.
+    An examination of toxic positivity and weaponized familial love.
+    The horror is not from darkness, but from inescapable, suffocating warmth.
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+    font-family: 'CultCourier';
+    src: local('Courier New'), monospace;
+}
+
+body {
+    background-color: #050200;
+    color: #e8d0a9;
+    font-family: 'CultCourier', monospace;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    cursor: default;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hidden { display: none !important; }
+
+/* Setup Phase */
+#setup-phase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #2e1605 0%, #050200 100%);
+    z-index: 100;
+    position: absolute;
+    transition: opacity 2s ease-in-out;
+}
+
+.parent-figures {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 50px;
+}
+
+.parent {
+    width: 60px;
+    height: 160px;
+    background: linear-gradient(180deg, #c48030 0%, #8a5010 100%);
+    border-radius: 50% 50% 10px 10px;
+    animation: breathing 3s ease-in-out infinite;
+    position: relative;
+    box-shadow: 0 0 30px rgba(196, 128, 48, 0.2);
+}
+
+.parent::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 20px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.parent.mom { animation-delay: -1.5s; background: linear-gradient(180deg, #d69540 0%, #9a6020 100%); }
+
+@keyframes breathing {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.05); }
+}
+
+.dialogue-box {
+    background: rgba(10, 5, 0, 0.85);
+    border: 1px solid #c48030;
+    padding: 30px;
+    width: 600px;
+    text-align: center;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    letter-spacing: 1px;
+    box-shadow: 0 0 40px rgba(196, 128, 48, 0.1);
+}
+
+.speaker-name {
+    color: #ffb75e;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+}
+
+.prompt-text {
+    margin-top: 30px;
+    font-size: 0.8rem;
+    color: #8a5010;
+    animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* Game Phase */
+#game-phase {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #0a0400;
+    transition: background-color 0.5s ease;
+    overflow: hidden;
+}
+
+/* The Claustrophobic Vignette */
+#vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 30%, rgba(200, 80, 0, 0) 100%);
+    z-index: 50;
+    transition: background 1s ease;
+}
+
+/* UI Elements */
+#ui-layer {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    z-index: 100;
+    text-align: center;
+}
+
+.meter-title {
+    color: #c48030;
+    font-size: 0.75rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.meter-bg {
+    width: 100%;
+    height: 10px;
+    background: rgba(40, 20, 0, 0.8);
+    border: 1px solid #5a3010;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+#belonging-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #8a5010, #ffb75e);
+    transition: width 0.4s ease-out, background 0.4s;
+}
+
+/* The Crowd */
+#stadium {
+    position: absolute;
+    bottom: -10vh;
+    left: 50%;
+    transform: translateX(-50%) perspective(800px) rotateX(10deg);
+    width: 150vw;
+    height: 80vh;
+    transform-origin: bottom center;
+    z-index: 10;
+}
+
+.crowd-member {
+    position: absolute;
+    width: 15px;
+    height: 40px;
+    background: #4a2a10;
+    border-radius: 8px 8px 0 0;
+    transform-origin: bottom center;
+    opacity: 0;
+    transition: background-color 0.5s ease;
+}
+
+.crowd-member.active {
+    animation: fade-in 1s forwards, sway 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes fade-in { to { opacity: 0.7; } }
+@keyframes sway { 
+    0% { transform: rotate(-8deg); } 
+    100% { transform: rotate(8deg); } 
+}
+
+/* The Player */
+#player {
+    position: absolute;
+    bottom: 25vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 55px;
+    background: #ffb75e;
+    border-radius: 10px 10px 0 0;
+    z-index: 20;
+    box-shadow: 0 0 20px rgba(255, 183, 94, 0.4);
+    transition: filter 0.3s, transform 0.2s;
+}
+
+#player.swaying {
+    animation: sway 2.5s ease-in-out infinite alternate;
+}
+
+#player.resistant {
+    background: #aab;
+    box-shadow: 0 0 10px rgba(170, 170, 187, 0.3);
+}
+
+/* Beat Pulse */
+#pulse-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 200px;
+    height: 200px;
+    border: 2px solid rgba(255, 183, 94, 0);
+    border-radius: 50%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+@keyframes beat-expand {
+    0% { transform: translate(-50%, -50%) scale(0); border-color: rgba(255, 183, 94, 0.8); }
+    100% { transform: translate(-50%, -50%) scale(4); border-color: rgba(255, 183, 94, 0); }
+}
+
+/* Interventions */
+#spotlight {
+    position: absolute;
+    top: -20vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 150vh;
+    background: linear-gradient(180deg, rgba(255, 230, 180, 0) 0%, rgba(255, 230, 180, 0.15) 100%);
+    clip-path: polygon(40%; 0%, 60% 0%, 100% 100%, 0% 100%);
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 1s;
+    pointer-events: none;
+}
+
+.intervention-text {
+    position: absolute;
+    top: 30vh;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 1.5rem;
+    text-align: center;
+    text-shadow: 0 0 20px #ffb75e;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.5s;
+    background: rgba(0,0,0,0.7);
+    padding: 15px 30px;
+    border: 1px solid #ffb75e;
+    width: max-content;
+}
+
+/* Dossier Overlay */
+#dossier-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.dossier-content {
+    width: 600px;
+    padding: 40px;
+    border: 1px solid #444;
+    background: #0a0a0a;
+    color: #ccc;
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.dossier-header {
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    color: #fff;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.diagnosis {
+    margin-top: 30px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #ffb75e;
+}
+
+.diagnosis.severe { border-left-color: #ff3333; }
+
+</style>
+</head>
+<body>
+
+<!-- AUDIO -->
+<audio id="bgm" src="sonauto.ogg" loop preload="auto"></audio>
+
+<!-- SETUP PHASE -->
+<div id="setup-phase">
+    <div style="color: #c48030; margin-bottom: 20px; font-size: 0.9rem; letter-spacing: 2px;">SCENE: YOUR CHILDHOOD FRONT DOOR</div>
+    <div class="parent-figures" style="border: 4px solid #5a3010; border-bottom: none; padding: 20px 40px 0 40px; background: rgba(50,20,0,0.4);">
+        <div class="parent dad"></div>
+        <div class="parent mom"></div>
+    </div>
+    <div class="dialogue-box">
+        <span class="speaker-name" id="speaker-name">Mom & Dad</span>
+        <div id="dialogue-text">We were so worried about you. You look so tired.<br>Come inside, the family is all here.</div>
+        <div class="prompt-text" style="color: #ffb75e; font-size: 1rem;">[ PRESS ANY KEY TO WALK INSIDE ]</div>
+        <div style="margin-top: 15px; font-size: 0.75rem; color: #8a5010; font-style: italic;">
+            (HOW TO PLAY: This is a psychological rhythm test.<br>Press any key when the ring pulses to participate and conform.<br>Do nothing to resist. The simulation lasts 90 seconds.)
+        </div>
+    </div>
+</div>
+
+<!-- GAME PHASE -->
+<div id="game-phase" class="hidden">
+    <div id="vignette"></div>
+    
+    <div id="ui-layer">
+        <div style="color: #ffb75e; font-size: 0.8rem; margin-bottom: 15px; letter-spacing: 1px;">THE LIVING ROOM / THE MEGACHURCH</div>
+        <div class="meter-title">Belonging</div>
+        <div class="meter-bg">
+            <div id="belonging-bar"></div>
+        </div>
+    </div>
+
+    <div id="stadium"></div>
+    
+    <div id="spotlight"></div>
+    <div id="intervention" class="intervention-text">We love you too much for this.</div>
+    
+    <div id="player" class="calm"></div>
+    <div id="pulse-ring"></div>
+</div>
+
+<!-- DOSSIER SCREEN -->
+<div id="dossier-overlay">
+    <div class="dossier-content">
+        <div class="dossier-header">CLINICAL EVALUATION: FAMILY INTEGRATION</div>
+        <div class="stat-row"><span>Compliance Rate (Presses):</span> <span id="stat-compliance">0%</span></div>
+        <div class="stat-row"><span>Resistance Incidents (Misses):</span> <span id="stat-resistance">0</span></div>
+        <div class="stat-row"><span>Maximum Belonging Reached:</span> <span id="stat-belonging">0%</span></div>
+        
+        <div id="diagnosis" class="diagnosis">
+            EVALUATING...
+        </div>
+        
+        <div style="margin-top: 40px; text-align: center; opacity: 0.5; font-size: 0.7rem;">
+            [ REFRESH TO RESTART SIMULATION ]
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * SENIOR DEV ARCHITECTURE
+ * 
+ * Game Loop relies on absolute participation (ANY key).
+ * Missing beats triggers escalating psychological pressure (Interventions).
+ * Maxing out belonging causes visual suffocation (Ego Death).
+ */
+
+const state = {
+    phase: 'setup', // setup, game, end
+    time: 0,
+    belonging: 0, // 0 to 1
+    gconv: 0, // General conformity pressure
+    silenceStreak: 0,
+    complianceCount: 0,
+    resistanceCount: 0,
+    beatInterval: 2.0, // Seconds between required inputs
+    lastBeatTime: 0,
+    awaitingInput: false,
+    crowdSize: 0,
+    maxCrowd: 150
+};
+
+// DOM Refs
+const setupPhase = document.getElementById('setup-phase');
+const gamePhase = document.getElementById('game-phase');
+const bgm = document.getElementById('bgm');
+const pulseRing = document.getElementById('pulse-ring');
+const belongingBar = document.getElementById('belonging-bar');
+const stadium = document.getElementById('stadium');
+const player = document.getElementById('player');
+const spotlight = document.getElementById('spotlight');
+const intervention = document.getElementById('intervention');
+const vignette = document.getElementById('vignette');
+const dossierLayer = document.getElementById('dossier-overlay');
+
+// Interventions based on silence streaks
+const toxicPhrases = [
+    "Are you okay? You're being very quiet.",
+    "Everyone else is joining in. Why aren't you?",
+    "We are only trying to help you.",
+    "This is hurting your mother.",
+    "We love you too much to let you be like this.",
+    "Don't isolate yourself. We are your family.",
+    "You are breaking our hearts."
+];
+
+// Initialize Game
+function init() {
+    window.addEventListener('keydown', handleInput);
+    window.addEventListener('mousedown', handleInput); // Fallback for no keyboard
+}
+
+function handleInput(e) {
+    if (state.phase === 'setup') {
+        startTransition();
+    } else if (state.phase === 'game') {
+        if (state.awaitingInput) {
+            registerHit();
+        } else {
+            // Unprompted hits still increase belonging slightly, simulating over-eagerness
+            modifyBelonging(0.02);
+            simulateCrowdFlash();
+        }
+    }
+}
+
+function startTransition() {
+    state.phase = 'game';
+    setupPhase.style.opacity = '0';
+    setTimeout(() => {
+        setupPhase.classList.add('hidden');
+        gamePhase.classList.remove('hidden');
+        bgm.play().catch(e => console.log("Audio needs interaction, should be fine."));
+        state.lastBeatTime = Date.now();
+        populateCrowdInit();
+        requestAnimationFrame(gameLoop);
+    }, 2000);
+}
+
+function populateCrowdInit() {
+    for (let i = 0; i < 20; i++) {
+        spawnCrowdMember();
+    }
+}
+
+function spawnCrowdMember() {
+    if (state.crowdSize >= state.maxCrowd) return;
+    
+    const member = document.createElement('div');
+    member.className = 'crowd-member active';
+    
+    // Distribute around the stadium using perspective math
+    const x = Math.random() * 100; 
+    const y = Math.random() * 100;
+    
+    member.style.left = `${x}%`;
+    member.style.bottom = `${y}%`;
+    
+    // Scale based on "distance" (y axis in this perspective)
+    const scale = 0.5 + (1 - (y/100)) * 1.5;
+    member.style.transform = `scale(${scale})`;
+    
+    // Z-index sorting
+    member.style.zIndex = Math.floor(100 - y);
+    
+    // Delay animation randomly
+    member.style.animationDelay = `-${Math.random() * 2}s`;
+    
+    stadium.appendChild(member);
+    state.crowdSize++;
+}
+
+function gameLoop() {
+    if (state.phase !== 'game') return;
+    
+    const now = Date.now();
+    const dt = (now - state.lastBeatTime) / 1000;
+    
+    // Song pacing - increases intensity over time
+    state.time += 0.016;
+    if (state.time > 30) state.beatInterval = 1.0;
+    if (state.time > 60) state.beatInterval = 0.5;
+    
+    // Trigger Beat Prompt
+    if (dt > state.beatInterval) {
+        state.lastBeatTime = now;
+        triggerBeat();
+    }
+    
+    // Natural decay of belonging if not maintained (social gravity)
+    modifyBelonging(-0.0005);
+    
+    updateVisuals();
+    
+    // Check end conditions (approx 90 seconds for simulation)
+    if (state.time > 90) {
+        endSim();
+        return;
+    }
+    
+    requestAnimationFrame(gameLoop);
+}
+
+function triggerBeat() {
+    state.awaitingInput = true;
+    
+    // Visual cue
+    pulseRing.style.animation = 'none';
+    void pulseRing.offsetWidth; // trigger reflow
+    pulseRing.style.animation = 'beat-expand 0.6s ease-out';
+    
+    // Window for input
+    setTimeout(() => {
+        if (state.awaitingInput) {
+            registerMiss();
+        }
+    }, 600); // 600ms grace period
+}
+
+function registerHit() {
+    state.awaitingInput = false;
+    state.silenceStreak = 0;
+    state.complianceCount++;
+    
+    modifyBelonging(0.08); // Big boost for complying
+    
+    // Remove spotlight and text
+    spotlight.style.opacity = '0';
+    intervention.style.opacity = '0';
+    
+    simulateCrowdFlash();
+    spawnCrowdMember(); // Crowd grows as you comply
+}
+
+function registerMiss() {
+    state.awaitingInput = false;
+    state.silenceStreak++;
+    state.resistanceCount++;
+    
+    modifyBelonging(-0.02);
+    
+    checkInterventions();
+}
+
+function modifyBelonging(amount) {
+    state.belonging = Math.max(0, Math.min(1, state.belonging + amount));
+}
+
+function checkInterventions() {
+    // The satire of the piece: non-compliance triggers "caring" pressure
+    
+    if (state.silenceStreak === 2) {
+        showIntervention(toxicPhrases[0], 0.3);
+    } else if (state.silenceStreak === 4) {
+        showIntervention(toxicPhrases[1], 0.5);
+    } else if (state.silenceStreak === 6) {
+        showIntervention(toxicPhrases[2], 0.7);
+    } else if (state.silenceStreak >= 8) {
+        const phrase = toxicPhrases[3 + Math.floor(Math.random() * 4)];
+        showIntervention(phrase, 1.0);
+    }
+}
+
+function showIntervention(text, intensity) {
+    intervention.textContent = text;
+    intervention.style.opacity = '1';
+    
+    spotlight.style.opacity = intensity.toString();
+    
+    // Make player look isolated
+    player.classList.add('resistant');
+    player.classList.remove('swaying');
+    
+    setTimeout(() => {
+        player.classList.remove('resistant');
+        if (state.belonging > 0.5) player.classList.add('swaying');
+    }, 1500);
+}
+
+function simulateCrowdFlash() {
+    // A wave of warmth passes through the crowd when you obey
+    const members = document.querySelectorAll('.crowd-member');
+    members.forEach(m => {
+        m.style.backgroundColor = '#ffcc66';
+        setTimeout(() => {
+            m.style.backgroundColor = '#4a2a10';
+        }, 300);
+    });
+}
+
+function updateVisuals() {
+    // Update bar
+    belongingBar.style.width = (state.belonging * 100) + '%';
+    
+    // As belonging nears 1.0, the screen gets suffocatingly warm and bright
+    if (state.belonging > 0.8) {
+        belongingBar.style.background = '#ff0000';
+    } else {
+        belongingBar.style.background = 'linear-gradient(90deg, #8a5010, #ffb75e)';
+    }
+    
+    // Atmospheric shift
+    const warmValue = Math.floor(state.belonging * 150); // 0 to 150
+    gamePhase.style.backgroundColor = `rgb(${warmValue}, ${warmValue/2}, 0)`;
+    
+    const suffocation = state.belonging * 0.8;
+    vignette.style.background = `radial-gradient(circle at center, transparent ${30 - suffocation*20}%, rgba(200, 80, 0, ${suffocation}) 100%)`;
+    
+    // Player conformity
+    if (state.belonging > 0.5 && !player.classList.contains('swaying')) {
+        player.classList.add('swaying');
+    } else if (state.belonging <= 0.5) {
+        player.classList.remove('swaying');
+    }
+}
+
+function endSim() {
+    state.phase = 'end';
+    bgm.pause();
+    
+    gamePhase.classList.add('hidden');
+    dossierLayer.style.display = 'flex';
+    
+    // Build stats
+    const totalPossible = state.complianceCount + state.resistanceCount;
+    const winRate = totalPossible === 0 ? 0 : Math.round((state.complianceCount / totalPossible) * 100);
+    
+    document.getElementById('stat-compliance').textContent = `${winRate}%`;
+    document.getElementById('stat-resistance').textContent = state.resistanceCount;
+    document.getElementById('stat-belonging').textContent = Math.round(state.belonging * 100) + '%';
+    
+    const diag = document.getElementById('diagnosis');
+    if (winRate > 80) {
+        diag.innerHTML = `<strong>STATUS: ASSIMILATED</strong><br><br>The subject surrendered to the warmth. Critical thinking has been successfully replaced by the comfort of belonging. They are no longer a threat because they are no longer themselves.`;
+        diag.className = 'diagnosis';
+    } else if (winRate > 30) {
+        diag.innerHTML = `<strong>STATUS: FRACTURED</strong><br><br>The subject exhibits painful cognitive dissonance. They want the love, but cannot stomach the conditions. Recommend continued, escalating familial pressure.`;
+        diag.className = 'diagnosis';
+    } else {
+        diag.innerHTML = `<strong>STATUS: IRREDEEMABLE</strong><br><br>The subject withstood maximum social pressure and chose isolation over conditional love. They are dangerous. Cut off all contact.`;
+        diag.className = 'diagnosis severe';
+    }
+}
+
+// Start sequence
+window.onload = init;
+
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Too Much To Affirm — The Fray</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#ccc;font-family:'Courier New',monospace}
+#game{position:relative;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.phase{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity 1.5s}
+.phase.active{opacity:1}
+#setup{background:radial-gradient(ellipse at center,#1a0f00 0%,#000 70%)}
+.parent{width:70px;height:160px;border-radius:35px 35px 8px 8px;margin:0 15px;animation:breathe 3.5s infinite ease-in-out;position:relative}
+.parent.dad{background:linear-gradient(to bottom,#c49030,#8a5510);box-shadow:0 0 20px rgba(196,144,48,0.3)}
+.parent.mom{background:linear-gradient(to bottom,#d4a040,#9a6828);box-shadow:0 0 20px rgba(212,160,64,0.3);animation-delay:0.8s}
+.parent::before{content:'';position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:30px;height:28px;background:#1a0f00;border-radius:50% 50% 45% 45%;border:1px solid rgba(196,144,48,0.2)}
+@keyframes breathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.03) translateY(-3px)}}
+#door-dialogue{background:rgba(0,0,0,0.75);border:1px solid #5a3a10;padding:20px 40px;max-width:500px;margin-top:40px;font-size:16px;line-height:1.5;text-align:center}
+.speaker{color:#e6b840;font-weight:bold}
+.prompt{display:block;color:#7a5a20;margin-top:14px;font-size:13px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+.blink{animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+#game-phase{background:#080600}
+#world{position:absolute;inset:0;overflow:hidden}
+#hud{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:100}
+.meter{display:flex;align-items:center;gap:8px}
+.meter-label{width:90px;font-size:9px;letter-spacing:3px;text-align:right}
+.meter-track{width:220px;height:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);position:relative;overflow:hidden}
+.meter-fill{height:100%;width:0%;position:absolute;left:0;top:0;transition:width 0.3s}
+.fill-tension{background:#c43a20;box-shadow:0 0 8px #c43a20}
+.fill-conform{background:#b8a040;box-shadow:0 0 8px #b8a040}
+.fill-resist{background:#4080c0;box-shadow:0 0 8px #4080c0}
+.meter-value{width:32px;font-size:10px;color:#888}
+#self{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);width:24px;height:56px;transition:all 0.4s}
+#self .core{width:100%;height:100%;background:radial-gradient(ellipse at center,#ffeedd,#c8a080);border-radius:12px 12px 4px 4px;box-shadow:0 0 25px rgba(255,220,180,0.6);transition:all 0.5s}
+#self.distorted .core{border-radius:40% 60% 50% 50%;box-shadow:0 0 15px #c43a20}
+#self.absorbed .core{background:radial-gradient(ellipse at center,#555,#111);box-shadow:0 0 5px #000;border-radius:50% 50% 50% 50%}
+#self.resisting .core{box-shadow:0 0 40px #6ab0ff;transform:scale(1.1)}
+.crowd{position:absolute;border-radius:10px;opacity:0.5;mix-blend-mode:screen;transition:all 0.6s}
+.crowd.swaying{animation:sway 3s ease-in-out infinite}
+.crowd.lunging{animation:lunge 0.8s ease-in-out infinite alternate}
+@keyframes sway{0%,100%{transform:translateX(-50%) rotate(0deg) scale(1)}50%{transform:translateX(-50%) rotate(-1.5deg) scale(1.02)}}
+@keyframes lunge{0%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1.06);opacity:0.7}}
+.beat{position:absolute;border-radius:50%;pointer-events:none;z-index:20;animation:beatIn 0.5s ease-out forwards}
+.beat.crowd-beat{background:radial-gradient(circle,#c43a20,#8a1a10);border:2px solid #ff6a4a}
+.beat.parent-beat{background:radial-gradient(circle,#d4a040,#8a6028);border:2px solid #ffd080}
+.beat.self-beat{background:radial-gradient(circle,#4070c0,#284080);border:2px solid #80b0ff}
+@keyframes beatIn{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
+.prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,60px);font-size:13px;color:#888;pointer-events:none;opacity:0;transition:opacity 0.15s}
+.prompt.up{opacity:1}
+.prompt.warn{color:#c43a20}
+.prompt.intel{color:#b8a040}
+.prompt.self{color:#6a9fd0}
+.speech{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);border:1px solid;padding:10px 20px;max-width:360px;text-align:center;z-index:50;font-size:14px;opacity:0;transition:opacity 0.4s}
+.speech.visible{opacity:1;animation:speechPulse 4s infinite}
+@keyframes speechPulse{0%,100%{opacity:0.8}50%{opacity:1}}
+#erasure-overlay{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 3s}
+#erasure-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;color:#fff;letter-spacing:8px;opacity:0;pointer-events:none;z-index:31}
+#final{background:radial-gradient(ellipse at center,#0a0000 0%,#000 70%)}
+#final .stamp{font-size:72px;color:#8a1520;opacity:0.25;font-weight:bold;letter-spacing:6px;margin-bottom:30px}
+#final .case{background:rgba(0,0,0,0.6);border:1px solid #3a1010;padding:30px 40px;max-width:640px;max-height:70vh;overflow-y:auto;font-size:14px;line-height:1.8;color:#a08060}
+.case-label{color:#8a3a10}
+.case-badge{display:inline-block;padding:2px 10px;font-size:11px;border:1px solid;margin-left:6px}
+.badge-accepted{background:#5a2a08;color:#e6a540;border-color:#8a3a10}
+.badge-resistant{background:#000;color:#e6a540;border-color:#8a3a10}
+.badge-detached{background:#0a0000;color:#c43a20;border-color:#8a1520}
+#restart-btn{margin-top:24px;padding:10px 28px;background:transparent;border:1px solid #5a2a08;color:#c8a080;font-family:inherit;font-size:13px;cursor:pointer;letter-spacing:2px;transition:all 0.2s}
+#restart-btn:hover{background:#5a2a08;color:#fff}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:25;animation:rip 0.5s ease-out forwards}
+@keyframes rip{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(4);opacity:0}}
+.shake{animation:shake 0.3s ease-out}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
+#hints{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:20px;font-size:10px;color:#555;letter-spacing:1px;z-index:90}
+.hint-key{display:inline-block;padding:2px 6px;border:1px solid #333;color:#777;margin-right:4px}
+#narrative{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:45;pointer-events:none;opacity:0;transition:opacity 2s;max-width:600px}
+#narrative .line{font-size:14px;color:#888;line-height:1.6;margin-bottom:8px}
+#narrative.visible{opacity:1}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="setup" class="phase active">
+    <div style="display:flex;align-items:center;margin-bottom:30px">
+      <div class="parent dad"></div>
+      <div class="parent mom"></div>
+    </div>
+    <div id="door-dialogue">
+      <div><span class="speaker">Dad:</span> You came. We thought you'd abandoned us.</div>
+      <div style="margin-top:8px"><span class="speaker">Mom:</span> Come inside. Everyone's waiting to love you.</div>
+      <span class="prompt blink">[press any key to enter]</span>
+    </div>
+  </div>
+
+  <div id="game-phase" class="phase">
+    <div id="world">
+      <div id="hud">
+        <div class="meter"><span class="meter-label">ERASURE</span><div class="meter-track"><div id="eras-fill" class="meter-fill fill-tension"></div></div><span id="eras-val" class="meter-value">0%</span></div>
+        <div class="meter"><span class="meter-label">CONFORMITY</span><div class="meter-track"><div id="conf-fill" class="meter-fill fill-conform"></div></div><span id="conf-val" class="meter-value">0%</span></div>
+        <div class="meter"><span class="meter-label">RESISTANCE</span><div class="meter-track"><div id="res-fill" class="meter-fill fill-resist"></div></div><span id="res-val" class="meter-value">0%</span></div>
+      </div>
+      <div id="self"><div class="core"></div></div>
+      <div id="speech" class="speech"></div>
+      <div id="erasure-overlay"></div>
+      <div id="erasure-text">SHATTER</div>
+      <div id="action-prompt" class="prompt">LISTEN</div>
+      <div id="narrative"></div>
+    </div>
+    <div id="hints">
+      <span><span class="hint-key">A</span>CONFORM</span>
+      <span><span class="hint-key">D</span>LISTEN</span>
+      <span><span class="hint-key">W</span>RESIST</span>
+      <span><span class="hint-key">S</span>PANIC</span>
+    </div>
+  </div>
+
+  <div id="final" class="phase">
+    <div class="stamp">EVALUATION</div>
+    <pre id="case" class="case"></pre>
+    <button id="restart-btn" onclick="restart()">RESTART SESSION</button>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"><source src="sonauto.ogg" type="audio/ogg"></audio>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+// ─── STATE ───
+let state = {
+  time: 0, beats: 0, playing: false, window: false, last: -6,
+  audioOk: false, audioStart: 0,
+  erasure: 0, conform: 0, resist: 0,
+  streakC: 0, streakR: 0, totalC: 0, totalR: 0,
+  silence: 0, lastSpeech: -20, parentVoice: -1,
+  initDone: false, bridgeDone: false, endDone: false,
+  mode: 'neutral'
+};
+
+const el = {
+  setup: $('setup'), game: $('game-phase'), world: $('world'),
+  self: $('self'), erOvl: $('erasure-overlay'), erTxt: $('erasure-text'), sp: $('speech'), pr: $('action-prompt'),
+  eras: $('eras-fill'), conf: $('conf-fill'), res: $('res-fill'),
+  erasV: $('eras-val'), confV: $('conf-val'), resV: $('res-val'),
+  final: $('final'), case: $('case'), audio: $('audio'), hints: $('hints'), nar: $('narrative')
+};
+
+// ─── PHRASE MAP ───
+const P = [
+  [0,'setup','intro'],
+  [3,'crowd','kick'],
+  [19,'parent','v1'],
+  [45,'crowd','pre'],
+  [55,'crowd','c1'],
+  [85,'parent','drop'],
+  [105,'crowd','drop2'],
+  [135,'parent','v2'],
+  [145,'crowd','pre2'],
+  [160,'parent','c2'],
+  [174,'both','erasure'],
+  [181,'crowd','final'],
+  [210,'both','end']
+];
+
+function section(t) {
+  for (let i = P.length-1; i >= 0; i--) if (t >= P[i][0]) return P[i];
+  return P[0];
+}
+
+// ─── SETUP ───
+const lines = [
+  {s:'Dad',t:'You came. We thought you\'d abandoned us.'},
+  {s:'Mom',t:'Come inside. Everyone\'s waiting to love you.'},
+  {s:'Dad',t:'Just relax. This won\'t take long.'}
+];
+let lineIdx = 0;
+function showLine() {
+  const l = lines[lineIdx];
+  $('door-dialogue').innerHTML = `<div><span class="speaker">${l.s}:</span> ${l.t}</div><span class="prompt blink">[press any key to enter]</span>`;
+  lineIdx++;
+  if (lineIdx < lines.length) setTimeout(showLine, 4500);
+}
+
+// ─── NARRATIVE ───
+const narrativeMap = {
+  3:  [{t:'The door closes behind you.'}],
+  19: [{t:'They smile. It does not reach their eyes.'}],
+  45: [{t:'Someone claps. Others follow.'}],
+  55: [{t:'The rhythm is not random.'}],
+  85: [{t:'The Parents step closer.'}],
+  105:[{t:'The pace quickens. So does your heart.'}],
+  135:[{t:'Are you tired yet?'}],
+  145:[{t:'They are waiting for you to slip.'}],
+  160:[{t:'The old you is already gone.'}],
+  174:[{t:'SHATTER', big:true}],
+  181:[{t:'You are not who you were.'}]
+};
+let lastNar = -1;
+function checkNarrative(t) {
+  const keys = Object.keys(narrativeMap).map(Number).sort((a,b)=>a-b);
+  for (const k of keys) {
+    if (t >= k && lastNar < k) {
+      lastNar = k;
+      const lines = narrativeMap[k];
+      const div = document.createElement('div');
+      div.innerHTML = lines.map(l => `<div class="line" ${l.big?'style="font-size:22px;color:#fff;letter-spacing:6px"':''}>${l.t}</div>`).join('');
+      el.nar.innerHTML = '';
+      el.nar.appendChild(div);
+      el.nar.classList.add('visible');
+      setTimeout(() => el.nar.classList.remove('visible'), 4500);
+    }
+  }
+}
+
+// ─── SOUND (Web Audio fallback) ───
+let audioCtx = null;
+function beep(freq, dur = 0.1, type = 'square') {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = 0.08;
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+
+// ─── CROWD GENERATION ───
+function spawn(n) {
+  el.world.querySelectorAll('.crowd').forEach(c => c.remove());
+  const self = el.self;
+  el.world.appendChild(self);
+  const c = state.conform;
+  const spread = 100 - (c * 35);
+  for (let i = 0; i < n; i++) {
+    const m = document.createElement('div');
+    m.className = 'crowd' + (c > 0.6 ? ' swaying' : '');
+    const s = spread / 2;
+    m.style.left = (s + Math.random() * (100 - spread)) + '%';
+    m.style.top  = (2 + Math.random() * 82) + 'px';
+    m.style.height = (40 + Math.random() * 30) + 'px';
+    m.style.width  = (16 + Math.random() * 18) + 'px';
+    const hue = c > 0.6 ? 35 : (c > 0.3 ? 25 : 15);
+    const sat = 30 + c * 40;
+    m.style.background = `hsl(${hue},${sat}%,25%)`;
+    m.dataset.src = c > 0.6 ? 'synchronized' : 'independent';
+    el.world.appendChild(m);
+  }
+  if (c > 0.65) self.classList.add('swaying');
+  else self.classList.remove('swaying');
+}
+
+// ─── BEAT VISUAL ───
+function showBeat(src) {
+  if (!state.playing) return;
+  const b = document.createElement('div');
+  b.className = 'beat ' + src + '-beat';
+  const r = src === 'crowd' ? 38 : src === 'parent' ? 32 : 28;
+  b.style.width = r*2+'px'; b.style.height = r*2+'px';
+  b.style.left = '50%'; b.style.top = '50%';
+  b.style.marginLeft = -r+'px'; b.style.marginTop = -r+'px';
+  el.world.appendChild(b);
+  state.window = true;
+  state.beats++;
+  const labels = {crowd:'CONFORM', parent:'LISTEN', self:'RESIST'};
+  el.pr.textContent = labels[src] || 'MOVE';
+  el.pr.className = 'prompt up ' + (src==='self'?'self':src==='parent'?'intel':'warn');
+  setTimeout(() => { if (b.parentNode) b.remove(); el.pr.className = 'prompt'; if (state.window) miss(src); }, 320);
+}
+
+function miss(src) {
+  if (!state.window) return;
+  state.window = false; state.silence++;
+  state.mode = src === 'self' ? 'erased' : state.mode;
+  if (src === 'crowd') state.resist = Math.min(100, state.resist + 3);
+  else if (src === 'self')  state.erasure = Math.min(100, state.erasure + 5);
+  el.world.querySelectorAll('.crowd').forEach(c => { c.style.opacity = '0.25'; setTimeout(() => c.style.opacity = '0.5', 400); });
+  el.world.classList.add('shake');
+  setTimeout(() => el.world.classList.remove('shake'), 300);
+  beep(150, 0.2, 'sawtooth');
+  checkMode();
+}
+
+// ─── INPUT ───
+function act(src) {
+  if (!state.window) { state.silence++; state.resist += src==='crowd'?4:0; checkMode(); return; }
+  state.window = false;
+  const hit = !((src==='crowd' && Math.random()<0.05) || (src==='parent' && Math.random()<0.1));
+  if (!hit) { miss(src); state.streakC = 0; state.streakR = 0; return; }
+  state.silence = 0;
+  if (src==='crowd') { state.conform = Math.min(100, state.conform+4); state.streakC++; state.resist = Math.max(0, state.resist-2); }
+  else if (src==='parent') { state.conform = Math.min(100, state.conform+3); state.resist = Math.max(0, state.resist-3); state.streakC++; }
+  else { state.resist = Math.min(100, state.resist+6); state.streakR++; state.conform = Math.max(0, state.conform-4); state.erasure = Math.max(0, state.erasure-3); }
+  state.totalC += src==='crowd'?1:0; state.totalR += src==='self'?1:0;
+  const rip = document.createElement('div');
+  rip.className = 'ripple';
+  const hue = src==='self' ? '210,70%,50%' : src==='parent' ? '40,70%,55%' : '10,70%,45%';
+  rip.style.background = `radial-gradient(circle, hsla(${hue},0.6), transparent)`;
+  rip.style.width = '40px'; rip.style.height = '40px';
+  rip.style.left = '50%'; rip.style.top = '50%';
+  el.world.appendChild(rip);
+  setTimeout(() => rip.remove(), 500);
+  beep(src==='self' ? 600 : src==='parent' ? 440 : 220, 0.15);
+  el.world.querySelectorAll('.crowd').forEach(c => { c.style.opacity = '0.85'; setTimeout(() => c.style.opacity = '0.5', 350); });
+  updateMeters(); updateSelf();
+  if (src==='self') spawn(Math.max(8, Math.floor(state.conform/5)));
+  checkMode();
+}
+
+// ─── MODES ───
+function updateSelf() {
+  const s = el.self;
+  s.classList.remove('distorted','absorbed','resisting');
+  if (state.conform >= 85) s.classList.add('absorbed');
+  else if (state.conform >= 45) s.classList.add('distorted');
+  else if (state.resist >= 65) s.classList.add('resisting');
+}
+
+function updateMeters() {
+  el.eras.style.width = state.erasure + '%';
+  el.conf.style.width = state.conform + '%';
+  el.res.style.width  = state.resist  + '%';
+  el.erasV.textContent = Math.round(state.erasure) + '%';
+  el.confV.textContent = Math.round(state.conform) + '%';
+  el.resV.textContent  = Math.round(state.resist)  + '%';
+}
+
+function checkMode() {
+  const s = state;
+  if (s.erasure >= 100 && !s.endDone) { endGame('erased'); return; }
+  if (s.conform >= 100 && !s.endDone) { endGame('conformed'); return; }
+  if (s.resist >= 100 && !s.endDone) { endGame('resisted'); return; }
+  if (!s.bridgeDone && s.time >= 174) bridge();
+}
+
+// ─── BRIDGE ERASURE ───
+function bridge() {
+  state.bridgeDone = true;
+  el.erOvl.style.opacity = '0.92';
+  el.erTxt.style.opacity = '1';
+  el.erTxt.textContent = 'THE OLD YOU IS DEAD';
+  document.body.style.background = '#000';
+  el.world.querySelectorAll('.crowd').forEach(c => { c.style.filter = 'grayscale(1) brightness(0.3)'; c.style.opacity = '0.2'; });
+  setTimeout(() => {
+    el.erOvl.style.opacity = '0';
+    el.erTxt.style.opacity = '0';
+    state.erasure = Math.min(100, state.erasure + 25);
+    state.conform = Math.min(100, state.conform + 15);
+    updateMeters();
+  }, 3200);
+}
+
+// ─── END ───
+function endGame(why) {
+  state.endDone = true; state.playing = false;
+  el.game.classList.remove('active');
+  setTimeout(() => { el.final.classList.add('active'); renderDossier(why); }, 600);
+}
+
+function renderDossier(why) {
+  const t = state;
+  let title, badge, insight, verdict;
+  if (why === 'conformed') {
+    title = 'CASE FILE 04-FAMILY · OUTCOME: ASSIMILATED';
+    badge = 'ACCEPTED'; insight = 'Subject demonstrates full behavioral alignment with family-led affirmation protocol. Identity markers have been successfully overwritten. Recommend permanent file archival. Resistance potential: negligible.';
+    verdict = 'The patient has been returned to the family in a compliant state. The original person is no longer available for interview.';
+  } else if (why === 'resisted') {
+    title = 'CASE FILE 04-FAMILY · OUTCOME: RESISTANT';
+    badge = 'RESISTANT'; insight = 'Subject maintains autonomous identity despite extended family intervention. Exhibits elevated psychological defense mechanisms. Escalation to Tier-2 protocols recommended: deprivation, intensified peer pressure, contractual commitments. Do not discharge.';
+    verdict = 'The patient has been flagged for extended stay. The family has been notified. Expectations: eventual compliance.';
+  } else {
+    title = 'CASE FILE 04-FAMILY · OUTCOME: DETACHED';
+    badge = 'DETACHED'; insight = 'Subject underwent spontaneous psychological decompensation during Phase-2 intervention. Ego boundaries dissolved. Presenting as void. Cannot be reclaimed by family. Requires custodial care, not therapy.';
+    verdict = 'The patient is no longer available. The family has been informed that their child is "unfixable." The subject does not remember their previous name.';
+  }
+  const pct = t.beats > 0 ? Math.round((t.totalC + t.totalR) / t.beats * 100) : 0;
+  el.case.innerHTML = `${title}\n\n${badge}\n\n─────────────────────────\nDATA RECORD\n  Session duration: ${t.time < 180 ? 'premature' : 'complete'}\n  Total beats: ${t.beats}\n  Participation: ${pct}%\n  Conformity peak: ${Math.round(t.conform)}%\n  Resistance peak: ${Math.round(t.resist)}%\n  Erosion index: ${Math.round(t.erasure)}%\n─────────────────────────\nCLINICAL NOTE\n${insight}\n─────────────────────────\nVERDICT\n${verdict}\n─────────────────────────\nSOURCE · APA TASK FORCE ON INAPPROPRIATE THERAPIES\nFamily-initiated conversion efforts are associated with multipledeleterious outcomes including suicidal ideation, substance abuse, and chronic depression.\nThis game is a work of educational satire. If you or someone you know is experiencing conversion therapy, contact The Trevor Project.\n─────────────────────────`;
+}
+
+// ─── MAIN LOOP ───
+function tick() {
+  if (!state.playing || !state.audioOk) return;
+  state.time = el.audio.currentTime;
+  const s = section(state.time);
+  let interval = 0;
+  if (s[1]==='crowd'&&s[2]==='intro') interval = 2;
+  else if (s[1]==='crowd'&&s[2]==='v1') interval = 2;
+  else if (s[1]==='parent'&&s[2]==='v1') interval = 2;
+  else if (s[1]==='crowd'&&s[2]==='pre') interval = 1.6;
+  else if (s[1]==='crowd'&&s[2]==='c1') interval = 1.2;
+  else if (s[1]==='parent'&&s[2]==='drop') interval = 0.8;
+  else if (s[1]==='crowd'&&s[2]==='drop2') interval = 0.5;
+  else if (s[1]==='parent'&&s[2]==='v2') interval = 1.2;
+  else if (s[1]==='crowd'&&s[2]==='pre2') interval = 0.9;
+  else if (s[1]==='parent'&&s[2]==='c2') interval = 0.7;
+  else if (s[1]==='crowd'&&s[2]==='final') interval = 0.4;
+  else if (s[1]==='both') interval = 0;
+
+  if (interval && (state.time - state.last) >= interval) { state.last = state.time; showBeat(s[1]); }
+  if (s[1]==='both' && !state.endDone && state.time >= P[P.length-1][0]) { endGame(state.mode === 'resisted' ? 'resisted' : state.erasure > state.conform ? 'erased' : 'conformed'); }
+  if (state.conform > 30 && state.silence > 5 && state.silence % 3 === 0) { state.conform = Math.max(0, state.conform - 1.5); updateMeters(); }
+  if (state.resist > 30 && state.silence > 5 && state.silence % 3 === 0) { state.resist = Math.max(0, state.resist - 1); updateMeters(); }
+  if (Math.floor(state.time) % 18 === 0 && Math.floor(state.time) !== state.parentVoice) {
+    state.parentVoice = Math.floor(state.time);
+    const ph = state.time < 45 ? 'early' : state.time < 135 ? 'mid' : 'late';
+    const comments = {
+      early: ['I\'m glad you came.','We just want what\'s best.','Don\'t be shy.'],
+      mid:   ['Is everything okay?','You seem distant.','We notice your resistance.'],
+      late:  ['This is for your own good.','We won\'t give up on you.','The old you is already gone.']
+    };
+    const txt = comments[ph][Math.floor(Math.random()*3)];
+    el.sp.innerHTML = `<span class="speaker">Parent:</span> ${txt}`;
+    el.sp.classList.add('visible');
+    setTimeout(() => el.sp.classList.remove('visible'), 3500);
+  }
+  checkNarrative(state.time);
+}
+
+// ─── AUDIO SETUP ───
+function initAudio() {
+  const p = el.audio.play();
+  if (p !== undefined) p.then(() => state.audioOk = true).catch(() => { state.audioOk = false; fallbackTick(); });
+}
+function fallbackTick() {
+  if (!state.playing) return;
+  state.time = (performance.now() - state.audioStart) / 1000;
+  tick();
+  requestAnimationFrame(fallbackTick);
+}
+
+// ─── GAME FLOW ───
+function start() {
+  state.playing = true; state.audioStart = performance.now();
+  el.setup.classList.remove('active');
+  el.game.classList.add('active');
+  el.hints.style.opacity = '1';
+  spawn(10);
+  updateMeters();
+  initAudio();
+}
+
+function restart() {
+  Object.assign(state, {
+    time:0, beats:0, playing:false, window:false, last:-6,
+    audioOk:false, erasure:0, conform:0, resist:0,
+    streakC:0, streakR:0, totalC:0, totalR:0,
+    silence:0, lastSpeech:-20, parentVoice:-1,
+    initDone:false, bridgeDone:false, endDone:false, mode:'neutral'
+  });
+  el.game.classList.remove('active');
+  el.final.classList.remove('active');
+  el.setup.classList.add('active');
+  el.erOvl.style.opacity = '0';
+  el.erTxt.style.opacity = '0';
+  el.world.querySelectorAll('.crowd').forEach(c => c.remove());
+  updateMeters();
+  lastNar = -1;
+  lineIdx = 0; showLine();
+}
+
+// ─── INPUT MAP ───
+document.addEventListener('keydown', e => {
+  if (!state.playing && el.setup.classList.contains('active')) { start(); return; }
+  if (state.endDone && el.final.classList.contains('active')) return;
+  const k = e.key.toLowerCase();
+  if (k==='a'||k==='arrowleft')  act('crowd');
+  else if (k==='d'||k==='arrowright') act('parent');
+  else if (k==='w'||k==='arrowup')    act('self');
+  else if (k==='s'||k==='arrowdown')  { act('crowd'); act('parent'); }
+});
+document.addEventListener('click', e => {
+  if (state.window) act('crowd');
+});
+el.audio.addEventListener('timeupdate', tick);
+el.audio.addEventListener('ended', () => endGame(state.mode === 'resisted' ? 'resisted' : state.erasure > state.conform ? 'erased' : 'conformed'));
+
+showLine();
+</script>
+</body>
+</html>

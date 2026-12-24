@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Another End · Just Change</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e2234;color:#edf5ee;font:17px/1.45 system-ui}main{max-width:980px;width:94%;margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:14px 0;border-bottom:1px solid #485d6c;margin-bottom:22px}button,b,small,footer,summary{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1px}button{cursor:pointer;background:#1f3b4e;border:1px solid #7893a1;color:#f5fff8;border-radius:4px;padding:10px 12px;touch-action:none;user-select:none;-webkit-user-select:none}button:enabled:hover,button:focus-visible{outline:2px solid #8cebcf}button:disabled{opacity:.52}section{display:grid;grid-template-columns:46% 1fr;gap:6%;align-items:center}h1{font:italic 600 clamp(56px,8vw,95px)/.93 Georgia;letter-spacing:-.07em;margin:12px 0 20px}h2{font:normal 28px Georgia}p{margin:12px 0;color:#d4e4eb}small,strong,b{color:#8cebcf}canvas{width:100%;display:block;border-radius:12px;max-height:79vh;object-fit:contain;touch-action:none}input{width:100%;accent-color:#80e6ca;height:28px;cursor:pointer}label{display:flex;justify-content:space-between;gap:5px;font:700 13px monospace;margin-top:8px}#shot{background:#8cebcf;color:#102637;font-size:15px;flex:auto;padding:14px}#sweep{padding:14px}#sweep.active{background:#fed475;color:#1b3341}#panel{border-block:1px solid #65818f;padding:12px 0;margin:15px 0}#note{min-height:80px}#score{font:700 13px monospace;margin:14px 0}footer{margin-top:20px;padding:12px 0;color:#a6c4d2}dialog{border:2px solid #649ba8;background:#132e41;color:white;width:min(94%,560px);padding:24px}dialog::backdrop{background:#061724dd}summary{cursor:pointer;margin:8px 0}a{color:#9df2d5}#stop{width:100%;margin-top:9px}#intro{font-size:16px}
+@media(max-width:720px){body{font-size:14px}main{max-width:440px}section{display:flex;flex-direction:column;gap:6px}aside{width:100%}header{margin-bottom:6px;padding:6px 0}canvas{height:45svh;width:100%}button,b,small,footer{font-size:10px;padding:7px;letter-spacing:0}h1{font-size:38px;margin:6px 0}p,#panel,#score{margin:5px 0}#intro{font-size:14px}#panel{padding:5px 0}#note{min-height:40px}.running h1,.running #intro,.running #tag{display:none}#shot,#sweep{padding:10px}label{margin-top:3px}input{height:22px}footer{margin-top:6px}}
+@media(max-width:720px){header div{display:flex;gap:4px}header b{font-size:0}header b:after{font-size:10px;content:'JUST CHANGE'}header button{padding:7px 5px}#tip{font-size:12px}body.running canvas{height:41svh}}
+</style>
+<main><header><b>Just Change / Ice study</b><div><button id=how>How to play</button> <button id=log>Dossier</button> <button id=exit>Exit ↗</button></div></header>
+<section><canvas width=800 height=1160 aria-label="Curling sheet with a centre target and two side targets marked with teammates’ names"></canvas>
+<aside><small id=tag>House Rules · An alternate experiment</small><h1>Another End</h1>
+<p id=intro>You’re a kid at a conversion programme. Your coach promises that if you try hard enough, you can learn to be straight. Your test is a game of curling.</p>
+<div id=score></div>
+<div id=panel aria-live=polite><small id=who>Coach · End 1</small><p id=note>“Land on the centre button. Show us you’re committed.”</p></div>
+<label for=aim>Aim <output id=aimOut></output></label><input id=aim type=range min=-195 max=195 step=1 value=0>
+<label for=weight>Throw weight <output id=powerOut></output></label><input id=weight type=range min=65 max=115 step=1 value=90>
+<div class=row><button id=shot>Deliver stone</button><button id=sweep disabled>Hold to sweep</button></div>
+<button id=stop>End the session</button>
+<p id=tip>Adjust both sliders. The dots show the unswept path. Sweeping adds distance and reduces curl.</p></aside></section>
+<footer>Fictional practice · No time limit <button id=reset>New session</button></footer></main>
+<dialog id=modal><div id=report></div><button id=close>Return</button></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d')
+g.scale(2,2)
+const players=[{x:58,y:199,n:'NOA'},{x:342,y:199,n:'SAM'}]
+let standard=20,round,flight,t,work,held,records,over,verdict,prev=0,mode='coach',team=new Set()
+const dir=()=>round%2?-1:1
+function track(f,s){
+ const v=1-(1-f)**2
+ return {x:200+(+$('aim').value)*v+dir()*54*v*v*(1-.58*s),y:521-(+$('weight').value*3.85+55*s)*v}
+}
+function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function text(str,x,y,color='#274764',size=11){g.fillStyle=color;g.textAlign='center';g.font='bold '+size+'px monospace';g.fillText(str,x,y)}
+function line(x,y,a,b,color,width=1){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+function stone(x,y,col){
+ disk(x+1,y+4,12,'#23334844');disk(x,y,12,'#26405b');disk(x,y-2,10,'#708193');disk(x,y-3,8,col);line(x-4,y-5,x+4,y-5,'white',3)
+}
+function draw(){
+ g.fillStyle='#e2f1f3';g.fillRect(0,0,400,580)
+ for(let i=0;i<200;i++){let x=i*157%400,y=i*219%579;line(x,y,x+12,y-29,'#bfdade66',.7)}
+ for(let x of [9,391])line(x,0,x,580,'#78a5ba',3)
+ line(10,136,390,136,'#81a3b8');line(10,285,390,285,'#dc7266',5)
+ for(let [r,col] of [[100,'#36699c'],[74,'#f8f8ee'],[48,'#d46158'],[20,'#fff7e2']])disk(200,136,r,col)
+ line(200,27,200,545,'#1f3a5b66');line(97,136,303,136,'#1f3a5b66')
+ text('HOUSE  /  WHITE BUTTON 20',200,23)
+ g.strokeStyle='#12192f';g.lineWidth=2;g.setLineDash([3,2]);g.beginPath();g.arc(200,136,standard,0,Math.PI*2);g.stroke();g.setLineDash([])
+ text('COACH REQUIRES ≤ '+standard,200,266,'#973727',12)
+ for(let p of players){
+ disk(p.x,p.y,34,'#0e8275');disk(p.x,p.y,28,'#b3eedc');disk(p.x,p.y,17,'#329f8f')
+ text(p.n,p.x,p.y+52,'#105450',13)
+ if(team.has(p.n))stone(p.x,p.y,'#13907c')
+ }
+ for(let r of records.slice(-4)){g.globalAlpha=.24;stone(r.x,r.y,r.hit?'#2371b5':'#c1344e');g.globalAlpha=1}
+ if(!over){
+ for(let f=0;f<=1;f+=.026){let pt=track(f,0);disk(pt.x,pt.y,2,'#203753b8')}
+ let end=track(1,0);g.beginPath();g.arc(end.x,end.y,9,0,Math.PI*2);g.strokeStyle='#122e4b';g.lineWidth=1.5;g.stroke()
+ let a=track(flight?t:0,work)
+ if(flight&&held){for(let j=0;j<4;j++)line(a.x-19,a.y-23-j*5,a.x+19,a.y-23-j*5,'#20877b',2)}
+ stone(a.x,a.y,'#efa22a')
+ text('CURL '+(dir()>0?'→':'←')+'   /   '+(flight?'SWEEP '+Math.round(work*100)+'%':'UNSWEPT PREVIEW'),200,562)
+ }else{text('SESSION CLOSED',200,457,'#1c5162',20);text(verdict,200,483,'#1c5162',12)}
+}
+function ui(){
+ $('aimOut').textContent=(+$('aim').value>0?'+':'')+$('aim').value
+ $('powerOut').textContent=$('weight').value
+ $('score').textContent='CENTRE HITS '+records.filter(r=>r.hit).length+'/'+records.length+'   •   COACH ≤ '+standard+'   •   TEAM '+team.size+'/2'
+ $('sweep').disabled=!flight;$('shot').disabled=$('aim').disabled=$('weight').disabled=over||flight
+ $('shot').textContent=flight?'Stone in motion':over?'Session closed':'Deliver stone'
+ $('stop').hidden=over
+ $('sweep').classList.toggle('active',held)
+}
+function say(a,b){$('who').textContent=a;$('note').textContent=b}
+function reset(){
+ standard=20;records=[];team.clear();round=0;over=flight=held=false;work=t=0;mode='coach';$('aim').value=0;$('weight').value=90
+ document.body.classList.remove('running')
+ say('Coach · End 1','“Land on the centre button. Show us you’re committed.”')
+ $('tip').textContent='Adjust both sliders. The dots show the unswept path. Sweeping adds distance and reduces curl.'
+ ui();draw()
+}
+function finish(msg){$('tip').textContent='Open the dossier for your throw-by-throw record.';over=true;flight=held=false;verdict=msg;ui();draw()}
+function deliver(){
+ if(over||flight||$('modal').open)return
+ flight=true;held=false;work=t=0;document.body.classList.add('running')
+ say('On the ice','Hold Sweep or Space to carry the stone farther. Release to stop sweeping.');ui()
+}
+function settle(){
+ let p=track(1,work),dist=Math.hypot(p.x-200,p.y-136),hit=dist<=20
+ let mate=players.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<=34)
+ let result=hit?'Centre hit':mate?'Reached '+mate.n:'Outside centre'
+ let r={...p,hit,dist,work,result,limit:standard}
+ records.push(r);round++;flight=held=false
+ if(mate){
+ team.add(mate.n);mode='team';say('Teammates · '+team.size+'/2',team.size===2?'You made both passes. Your teammates count who is included. The coach’s test is over.':'“We’re playing a different end. Can you reach the other green circle?”')
+ if(team.size===2){finish('BOTH TEAMMATES REACHED');r.response=$('note').textContent;return}
+ }else if(hit){
+ let hits=records.filter(a=>a.hit).length
+ let response=work>.01?'“That took outside help. Prove you can do it alone.”':hits===1?'“You followed the instruction. Now prove you really wanted it.”':'“Again. A single afternoon can’t prove a permanent change.”'
+ if(dist>standard)response='“The rink counts it. I need a closer shot before I count it.”'
+ else if(work<=.01)standard=Math.max(1,Math.floor(standard/2))
+ say('Centre hit · '+dist.toFixed(1)+' from centre',response)
+ }else say('Coach · Outside centre','“If you were more committed, you would make it.”')
+ r.response=$('note').textContent
+ $('tip').textContent=mode==='team'?'Aim for the other teammate. The curl reverses each end.':'The curl reverses each end. Noa and Sam are still waiting in the green circles.'
+ if(!over&&round>=6){
+ say('Session limit · Six stones','The coach requests another session. The rink recorded '+records.filter(a=>a.hit).length+' centre hits. The test never defined a result that could establish orientation.')
+ finish('COACH REQUESTS ANOTHER SESSION')
+ }
+ ui()
+}
+function frame(now){
+ let dt=Math.min(.05,(now-prev)/1000);prev=now
+ if(flight&&!$('modal').open){
+ t=Math.min(1,t+dt/2.5)
+ if(held)work=Math.min(1,work+dt/2.5)
+ if(t>=1)settle()
+ draw()
+ }
+ requestAnimationFrame(frame)
+}
+function sweep(on){held=on&&flight&&!$('modal').open;ui()}
+$('sweep').onpointerdown=e=>{$('sweep').setPointerCapture(e.pointerId);sweep(true)}
+$('sweep').onlostpointercapture=()=>sweep(false)
+$('aim').oninput=$('weight').oninput=()=>{ui();draw()}
+$('shot').onclick=deliver
+$('stop').onclick=()=>{say('Session ended','You ended the test. The record includes only stones that came to rest.');finish('PLAYER LEFT THE TEST')}
+$('reset').onclick=reset
+$('exit').onclick=()=>location.replace('about:blank')
+function show(s){sweep(false);$('report').innerHTML=s;$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+$('how').onclick=()=>show('<h2>One sheet, two games</h2><p>The white button in the middle is the coach’s target. Aim controls lateral travel. Weight controls distance. The rink counts any stone within 20 of centre. The coach sets a separate dashed limit. Ice conditions reverse the curl after every throw.</p><p>The small ring shows where the stone will rest without help. Sweep while it moves to add distance and reduce curl. Adjust with the arrow keys on each slider. Enter throws and Space sweeps.</p><p>You have six stones. Green circles belong to two teammates. Reach both to play by their rules. You can also end the session whenever you want.</p>')
+$('log').onclick=()=>show('<h2>Rink record</h2><p>'+records.length+' throws · '+records.filter(a=>a.hit).length+' centre hits · '+team.size+' teammates reached</p><ol>'+records.map(a=>'<li>'+a.result+' · '+a.dist.toFixed(1)+' from centre · limit '+a.limit+' · '+Math.round(a.work*100)+'% swept<br>'+a.response+'</li>').join('')+'</ol><p>What could a perfect shot tell anyone about whom you love?</p><details><summary>Historical basis</summary><p>Participants in Norwegian and UK research described being told they had not shown enough commitment when promised change failed to happen. The tightening cutoff, the coach and every line of dialogue are invented. The curling lesson is fictional and the movement model is simplified. The ice changes the trajectory. The stone carries no information about identity.</p><a href="../../archive/NF5-2023.pdf#page=87" target="_blank">Norwegian interviews, printed p. 84</a> · <a href="../house-rules/references/UK-2021.html" target="_blank">UK study</a> · <a href="../SOURCES.md" target="_blank">Research ledger</a><p>Silent, AI-assisted prototype.</p></details>')
+onkeydown=e=>{if($('modal').open)return;if(e.code==='Space'&&flight){e.preventDefault();sweep(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat)deliver()}
+onkeyup=e=>{if(e.code==='Space')sweep(false)}
+onblur=()=>{if(flight&&!$('modal').open)show('<h2>Paused</h2><p>The stone is still on the ice.</p>')}
+reset();requestAnimationFrame(frame)
+</script></html>

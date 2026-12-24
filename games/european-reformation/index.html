@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>European Reformation — JUST CHANGE™</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:#06060e;color:#eee;
+  font-family:'VT323',monospace;
+}
+#game-wrap{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;
+}
+#header{
+  flex-shrink:0;height:30px;
+  background:#150020;border-bottom:2px solid #cc22aa;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;font-size:16px;
+}
+#header .logo{color:#ff44cc;letter-spacing:3px;}
+#header .title{color:#ffcc44;font-size:15px;}
+#header .live{color:#ff3333;animation:bl 1s step-end infinite;}
+@keyframes bl{50%{opacity:0}}
+#mid{
+  flex:1;min-height:0;
+  display:flex;overflow:hidden;
+}
+#map-wrap{
+  flex:1;min-width:0;
+  position:relative;
+  background:radial-gradient(ellipse at 40% 45%,#08142a 0%,#030610 100%);
+}
+canvas{
+  position:absolute;left:0;top:0;
+  width:100%;height:100%;
+  display:block;
+}
+#side{
+  flex-shrink:0;width:215px;
+  background:#0c0c1a;
+  border-left:1px solid #2a2a3a;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#side h3{
+  background:#160022;color:#ff44cc;
+  padding:5px 10px;font-size:13px;
+  border-bottom:1px solid #2a2a3a;letter-spacing:1px;
+  flex-shrink:0;
+}
+#adv-list{flex:1;overflow-y:auto;padding:5px;}
+.adv{
+  background:#111122;border:1px solid #2a2a3a;
+  border-radius:2px;padding:6px 8px;margin-bottom:5px;
+  cursor:pointer;transition:border-color .15s;
+}
+.adv:hover{border-color:#ff44cc;}
+.adv.sel{border-color:#ffcc44;background:#1c1a00;}
+.adv.on{border-color:#44dd88;opacity:.6;pointer-events:none;}
+.adv-name{color:#ffcc44;font-size:13px;}
+.adv-title{color:#888;font-size:11px;margin:1px 0;}
+.adv-q{color:#bbb;font-size:11px;font-style:italic;margin-top:2px;}
+.adv-c{color:#ff8844;font-size:12px;margin-top:2px;}
+#lyric-bar{
+  flex-shrink:0;
+  background:#0a0014;border-top:1px solid #330044;
+  height:36px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+#lyric-text{
+  color:#ffaadd;font-size:22px;letter-spacing:1px;
+  text-align:center;white-space:nowrap;
+  transition:opacity .3s;
+}
+#lyric-lang{
+  position:absolute;right:10px;
+  color:#664466;font-size:12px;
+}
+#bot{
+  flex-shrink:0;
+  background:#0c0c1a;border-top:2px solid #2a2a3a;
+  padding:5px 12px 6px;
+}
+#stat-row{
+  display:flex;gap:18px;align-items:baseline;
+  font-size:15px;margin-bottom:5px;
+}
+#inf{color:#ffcc44;}
+#prot{color:#ff8844;}
+#tim{color:#aaa;}
+#act-row{display:flex;gap:6px;margin-bottom:3px;}
+.abt{
+  background:#111;border:1px solid #444;
+  color:#ccc;padding:4px 10px;
+  font-family:'VT323',monospace;font-size:14px;
+  cursor:pointer;border-radius:2px;transition:all .1s;
+}
+.abt:hover{border-color:#ffcc44;color:#ffcc44;}
+.abt.sel{background:#251800;border-color:#ffcc44;color:#ffcc44;}
+#hint{color:#884488;font-size:12px;height:15px;}
+#ticker-wrap{
+  flex-shrink:0;height:20px;
+  background:#080010;border-top:1px solid #220033;
+  overflow:hidden;position:relative;
+}
+#ticker{
+  position:absolute;top:2px;
+  white-space:nowrap;font-size:13px;color:#ff88cc;
+  animation:tick 45s linear infinite;
+}
+@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-200%)}}
+
+/* OVERLAYS */
+#intro,#results{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,.95);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+#results{overflow-y:auto;justify-content:flex-start;padding-top:25px;display:none;}
+#intro h1{color:#ff44cc;font-size:58px;letter-spacing:4px;margin-bottom:8px;}
+.sub{color:#999;font-size:19px;max-width:500px;line-height:1.6;margin-bottom:20px;}
+.binfo{color:#666;font-size:14px;border:1px solid #2a2a3a;padding:7px 18px;margin-bottom:30px;}
+.gbtn{
+  background:#150020;border:2px solid #ff44cc;color:#ff44cc;
+  padding:10px 36px;font-family:'VT323',monospace;font-size:22px;
+  cursor:pointer;letter-spacing:2px;
+}
+.gbtn:hover{background:#220033;}
+#results h1{color:#ff44cc;font-size:34px;margin-bottom:8px;}
+.verdict{color:#ffcc44;font-size:19px;margin-bottom:14px;}
+.rdata{
+  background:#0d0d1a;border:1px solid #2a2a3a;
+  padding:12px 18px;max-width:580px;text-align:left;
+  margin-bottom:12px;font-size:13px;line-height:1.8;color:#ccc;
+}
+.rdata h3{color:#ff44cc;margin-bottom:6px;font-size:15px;}
+.rmsg{
+  color:#eee;font-size:16px;max-width:560px;line-height:1.7;
+  margin-bottom:14px;border-top:1px solid #2a2a3a;padding-top:12px;
+}
+.rnote{
+  background:#160022;border:1px solid #550033;
+  color:#ff88cc;padding:9px 16px;max-width:540px;
+  font-size:12px;line-height:1.7;margin-bottom:18px;text-align:left;
+}
+#res-canvas{border:1px solid #2a2a3a;margin-bottom:12px;max-width:460px;width:100%;}
+
+/* NOTIF popup */
+#notif{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:#0d0020;border:2px solid #ff44cc;
+  color:#ff44cc;padding:10px 22px;font-size:18px;
+  text-align:center;z-index:200;pointer-events:none;display:none;
+  max-width:420px;
+}
+/* crisis */
+#crisis{
+  position:absolute;top:8px;left:50%;
+  transform:translateX(-50%);
+  background:#1a0000;border:2px solid #ff2222;
+  color:#ff2222;padding:8px 22px;font-size:16px;
+  text-align:center;z-index:150;pointer-events:none;display:none;
+  animation:crp .5s ease-in-out infinite alternate;
+}
+@keyframes crp{from{opacity:1}to{opacity:.55}}
+/* anthem flash */
+#anthem-flash{
+  position:absolute;inset:0;pointer-events:none;z-index:120;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,200,100,.18) 0%,transparent 70%);
+  transition:opacity .3s;
+}
+/* tooltip */
+#tip{
+  position:fixed;background:#160022;border:1px solid #ff44cc;
+  color:#eee;padding:5px 10px;font-size:12px;z-index:500;
+  pointer-events:none;display:none;max-width:190px;line-height:1.5;
+}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:#333;}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <h1>EUROPEAN REFORMATION</h1>
+  <div class="sub">Contain the spread.<br>Protect the family.<br>Defend civilisation.</div>
+  <div class="binfo">CIVIC HALL · DR. CORNELIA CONFORMINGTON<br>"Let me show you the bigger picture."</div>
+  <button class="gbtn" onclick="startGame()">BEGIN OPERATION ▶</button>
+</div>
+
+<div id="results">
+  <h1>OPERATION CONCLUDED</h1>
+  <div class="verdict" id="rverdict"></div>
+  <canvas id="res-canvas" width="460" height="300"></canvas>
+  <div class="rdata"><h3>REAL DATA — Europe 2026</h3><div id="rreal"></div></div>
+  <div class="rmsg" id="rmsg"></div>
+  <div class="rnote" id="rnote"></div>
+  <button class="gbtn" onclick="replayGame()">REPLAY</button>
+</div>
+
+<div id="game-wrap">
+  <div id="header">
+    <div class="logo">HOPE TV</div>
+    <div class="title">CH 7 · CIVIC HALL · EUROPEAN REFORMATION</div>
+    <div class="live">● LIVE</div>
+  </div>
+  <div id="mid">
+    <div id="map-wrap">
+      <canvas id="mc"></canvas>
+      <div id="anthem-flash"></div>
+      <div id="notif"></div>
+      <div id="crisis">⚠ BREAKING: EU PROPOSES CONTINENTAL CT BAN ⚠<br><small>All countries −10 protection — respond NOW!</small></div>
+    </div>
+    <div id="side">
+      <h3>▶ DEPLOY ADVISOR</h3>
+      <div id="adv-list"></div>
+    </div>
+  </div>
+  <div id="lyric-bar" style="position:relative;">
+    <div id="lyric-text">— NEW LIFE ANTHEM —</div>
+    <div id="lyric-lang"></div>
+  </div>
+  <div id="bot">
+    <div id="stat-row">
+      <span id="inf">INFLUENCE: 2,000</span>
+      <span id="prot">PROTECTED: 0 / 28</span>
+      <span id="tim">TIME: 5:05</span>
+    </div>
+    <div id="act-row">
+      <button class="abt" id="b-fund"     onclick="selAct('fund')"    >FUND ORG (500)</button>
+      <button class="abt" id="b-rhetoric" onclick="selAct('rhetoric')" >RHETORIC (200)</button>
+      <button class="abt" id="b-block"    onclick="selAct('block')"   >BLOCK LAW (1000)</button>
+      <button class="abt" id="b-advisor"  onclick="selAct('advisor')" >ADVISOR (varies)</button>
+    </div>
+    <div id="hint">Select an action, then click a country on the map</div>
+  </div>
+  <div id="ticker-wrap">
+    <div id="ticker">Monitoring situation across 28 European territories…</div>
+  </div>
+</div>
+<div id="tip"></div>
+
+<audio id="sa" crossorigin="anonymous"></audio>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const COUNTRIES = [
+  {id:"uk", name:"United Kingdom", x:182,y:162, ban:"partial",  init:20, size:22},
+  {id:"fr", name:"France",         x:212,y:232, ban:"banned",   init:10, size:28},
+  {id:"de", name:"Germany",        x:282,y:192, ban:"banned",   init:10, size:26},
+  {id:"es", name:"Spain",          x:160,y:298, ban:"partial",  init:15, size:28},
+  {id:"pt", name:"Portugal",       x:118,y:300, ban:"partial",  init:15, size:14},
+  {id:"it", name:"Italy",          x:295,y:282, ban:"none",     init:40, size:22},
+  {id:"nl", name:"Netherlands",    x:252,y:172, ban:"banned",   init:5,  size:12},
+  {id:"be", name:"Belgium",        x:242,y:188, ban:"banned",   init:8,  size:11},
+  {id:"no", name:"Norway",         x:282,y:82,  ban:"banned",   init:5,  size:18},
+  {id:"se", name:"Sweden",         x:312,y:92,  ban:"partial",  init:10, size:20},
+  {id:"dk", name:"Denmark",        x:275,y:148, ban:"banned",   init:8,  size:12},
+  {id:"fi", name:"Finland",        x:352,y:72,  ban:"partial",  init:12, size:22},
+  {id:"pl", name:"Poland",         x:342,y:188, ban:"none",     init:65, size:22},
+  {id:"hu", name:"Hungary",        x:342,y:238, ban:"none",     init:70, size:16},
+  {id:"ro", name:"Romania",        x:382,y:252, ban:"none",     init:55, size:20},
+  {id:"gr", name:"Greece",         x:362,y:312, ban:"banned",   init:15, size:16},
+  {id:"ie", name:"Ireland",        x:148,y:152, ban:"banned",   init:8,  size:14},
+  {id:"at", name:"Austria",        x:302,y:228, ban:"partial",  init:20, size:14},
+  {id:"ch", name:"Switzerland",    x:262,y:238, ban:"partial",  init:15, size:12},
+  {id:"cz", name:"Czechia",        x:312,y:208, ban:"none",     init:30, size:14},
+  {id:"mt", name:"Malta",          x:302,y:332, ban:"banned",   init:5,  size:8},
+  {id:"bg", name:"Bulgaria",       x:385,y:272, ban:"none",     init:50, size:16},
+  {id:"hr", name:"Croatia",        x:318,y:258, ban:"none",     init:35, size:12},
+  {id:"sk", name:"Slovakia",       x:338,y:212, ban:"none",     init:45, size:12},
+  {id:"lt", name:"Lithuania",      x:362,y:142, ban:"none",     init:40, size:12},
+  {id:"lv", name:"Latvia",         x:368,y:128, ban:"none",     init:38, size:12},
+  {id:"ee", name:"Estonia",        x:372,y:108, ban:"partial",  init:25, size:12},
+  {id:"ru", name:"Russia",         x:452,y:132, ban:"promoted", init:95, size:40},
+];
+
+const NBR = {
+  uk:["ie","fr","nl","be"],
+  fr:["uk","be","de","ch","es","it"],
+  de:["nl","be","fr","ch","at","cz","pl","dk"],
+  es:["fr","pt"],pt:["es"],
+  it:["fr","ch","at","hr"],
+  nl:["uk","be","de"],be:["uk","fr","nl","de"],
+  no:["se","fi"],se:["no","fi","dk"],dk:["de","se"],
+  fi:["no","se","ee"],
+  pl:["de","cz","sk","lt","hu","ru"],
+  hu:["at","sk","ro","hr","cz"],
+  ro:["hu","bg","sk","pl"],gr:["bg"],
+  ie:["uk"],at:["de","ch","it","cz","sk","hu"],
+  ch:["de","fr","it","at"],cz:["de","at","sk","pl"],
+  mt:[],bg:["ro","gr"],hr:["it","hu","at"],
+  sk:["cz","at","hu","pl"],
+  lt:["lv","pl"],lv:["lt","ee"],
+  ee:["fi","lv"],ru:["ee","lv","lt","fi","pl"],
+};
+
+const ADVISORS = [
+  {id:"guardian",  name:"THE GUARDIAN",   title:"Heritage Defence Minister",
+   desc:"Constitutional amendments. Gender recognition bans.",
+   power:4, cost:800,  quote:"We are defending European civilisation.", active:false},
+  {id:"patriarch", name:"THE PATRIARCH",  title:"Orthodox Authority",
+   desc:"Religious exemptions. Pastoral jurisdiction.",
+   power:3, cost:600,  quote:"The family is sacred and natural.", active:false},
+  {id:"legislator",name:"THE LEGISLATOR", title:"Parliamentary Strategist",
+   desc:"Parental rights bills. Education restrictions.",
+   power:3, cost:700,  quote:"We're just protecting children.", active:false},
+  {id:"media",     name:"THE BROADCASTER",title:"Media Network Director",
+   desc:"Social contagion narratives. Platform amplification.",
+   power:5, cost:1000, quote:"The truth must be told.", active:false},
+  {id:"scientist", name:"THE EXPERT",     title:"Alliance for Therapeutic Choice",
+   desc:"Pseudo-scientific authority. Conference circuits.",
+   power:3, cost:600,  quote:"The evidence supports client autonomy.", active:false},
+  {id:"parent",    name:"THE PARENT",     title:"Grassroots Coordinator",
+   desc:"School board campaigns. Online petitions.",
+   power:2, cost:400,  quote:"I just want what's best for my child.", active:false},
+];
+
+// New Life Anthem — estimated timecodes
+// When a lyric has country+lang, that country gets "propaganda activation"
+const LYRICS = [
+  {t:7,  txt:"Old ways"},
+  {t:10, txt:"Change your mind"},
+  {t:14, txt:"Leaving the shadow"},
+  {t:20, txt:"Looking for a brand new kind of life"},
+  {t:26, txt:"Broken"},
+  {t:30, txt:"Turning around"},
+  {t:34, txt:"Walking a path that is finally solid ground"},
+  {t:42, txt:"New soul — New heart — New day"},
+  // Chorus 1
+  {t:50, txt:"Cambia il tuo cuore",  country:"it", lang:"Italian"},
+  {t:54, txt:"Changer de vie",        country:"fr", lang:"French"},
+  {t:58, txt:"Cambia tu vida",        country:"es", lang:"Spanish"},
+  {t:62, txt:"Change your life",      country:"uk", lang:"English"},
+  {t:66, txt:"Werde neu",             country:"de", lang:"German"},
+  {t:70, txt:"Zmień się",             country:"pl", lang:"Polish"},
+  {t:74, txt:"Spremeni se",           country:"hr", lang:"Slovenian/Croatian"},
+  {t:78, txt:"Turn toward the light"},
+  {t:82, txt:"Change your life"},
+  {t:86, txt:"Change your life"},
+  // Post-chorus 1
+  {t:90, txt:"Oh oh oh"},
+  {t:92, txt:"New life — New life", resist:true},
+  {t:97, txt:"Oh oh oh"},
+  // Verse 2
+  {t:103,txt:"Fixed gaze"},
+  {t:107,txt:"Stronger now"},
+  {t:111,txt:"Cold water washing the sweat from a heavy brow"},
+  {t:119,txt:"Fresh start"},
+  {t:123,txt:"Wash it away"},
+  {t:127,txt:"Listening close to the things that the elders say"},
+  {t:135,txt:"One path — One truth — One choice"},
+  // Chorus 2
+  {t:143,txt:"Cambia il tuo cuore",  country:"it", lang:"Italian"},
+  {t:147,txt:"Changer de vie",        country:"fr", lang:"French"},
+  {t:151,txt:"Cambia tu vida",        country:"es", lang:"Spanish"},
+  {t:155,txt:"Change your life",      country:"uk", lang:"English"},
+  {t:159,txt:"Werde neu",             country:"de", lang:"German"},
+  {t:163,txt:"Zmień się",             country:"pl", lang:"Polish"},
+  {t:167,txt:"Spremeni se",           country:"hr", lang:"Slovenian/Croatian"},
+  {t:171,txt:"Turn toward the light"},
+  {t:175,txt:"Change your life"},
+  {t:179,txt:"Change your life"},
+  // Post-chorus 2
+  {t:183,txt:"Oh oh oh"},
+  {t:185,txt:"New life — New life", resist:true},
+  {t:189,txt:"Oh oh oh"},
+  // Bridge
+  {t:194,txt:"Vær tro mod dig selv",  country:"dk", lang:"Danish"},
+  {t:200,txt:"Bli ny igjen",           country:"no", lang:"Norwegian"},
+  {t:206,txt:"Varje steg räknas",      country:"se", lang:"Swedish"},
+  {t:212,txt:"Every step matters"},
+  {t:216,txt:"Every prayer matters"},
+  {t:220,txt:"Every change matters",  resist:true},
+  {t:224,txt:"Forza — Coraggio — Believe"},
+  // Chorus 3
+  {t:232,txt:"Cambia il tuo cuore",  country:"it", lang:"Italian"},
+  {t:236,txt:"Changer de vie",        country:"fr", lang:"French"},
+  {t:240,txt:"Cambia tu vida",        country:"es", lang:"Spanish"},
+  {t:244,txt:"Change your life",      country:"uk", lang:"English"},
+  {t:248,txt:"Werde neu",             country:"de", lang:"German"},
+  {t:252,txt:"Zmień się",             country:"pl", lang:"Polish"},
+  {t:256,txt:"Spremeni se",           country:"hr", lang:"Slovenian/Croatian"},
+  {t:260,txt:"Turn toward the light"},
+  {t:264,txt:"Change your life"},
+  {t:268,txt:"Change your life"},
+  // Outro
+  {t:272,txt:"Change your life"},
+  {t:275,txt:"Muda a tua vida",       country:"pt", lang:"Portuguese"},
+  {t:280,txt:"Změň svůj život",       country:"cz", lang:"Czech"},
+  {t:285,txt:"Change your life"},
+  {t:290,txt:"New life — New life",   resist:true},
+  {t:298,txt:"Amen",                   resist:true},
+];
+
+const NEWS_POOL = [
+  "Ordo Iuris opens Warsaw office — Eastern European coordination intensifying",
+  "PRIDE MARCH IN BERLIN — German protection crumbling!",
+  "Coming out wave across Scandinavia — resistance growing!",
+  "Alliance for Therapeutic Choice conference in Rome",
+  "European Parliament debates continental conversion therapy ban",
+  "CitizenGO petition reaches 100,000 signatures",
+  "Student protest in Budapest — Hungarian protection challenged!",
+  "PRIDE MARCH IN LISBON — Portuguese containment failing!",
+  "Family Watch International funds Mediterranean conference",
+  "'Gender ideology' curriculum campaign launched across EU schools",
+  "Orthodox church issues pastoral letter defending 'natural family'",
+  "TransRights NOW march in Warsaw — Polish containment under pressure",
+  "Rainbow flags raised across 14 European capitals — identity unstoppable",
+  "IFTCC affiliate network expands to 8 new European cities",
+  "LGBTQ+ youth alliance forms across 22 European universities",
+  "Conservative media amplification network activated — 40 outlets coordinated",
+  "EU Court of Human Rights accepts SOGICE ban challenge",
+  "New Life Anthem broadcast on 12 Christian radio networks across Europe",
+  "Coming out wave in the Baltics — resistance spreading eastward",
+  "Rainbow crossings installed in 6 European capitals",
+];
+
+// ─────────────────────────────────────────────
+// MAP RENDERING — simplified Europe geometry
+// ─────────────────────────────────────────────
+const MAP_W = 560, MAP_H = 420;
+
+// Continent outline paths (SVG path syntax → Path2D)
+// Coordinates match the country position space above
+const MAINLAND_PATH =
+  "M 152,205 C 144,228 138,250 120,270 C 108,288 92,300 90,282 "+
+  "C 96,258 112,244 128,250 C 140,290 162,308 192,310 "+
+  "C 218,312 245,306 262,296 C 268,285 278,270 292,268 "+
+  "L 298,280 C 308,300 300,326 286,340 C 275,335 272,314 "+
+  "282,290 L 320,265 C 344,274 362,294 364,314 C 368,334 "+
+  "374,348 382,340 C 384,318 396,292 398,280 C 412,268 "+
+  "418,254 415,238 C 400,228 388,242 386,250 L 410,210 "+
+  "C 442,194 472,178 506,150 C 522,132 532,144 514,165 "+
+  "C 490,186 454,208 420,218 L 396,232 C 378,248 374,224 "+
+  "362,194 C 348,184 328,180 308,172 C 290,168 278,162 268,152 "+
+  "C 265,144 270,132 276,118 C 280,108 280,128 272,140 L 266,150 "+
+  "C 252,162 246,174 230,182 C 224,196 222,216 216,228 "+
+  "C 208,234 194,240 178,232 C 163,224 150,210 152,205 Z";
+
+const SCANDI_PATH =
+  "M 266,150 C 260,105 266,74 278,56 C 288,48 296,46 316,50 "+
+  "C 342,54 368,58 382,70 C 402,82 404,112 386,128 "+
+  "C 378,148 370,168 360,178 C 342,172 326,158 308,152 "+
+  "C 290,158 278,162 268,152 L 266,150 Z";
+
+const UK_PATH =
+  "M 162,118 C 175,104 200,108 216,128 C 220,162 208,182 194,200 "+
+  "C 178,197 167,182 162,160 C 164,138 160,120 162,118 Z";
+
+const IE_PATH =
+  "M 140,134 C 135,158 143,174 157,178 C 166,170 162,150 156,134 "+
+  "C 150,122 142,128 140,134 Z";
+
+// ─────────────────────────────────────────────
+// GAME STATE
+// ─────────────────────────────────────────────
+let G = null;
+let cv, cx;        // canvas, context
+let running = false;
+let selAction = null;
+let selAdvisor = null;
+let pulses = [];
+let particles = [];
+let deployedAdvs = [];   // {id, cid, endT}
+let countryFlash = {};   // {id: {alpha, color}}
+let lyricIdx = 0;
+let lastLyric = "";
+let lastResist = 0, lastEvent = 0;
+let crisisDone = false;
+let gTime = 0;
+let totalTime = 305;
+let lastFrame = 0;
+let raf = null;
+let newsQ = [];
+let audioCtx = null;
+let song = null;
+
+function initG() {
+  G = {
+    countries: COUNTRIES.map(c=>({...c, prot:c.init})),
+    influence: 2000,
+  };
+  pulses=[]; particles=[]; deployedAdvs=[];
+  countryFlash={};
+  lyricIdx=0; lastResist=0; lastEvent=0;
+  crisisDone=false; gTime=0;
+  ADVISORS.forEach(a=>a.active=false);
+  newsQ = [...NEWS_POOL].sort(()=>Math.random()-.5);
+}
+
+// ─────────────────────────────────────────────
+// AUDIO
+// ─────────────────────────────────────────────
+function initAudio() {
+  try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+  catch(e){}
+  song = document.getElementById('sa');
+  song.src = "https://raw.githubusercontent.com/sergioroxo/Just-Change/main/The%20Great%20Change%20-%20New%20Life%20Anthem%20-%20Sonauto.ogg";
+  song.volume = 0.45;
+  song.play().catch(()=>startDrone());
+  song.addEventListener('error', startDrone, {once:true});
+}
+
+function startDrone() {
+  if (!audioCtx) return;
+  const n = audioCtx.currentTime;
+  [55, 82.4, 110].forEach((f,i)=>{
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    const flt=audioCtx.createBiquadFilter();
+    flt.type='lowpass'; flt.frequency.value=300+i*80;
+    flt.frequency.linearRampToValueAtTime(700+i*100, n+totalTime);
+    o.type='sine'; o.frequency.value=f;
+    g.gain.value=0.06+i*0.02;
+    o.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    o.start(n); o.stop(n+totalTime+3);
+  });
+}
+
+function sfx(type) {
+  if (!audioCtx) return;
+  try {
+    const n=audioCtx.currentTime;
+    const mk=(t,f,dur,vol)=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type=t; o.frequency.value=f;
+      g.gain.setValueAtTime(vol,n); g.gain.exponentialRampToValueAtTime(.001,n+dur);
+      o.start(n); o.stop(n+dur+.02);
+    };
+    if(type==='tap')    mk('sine',55,.1,.25);
+    if(type==='gain')  {mk('sawtooth',220,.3,.14); mk('sawtooth',277,.3,.1);}
+    if(type==='lose')  {mk('triangle',880,.05,.18); mk('triangle',440,.25,.12);}
+    if(type==='spread'){[523,659,784,1047].forEach((f,i)=>{setTimeout(()=>mk('triangle',f,.18,.08),i*60);});}
+    if(type==='adv')    mk('sine',660,.4,.2);
+    if(type==='crisis'){[220,220,220].forEach((_,i)=>{setTimeout(()=>mk('square',220,.25,.22),i*300);});}
+    if(type==='anthem'){mk('sine',880,.3,.15); mk('triangle',1100,.5,.1);}
+  } catch(e){}
+}
+
+// ─────────────────────────────────────────────
+// CANVAS & DRAWING
+// ─────────────────────────────────────────────
+function resize() {
+  if (!cv) return;
+  const dpr = window.devicePixelRatio||1;
+  cv.width  = cv.offsetWidth  * dpr;
+  cv.height = cv.offsetHeight * dpr;
+}
+
+function getTransform() {
+  const dpr = window.devicePixelRatio||1;
+  const lw = cv.width/dpr, lh = cv.height/dpr;
+  const sc = Math.min(lw/MAP_W, lh/MAP_H);
+  return {sc, ox:(lw-MAP_W*sc)/2, oy:(lh-MAP_H*sc)/2, dpr, lw, lh};
+}
+
+// Pre-parse paths
+let P_MAIN, P_SCANDI, P_UK, P_IE;
+function buildPaths() {
+  try {
+    P_MAIN   = new Path2D(MAINLAND_PATH);
+    P_SCANDI = new Path2D(SCANDI_PATH);
+    P_UK     = new Path2D(UK_PATH);
+    P_IE     = new Path2D(IE_PATH);
+  } catch(e) {}
+}
+
+function protColor(p) {
+  if (p<=20) return null;  // rainbow handled separately
+  if (p<=40) return lerp("#ffcc44","#ff9922",(p-20)/20);
+  if (p<=60) return lerp("#ff9922","#cc2244",(p-40)/20);
+  if (p<=80) return lerp("#cc2244","#881133",(p-60)/20);
+  return "#3d2840";
+}
+function lerp(a,b,t){
+  const ah=parseInt(a.slice(1),16), bh=parseInt(b.slice(1),16);
+  const r=(v)=>Math.round(((ah>>v)&0xff)*(1-t)+(((bh>>v)&0xff)*t));
+  return `rgb(${r(16)},${r(8)},${r(0)})`;
+}
+
+const RB = ["#e40303","#ff8c00","#ffed00","#008026","#004dff","#750787"];
+
+function draw(time) {
+  const T = getTransform();
+  const {sc,ox,oy,dpr,lw,lh} = T;
+  cx.save();
+  cx.scale(dpr,dpr);
+  cx.clearRect(0,0,lw,lh);
+
+  // Ocean
+  const bg = cx.createRadialGradient(lw*.4,lh*.45,0,lw*.5,lh*.5,lw*.8);
+  bg.addColorStop(0,"#0c1830"); bg.addColorStop(1,"#040810");
+  cx.fillStyle=bg; cx.fillRect(0,0,lw,lh);
+
+  // Graticule
+  cx.save();
+  cx.translate(ox,oy); cx.scale(sc,sc);
+  cx.strokeStyle="rgba(255,255,255,.04)"; cx.lineWidth=.8;
+  for(let x=0;x<=MAP_W;x+=56){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,MAP_H);cx.stroke();}
+  for(let y=0;y<=MAP_H;y+=42){cx.beginPath();cx.moveTo(0,y);cx.lineTo(MAP_W,y);cx.stroke();}
+  cx.restore();
+
+  // Landmass
+  if (P_MAIN) {
+    cx.save();
+    cx.translate(ox,oy); cx.scale(sc,sc);
+    cx.fillStyle="#111c18"; // dark land colour
+    [P_MAIN, P_SCANDI, P_UK, P_IE].forEach(p=>{ cx.beginPath(); cx.fill(p); });
+    cx.strokeStyle="rgba(80,180,120,.15)"; cx.lineWidth=1.2;
+    [P_MAIN, P_SCANDI, P_UK, P_IE].forEach(p=>{ cx.beginPath(); cx.stroke(p); });
+    cx.restore();
+  }
+
+  // Connection lines
+  cx.save(); cx.translate(ox,oy); cx.scale(sc,sc);
+  const drawn=new Set();
+  G.countries.forEach(c=>{
+    (NBR[c.id]||[]).forEach(nid=>{
+      const key=[c.id,nid].sort().join('~');
+      if(drawn.has(key))return; drawn.add(key);
+      const nb=G.countries.find(x=>x.id===nid); if(!nb)return;
+      cx.beginPath(); cx.moveTo(c.x,c.y); cx.lineTo(nb.x,nb.y);
+      cx.strokeStyle="rgba(255,255,255,.08)"; cx.lineWidth=.7;
+      cx.stroke();
+    });
+  });
+  cx.restore();
+
+  // Pulses
+  cx.save(); cx.translate(ox,oy); cx.scale(sc,sc);
+  pulses=pulses.filter(p=>p.age<p.max);
+  pulses.forEach(p=>{
+    p.age++;
+    const t=p.age/p.max, r=p.r*(1+t*2), a=(1-t)*.45;
+    cx.beginPath(); cx.arc(p.x,p.y,r,0,Math.PI*2);
+    cx.strokeStyle=p.dark?`rgba(180,0,80,${a})`:`rgba(100,220,180,${a})`;
+    cx.lineWidth=p.dark?2:1; cx.stroke();
+  });
+  cx.restore();
+
+  // Countries
+  cx.save(); cx.translate(ox,oy); cx.scale(sc,sc);
+  G.countries.forEach(c=>{
+    const {x,y,prot,size,id}=c;
+    const isRb = prot<=20;
+    const flash = countryFlash[id];
+
+    cx.save();
+    cx.beginPath(); cx.arc(x,y,size,0,Math.PI*2);
+
+    if (flash && flash.alpha>0) {
+      // Anthem propaganda flash — golden glow
+      cx.shadowColor=`rgba(255,220,80,${flash.alpha})`;
+      cx.shadowBlur=size*1.5;
+    } else if (isRb) {
+      cx.shadowColor=`rgba(200,100,255,${.4+.2*Math.sin(time*2+x)})`;
+      cx.shadowBlur=size*.8;
+    }
+
+    if (isRb) {
+      // Animated rainbow
+      const cols=RB;
+      const off=(time*.4)%(Math.PI*2)/(Math.PI*2);
+      const grad=cx.createRadialGradient(x-size*.3,y-size*.3,0,x,y,size*1.2);
+      cols.forEach((col,i)=>{
+        const t=((i/cols.length)+off)%1;
+        grad.addColorStop(t,col);
+      });
+      cx.fillStyle=grad;
+    } else {
+      cx.fillStyle = flash&&flash.alpha>.3 ?
+        `rgba(255,220,80,${.4+flash.alpha*.6})` :
+        (protColor(prot)||"#aaa");
+    }
+    cx.fill();
+    cx.strokeStyle=isRb?"rgba(255,255,200,.7)":"rgba(255,255,255,.18)";
+    cx.lineWidth=1; cx.stroke();
+    cx.restore();
+
+    // Country code
+    cx.fillStyle="rgba(255,255,255,.9)";
+    cx.font=`${Math.max(7,size*.55)}px VT323,monospace`;
+    cx.textAlign="center"; cx.textBaseline="middle";
+    cx.fillText(id.toUpperCase(),x,y);
+
+    // Lock
+    if(prot>=81){
+      cx.font=`${size*.75}px serif`;
+      cx.fillText("🔒",x,y-size-3);
+    }
+
+    // Prot bar
+    const bw=size*1.8, bx2=x-bw/2, by2=y+size+2;
+    cx.fillStyle="rgba(0,0,0,.55)"; cx.fillRect(bx2,by2,bw,2.5);
+    cx.fillStyle=prot<=20?"#44ff99":prot<=50?"#ffcc44":"#ff4444";
+    cx.fillRect(bx2,by2,bw*(prot/100),2.5);
+  });
+  cx.restore();
+
+  // Deployed advisor badges
+  cx.save(); cx.translate(ox,oy); cx.scale(sc,sc);
+  deployedAdvs.forEach(da=>{
+    const c=G.countries.find(x=>x.id===da.cid); if(!c)return;
+    const adv=ADVISORS.find(a=>a.id===da.id); if(!adv)return;
+    const bx=c.x+c.size*.4, by=c.y-c.size*1.3;
+    cx.fillStyle="rgba(20,0,40,.9)"; cx.strokeStyle="#ffcc44"; cx.lineWidth=1.5;
+    cx.beginPath(); cx.roundRect(bx-16,by-9,32,18,3); cx.fill(); cx.stroke();
+    cx.fillStyle="#ffcc44"; cx.font="9px VT323,monospace";
+    cx.textAlign="center"; cx.textBaseline="middle";
+    cx.fillText(adv.name.split(' ').slice(1).join(' ')||adv.name, bx, by+1);
+    // Timer
+    const rem=Math.max(0,(da.endT-gTime)/30);
+    cx.beginPath(); cx.arc(bx,by-9,4,-Math.PI/2,-Math.PI/2+rem*Math.PI*2);
+    cx.strokeStyle="#44ff99"; cx.lineWidth=2; cx.stroke();
+  });
+  cx.restore();
+
+  // Particles
+  cx.save(); cx.translate(ox,oy); cx.scale(sc,sc);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.life--;
+    const a=p.life/p.maxLife;
+    cx.beginPath(); cx.arc(p.x,p.y,p.r||2,0,Math.PI*2);
+    cx.fillStyle=p.col||`rgba(255,200,100,${a})`; cx.fill();
+  });
+  cx.restore();
+
+  cx.restore(); // dpr restore
+}
+
+function burst(x,y,n,col,dark) {
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, s=.8+Math.random()*2.2;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,
+      life:18+Math.random()*20, maxLife:38, r:.8+Math.random()*2.2,
+      col:dark?`rgba(200,0,100,.8)`:col||rainbowCol()});
+  }
+}
+function addPulse(c,dark){pulses.push({x:c.x,y:c.y,r:c.size,age:0,max:35,dark:!!dark});}
+function rainbowCol(){return RB[Math.floor(Math.random()*RB.length)];}
+
+// ─────────────────────────────────────────────
+// LYRIC SYSTEM
+// ─────────────────────────────────────────────
+function processLyrics(t) {
+  while(lyricIdx < LYRICS.length && t >= LYRICS[lyricIdx].t) {
+    const ly = LYRICS[lyricIdx];
+    lyricIdx++;
+    showLyric(ly);
+    if (ly.country) propagandaActivation(ly);
+    if (ly.resist)  resistanceFlare();
+  }
+}
+
+function showLyric(ly) {
+  const el = document.getElementById('lyric-text');
+  const lang = document.getElementById('lyric-lang');
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.textContent = ly.txt;
+    lang.textContent = ly.lang ? `[${ly.lang}]` : '';
+    el.style.opacity='1';
+    if(ly.country) el.style.color='#ffdd88';
+    else el.style.color='#ffaadd';
+  }, 150);
+}
+
+function propagandaActivation(ly) {
+  // The anthem is sung in this country's language — propaganda spike
+  const c = G.countries.find(x=>x.id===ly.country); if(!c) return;
+  c.prot = Math.min(100, c.prot + 8);
+  countryFlash[c.id]={alpha:1.0};
+  burst(c.x,c.y,14,"rgba(255,220,80,.9)",false);
+  addPulse(c,true);
+  sfx('anthem');
+  addNews(`"${ly.txt}" — ${c.name} hears the anthem. Propaganda active.`);
+  // But resistance immediately answers in neighbours
+  (NBR[c.id]||[]).slice(0,2).forEach(nid=>{
+    const nb=G.countries.find(x=>x.id===nid); if(!nb)return;
+    nb.prot=Math.max(0,nb.prot-5);
+    addPulse(nb,false);
+    burst(nb.x,nb.y,6,null,false);
+  });
+  addNews(`Resistance rising in countries bordering ${c.name} — backlash to propaganda!`);
+}
+
+function resistanceFlare() {
+  // "New life" / "Amen" — queer identity asserts itself
+  const rand = G.countries[Math.floor(Math.random()*G.countries.length)];
+  rand.prot=Math.max(0,rand.prot-10);
+  addPulse(rand,false);
+  burst(rand.x,rand.y,20,null,false);
+  sfx('spread');
+  addNews(`🏳️‍🌈 COMING OUT WAVE IN ${rand.name.toUpperCase()} — identity cannot be contained!`);
+  // Spread to neighbours
+  (NBR[rand.id]||[]).forEach(nid=>{
+    const nb=G.countries.find(x=>x.id===nid);
+    if(nb) nb.prot=Math.max(0,nb.prot-4);
+  });
+}
+
+// ─────────────────────────────────────────────
+// RESISTANCE MECHANICS
+// ─────────────────────────────────────────────
+function resistTick() {
+  const n=1+Math.floor(Math.random()*2);
+  for(let i=0;i<n;i++){
+    const c=G.countries[Math.floor(Math.random()*G.countries.length)];
+    const decay=c.ban==='banned'?5:c.ban==='partial'?3:2;
+    c.prot=Math.max(0,c.prot-(decay+Math.random()*3));
+    addPulse(c,false);
+    burst(c.x,c.y,4,null,false);
+  }
+  // Rainbow spreads
+  G.countries.filter(c=>c.prot<=20).forEach(c=>{
+    (NBR[c.id]||[]).forEach(nid=>{
+      const nb=G.countries.find(x=>x.id===nid);
+      if(nb) nb.prot=Math.max(0,nb.prot-1);
+    });
+  });
+  // Advisors boost
+  deployedAdvs.forEach(da=>{
+    const c=G.countries.find(x=>x.id===da.cid); if(!c)return;
+    const adv=ADVISORS.find(a=>a.id===da.id); if(!adv)return;
+    c.prot=Math.min(100,c.prot+adv.power);
+    (NBR[c.id]||[]).forEach(nid=>{
+      const nb=G.countries.find(x=>x.id===nid);
+      if(nb) nb.prot=Math.min(100,nb.prot+1);
+    });
+  });
+  deployedAdvs=deployedAdvs.filter(da=>{
+    if(gTime>=da.endT){
+      const adv=ADVISORS.find(a=>a.id===da.id);
+      if(adv){adv.active=false; renderAdvs();}
+      return false;
+    }
+    return true;
+  });
+}
+
+function randomEvent() {
+  const roll=Math.random();
+  if(roll<.25){
+    const c=G.countries[Math.floor(Math.random()*G.countries.length)];
+    const drop=8+Math.floor(Math.random()*12);
+    c.prot=Math.max(0,c.prot-drop);
+    addPulse(c,false); burst(c.x,c.y,18,null,false); sfx('spread');
+    addNews(`🏳️‍🌈 PRIDE MARCH IN ${c.name.toUpperCase()} — protection −${drop}!`);
+  } else if(roll<.45){
+    const c=G.countries[Math.floor(Math.random()*G.countries.length)];
+    addNews(`COMING OUT WAVE IN ${c.name.toUpperCase()} — chain reaction!`);
+    c.prot=Math.max(0,c.prot-12);
+    (NBR[c.id]||[]).forEach(nid=>{
+      const nb=G.countries.find(x=>x.id===nid);
+      if(nb){nb.prot=Math.max(0,nb.prot-5);addPulse(nb,false);}
+    });
+    sfx('spread');
+  } else if(roll<.55){
+    G.influence+=200;
+    addNews(`Anonymous donation from 'concerned families' — +200 influence`);
+  }
+}
+
+function crisis() {
+  crisisDone=true; sfx('crisis');
+  document.getElementById('crisis').style.display='block';
+  G.countries.forEach(c=>c.prot=Math.max(0,c.prot-10));
+  addNews("⚠ BREAKING: EU PROPOSES CONTINENTAL CT BAN — All countries −10 protection!");
+  setTimeout(()=>document.getElementById('crisis').style.display='none',8000);
+}
+
+// ─────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────
+function selAct(type) {
+  selAction=type; selAdvisor=null;
+  document.querySelectorAll('.abt').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('b-'+type).classList.add('sel');
+  const hints={
+    fund:    "FUND ORGANISATION (500) — click a country",
+    rhetoric:"SPREAD RHETORIC (200) — click a country",
+    block:   "BLOCK LEGISLATION (1000) — click a country with CT ban",
+    advisor: "DEPLOY ADVISOR — pick one from panel → click country",
+  };
+  document.getElementById('hint').textContent=hints[type]||'';
+  document.getElementById('side').style.borderLeft=
+    type==='advisor'?'2px solid #ffcc44':'1px solid #2a2a3a';
+}
+
+function applyAction(c) {
+  if(!selAction)return;
+  sfx('tap'); addPulse(c,true);
+
+  if(selAction==='fund'){
+    if(G.influence<500){notif("Insufficient influence!");return;}
+    G.influence-=500; c.prot=Math.min(100,c.prot+15);
+    burst(c.x,c.y,12,"rgba(180,50,100,.8)",true);
+    addNews(`Ordo Iuris branch established in ${c.name} — +15 protection`);
+    (NBR[c.id]||[]).forEach(nid=>{
+      const nb=G.countries.find(x=>x.id===nid);
+      if(nb)nb.prot=Math.min(100,nb.prot+5);
+    });
+    sfx('gain');
+    if(c.prot>=60){G.influence+=200; addNews(`Policy victory in ${c.name}! +200 from donors`);}
+    checkBL(c);
+  }
+  else if(selAction==='rhetoric'){
+    if(G.influence<200){notif("Insufficient influence!");return;}
+    G.influence-=200; c.prot=Math.min(100,c.prot+8);
+    burst(c.x,c.y,8,"rgba(180,50,100,.7)",true);
+    const msgs=[`'Gender ideology' campaign in ${c.name}`,`Parental rights petition filed in ${c.name}`,
+      `'Protect children' rally in ${c.name}`,`Social media campaign targeting ${c.name} schools`];
+    addNews(msgs[Math.floor(Math.random()*msgs.length)]);
+    const all=G.countries.filter(x=>x.id!==c.id);
+    for(let i=0;i<2;i++){
+      const t2=all[Math.floor(Math.random()*all.length)];
+      t2.prot=Math.min(100,t2.prot+2);
+    }
+    sfx('gain'); checkBL(c);
+  }
+  else if(selAction==='block'){
+    if(G.influence<1000){notif("Insufficient influence!");return;}
+    if(c.ban==='none'||c.ban==='promoted'){notif(`${c.name} has no ban to challenge.`);return;}
+    G.influence-=1000;
+    if(Math.random()<.4){
+      addNews(`SUCCESS: CT ban challenge in ${c.name} parliament — partial repeal!`);
+      c.ban='none'; c.prot=Math.min(100,c.prot+20); sfx('gain');
+    } else {
+      addNews(`FAILED: CT ban challenge in ${c.name} rejected. Courts uphold protections.`);
+      c.prot=Math.max(0,c.prot-5); sfx('lose');
+    }
+    checkBL(c);
+  }
+  else if(selAction==='advisor'){
+    if(!selAdvisor){notif("Select an advisor from the right panel first.");return;}
+    const adv=ADVISORS.find(a=>a.id===selAdvisor);
+    if(!adv||adv.active){notif("Advisor already deployed.");return;}
+    if(G.influence<adv.cost){notif("Insufficient influence!");return;}
+    G.influence-=adv.cost; adv.active=true;
+    deployedAdvs.push({id:adv.id,cid:c.id,endT:gTime+30});
+    burst(c.x,c.y,10,"rgba(255,200,80,.8)",true);
+    addNews(`${adv.name} deployed to ${c.name} — "${adv.quote}"`);
+    sfx('adv'); renderAdvs();
+  }
+}
+
+function checkBL(c) {
+  if(c.prot>=60){
+    const others=G.countries.filter(x=>x.id!==c.id&&x.prot>5);
+    for(let i=0;i<2;i++){
+      if(!others.length)break;
+      const t2=others.splice(Math.floor(Math.random()*others.length),1)[0];
+      t2.prot=Math.max(0,t2.prot-8);
+      addPulse(t2,false); burst(t2.x,t2.y,8,null,false);
+      addNews(`BACKLASH: Community mobilises in ${t2.name} — protection falling!`);
+      sfx('spread');
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// HIT DETECTION
+// ─────────────────────────────────────────────
+function canvasToMap(ex,ey) {
+  const dpr=window.devicePixelRatio||1;
+  const {sc,ox,oy}=getTransform();
+  const rect=cv.getBoundingClientRect();
+  const lx=(ex-rect.left)*(cv.width/dpr/rect.width);
+  const ly=(ey-rect.top)*(cv.height/dpr/rect.height);
+  return {mx:(lx-ox)/sc, my:(ly-oy)/sc};
+}
+function countryAt(ex,ey){
+  const {mx,my}=canvasToMap(ex,ey);
+  let best=null, bd=Infinity;
+  G.countries.forEach(c=>{
+    const d=Math.hypot(mx-c.x,my-c.y);
+    if(d<c.size+6&&d<bd){bd=d;best=c;}
+  });
+  return best;
+}
+
+// ─────────────────────────────────────────────
+// UI
+// ─────────────────────────────────────────────
+function renderAdvs() {
+  document.getElementById('adv-list').innerHTML=ADVISORS.map(a=>`
+    <div class="adv ${a.active?'on':''} ${selAdvisor===a.id?'sel':''}"
+         onclick="pickAdv('${a.id}')">
+      <div class="adv-name">${a.name}</div>
+      <div class="adv-title">${a.title}</div>
+      <div class="adv-q">"${a.quote}"</div>
+      <div class="adv-c">${a.active?'▶ DEPLOYED':`Cost: ${a.cost}`}</div>
+    </div>`).join('');
+}
+function pickAdv(id){
+  selAdvisor=id;
+  if(selAction!=='advisor')selAct('advisor');
+  renderAdvs();
+}
+function updateStats(){
+  G.influence=Math.floor(G.influence);
+  document.getElementById('inf').textContent=`INFLUENCE: ${G.influence.toLocaleString()}`;
+  const p=G.countries.filter(c=>c.prot>=60).length;
+  document.getElementById('prot').textContent=`PROTECTED: ${p}/28`;
+  const r=Math.max(0,totalTime-gTime);
+  const m=Math.floor(r/60),s=Math.floor(r%60);
+  document.getElementById('tim').textContent=`TIME: ${m}:${s.toString().padStart(2,'0')}`;
+}
+function addNews(msg){
+  newsQ.unshift(msg);
+  if(newsQ.length>40)newsQ.pop();
+  const t=document.getElementById('ticker');
+  t.textContent="★ "+newsQ.slice(0,6).join(" ★ ");
+  t.style.animation='none'; t.offsetHeight; t.style.animation='';
+}
+function notif(msg){
+  const el=document.getElementById('notif');
+  el.textContent=msg; el.style.display='block';
+  clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',2400);
+}
+
+// ─────────────────────────────────────────────
+// GAME LOOP
+// ─────────────────────────────────────────────
+function loop(ts) {
+  if(!running)return;
+  const dt=Math.min((ts-lastFrame)/1000,.1);
+  lastFrame=ts;
+  gTime+=dt;
+  G.influence+=50*dt;
+
+  // Lyric sync
+  const audioT = song&&!isNaN(song.currentTime)&&song.currentTime>0 ? song.currentTime : gTime;
+  processLyrics(audioT);
+
+  // Anthem flash decay
+  Object.keys(countryFlash).forEach(id=>{
+    countryFlash[id].alpha=Math.max(0,countryFlash[id].alpha-dt*.8);
+    if(countryFlash[id].alpha<=0)delete countryFlash[id];
+  });
+
+  if(gTime-lastResist>=3){lastResist=gTime;resistTick();}
+  if(gTime-lastEvent>=10){lastEvent=gTime;randomEvent();}
+  if(!crisisDone&&gTime>=90)crisis();
+
+  if(gTime>=totalTime){endGame();return;}
+
+  draw(gTime);
+  updateStats();
+  raf=requestAnimationFrame(loop);
+}
+
+// ─────────────────────────────────────────────
+// START / END
+// ─────────────────────────────────────────────
+function startGame() {
+  document.getElementById('intro').style.display='none';
+  document.getElementById('results').style.display='none';
+  initG(); resize(); buildPaths();
+  renderAdvs();
+  addNews("Operation commenced. Contain the spread. The anthem is playing.");
+  initAudio();
+  running=true; lastFrame=performance.now();
+  raf=requestAnimationFrame(loop);
+}
+
+function endGame() {
+  running=false; if(raf)cancelAnimationFrame(raf);
+  if(song)song.pause();
+
+  const pc=G.countries.filter(c=>c.prot>=60).length;
+  const rc=G.countries.filter(c=>c.prot<=20).length;
+
+  // Render final map to results canvas
+  const oldCV=cv, oldCX=cx;
+  cv=document.getElementById('res-canvas'); cx=cv.getContext('2d');
+  cv.width=460; cv.height=300;
+  resize(); draw(gTime);
+  cv=oldCV; cx=oldCX;
+
+  document.getElementById('rverdict').textContent=
+    `You protected ${pc} countries. ${rc} returned to rainbow. Identity won.`;
+
+  document.getElementById('rreal').innerHTML=`
+    As of 2026, <strong>25+ European countries</strong> have banned or restricted conversion therapy.<br>
+    France, Germany, Netherlands, Belgium, Norway, Denmark, Ireland, Malta, Greece: <strong>comprehensive bans</strong>.<br>
+    Poland and Hungary have passed anti-LGBTQ+ legislation. Russia actively promotes conversion practices.<br>
+    The <strong>IFTCC</strong> operates affiliate networks in 30+ countries. <strong>CitizenGO</strong> has run campaigns in 60+ countries.<br>
+    <strong>Ordo Iuris</strong> has offices across Central and Eastern Europe.<br>
+    Despite these networks, queer communities continue to grow, organise, and resist.<br>
+    The New Life Anthem was broadcast across 12 Christian media networks in 2023–2025.
+  `;
+
+  document.getElementById('rmsg').textContent=
+    pc>14
+      ? "You temporarily dominated the map. But watch it now. Even with maximum resources — maximum deployment — the anthem blaring in every language — the resistance grew back. Your containment strategy failed. Queer identity is not a contagion. It is not a policy problem. It is people."
+      : "Your containment strategy collapsed. No matter how many countries heard the anthem, no matter how many advisors you deployed, identity spread faster than your reach. Queer identity is not a contagion. It is not a policy problem. It is people.";
+
+  document.getElementById('rnote').innerHTML=
+    `<strong>PATIENT TREATMENT NOTES — Dr. Cornelia Conformington, Civic Hall</strong><br>
+    Patient was exposed to macro-level advocacy framework. Demonstrated ${Math.floor(G.influence)} residual influence points. Made ${pc} containment placements. All failed to achieve lasting results. The 'New Life Anthem' propaganda tool showed temporary efficacy; resistance responses matched each activation within 3 ticks. <em>Recommend continued treatment. 🔒 GUIDE CHAPTER 7 UNLOCKED: "The Transnational Network."</em>`;
+
+  document.getElementById('results').style.display='flex';
+}
+
+function replayGame(){
+  document.getElementById('results').style.display='none';
+  startGame();
+}
+
+// ─────────────────────────────────────────────
+// INPUT
+// ─────────────────────────────────────────────
+function handleClick(e) {
+  if(!running)return;
+  const c=countryAt(e.clientX,e.clientY);
+  if(c)applyAction(c);
+}
+function handleMove(e) {
+  const tip=document.getElementById('tip');
+  if(!running){tip.style.display='none';return;}
+  const c=countryAt(e.clientX,e.clientY);
+  if(c){
+    const labels={banned:'CT BANNED',partial:'CT RESTRICTED',none:'NO PROTECTIONS',promoted:'CT PROMOTED'};
+    tip.innerHTML=`<b>${c.name}</b><br>Protection: ${Math.round(c.prot)}%<br>${labels[c.ban]||c.ban}`;
+    tip.style.display='block';
+    tip.style.left=(e.clientX+14)+'px';
+    tip.style.top=(e.clientY-8)+'px';
+  } else {
+    tip.style.display='none';
+  }
+}
+function handleTouch(e){
+  e.preventDefault();
+  const t=e.touches[0];
+  handleClick({clientX:t.clientX,clientY:t.clientY});
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  cv=document.getElementById('mc');
+  cx=cv.getContext('2d');
+  resize(); buildPaths();
+  cv.addEventListener('click',handleClick);
+  cv.addEventListener('mousemove',handleMove);
+  cv.addEventListener('mouseleave',()=>document.getElementById('tip').style.display='none');
+  cv.addEventListener('touchstart',handleTouch,{passive:false});
+  window.addEventListener('resize',()=>{resize();});
+  // Draw static background preview
+  initG(); draw(0);
+});
+</script>
+</body>
+</html>

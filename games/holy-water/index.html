@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holy Water - Side Scroller V2</title>
+  <style>
+    :root {
+      --amber: #f2b84a;
+      --paper: #ffe2a3;
+      --green: #9bd36f;
+      --red: #d94f3d;
+      --cyan: #8cc8c6;
+      --panel: rgba(8, 7, 4, .78);
+      --line: rgba(242, 184, 74, .38);
+      --font: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--paper);
+      background:
+        radial-gradient(circle at 48% 42%, rgba(242,184,74,.16), transparent 36%),
+        #080704 url("assets/holy-water-grime-tiles.png") center / 420px 420px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,.065) 0 1px, transparent 1px 4px),
+        radial-gradient(circle at 50% 50%, transparent 44%, rgba(0,0,0,.62) 100%);
+      mix-blend-mode: screen;
+      opacity: .54;
+    }
+
+    .game {
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      border: 10px solid #050503;
+      box-shadow: inset 0 0 0 1px var(--line), inset 0 0 90px rgba(0,0,0,.76);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      background: #0b0d09;
+      touch-action: none;
+    }
+
+    .hud {
+      position: absolute;
+      inset: 16px 18px auto 18px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand,
+    .meters,
+    .karaoke,
+    .ticker,
+    .controls {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: inset 0 0 0 1px #050503, 0 0 22px rgba(242,184,74,.11);
+      text-shadow: 0 0 9px rgba(242,184,74,.34);
+    }
+
+    .brand {
+      max-width: 540px;
+      padding: 11px 14px;
+    }
+
+    .brand small,
+    .label {
+      display: block;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 {
+      margin: 1px 0 0;
+      color: var(--amber);
+      font-size: clamp(26px, 4.8vw, 58px);
+      line-height: .9;
+      text-transform: uppercase;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: 148px 98px 108px 104px 112px;
+      min-width: 570px;
+    }
+
+    .meter {
+      min-height: 88px;
+      padding: 10px;
+      border-left: 1px solid rgba(242,184,74,.16);
+    }
+
+    .meter strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--paper);
+      font-size: 23px;
+      line-height: 1;
+    }
+
+    .bar {
+      height: 8px;
+      margin-top: 9px;
+      border: 1px solid rgba(242,184,74,.34);
+      background: #050503;
+      padding: 1px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--amber), var(--paper));
+      box-shadow: 0 0 12px rgba(242,184,74,.44);
+    }
+
+    .karaoke {
+      --fill: 0%;
+      position: absolute;
+      left: 50%;
+      bottom: 74px;
+      z-index: 3;
+      width: min(620px, calc(100% - 450px));
+      transform: translateX(-50%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .songChip {
+      position: absolute;
+      left: 50%;
+      bottom: 125px;
+      z-index: 3;
+      transform: translateX(-50%);
+      border: 1px solid rgba(155,211,111,.45);
+      background: rgba(8,7,4,.78);
+      color: var(--green);
+      box-shadow: inset 0 0 0 1px #050503, 0 0 18px rgba(155,211,111,.08);
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .12em;
+      line-height: 1;
+      padding: 7px 10px;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(155,211,111,.3);
+      pointer-events: none;
+    }
+
+    .karaoke::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: var(--fill);
+      background: linear-gradient(90deg, rgba(217,79,61,.36), rgba(242,184,74,.3));
+      box-shadow: 0 0 24px rgba(242,184,74,.22);
+    }
+
+    .karaoke strong,
+    .karaoke span {
+      position: relative;
+      z-index: 1;
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .karaoke strong {
+      padding: 9px 12px 1px;
+      color: var(--paper);
+      font-size: 17px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .karaoke span {
+      padding: 0 12px 8px;
+      color: rgba(155,211,111,.78);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .ticker {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      min-height: 40px;
+      padding: 9px 12px;
+      color: rgba(255,226,163,.84);
+      font-size: 13px;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+
+    .controls {
+      position: absolute;
+      right: 18px;
+      bottom: 122px;
+      z-index: 3;
+      padding: 8px 10px;
+      color: rgba(255,226,163,.74);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .route {
+      position: absolute;
+      left: 18px;
+      top: 126px;
+      z-index: 3;
+      display: grid;
+      gap: 5px;
+      width: 146px;
+      pointer-events: none;
+    }
+
+    .route span,
+    .targetHint {
+      border: 1px solid rgba(242,184,74,.28);
+      background: rgba(8,7,4,.74);
+      box-shadow: inset 0 0 0 1px #050503, 0 0 16px rgba(242,184,74,.08);
+      color: rgba(255,226,163,.7);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      line-height: 1.15;
+      padding: 6px 8px;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(242,184,74,.25);
+    }
+
+    .route span.current {
+      border-color: rgba(155,211,111,.8);
+      color: var(--green);
+      background: rgba(25,35,18,.82);
+    }
+
+    .route span.done {
+      border-color: rgba(242,184,74,.6);
+      color: var(--amber);
+    }
+
+    .route span.done::after {
+      content: " / SEALED";
+      color: var(--red);
+    }
+
+    .targetHint {
+      position: absolute;
+      left: 18px;
+      bottom: 122px;
+      z-index: 3;
+      max-width: 320px;
+      min-height: 34px;
+      color: var(--paper);
+      pointer-events: none;
+    }
+
+    .stamp {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      z-index: 4;
+      transform: translate(-50%, -50%) rotate(-7deg);
+      opacity: 0;
+      border: 5px double var(--red);
+      background: rgba(9,8,6,.55);
+      color: var(--red);
+      padding: 12px 18px;
+      font-size: clamp(28px, 7vw, 84px);
+      font-weight: 950;
+      text-transform: uppercase;
+      pointer-events: none;
+      transition: opacity .16s ease;
+    }
+
+    .stamp.show { opacity: 1; }
+
+    .actCard {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      z-index: 4;
+      width: min(660px, calc(100% - 44px));
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(242,184,74,.46);
+      background:
+        linear-gradient(90deg, rgba(217,79,61,.22), transparent 44%),
+        rgba(8,7,4,.88);
+      box-shadow: inset 0 0 0 2px #050503, 0 24px 70px rgba(0,0,0,.55);
+      padding: 16px 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+    }
+
+    .actCard.show { opacity: 1; }
+
+    .actCard h2 {
+      margin: 4px 0 8px;
+      color: var(--amber);
+      font-size: clamp(24px, 4.2vw, 54px);
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .actCard p {
+      margin: 0;
+      color: rgba(255,226,163,.82);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .intro {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(5,5,3,.62);
+    }
+
+    .intro.hidden { display: none; }
+    .dossier.hidden,
+    .dossier { display: none; }
+
+    .introBox,
+    .dossierBox {
+      max-width: 760px;
+      border: 1px solid var(--line);
+      background: #0d0c08;
+      padding: 22px;
+      box-shadow: inset 0 0 0 2px #050503, 0 24px 80px rgba(0,0,0,.65), 0 0 38px rgba(242,184,74,.08);
+    }
+
+    .introBox h2,
+    .dossierBox h2 {
+      margin: 0 0 10px;
+      color: var(--amber);
+      font-size: clamp(28px, 5vw, 64px);
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .introBox p,
+    .dossierBox p {
+      color: rgba(255,226,163,.8);
+      line-height: 1.45;
+      margin: 10px 0;
+    }
+
+    .dossier {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      place-items: center;
+      padding: 22px;
+      background: radial-gradient(circle at 50% 46%, rgba(216,199,141,.18), rgba(5,5,3,.83) 62%);
+    }
+
+    .dossier.open { display: grid; }
+
+    .dossierBox {
+      max-width: 860px;
+      background:
+        linear-gradient(180deg, rgba(255,226,163,.07), transparent 34%),
+        #0d0c08;
+    }
+
+    .report {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 6px;
+    }
+
+    .report div {
+      min-height: 74px;
+      border: 1px solid rgba(242,184,74,.26);
+      background: rgba(5,5,3,.52);
+      padding: 10px;
+    }
+
+    .report b {
+      display: block;
+      color: var(--green);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .report strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--paper);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .songList {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 2px;
+    }
+
+    .songList div {
+      border: 1px solid rgba(155,211,111,.34);
+      background: rgba(5,5,3,.42);
+      padding: 9px 10px;
+    }
+
+    .songList b {
+      display: block;
+      color: var(--green);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .songList span {
+      display: block;
+      margin-top: 5px;
+      color: var(--paper);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .optionGrid,
+    .toolRail {
+      display: grid;
+      gap: 8px;
+    }
+
+    .optionGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 12px;
+    }
+
+    .optionGrid div,
+    .optionGrid button,
+    .toolRail button {
+      width: 100%;
+      min-height: 54px;
+      margin: 0;
+      text-align: left;
+      line-height: 1.15;
+    }
+
+    .optionGrid div {
+      border: 1px solid rgba(155,211,111,.34);
+      background: rgba(5,5,3,.42);
+      color: var(--paper);
+      font: 900 13px/1.15 var(--font);
+      letter-spacing: .08em;
+      padding: 10px 12px;
+      text-transform: uppercase;
+    }
+
+    .optionGrid button.active,
+    .toolRail button.active {
+      border-color: rgba(155,211,111,.9);
+      background: rgba(40,56,24,.92);
+      color: var(--green);
+      outline: 2px solid rgba(155,211,111,.22);
+      outline-offset: -3px;
+    }
+
+    .optionGrid small,
+    .toolRail small {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255,226,163,.64);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .toolRail {
+      position: absolute;
+      right: 18px;
+      bottom: 172px;
+      z-index: 3;
+      width: 190px;
+      pointer-events: auto;
+    }
+
+    .debugPanel {
+      position: absolute;
+      right: 18px;
+      top: 126px;
+      z-index: 8;
+      display: grid;
+      gap: 6px;
+      width: 160px;
+      pointer-events: auto;
+    }
+
+    .debugPanel summary {
+      border: 1px solid rgba(217,79,61,.55);
+      background: rgba(8,7,4,.84);
+      color: var(--red);
+      cursor: pointer;
+      font: 950 10px/1 var(--font);
+      letter-spacing: .11em;
+      padding: 7px 8px;
+      text-transform: uppercase;
+    }
+
+    .debugPanel button {
+      width: 100%;
+      min-height: 30px;
+      margin: 4px 0 0;
+      padding: 0 8px;
+      font-size: 10px;
+      text-align: left;
+    }
+
+    .audioPanel {
+      position: absolute;
+      left: 18px;
+      bottom: 66px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(155,211,111,.42);
+      background: rgba(8,7,4,.82);
+      box-shadow: inset 0 0 0 1px #050503, 0 0 18px rgba(155,211,111,.08);
+      padding: 7px 8px;
+      pointer-events: auto;
+    }
+
+    .game:not(.running) .audioPanel { display: none; }
+
+    .audioPanel button {
+      min-height: 28px;
+      margin: 0;
+      padding: 0 9px;
+      font-size: 10px;
+    }
+
+    .audioPanel span {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .audioPanel audio {
+      display: none;
+    }
+
+    .dossierActions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 42px;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      background: #1b1509;
+      color: var(--paper);
+      cursor: pointer;
+      font: 900 13px/1 var(--font);
+      letter-spacing: .08em;
+      padding: 0 14px;
+      text-transform: uppercase;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: var(--amber);
+      color: #090806;
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 860px) {
+      .hud { grid-template-columns: 1fr; }
+      .meters { grid-template-columns: 1fr 1fr; min-width: 0; }
+      .brand { max-width: none; }
+      .controls { display: none; }
+      .toolRail { display: none; }
+      .debugPanel { display: none; }
+      .audioPanel { display: none; }
+      .route { display: none; }
+      .targetHint { left: 18px; right: 18px; bottom: 112px; max-width: none; }
+      .karaoke { left: 18px; right: 18px; bottom: 64px; width: auto; transform: none; }
+      .songChip { left: 18px; bottom: 112px; transform: none; }
+      .report { grid-template-columns: 1fr 1fr; }
+      .songList { grid-template-columns: 1fr; }
+      .optionGrid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <canvas id="game"></canvas>
+    <section class="hud">
+      <div class="brand">
+        <small>Holy Water Solutions / Public Sanctification Authority</small>
+        <h1>Holy Water</h1>
+      </div>
+      <div class="meters">
+        <div class="meter"><span class="label">Purification</span><strong id="purity">0%</strong><div class="bar"><i id="bar"></i></div></div>
+        <div class="meter"><span class="label">Case</span><strong id="caseNo">1/5</strong></div>
+        <div class="meter"><span class="label">Combo</span><strong id="combo">x1</strong></div>
+        <div class="meter"><span class="label">Tool / Heat</span><strong id="tank">Lance</strong><div class="bar"><i id="heatBar"></i></div></div>
+        <div class="meter"><span class="label">Score</span><strong id="score">0</strong></div>
+      </div>
+    </section>
+    <div class="controls">A/D or arrows: walk · mouse/space: use tool · 1/2/3: swap tool · aim with cursor</div>
+    <div class="toolRail" id="toolRail">
+      <button data-tool="lance" class="active">1 Lance<small>Wash share varies by surface.</small></button>
+      <button data-tool="scrub">2 Scrub<small>Strip share varies by residue.</small></button>
+      <button data-tool="stamp">3 Stamp<small>File share varies by paperwork.</small></button>
+    </div>
+    <details class="debugPanel" id="debugPanel">
+      <summary>Debug</summary>
+      <button data-debug="station">Complete Station</button>
+      <button data-debug="next">Next Case</button>
+      <button data-debug="song1">Reel 1</button>
+      <button data-debug="song2">Reel 2</button>
+      <button data-debug="song3">Reel 3</button>
+      <button data-debug="review">Force Review</button>
+      <button data-debug="rinse">Chemical Rinse</button>
+      <button data-debug="dossier">Show Dossier</button>
+    </details>
+    <div class="route" id="route" aria-hidden="true"></div>
+    <div class="targetHint" id="targetHint">AIM AT INTAKE MATERIALS / HOLD SPRAY TO WASH</div>
+    <div class="songChip" id="songChip">Reel 1 / West Winds Flowing</div>
+    <div class="karaoke" id="karaoke"><strong id="lyric">Exporting hope</strong><span id="nextLyric">Next: West winds blowing through the iron gate</span></div>
+    <div class="ticker" id="ticker">SYSTEM: treatment queue loaded. Case INTAKE-01 is ahead.</div>
+    <div class="stamp" id="stamp">Filed Clean</div>
+    <div class="audioPanel">
+      <button id="audioToggle">Audio Off</button>
+      <span id="audioNow">No signal</span>
+      <audio id="songAudio" preload="metadata" controls></audio>
+    </div>
+    <div class="actCard" id="actCard">
+      <span class="label" id="actKicker">Act 1</span>
+      <h2 id="actTitle">West Winds Flowing</h2>
+      <p id="actBody">The reel calls it care. The line calls it a queue.</p>
+    </div>
+    <section class="intro" id="intro">
+      <div class="introBox">
+        <span class="label">Act 1 / West Winds Flowing</span>
+        <h2>Public Cleansing Shift</h2>
+        <p>The reel calls it care, export, renewal, and a brand new life. The treatment line calls it a queue.</p>
+        <p>Act 2 is the work: walk the facility, wash five cases, and keep the karaoke rail on beat. Act 3 is the return pass.</p>
+        <div class="songList">
+          <div><b>Act 1</b><span>West Winds Flowing</span></div>
+          <div><b>Act 2</b><span>The Brand New Man</span></div>
+          <div><b>Act 3</b><span>Chemical Rinse</span></div>
+        </div>
+        <div class="optionGrid" id="modeGrid">
+          <div>Hard Protocol<small>Every target needs lance, scrub, then stamp. Heat is slower now; residue only creeps back.</small></div>
+          <div>Tool Problem<small>Lance reaches, scrub demands proximity, stamp refuses unfinished surfaces.</small></div>
+          <div>Song Problem<small>You cannot just hear the songs; you have to work inside them until the system turns.</small></div>
+        </div>
+        <button id="start">Begin Hard Protocol</button>
+      </div>
+    </section>
+    <section class="dossier hidden" id="dossier">
+      <div class="dossierBox">
+        <span class="label">Act 3 / Chemical Rinse Complete</span>
+        <h2>End Of Shift Dossier</h2>
+        <p id="dossierCopy">The line has finished its last pass.</p>
+        <div class="report" id="report"></div>
+        <div class="songList">
+          <div><b>Reel 1</b><span>West Winds Flowing</span></div>
+          <div><b>Reel 2</b><span>The Brand New Man</span></div>
+          <div><b>Reel 3</b><span>Chemical Rinse</span></div>
+        </div>
+        <div class="dossierActions">
+          <button id="restart">Restart Protocol</button>
+          <button id="resumeDossier">Return To Final Frame</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const VW = 480, VH = 270;
+    const worldW = 3240;
+    const groundY = 220;
+    const C = {
+      black: "#080806", amber: "#f2b84a", paper: "#d8c78d", cream: "#d7cfac",
+      green: "#8fc56b", red: "#d94f3d", blue: "#477c9c", violet: "#72589f"
+    };
+
+    const bg = new Image();
+    bg.src = "assets/holy-water-treatment-line-bg.png";
+
+    const ui = {
+      purity: document.getElementById("purity"),
+      bar: document.getElementById("bar"),
+      caseNo: document.getElementById("caseNo"),
+      combo: document.getElementById("combo"),
+      tank: document.getElementById("tank"),
+      heatBar: document.getElementById("heatBar"),
+      score: document.getElementById("score"),
+      ticker: document.getElementById("ticker"),
+      route: document.getElementById("route"),
+      toolRail: document.getElementById("toolRail"),
+      modeGrid: document.getElementById("modeGrid"),
+      targetHint: document.getElementById("targetHint"),
+      karaoke: document.getElementById("karaoke"),
+      lyric: document.getElementById("lyric"),
+      nextLyric: document.getElementById("nextLyric"),
+      songChip: document.getElementById("songChip"),
+      audioToggle: document.getElementById("audioToggle"),
+      audioNow: document.getElementById("audioNow"),
+      songAudio: document.getElementById("songAudio"),
+      stamp: document.getElementById("stamp"),
+      actCard: document.getElementById("actCard"),
+      actKicker: document.getElementById("actKicker"),
+      actTitle: document.getElementById("actTitle"),
+      actBody: document.getElementById("actBody"),
+      intro: document.getElementById("intro"),
+      dossier: document.getElementById("dossier"),
+      report: document.getElementById("report"),
+      dossierCopy: document.getElementById("dossierCopy")
+    };
+    ui.game = document.querySelector(".game");
+
+    const keys = {};
+    const pointer = { x: VW * .58, y: VH * .55, down: false };
+    const player = { x: 388, y: groundY, vx: 0, facing: 1, spray: false };
+    const G = { t: 0, songT: 0, act: 1, songIndex: 1, mode: "hard", tool: "lance", heat: 0, overheat: false, audioOn: false, audioLoading: false, audioCtx: null, musicTimer: null, reviewPass: false, camera: 0, started: false, current: 0, particles: [], act3: false, bleach: 0, resistance: 0, combo: 1, comboT: 0, score: 0, stationFlash: 0, actCardT: 0, lastTargetLabel: "", dossier: false };
+
+    const tools = {
+      lance: { label: "Lance", range: 235, gain: 1.08, radius: .72, score: 900, heat: 4.2, cool: 54, particles: 7, color: "spray", note: "long pressure" },
+      scrub: { label: "Scrub", range: 112, gain: 2.25, radius: 1.05, score: 1500, heat: 10.5, cool: 52, particles: 13, color: "scrub", note: "close abrasion" },
+      stamp: { label: "Stamp", range: 150, gain: 2.05, radius: .7, score: 2400, heat: 6.5, cool: 56, particles: 6, color: "stamp", note: "paperwork finish" }
+    };
+
+    const modes = {
+      hard: { label: "Hard Protocol", clean: 1.15, rinse: 5.2, rinseLimit: 68, resistScore: 28, review: true, rebound: .002 }
+    };
+
+    const songs = {
+      1: { name: "West Winds Flowing", label: "Reel 1 / West Winds Flowing", mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20West%20Winds%20Flowing%20-%20Sonauto.mp3", ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20West%20Winds%20Flowing%20-%20Sonauto.ogg", cues: [
+        { t: 1.34, text: "Exporting hope", next: "Hope" },
+        { t: 3.52, text: "Hope", next: "Exporting hope" },
+        { t: 5.70, text: "Exporting hope", next: "Old steeples cracking under modern weight" },
+        { t: 9.40, text: "Old steeples cracking under modern weight", next: "Ancient heavy bells won't swing" },
+        { t: 18.72, text: "Ancient heavy bells won't swing", next: "West winds blowing through the iron gate" },
+        { t: 23.28, text: "West winds blowing through the iron gate", next: "Fresh blood for the garden" },
+        { t: 30.22, text: "Fresh blood for the garden", next: "It is a gift" },
+        { t: 36.88, text: "It is a gift", next: "It is a shift" },
+        { t: 39.42, text: "It is a shift", next: "It is a lifting tide" },
+        { t: 41.54, text: "It is a lifting tide", next: "We are not exporting hate" },
+        { t: 45.34, text: "We are not exporting hate", next: "No we are not exporting hate" },
+        { t: 47.64, text: "No we are not exporting hate", next: "Exporting hope" },
+        { t: 50.62, text: "Exporting hope", next: "American flame for the European soul" },
+        { t: 52.94, text: "American flame for the European soul", next: "Giving you the spirit that makes us whole" },
+        { t: 55.78, text: "Giving you the spirit that makes us whole", next: "Exporting hope" },
+        { t: 59.86, text: "Exporting hope", next: "Hope" }
+      ] },
+      2: { name: "The Brand New Man", label: "Reel 2 / The Brand New Man", mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20The%20Brand%20New%20Man%20-%20Sonauto.mp3", ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20The%20Brand%20New%20Man%20-%20Sonauto.ogg", cues: [
+        { t: .12, text: "Oh oh", next: "Wash it all" },
+        { t: 8.16, text: "Wash it all", next: "Holy water cleans the queers" },
+        { t: 8.64, text: "Holy water cleans the queers", next: "Holy water dries the tears" },
+        { t: 10.30, text: "Holy water dries the tears", next: "Step inside the light tonight" },
+        { t: 12.32, text: "Step inside the light tonight", next: "Holy water makes it right" },
+        { t: 14.40, text: "Holy water makes it right", next: "Holy water cleans the queers" },
+        { t: 16.44, text: "Holy water cleans the queers", next: "Praise for the path" },
+        { t: 18.46, text: "Praise for the path", next: "Underneath the banner of the brand new man" },
+        { t: 20.60, text: "Underneath the banner of the brand new man", next: "Broken habits" },
+        { t: 23.88, text: "Broken habits", next: "Crushing down the person that you used to be" },
+        { t: 26.68, text: "Crushing down the person that you used to be", next: "I feel it" },
+        { t: 30.58, text: "I feel it", next: "You feel it too" },
+        { t: 31.80, text: "You feel it too", next: "Total faith" },
+        { t: 32.80, text: "Total faith", next: "Total win" },
+        { t: 35.94, text: "Total win", next: "Free from sin" },
+        { t: 37.92, text: "Free from sin", next: "Ready now" },
+        { t: 40.02, text: "Ready now", next: "Holy water cleans the queers" },
+        { t: 41.06, text: "Holy water cleans the queers", next: "Holy water dries the tears" },
+        { t: 43.12, text: "Holy water dries the tears", next: "Step inside the light tonight" },
+        { t: 45.14, text: "Step inside the light tonight", next: "Holy water makes it right" },
+        { t: 47.22, text: "Holy water makes it right", next: "Holy water cleans the queers" },
+        { t: 49.26, text: "Holy water cleans the queers", next: "Wash it all" },
+        { t: 51.08, text: "Wash it all", next: "Glorious gaze" },
+        { t: 52.72, text: "Glorious gaze", next: "Fixed upon the vision of the future state" },
+        { t: 61.54, text: "Fixed upon the vision of the future state", next: "Better days" },
+        { t: 65.16, text: "Better days", next: "Sweeping out the shadows of the wayward mind" },
+        { t: 67.66, text: "Sweeping out the shadows of the wayward mind", next: "Clean spirit" },
+        { t: 71.28, text: "Clean spirit", next: "Clean slate" },
+        { t: 72.82, text: "Clean slate", next: "Total faith" },
+        { t: 82.10, text: "Holy water cleans the queers", next: "Brand new heart" },
+        { t: 141.95, text: "Brand new heart", next: "Brand new soul" },
+        { t: 164.47, text: "Brand new start", next: "Nothing lost" },
+        { t: 165.89, text: "Nothing lost", next: "Everything won" },
+        { t: 171.59, text: "Everything won", next: "The work is done" },
+        { t: 187.01, text: "The work is done", next: "Holy water cleans the queers" },
+        { t: 194.07, text: "Holy water cleans the queers", next: "End" }
+      ] },
+      3: { name: "Chemical Rinse", label: "Reel 3 / Chemical Rinse", mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20Chemical%20Rinse%20-%20Sonauto.mp3", ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/Pipeline%20-%20Chemical%20Rinse%20-%20Sonauto.ogg", cues: [
+        { t: .48, text: "Cl-cl-cl-clean / Clean clean", next: "Clean" },
+        { t: 4.58, text: "Clean", next: "Wire frame pressed to my temple" },
+        { t: 6.82, text: "Wire frame pressed to my temple", next: "Wrong" },
+        { t: 9.20, text: "Wrong", next: "Static hum smells like heavy metal" },
+        { t: 9.98, text: "Static hum smells like heavy metal", next: "Fix it" },
+        { t: 12.56, text: "Fix it", next: "Cut the wires out" },
+        { t: 13.82, text: "Cut the wires out", next: "Cut the habit out" },
+        { t: 15.50, text: "Cut the habit out", next: "Cut the human out" },
+        { t: 17.18, text: "Cut the human out", next: "They say I need a scrub" },
+        { t: 18.22, text: "They say I need a scrub", next: "A heavy mental rub" },
+        { t: 22.64, text: "Cl-cl-clean", next: "Wash me til I disappear" },
+        { t: 27.48, text: "Wash me til I disappear", next: "Clean" },
+        { t: 32.70, text: "Clean", next: "Bleach the salt inside the tear" },
+        { t: 33.74, text: "Bleach the salt inside the tear", next: "Cl-cl-cl-clean" },
+        { t: 46.94, text: "Cl-cl-cl-clean", next: "Scrub the skin" },
+        { t: 49.40, text: "Scrub the skin", next: "Clean" },
+        { t: 51.38, text: "Clean", next: "Empty out the place I've been" },
+        { t: 52.52, text: "Empty out the place I've been", next: "Clean" },
+        { t: 56.06, text: "Clean / Cl-cl-clean", next: "Stare at the bright white blinking grid" }
+      ] }
+    };
+
+    const actCopy = {
+      1: { kicker: "Act 1 / West Winds Flowing", title: "The Export Reel", body: "The song sells cleansing as weather: soft wind, clean paperwork, a new life shipped in crates." },
+      2: { kicker: "Act 2 / The Brand New Man", title: "Treatment Line", body: "Five cases roll past the lance. The rhythm rewards pressure, speed, and not asking what the target used to mean." },
+      3: { kicker: "Act 3 / Chemical Rinse", title: "Return Pass", body: "Once every case is sealed, the machine completes the logic: the operator is also a surface." }
+    };
+
+    const stations = [
+      { id: "INTAKE-01", name: "The Intake", x: 340, end: 760, line: "INTAKE-01: Wash the welcome materials until the intake record is uniform.", targets: [
+        { x: 470, y: 92, w: 96, h: 58, p: 0, kind: "welcomePoster", label: "welcome poster", hard: 1.15 },
+        { x: 590, y: 104, w: 76, h: 78, p: 0, kind: "familyDiagram", label: "family diagram", hard: 1.55 },
+        { x: 430, y: 178, w: 156, h: 36, p: 0, kind: "consentForms", label: "consent forms", hard: .85 },
+        { x: 676, y: 180, w: 42, h: 28, p: 0, kind: "badge", label: "operator badge", hard: 2.05 }
+      ] },
+      { id: "BROAD-17", name: "The Broadcast", x: 880, end: 1320, line: "BROAD-17: Public colour interrupts the signal. Clear the slide and lower-third.", targets: [
+        { x: 944, y: 86, w: 168, h: 88, p: 0, kind: "broadcastSlide", label: "broadcast slide", hard: 1.25 },
+        { x: 1128, y: 112, w: 116, h: 44, p: 0, kind: "chorusCard", label: "chorus card", hard: 1.85 },
+        { x: 932, y: 184, w: 260, h: 24, p: 0, kind: "lowerThird", label: "lower-third banner", hard: .8 }
+      ] },
+      { id: "ARCH-23", name: "The Archive", x: 1460, end: 1900, line: "ARCH-23: Archive detail takes patience. Remove support, memory, and names.", targets: [
+        { x: 1492, y: 96, w: 92, h: 94, p: 0, kind: "supportFile", label: "support file", hard: 1.25 },
+        { x: 1612, y: 84, w: 120, h: 86, p: 0, kind: "stainedGlass", label: "stained-glass memory", hard: 2.15 },
+        { x: 1752, y: 118, w: 88, h: 74, p: 0, kind: "nameCards", label: "name cards", hard: 1.65 }
+      ] },
+      { id: "MINOR-04", name: "The Minor File", x: 2030, end: 2380, line: "MINOR-04: no target label issued.", targets: [
+        { x: 2096, y: 94, w: 96, h: 92, p: 0, kind: "childDrawing", label: "child drawing", hard: 1.25 },
+        { x: 2212, y: 110, w: 96, h: 72, p: 0, kind: "therapyWorksheet", label: "normality worksheet", hard: 1.7 }
+      ] },
+      { id: "DEPOT-05", name: "The Remnant", x: 2540, end: 3060, line: "DEPOT-05: Final pass. Process remaining decoration as loose material.", targets: [
+        { x: 2608, y: 84, w: 220, h: 52, p: 0, kind: "hangingBanner", label: "hanging banner", hard: .85 },
+        { x: 2678, y: 146, w: 206, h: 58, p: 0, kind: "lightRigFlags", label: "rig flags", hard: 1.45 },
+        { x: 2856, y: 94, w: 86, h: 106, p: 0, kind: "balloonNet", label: "balloon net", hard: 1.9 },
+        { x: 2592, y: 210, w: 318, h: 18, p: 0, kind: "glitter", label: "glitter residue", hard: 2.3 }
+      ] }
+    ];
+
+    const cleaningProfiles = {
+      welcomePoster: { split: [.42, .32, .26], phaseHard: { lance: .9, scrub: 1.15, stamp: 1.05 } },
+      familyDiagram: { split: [.24, .48, .28], phaseHard: { lance: 1.15, scrub: 1.38, stamp: 1 } },
+      consentForms: { split: [.28, .22, .50], phaseHard: { lance: .85, scrub: 1, stamp: 1.3 } },
+      badge: { split: [.18, .24, .58], phaseHard: { lance: 1, scrub: 1.1, stamp: 1.55 } },
+      broadcastSlide: { split: [.48, .28, .24], phaseHard: { lance: .95, scrub: 1.25, stamp: .95 } },
+      chorusCard: { split: [.25, .52, .23], phaseHard: { lance: 1.08, scrub: 1.45, stamp: .9 } },
+      lowerThird: { split: [.60, .22, .18], phaseHard: { lance: .82, scrub: .95, stamp: .85 } },
+      supportFile: { split: [.22, .34, .44], phaseHard: { lance: 1.05, scrub: 1.2, stamp: 1.35 } },
+      stainedGlass: { split: [.18, .62, .20], phaseHard: { lance: 1.35, scrub: 1.65, stamp: .9 } },
+      nameCards: { split: [.16, .30, .54], phaseHard: { lance: .95, scrub: 1.08, stamp: 1.42 } },
+      childDrawing: { split: [.34, .44, .22], phaseHard: { lance: 1.15, scrub: 1.55, stamp: .82 } },
+      therapyWorksheet: { split: [.20, .36, .44], phaseHard: { lance: 1, scrub: 1.18, stamp: 1.28 } },
+      hangingBanner: { split: [.62, .22, .16], phaseHard: { lance: .78, scrub: 1, stamp: .88 } },
+      lightRigFlags: { split: [.30, .50, .20], phaseHard: { lance: 1.05, scrub: 1.42, stamp: .92 } },
+      balloonNet: { split: [.22, .56, .22], phaseHard: { lance: 1.22, scrub: 1.55, stamp: 1.02 } },
+      glitter: { split: [.15, .70, .15], phaseHard: { lance: 1.35, scrub: 1.8, stamp: .9 } }
+    };
+
+    function seedFor(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+      return (h >>> 0) / 4294967295;
+    }
+
+    function initializeTargets() {
+      stations.forEach((station, si) => station.targets.forEach((t, ti) => {
+        const profile = cleaningProfiles[t.kind] || { split: [.34, .33, .33], phaseHard: { lance: 1, scrub: 1, stamp: 1 } };
+        const wobble = seedFor(`${station.id}/${t.kind}/${ti}`);
+        const split = profile.split.map((v, i) => Math.max(.12, v + (wobble - .5) * [.12, .16, .12][i]));
+        const total = split.reduce((a, v) => a + v, 0);
+        t.needs = { lance: split[0] / total, scrub: split[1] / total, stamp: split[2] / total };
+        t.phaseHard = {
+          lance: profile.phaseHard.lance * (.88 + seedFor(`${t.kind}/lance`) * .28),
+          scrub: profile.phaseHard.scrub * (.88 + seedFor(`${t.kind}/scrub`) * .28),
+          stamp: profile.phaseHard.stamp * (.88 + seedFor(`${t.kind}/stamp`) * .28)
+        };
+      }));
+    }
+    initializeTargets();
+
+    function resize() {
+      const d = window.devicePixelRatio || 1;
+      const r = canvas.getBoundingClientRect();
+      canvas.width = r.width * d;
+      canvas.height = r.height * d;
+      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0);
+    }
+
+    function rect(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+    function stroke(x, y, w, h, col) { ctx.strokeStyle = col; ctx.strokeRect(Math.round(x)+.5, Math.round(y)+.5, Math.round(w), Math.round(h)); }
+    function txt(text, x, y, size = 7, col = C.amber, align = "left") { ctx.fillStyle = col; ctx.font = `900 ${size}px Courier New`; ctx.textAlign = align; ctx.fillText(text, Math.round(x), Math.round(y)); ctx.textAlign = "left"; }
+    function rainbow(x, y, w, h) { ["#c84535", "#d88738", "#d8cc58", "#58a565", "#4f80bf", "#7658aa"].forEach((col, i) => rect(x, y + h * i / 6, w, h / 6 + 1, col)); }
+
+    function purity(st = stations[G.current]) { return st.targets.reduce((a, t) => a + t.p, 0) / st.targets.length; }
+    function completeStation(st) { return st.targets.every(t => t.p >= .995); }
+    function allStationsComplete() { return stations.every(completeStation); }
+    function activeMode() { return modes[G.mode] || modes.hard; }
+    function activeTool() { return tools[G.tool] || tools.lance; }
+    function phaseEnds(t) {
+      const needs = t.needs || { lance: .34, scrub: .33, stamp: .33 };
+      const washEnd = needs.lance;
+      return { washEnd, stripEnd: washEnd + needs.scrub };
+    }
+    function targetPhase(t) {
+      const ends = phaseEnds(t);
+      if (t.p < ends.washEnd) return "wash";
+      if (t.p < ends.stripEnd) return "strip";
+      if (t.p < .995) return "file";
+      return "sealed";
+    }
+    function requiredTool(t) {
+      const phase = targetPhase(t);
+      if (phase === "wash") return "lance";
+      if (phase === "strip") return "scrub";
+      if (phase === "file") return "stamp";
+      return "stamp";
+    }
+    function phaseLabel(t) {
+      const phase = targetPhase(t);
+      if (phase === "wash") return "wash with lance";
+      if (phase === "strip") return "strip with scrub";
+      if (phase === "file") return "file with stamp";
+      return "sealed";
+    }
+    function phasePercentLabel(t) {
+      const ends = phaseEnds(t);
+      return `LANCE 0-${Math.round(ends.washEnd * 100)} · SCRUB ${Math.round(ends.washEnd * 100)}-${Math.round(ends.stripEnd * 100)} · STAMP ${Math.round(ends.stripEnd * 100)}-100`;
+    }
+    function setTicker(text) { if (ui.ticker.textContent !== text) ui.ticker.textContent = text; }
+    function stamp(text) { ui.stamp.textContent = text; ui.stamp.classList.add("show"); playSfx("stamp"); setTimeout(() => ui.stamp.classList.remove("show"), 1000); }
+    function activeSong() { return songs[G.songIndex] || songs[1]; }
+    function setSong(index, force = false) {
+      G.songIndex = ((index - 1 + 3) % 3) + 1;
+      G.songT = 0;
+      ui.songChip.textContent = activeSong().label;
+      ui.audioNow.textContent = G.audioOn ? activeSong().name : `${activeSong().name} / paused`;
+      loadSongAudio(force);
+    }
+    function advanceSong() {
+      if (!G.started || !G.audioOn) return;
+      setSong(G.songIndex + 1, true);
+      setTicker(`REEL ADVANCE: ${activeSong().name} loaded. The line keeps moving.`);
+    }
+    function setAct(act, force = false) {
+      G.act = act;
+      const copy = actCopy[act];
+      if (copy) showActCard(copy.kicker, copy.title, copy.body, act === 3 ? 4.2 : 3.2);
+    }
+
+    function showActCard(kicker, title, body, duration = 2.8) {
+      ui.actKicker.textContent = kicker;
+      ui.actTitle.textContent = title;
+      ui.actBody.textContent = body;
+      ui.actCard.classList.add("show");
+      G.actCardT = duration;
+    }
+
+    function selectTool(tool) {
+      if (!tools[tool]) return;
+      G.tool = tool;
+      [...ui.toolRail.querySelectorAll("button")].forEach(btn => btn.classList.toggle("active", btn.dataset.tool === tool));
+      ui.tank.textContent = activeTool().label;
+      setTicker(`TOOL SELECTED: ${activeTool().label.toUpperCase()} / ${activeTool().note}.`);
+      playSfx("select");
+    }
+
+    function selectMode(mode) {
+      if (!modes[mode]) return;
+      G.mode = mode;
+      [...ui.modeGrid.querySelectorAll("button")].forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+      setTicker(`PROTOCOL: ${activeMode().label.toUpperCase()} selected.`);
+    }
+
+    function update(dt) {
+      if (!G.started) return;
+      G.t += dt;
+      G.songT += dt;
+      if (G.audioOn && !ui.songAudio.paused && Number.isFinite(ui.songAudio.currentTime)) G.songT = ui.songAudio.currentTime;
+      const left = keys.ArrowLeft || keys.KeyA;
+      const right = keys.ArrowRight || keys.KeyD;
+      player.vx = (right ? 1 : 0) - (left ? 1 : 0);
+      player.x += player.vx * 96 * dt;
+      player.x = Math.max(40, Math.min(worldW - 60, player.x));
+      if (player.vx) player.facing = Math.sign(player.vx);
+      player.spray = pointer.down || keys.Space;
+      if (G.overheat && G.heat < 38) G.overheat = false;
+      if (!player.spray || G.overheat) G.heat = Math.max(0, G.heat - dt * activeTool().cool);
+      G.camera += ((player.x - VW * .38) - G.camera) * Math.min(1, dt * 6);
+      G.camera = Math.max(0, Math.min(worldW - VW, G.camera));
+
+      const current = stations.findIndex((s, i) => player.x >= s.x - 140 && player.x < s.end + (i === stations.length - 1 ? 999 : 120));
+      if (current >= 0 && current !== G.current) {
+        G.current = current;
+        G.stationFlash = 2.2;
+        setTicker(stations[G.current].line);
+        showActCard("Act 2 / Case Transfer", `${stations[G.current].id}: ${stations[G.current].name}`, stations[G.current].line, 2.6);
+      }
+
+      if (player.spray && G.act3 && !G.overheat) resistRinse(dt);
+      else if (player.spray && !G.overheat) spray(dt);
+      else if (player.spray && G.overheat && Math.random() < .2) G.particles.push({ x: player.x + (Math.random()-.5)*16, y: player.y - 34, vx: (Math.random()-.5)*28, vy: -18 - Math.random()*12, life: .16, col: "overheat" });
+      if (G.act3) updateChemicalRinse(dt);
+      else degradeTargets(dt);
+      G.stationFlash = Math.max(0, G.stationFlash - dt);
+      G.comboT = Math.max(0, G.comboT - dt);
+      if (G.comboT <= 0) G.combo = Math.max(1, G.combo - dt * 1.5);
+      G.actCardT = Math.max(0, G.actCardT - dt);
+      ui.actCard.classList.toggle("show", G.actCardT > 0);
+      G.particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+      G.particles = G.particles.filter(p => p.life > 0);
+
+      const st = stations[G.current];
+      if (completeStation(st) && !st.done) {
+        st.done = true;
+        stamp("Filed Clean");
+        G.combo = Math.min(9, G.combo + 1.5);
+        G.stationFlash = 2.8;
+        if (G.act === 1) {
+          setAct(2);
+          setTicker("ACT 2: treatment line opened. The reel keeps playing while the work order changes.");
+          showActCard("Act 2 / Treatment Line", "Work Order Opened", "The music does not politely reset. The facility changes around the running reel.", 4.4);
+        } else {
+          setTicker(`${st.id}: completion accepted. ${G.current < 4 ? "Proceed to next treatment station." : "Return pass begins."}`);
+        }
+      }
+      if (allStationsComplete() && !G.act3) {
+        if (activeMode().review && !G.reviewPass) beginReviewPass();
+        else beginChemicalRinse();
+      }
+
+      updateLyrics();
+      ui.purity.textContent = `${Math.round((G.act3 ? G.bleach / 100 : purity()) * 100)}%`;
+      ui.bar.style.width = `${Math.round((G.act3 ? G.bleach / 100 : purity()) * 100)}%`;
+      ui.caseNo.textContent = G.act3 ? "YOU" : `${G.current + 1}/5`;
+      ui.combo.textContent = `x${Math.max(1, Math.floor(G.combo))}`;
+      ui.tank.textContent = G.overheat ? "Hot" : G.act3 ? "Return" : activeTool().label;
+      ui.heatBar.style.width = `${Math.round(G.heat)}%`;
+      ui.score.textContent = String(G.score);
+      updateRoute();
+      updateTargetHint();
+    }
+
+    function beginReviewPass() {
+      G.reviewPass = true;
+      stations.forEach(s => {
+        s.done = false;
+        s.targets.forEach(t => t.p = Math.min(t.p, .62));
+      });
+      G.current = 0;
+      player.x = stations[0].x + 22;
+      G.camera = Math.max(0, Math.min(worldW - VW, player.x - VW * .38));
+      stamp("Review Pass");
+      showActCard("Hard Protocol / Review Pass", "Paperwork Reopened", "The first seal was not enough. Every case returns with residue, revised forms, and worse music.", 4.4);
+      setTicker("HARD PROTOCOL: review pass opened. Previously sealed cases have returned to the queue.");
+      updateRoute();
+    }
+
+    function beginChemicalRinse() {
+      setAct(3);
+      G.act3 = true;
+      G.bleach = 0;
+      G.resistance = 0;
+      G.stationFlash = 3;
+      stamp("Return Pass");
+      setTicker("CHEMICAL RINSE: all five cases sealed. Operator surface selected.");
+    }
+
+    function updateChemicalRinse(dt) {
+      const slow = player.spray ? .54 : 1;
+      G.bleach = Math.min(100, G.bleach + dt * activeMode().rinse * slow);
+      if (G.songT > activeMode().rinseLimit || G.bleach >= 100) showDossier();
+    }
+
+    function resistRinse(dt) {
+      G.heat = Math.min(100, G.heat + dt * activeTool().heat * .82);
+      if (G.heat >= 100) { G.overheat = true; setTicker("PRESSURE WARNING: tool overheated during Chemical Rinse."); return; }
+      const sx = player.x + player.facing * 16, sy = player.y - 30;
+      const wx = G.camera + pointer.x, wy = pointer.y;
+      const dx = wx - sx, dy = wy - sy;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = dx / len, ny = dy / len;
+      G.resistance += dt;
+      G.score += Math.ceil(dt * activeMode().resistScore);
+      G.combo = Math.min(9, G.combo + dt * 1.5);
+      G.comboT = .65;
+      for (let i = 0; i < 10; i++) {
+        const d = 18 + Math.random() * 110;
+        G.particles.push({ x: sx + nx * d, y: sy + ny * d, vx: nx * 52 + (Math.random()-.5)*34, vy: ny * 52 + (Math.random()-.5)*34, life: .18 + Math.random()*.18, col: Math.random() < .35 ? "spark" : "spray" });
+      }
+    }
+
+    function degradeTargets(dt) {
+      if (G.act !== 2 || G.act3) return;
+      const rate = activeMode().rebound * (G.reviewPass ? 1.45 : 1);
+      stations.forEach(s => {
+        if (completeStation(s)) return;
+        s.targets.forEach(t => {
+          if (t.p > .01 && t.p < .995) t.p = Math.max(0, t.p - dt * rate / Math.max(.75, t.hard));
+        });
+      });
+    }
+
+    function showDossier() {
+      if (G.dossier) return;
+      G.dossier = true;
+      G.started = false;
+      ui.dossier.classList.remove("hidden");
+      ui.dossier.classList.add("open");
+      ui.actCard.classList.remove("show");
+      const sealed = stations.filter(completeStation).length;
+      const resistance = Math.round(G.resistance * 10) / 10;
+      ui.dossierCopy.textContent = "The authority reports a perfect service record. The game reports the quieter truth: completion was the machine becoming honest about its final target.";
+      ui.report.innerHTML = [
+        ["Stations sealed", `${sealed}/5`],
+        ["Protocol", activeMode().label],
+        ["Current reel", activeSong().name],
+        ["Resistance", `${resistance}s`],
+        ["Score", String(G.score)]
+      ].map(([k, v]) => `<div><b>${k}</b><strong>${v}</strong></div>`).join("");
+      setTicker("DOSSIER: end of shift. Chemical Rinse complete.");
+    }
+
+    function updateRoute() {
+      [...ui.route.children].forEach((el, i) => {
+        el.classList.toggle("current", i === G.current && !G.act3);
+        el.classList.toggle("done", completeStation(stations[i]));
+      });
+    }
+
+    function aimedTarget() {
+      const wx = G.camera + pointer.x;
+      const wy = pointer.y;
+      let best = null;
+      let bestScore = Infinity;
+      stations[G.current].targets.forEach(t => {
+        const cx = t.x + t.w / 2;
+        const cy = t.y + t.h / 2;
+        const d = Math.hypot(wx - cx, wy - cy) / (Math.max(t.w, t.h) + 20);
+        if (d < bestScore) { bestScore = d; best = t; }
+      });
+      return bestScore < 1.15 ? best : null;
+    }
+
+    function updateTargetHint() {
+      if (G.act3) {
+        ui.targetHint.textContent = `RETURN PASS / ${G.overheat ? "TOOL HOT - COOL DOWN" : "SPRAY TO RESIST"} / OPERATOR SURFACE ${Math.round(G.bleach)}% CLEAN`;
+        return;
+      }
+      if (G.overheat) {
+        ui.targetHint.textContent = `PRESSURE OVERHEATED / RELEASE TOOL TO COOL / HEAT ${Math.round(G.heat)}%`;
+        return;
+      }
+      const target = aimedTarget();
+      if (target) {
+        ui.targetHint.textContent = `${stations[G.current].id} / ${target.label.toUpperCase()} / ${Math.round(target.p * 100)}% / ${phaseLabel(target).toUpperCase()} / ${phasePercentLabel(target)}`;
+      } else if (completeStation(stations[G.current])) {
+        ui.targetHint.textContent = `${stations[G.current].id} SEALED / WALK RIGHT TO NEXT CASE`;
+      } else {
+        const remaining = stations[G.current].targets.filter(t => t.p < .995).length;
+        ui.targetHint.textContent = `${stations[G.current].id} / ${remaining} ACTIVE SURFACES REMAIN`;
+      }
+    }
+
+    function currentLyric() {
+      const cues = activeSong().cues;
+      const last = cues[cues.length - 1];
+      const loopAt = last.t + 10;
+      const songTime = G.audioOn ? G.songT : G.songT % loopAt;
+      const idx = cues.findIndex((cue, i) => songTime >= cue.t && (!cues[i + 1] || songTime < cues[i + 1].t));
+      return Math.max(0, idx);
+    }
+
+    function updateLyrics() {
+      const cues = activeSong().cues;
+      const idx = currentLyric();
+      const cue = cues[idx], next = cues[idx + 1] || cues[0];
+      const last = cues[cues.length - 1];
+      const loopAt = last.t + 10;
+      const songTime = G.audioOn ? G.songT : G.songT % loopAt;
+      const span = Math.max(1, next.t - cue.t);
+      const fill = cues[idx + 1] && next.t > cue.t ? Math.max(0, Math.min(1, (songTime - cue.t) / span)) : 1;
+      ui.lyric.textContent = cue.text;
+      ui.nextLyric.textContent = `Next: ${cue.next}`;
+      ui.karaoke.style.setProperty("--fill", `${Math.round(fill * 100)}%`);
+      ui.karaoke.style.borderColor = player.spray ? "rgba(242,184,74,.82)" : "rgba(242,184,74,.38)";
+      ui.songChip.textContent = activeSong().label;
+    }
+
+    function spray(dt) {
+      const tool = activeTool();
+      G.heat = Math.min(100, G.heat + dt * tool.heat);
+      if (G.heat >= 100) { G.overheat = true; setTicker("PRESSURE WARNING: tool overheated. Release to cool."); return; }
+      const sx = player.x + player.facing * 16, sy = player.y - 30;
+      const wx = G.camera + pointer.x, wy = pointer.y;
+      const dx = wx - sx, dy = wy - sy;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = dx / len, ny = dy / len;
+      const focus = aimedTarget();
+      for (let i = 0; i < tool.particles; i++) {
+        const d = 10 + Math.random() * Math.min(132, tool.range);
+        G.particles.push({ x: sx + nx * d, y: sy + ny * d, vx: nx * 76 + (Math.random()-.5)*22, vy: ny * 76 + (Math.random()-.5)*22, life: .2 + Math.random()*.24, col: tool.color });
+      }
+      stations[G.current].targets.forEach(t => {
+        const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+        const px = cx - sx, py = cy - sy;
+        const proj = px * nx + py * ny;
+        const focused = focus === t;
+        if (!focused && (proj < 0 || proj > tool.range)) return;
+        const hitX = sx + nx * proj, hitY = sy + ny * proj;
+        const dist = Math.hypot(cx - hitX, cy - hitY);
+        const radius = Math.max(t.w, t.h) * tool.radius + 16;
+        if (focused || dist < radius) {
+          const before = t.p;
+          const required = requiredTool(t);
+          if (G.tool !== required) {
+            if (Math.random() < .18) {
+              G.score = Math.max(0, G.score - 1);
+              G.particles.push({ x: hitX, y: hitY, vx: (Math.random()-.5)*18, vy: -14, life: .22, col: "reject" });
+              setTicker(`${activeTool().label.toUpperCase()} INEFFECTIVE: ${t.label.toUpperCase()} needs ${tools[required].label.toUpperCase()} now.`);
+              playSfx("reject");
+            }
+            return;
+          }
+          const beatBonus = player.spray ? 1 + Math.min(3, G.combo) * .08 : 1;
+          const phaseBoost = G.tool === "stamp" ? 2.5 : G.tool === "scrub" ? 1.18 : 1;
+          const phaseResistance = (t.phaseHard && t.phaseHard[G.tool]) || 1;
+          const intensity = focused ? Math.max(.62, 1 - Math.min(1, dist / (radius * 1.35))) : (1 - dist / radius);
+          t.p = Math.min(1, t.p + dt * intensity * tool.gain * activeMode().clean * beatBonus * phaseBoost / (t.hard * phaseResistance));
+          if (t.p > before) {
+            G.combo = Math.min(9, G.combo + dt * 2.6);
+            G.comboT = .9;
+            G.score += Math.ceil((t.p - before) * tool.score);
+            playToolTexture(G.tool, t.p - before);
+            if (Math.random() < .55) G.particles.push({ x: hitX + (Math.random()-.5)*14, y: hitY + (Math.random()-.5)*14, vx: (Math.random()-.5)*28, vy: -18 - Math.random()*22, life: .18 + Math.random()*.18, col: "spark" });
+          }
+        }
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, VW, VH);
+      drawWorld();
+      drawTargets();
+      drawPlayer();
+      drawParticles();
+      drawForeground();
+    }
+
+    function drawWorld() {
+      rect(0, 0, VW, VH, "#0c0d09");
+      if (bg.complete && bg.naturalWidth) {
+        const scaleH = VH;
+        const scaledW = bg.naturalWidth * (scaleH / bg.naturalHeight);
+        const offset = -((G.camera * .18) % scaledW);
+        for (let x = offset - scaledW; x < VW + scaledW; x += scaledW) ctx.drawImage(bg, x, 0, scaledW, scaleH);
+      }
+      drawActAtmosphere();
+      rect(0, groundY, VW, VH - groundY, "rgba(5,5,3,.75)");
+      rect(0, groundY, VW, 4, "#302914");
+      for (let x = -Math.floor(G.camera % 32); x < VW; x += 32) { rect(x, groundY + 18, 18, 3, "#1e1b10"); rect(x + 18, groundY + 34, 18, 3, "#1e1b10"); }
+      stations.forEach((s, i) => { drawStationFrame(s, i); drawSetPiece(s, i); });
+      drawLineConnectors();
+      drawLyricGhosts();
+    }
+
+    function drawActAtmosphere() {
+      ctx.save();
+      if (G.act === 1) {
+        rect(0, 0, VW, VH, "rgba(90,116,92,.18)");
+        txt("ACT 1: EXPORT REEL", VW - 14, 26, 8, "rgba(155,211,111,.55)", "right");
+      } else if (G.act === 2) {
+        const tints = ["rgba(86,115,77,.13)", "rgba(159,93,45,.13)", "rgba(80,93,126,.14)", "rgba(139,71,63,.13)", "rgba(131,108,42,.15)"];
+        rect(0, 0, VW, VH, tints[G.current] || "rgba(242,184,74,.1)");
+        txt(`REEL: ${activeSong().name.toUpperCase()}`, VW - 14, 26, 8, "rgba(242,184,74,.42)", "right");
+        txt(`CASE ${G.current + 1} OF 5`, VW - 14, 38, 7, "rgba(216,199,141,.42)", "right");
+      } else {
+        rect(0, 0, VW, VH, "rgba(216,207,172,.22)");
+        txt("ACT 3: CHEMICAL RINSE", VW - 14, 26, 8, "rgba(217,79,61,.55)", "right");
+      }
+      ctx.restore();
+    }
+
+    function drawLineConnectors() {
+      ctx.save();
+      ctx.globalAlpha = .72;
+      stations.forEach((s, i) => {
+        const x = Math.round(s.end - G.camera + 16);
+        if (x < -80 || x > VW + 80) return;
+        const done = completeStation(s);
+        txt(done ? "NEXT CASE  >>>" : "QUEUE LOCK", x, groundY - 20, 7, done ? C.green : "rgba(242,184,74,.35)");
+        if (done) {
+          rect(x - 6, groundY - 14, 72, 3, C.green);
+          rect(x + 58 + Math.sin(G.t * 8) * 5, groundY - 18, 6, 6, C.green);
+        }
+        if (i === stations.length - 1 && done) txt("RETURN PASS", x, groundY - 35, 7, C.red);
+      });
+      ctx.restore();
+    }
+
+    function drawStationFrame(s, i) {
+      const x = Math.round(s.x - G.camera);
+      if (x > VW + 160 || x + (s.end - s.x) < -160) return;
+      rect(x, 44, s.end - s.x, 172, "rgba(8,7,4,.42)");
+      stroke(x, 44, s.end - s.x, 172, i === G.current ? "rgba(155,211,111,.52)" : "rgba(242,184,74,.24)");
+      txt(`${s.id} / ${s.name.toUpperCase()}`, x + 8, 58, 7, i === G.current ? C.green : C.amber);
+      rect(x + 8, 64, 100, 7, "#050503");
+      rect(x + 9, 65, 98 * purity(s), 5, i === G.current ? C.green : C.amber);
+      if (completeStation(s)) {
+        ctx.save();
+        ctx.globalAlpha = .84;
+        stroke(x + 4, 48, s.end - s.x - 8, 164, "rgba(217,79,61,.5)");
+        txt("SEALED", x + s.end - s.x - 62, 58, 7, C.red);
+        ctx.restore();
+      }
+      if (i === G.current && G.stationFlash > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(.82, G.stationFlash / 2.2);
+        rect(VW / 2 - 68, 82, 136, 28, "rgba(8,7,4,.8)");
+        stroke(VW / 2 - 68, 82, 136, 28, "rgba(155,211,111,.62)");
+        txt("CASE LOADED", VW / 2, 93, 7, C.paper, "center");
+        txt(`${s.id}`, VW / 2, 105, 10, C.green, "center");
+        ctx.restore();
+      }
+    }
+
+    function drawSetPiece(s, i) {
+      const x = Math.round(s.x - G.camera);
+      if (x > VW + 220 || x + (s.end - s.x) < -220) return;
+      if (i === 0) drawIntakeSet(x);
+      if (i === 1) drawBroadcastSet(x);
+      if (i === 2) drawArchiveSet(x);
+      if (i === 3) drawMinorFileSet(x);
+      if (i === 4) drawDepotSet(x);
+    }
+
+    function drawIntakeSet(x) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.55)";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 3;
+      rect(x + 52, 82, 292, 136, "rgba(19,17,11,.92)");
+      stroke(x + 52, 82, 292, 136, "rgba(242,184,74,.24)");
+      rect(x + 76, 102, 94, 86, "#272419");
+      rect(x + 194, 94, 110, 106, "#201d13");
+      rect(x + 326, 116, 38, 90, "#11100b");
+      txt("INTAKE", x + 70, 98, 7, C.green);
+      txt("FAMILY", x + 210, 112, 7, C.paper);
+      txt("WELLNESS", x + 320, 110, 6, C.amber);
+      ctx.restore();
+      stroke(x + 52, 82, 292, 136, "rgba(242,184,74,.16)");
+    }
+
+    function drawBroadcastSet(x) {
+      rect(x + 42, 74, 346, 144, "rgba(12,11,8,.92)");
+      stroke(x + 42, 74, 346, 144, "rgba(242,184,74,.22)");
+      rect(x + 64, 92, 170, 94, "#16140d");
+      rect(x + 254, 104, 120, 54, "#11100a");
+      rect(x + 76, 196, 252, 12, "#302a17");
+      txt("ON AIR", x + 274, 96, 7, C.red);
+      txt("PUBLIC CARE", x + 86, 88, 7, C.green);
+      rect(x + 400, 90, 42, 92, "#1b160d");
+      txt("REC", x + 413, 108, 6, C.red);
+    }
+
+    function drawArchiveSet(x) {
+      rect(x + 44, 86, 348, 132, "rgba(20,17,11,.93)");
+      stroke(x + 44, 86, 348, 132, "rgba(242,184,74,.22)");
+      for (let i = 0; i < 5; i++) {
+        rect(x + 58 + i * 38, 132, 28, 72, "#2c2818");
+        rect(x + 65 + i * 38, 146, 14, 2, C.amber);
+        rect(x + 65 + i * 38, 164, 14, 2, C.amber);
+      }
+      rect(x + 246, 100, 86, 88, "#17140d");
+      txt("ARCHIVE", x + 58, 102, 7, C.green);
+      txt("SUPPORT", x + 248, 96, 6, C.paper);
+    }
+
+    function drawMinorFileSet(x) {
+      rect(x + 56, 84, 268, 134, "rgba(15,12,9,.94)");
+      stroke(x + 56, 84, 268, 134, "rgba(242,184,74,.2)");
+      rect(x + 86, 102, 110, 98, "#332116");
+      rect(x + 216, 102, 90, 98, "#1c1a11");
+      txt("NO TARGET LABEL", x + 82, 98, 7, C.red);
+      txt("MINOR", x + 238, 122, 7, C.paper);
+      rect(x + 342, 118, 50, 86, "#0e0d09");
+      txt("VISIT", x + 352, 140, 6, C.amber);
+      txt("LOG", x + 356, 152, 6, C.amber);
+    }
+
+    function drawDepotSet(x) {
+      rect(x + 52, 78, 398, 140, "rgba(15,14,10,.9)");
+      stroke(x + 52, 78, 398, 140, "rgba(242,184,74,.22)");
+      rect(x + 78, 156, 300, 56, "#30383a");
+      rect(x + 96, 214, 32, 12, "#050503");
+      rect(x + 334, 214, 32, 12, "#050503");
+      for (let i = 0; i < 8; i++) {
+        rect(x + 86 + i * 26, 86 + (i % 2) * 8, 14, 70, ["#c84535", "#d88738", "#d8cc58", "#58a565", "#4f80bf", "#7658aa"][i % 6]);
+      }
+      txt("DEPOT", x + 392, 110, 7, C.green);
+    }
+
+    function drawLyricGhosts() {
+      const cue = activeSong().cues[currentLyric()];
+      const text = cue.text.toUpperCase();
+      ctx.save();
+      ctx.globalAlpha = .08 + (player.spray ? .08 : 0);
+      txt(text, VW * .5, 38 + Math.sin(G.t * 1.6) * 3, 13, C.amber, "center");
+      ctx.restore();
+    }
+
+    function drawTargets() { stations.forEach(s => s.targets.forEach(t => drawTarget(t))); }
+
+    function drawTarget(t) {
+      const x = Math.round(t.x - G.camera), y = Math.round(t.y);
+      if (x > VW + 120 || x + t.w < -120) return;
+      drawTargetBacking(t, x, y);
+      if (["flag","mat","sticker","streamers","float","glitter","hangingBanner","lowerThird"].includes(t.kind)) rainbow(x, y, t.w, t.h);
+      else if (t.kind === "welcomePoster") { rect(x, y, t.w, t.h, C.paper); rainbow(x + 10, y + 10, 18, 38); txt("ALL", x + 42, y + 22, 9, C.green); txt("WELCOME", x + 34, y + 38, 8, C.green); }
+      else if (t.kind === "familyDiagram") { rect(x, y, t.w, t.h, "#d2bf80"); txt("FAMILY", x + 15, y + 14, 7, C.red); rect(x + 22, y + 28, 8, 26, C.red); rect(x + 46, y + 28, 8, 26, C.red); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(x + 30, y + 40); ctx.lineTo(x + 46, y + 40); ctx.stroke(); rainbow(x + 18, y + 62, 42, 8); }
+      else if (t.kind === "consentForms") { rect(x, y, t.w, t.h, C.paper); for (let i = 0; i < 4; i++) { rect(x + 10 + i * 34, y + 8, 24, 18, "#bfa867"); rect(x + 14 + i * 34, y + 14, 14, 2, C.green); } rainbow(x + 112, y + 10, 32, 12); }
+      else if (t.kind === "badge") { rect(x, y, t.w, t.h, "#29343b"); rainbow(x + 5, y + 5, 20, 18); txt("ID", x + 28, y + 18, 7, C.paper); }
+      else if (t.kind === "broadcastSlide") { rect(x, y, t.w, t.h, "#1e1a10"); stroke(x, y, t.w, t.h, "rgba(242,184,74,.38)"); rainbow(x + 14, y + 16, 46, 46); txt("HOPE", x + 80, y + 34, 12, C.green); txt("DELIVERED", x + 72, y + 54, 8, C.green); }
+      else if (t.kind === "chorusCard") { rect(x, y, t.w, t.h, C.paper); txt("HOLY", x + 18, y + 18, 9, C.red); txt("WATER", x + 12, y + 34, 9, C.red); rainbow(x + 80, y + 8, 22, 28); }
+      else if (t.kind === "supportFile") { rect(x, y, t.w, t.h, C.paper); txt("SUPPORT", x + 9, y + 18, 7, C.green); txt("7PM", x + 28, y + 34, 8, C.green); rainbow(x + 12, y + 50, 62, 12); rect(x + 14, y + 70, 58, 2, C.red); }
+      else if (t.kind === "stainedGlass") { rect(x, y, t.w, t.h, "#17140d"); stroke(x, y, t.w, t.h, "rgba(242,184,74,.42)"); for (let i = 0; i < 6; i++) rect(x + 10 + i * 16, y + 10, 12, 58, ["#c84535", "#d88738", "#d8cc58", "#58a565", "#4f80bf", "#7658aa"][i]); txt("HERE", x + 34, y + 79, 10, C.paper); }
+      else if (t.kind === "nameCards") { rect(x, y, t.w, t.h, "#272217"); for (let i = 0; i < 4; i++) { rect(x + 10, y + 8 + i * 16, 68, 10, C.paper); rect(x + 15, y + 12 + i * 16, 32, 2, ["#c84535", "#58a565", "#4f80bf", "#7658aa"][i]); } }
+      else if (t.kind === "childDrawing") { rect(x, y, t.w, t.h, "#b98658"); txt("FAMILY", x + 20, y + 72, 12, C.blue); rect(x + 28, y + 28, 8, 30, C.red); rect(x + 58, y + 28, 8, 30, C.red); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(x + 36, y + 42); ctx.lineTo(x + 58, y + 42); ctx.stroke(); }
+      else if (t.kind === "therapyWorksheet") { rect(x, y, t.w, t.h, C.paper); txt("NORMAL", x + 20, y + 18, 8, C.red); for (let i = 0; i < 4; i++) { rect(x + 12, y + 30 + i * 10, 62, 2, "#8b7a52"); rect(x + 78, y + 27 + i * 10, 8, 8, "#8b7a52"); } rainbow(x + 16, y + 58, 38, 8); }
+      else if (t.kind === "lightRigFlags") { rect(x, y, t.w, t.h, "#30383a"); for (let i = 0; i < 6; i++) rainbow(x + 14 + i * 30, y + 8 + (i % 2) * 8, 16, 36); txt("JOY", x + 78, y + 52, 10, C.paper); }
+      else if (t.kind === "balloonNet") { rect(x, y, t.w, t.h, "#202016"); for (let i = 0; i < 8; i++) { ctx.fillStyle = ["#c84535", "#d88738", "#d8cc58", "#58a565", "#4f80bf", "#7658aa"][i % 6]; ctx.beginPath(); ctx.arc(x + 16 + (i % 4) * 18, y + 18 + Math.floor(i / 4) * 26, 8, 0, Math.PI * 2); ctx.fill(); } stroke(x, y, t.w, t.h, "rgba(242,184,74,.25)"); }
+      else if (t.kind === "graffiti") { rect(x, y, t.w, t.h, "#4b4b42"); txt("QUEER JOY LIVES HERE", x + 16, y + 44, 13, C.red); rainbow(x + 20, y + 54, 170, 12); }
+      else if (t.kind === "here") txt("HERE", x + 8, y + 38, 28, C.blue);
+      else if (t.kind === "sign") { rect(x, y, t.w, t.h, C.paper); txt("LGBTQ+ COMMUNITY", x + 12, y + 14, 7, C.violet); txt("SPACE", x + 54, y + 25, 7, C.violet); }
+      else if (t.kind === "mural") { rect(x, y, t.w, t.h, C.paper); ["#d94f3d","#d88738","#6ba85d","#477c9c","#72589f"].forEach((col, i) => { rect(x + 18 + i * 26, y + 20 + (i%2)*6, 12, 28, col); rect(x + 16 + i * 26, y + 14 + (i%2)*6, 16, 10, col); }); ctx.strokeStyle = C.black; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 22, y + 56); ctx.bezierCurveTo(x + 54, y + 38, x + 88, y + 72, x + 132, y + 48); ctx.stroke(); }
+      else if (t.kind === "flyer") { rect(x, y, t.w, t.h, C.paper); txt("SUPPORT", x + 10, y + 18, 7, C.green); txt("THURS", x + 16, y + 32, 7, C.green); rainbow(x + 10, y + 42, 48, 9); }
+      else if (t.kind === "drawing") { rect(x, y, t.w, t.h, "#b98658"); txt("FAMILY", x + 44, y + 70, 14, C.blue); rect(x + 36, y + 26, 9, 32, C.red); rect(x + 70, y + 26, 9, 32, C.red); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(x + 45, y + 42); ctx.lineTo(x + 70, y + 42); ctx.stroke(); }
+      drawResidue(t, x, y);
+      if (t.p > 0 && t.p < .995) { ctx.save(); ctx.globalAlpha = Math.min(.22, .05 + t.p * .16); rect(x, y, t.w, t.h, C.cream); ctx.restore(); }
+      if (t.p >= .995) { ctx.save(); ctx.globalAlpha = .9; rect(x, y, t.w, t.h, C.cream); ctx.restore(); stroke(x, y, t.w, t.h, "rgba(242,184,74,.75)"); txt("FILED", x + 5, y + Math.min(t.h - 5, 13), 7, C.red); }
+      const target = aimedTarget();
+      if (target === t && !completeStation(stations[G.current])) {
+        ctx.save();
+        ctx.globalAlpha = .65 + Math.sin(G.t * 10) * .2;
+        stroke(x - 4, y - 4, t.w + 8, t.h + 8, G.tool === "stamp" && t.p < .72 ? C.red : C.green);
+        txt(activeTool().label.toUpperCase(), x, y - 7, 7, G.tool === "stamp" && t.p < .72 ? C.red : C.green);
+        ctx.restore();
+      }
+    }
+
+    function drawTargetBacking(t, x, y) {
+      rect(x - 6, y - 7, t.w + 12, t.h + 14, "rgba(6,5,3,.7)");
+      stroke(x - 6, y - 7, t.w + 12, t.h + 14, "rgba(242,184,74,.22)");
+      const bw = t.w + 6;
+      const needs = t.needs || { lance: .34, scrub: .33, stamp: .33 };
+      const ends = phaseEnds(t);
+      const pad = 2;
+      const lW = Math.max(10, bw * needs.lance - pad);
+      const sW = Math.max(10, bw * needs.scrub - pad);
+      const fW = Math.max(10, bw * needs.stamp - pad);
+      const phases = [
+        { id: "L", tool: "lance", x: x - 3, w: lW, fill: Math.min(1, t.p / Math.max(.01, ends.washEnd)), col: C.amber },
+        { id: "S", tool: "scrub", x: x - 3 + bw * needs.lance, w: sW, fill: Math.max(0, Math.min(1, (t.p - ends.washEnd) / Math.max(.01, needs.scrub))), col: C.green },
+        { id: "F", tool: "stamp", x: x - 3 + bw * (needs.lance + needs.scrub), w: fW, fill: Math.max(0, Math.min(1, (t.p - ends.stripEnd) / Math.max(.01, needs.stamp))), col: C.red }
+      ];
+      phases.forEach(ph => {
+        rect(ph.x, y - 5, ph.w, 7, "rgba(8,7,4,.92)");
+        rect(ph.x + 1, y - 4, Math.max(0, (ph.w - 2) * ph.fill), 5, ph.col);
+        stroke(ph.x, y - 5, ph.w, 7, ph.tool === requiredTool(t) ? "rgba(255,226,163,.78)" : "rgba(242,184,74,.24)");
+        txt(ph.id, ph.x + 3, y - 8, 5, ph.tool === requiredTool(t) ? C.paper : "rgba(255,226,163,.38)");
+      });
+      [[x - 4, y - 5], [x + t.w + 2, y - 5], [x - 4, y + t.h + 1], [x + t.w + 2, y + t.h + 1]].forEach(([bx, by]) => rect(bx, by, 2, 2, C.amber));
+      const req = requiredTool(t);
+      txt(req.toUpperCase(), x, y - 9, 6, req === G.tool ? C.green : "rgba(255,226,163,.58)");
+    }
+
+    function drawResidue(t, x, y) {
+      const grime = 1 - t.p;
+      if (grime <= .03) return;
+      ctx.save();
+      ctx.globalAlpha = .16 + grime * .34;
+      for (let i = 0; i < Math.max(3, Math.floor((t.w + t.h) / 24)); i++) {
+        const gx = x + ((i * 29 + Math.floor(G.t * 8)) % Math.max(1, t.w));
+        const gy = y + ((i * 17) % Math.max(1, t.h));
+        rect(gx, gy, Math.max(4, t.w * .12), 2, i % 2 ? "rgba(217,79,61,.9)" : "rgba(8,7,4,.9)");
+      }
+      ctx.globalAlpha = .24 + grime * .22;
+      stroke(x + 2, y + 2, Math.max(1, t.w - 4), Math.max(1, t.h - 4), "rgba(217,79,61,.75)");
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      const x = Math.round(player.x - G.camera), y = Math.round(player.y);
+      const walk = Math.abs(player.vx) > 0 ? Math.sin(G.t * 16) : 0;
+      rect(x - 6, y - 40, 12, 12, C.paper); rect(x - 8, y - 28, 16, 28, C.paper);
+      rect(x - 10, y - 4, 7, 15 + walk * 2, C.paper); rect(x + 3, y - 4, 7, 15 - walk * 2, C.paper);
+      rect(x + player.facing * 7, y - 25, player.facing * 15, 5, C.paper); rect(x + player.facing * 20, y - 27, player.facing * 20, 3, C.amber);
+      rect(x - 5, y - 50, 10, 8, "#2b2d25"); rect(x + player.facing * 3, y - 48, player.facing * 8, 3, C.green);
+      if (player.spray) {
+        const sx = x + player.facing * 28, sy = y - 26;
+        const beam = G.overheat ? "rgba(217,79,61,.75)" : G.tool === "scrub" ? "rgba(255,236,174,.92)" : G.tool === "stamp" ? "rgba(155,211,111,.88)" : "rgba(242,184,74,.78)";
+        ctx.strokeStyle = beam;
+        ctx.lineWidth = G.tool === "scrub" ? 2 : 1;
+        const count = G.tool === "stamp" ? 3 : G.tool === "scrub" ? 10 : 7;
+        for (let i = 0; i < count; i++) {
+          const endX = G.tool === "scrub" ? sx + player.facing * (22 + Math.sin(G.t * 22 + i) * 4) : pointer.x + Math.sin(G.t*10+i)*8;
+          const endY = G.tool === "scrub" ? sy + Math.cos(G.t * 17 + i) * 14 : pointer.y + Math.cos(G.t*8+i)*6;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(endX, endY); ctx.stroke();
+        }
+        if (G.tool === "stamp") { rect(pointer.x - 7, pointer.y - 5, 14, 10, "rgba(155,211,111,.38)"); stroke(pointer.x - 7, pointer.y - 5, 14, 10, C.green); }
+      }
+    }
+
+    function drawParticles() {
+      const cols = { spark: "rgba(255,236,174,.95)", scrub: "rgba(255,246,198,.95)", stamp: "rgba(155,211,111,.9)", reject: "rgba(217,79,61,.95)", overheat: "rgba(217,79,61,.9)", spray: "rgba(242,224,160,.7)" };
+      G.particles.forEach(p => rect(p.x - G.camera, p.y, 1 + p.life * 5, 1 + p.life * 5, cols[p.col] || cols.spray));
+    }
+
+    function ensureAudio() {
+      if (!G.audioCtx) G.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (G.audioCtx.state === "suspended") G.audioCtx.resume();
+      return G.audioCtx;
+    }
+
+    function toggleAudio() {
+      setAudioEnabled(!G.audioOn);
+    }
+
+    function setAudioEnabled(on) {
+      G.audioOn = on;
+      ui.audioToggle.textContent = G.audioOn ? "Audio On" : "Audio Off";
+      ui.audioNow.textContent = G.audioOn ? activeSong().name : `${activeSong().name} / paused`;
+      if (G.audioOn) {
+        ensureAudio();
+        loadSongAudio();
+        ui.songAudio.play().catch(() => setTicker("AUDIO: press AUDIO ON if the browser blocks autoplay."));
+        playSfx("start");
+      } else if (G.musicTimer) {
+        clearInterval(G.musicTimer);
+        G.musicTimer = null;
+        ui.songAudio.pause();
+      } else {
+        ui.songAudio.pause();
+      }
+    }
+
+    function loadSongAudio(force = false) {
+      const song = activeSong();
+      if (ui.songAudio.dataset.song === song.name && !force) return;
+      const wasPlaying = G.audioOn && !ui.songAudio.paused;
+      G.audioLoading = true;
+      ui.songAudio.dataset.song = song.name;
+      ui.songAudio.innerHTML = `<source src="${song.ogg}" type="audio/ogg"><source src="${song.mp3}" type="audio/mpeg">`;
+      ui.songAudio.load();
+      try { ui.songAudio.currentTime = 0; } catch (err) {}
+      ui.audioNow.textContent = G.audioOn ? song.name : `${song.name} / paused`;
+      window.setTimeout(() => { G.audioLoading = false; }, 250);
+      if (G.audioOn || wasPlaying) ui.songAudio.play().catch(() => setTicker("AUDIO: song ready. Press AUDIO ON if the browser blocked playback."));
+    }
+
+    function startMusicClock() {
+      if (G.musicTimer) clearInterval(G.musicTimer);
+      G.musicTimer = setInterval(() => {
+        if (!G.audioOn) return;
+        const ctxA = ensureAudio();
+        const root = G.act === 3 ? 82 : G.act === 2 ? 110 : 98;
+        const step = Math.floor(G.songT * 2) % 8;
+        const freq = root * [1, 1.5, 1.25, 1.75, 1, 1.33, 1.2, 1.66][step];
+        tone(freq, .055, G.act === 3 ? "sawtooth" : "square", .035);
+        if (step % 2 === 0) noise(.035, .045);
+        if (G.act === 2 && step === 3) tone(freq * 2, .04, "triangle", .025);
+      }, 250);
+    }
+
+    function tone(freq, dur = .08, type = "square", vol = .05) {
+      if (!G.audioOn) return;
+      const ctxA = ensureAudio();
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, ctxA.currentTime);
+      gain.gain.linearRampToValueAtTime(vol, ctxA.currentTime + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, ctxA.currentTime + dur);
+      osc.connect(gain).connect(ctxA.destination);
+      osc.start();
+      osc.stop(ctxA.currentTime + dur + .02);
+    }
+
+    function noise(dur = .05, vol = .04) {
+      if (!G.audioOn) return;
+      const ctxA = ensureAudio();
+      const buffer = ctxA.createBuffer(1, Math.max(1, ctxA.sampleRate * dur), ctxA.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const src = ctxA.createBufferSource();
+      const gain = ctxA.createGain();
+      gain.gain.value = vol;
+      src.buffer = buffer;
+      src.connect(gain).connect(ctxA.destination);
+      src.start();
+    }
+
+    function playSfx(kind) {
+      if (!G.audioOn) return;
+      if (kind === "select") tone(330, .05, "square", .045);
+      if (kind === "reject") { tone(72, .09, "sawtooth", .055); noise(.04, .04); }
+      if (kind === "stamp") tone(140, .07, "square", .08);
+      if (kind === "start") tone(220, .08, "triangle", .05);
+    }
+
+    function playToolTexture(tool, amount) {
+      if (!G.audioOn || amount < .001) return;
+      if (tool === "lance" && Math.random() < .3) noise(.025, .018);
+      if (tool === "scrub" && Math.random() < .45) { noise(.035, .035); tone(180 + Math.random() * 60, .025, "sawtooth", .018); }
+      if (tool === "stamp" && Math.random() < .55) tone(96, .035, "square", .06);
+    }
+
+    function drawForeground() {
+      for (let x = -Math.floor(G.camera % 24); x < VW; x += 24) rect(x, groundY + 2, 10, 3, "#493713");
+      ctx.fillStyle = "rgba(0,0,0,.06)"; ctx.fillRect(0, 0, VW, VH);
+      if (G.act3) drawChemicalRinse();
+    }
+
+    function drawChemicalRinse() {
+      const px = player.x - G.camera;
+      const sweep = 42 + Math.sin(G.songT * 1.6) * 12;
+      ctx.save();
+      ctx.globalAlpha = .35 + G.bleach / 190;
+      ctx.fillStyle = "rgba(255,226,163,.18)";
+      ctx.beginPath();
+      ctx.moveTo(VW + 8, 46);
+      ctx.lineTo(px + sweep, player.y - 62);
+      ctx.lineTo(px - sweep * .6, player.y + 5);
+      ctx.lineTo(VW + 8, 236);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = .78;
+      for (let i = 0; i < 7; i++) {
+        const y = 58 + i * 25 + Math.sin(G.songT * 4 + i) * 6;
+        ctx.strokeStyle = i % 2 ? "rgba(242,184,74,.5)" : "rgba(216,207,172,.58)";
+        ctx.beginPath();
+        ctx.moveTo(VW + 5, y);
+        ctx.lineTo(px + Math.sin(G.songT * 3 + i) * 18, player.y - 40 + i * 8);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = .12 + G.bleach / 135;
+      rect(0, 0, VW, VH, C.cream);
+      ctx.globalAlpha = .9;
+      rect(VW - 116, 74, 86, 54, "rgba(8,7,4,.82)");
+      stroke(VW - 116, 74, 86, 54, "rgba(217,79,61,.6)");
+      txt("RETURN", VW - 73, 92, 8, C.red, "center");
+      txt("PASS", VW - 73, 107, 11, C.paper, "center");
+      ctx.restore();
+    }
+
+    function loop(now) { const dt = Math.min(.05, (now - (loop.last || now)) / 1000); loop.last = now; update(dt); draw(); requestAnimationFrame(loop); }
+    function start(stationIndex = 0) {
+      const idx = Math.max(0, Math.min(stations.length - 1, stationIndex));
+      G.started = true;
+      G.dossier = false;
+      G.act3 = false;
+      G.bleach = 0;
+      G.resistance = 0;
+      G.reviewPass = false;
+      G.heat = 0;
+      G.overheat = false;
+      G.score = 0;
+      G.combo = 1;
+      setSong(1, true);
+      setAct(idx === 0 ? 1 : 2, true);
+      G.current = idx;
+      G.stationFlash = 2.2;
+      player.x = Math.max(40, stations[idx].x + 22);
+      ui.intro.classList.add("hidden");
+      ui.game.classList.add("running");
+      ui.dossier.classList.add("hidden");
+      ui.dossier.classList.remove("open");
+      setTicker(stations[idx].line);
+      G.camera = Math.max(0, Math.min(worldW - VW, player.x - VW * .38));
+      setAudioEnabled(true);
+      showActCard(idx === 0 ? "Act 1 / Treatment Line" : "Act 2 / Treatment Line", idx === 0 ? "Export Reel" : activeMode().label, idx === 0 ? "Begin starts the continuous song reel. The music keeps running while the shift mutates around it." : "This is deliberately hard: heat rises, residue rebounds, and every case returns once before Chemical Rinse.", 4.4);
+      updateRoute();
+      updateTargetHint();
+    }
+
+    document.getElementById("start").addEventListener("click", () => start(0));
+    ui.audioToggle.addEventListener("click", toggleAudio);
+    ui.songAudio.addEventListener("play", () => { G.audioOn = true; ui.audioToggle.textContent = "Audio On"; ui.audioNow.textContent = activeSong().name; ensureAudio(); });
+    ui.songAudio.addEventListener("ended", advanceSong);
+    ui.songAudio.addEventListener("pause", () => {
+      if (G.audioLoading || G.audioOn || ui.songAudio.ended) return;
+      ui.audioToggle.textContent = "Audio Off";
+      ui.audioNow.textContent = `${activeSong().name} / paused`;
+    });
+    document.getElementById("restart").addEventListener("click", () => location.reload());
+    document.getElementById("resumeDossier").addEventListener("click", () => { ui.dossier.classList.remove("open"); ui.dossier.classList.add("hidden"); });
+    ui.modeGrid.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-mode]");
+      if (btn) selectMode(btn.dataset.mode);
+    });
+    ui.toolRail.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-tool]");
+      if (btn) selectTool(btn.dataset.tool);
+    });
+    document.getElementById("debugPanel").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-debug]");
+      if (btn) runDebug(btn.dataset.debug);
+    });
+
+    function runDebug(action) {
+      if (!G.started && action !== "dossier") start(G.current || 0);
+      if (action === "station") {
+        stations[G.current].targets.forEach(t => t.p = 1);
+        setTicker(`DEBUG: ${stations[G.current].id} completed.`);
+      }
+      if (action === "next") {
+        const next = Math.min(stations.length - 1, G.current + 1);
+        player.x = stations[next].x + 22;
+        G.current = next;
+        G.camera = Math.max(0, Math.min(worldW - VW, player.x - VW * .38));
+        showActCard("Debug / Case Jump", `${stations[next].id}: ${stations[next].name}`, stations[next].line, 2.2);
+      }
+      if (action === "song1") {
+        setSong(1, true);
+        setAudioEnabled(true);
+        setTicker("DEBUG: Song 1 loaded / West Winds Flowing.");
+      }
+      if (action === "song2") {
+        setSong(2, true);
+        setAudioEnabled(true);
+        setTicker("DEBUG: Song 2 loaded / The Brand New Man.");
+      }
+      if (action === "song3") {
+        setSong(3, true);
+        setAudioEnabled(true);
+        setTicker("DEBUG: Song 3 loaded / Chemical Rinse.");
+      }
+      if (action === "review") beginReviewPass();
+      if (action === "rinse") {
+        stations.forEach(s => s.targets.forEach(t => t.p = 1));
+        beginChemicalRinse();
+      }
+      if (action === "dossier") {
+        stations.forEach(s => s.targets.forEach(t => t.p = 1));
+        if (!G.act3) beginChemicalRinse();
+        G.bleach = 100;
+        showDossier();
+      }
+      updateRoute();
+      updateTargetHint();
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.get("playtest") === "1") start(Number(params.get("station") || 0));
+    if (params.get("tool")) selectTool(params.get("tool"));
+    if (params.get("debug") === "1") document.getElementById("debugPanel").open = true;
+    if (params.get("endtest") === "1") {
+      start(4);
+      stations.forEach(s => s.targets.forEach(t => t.p = 1));
+      beginChemicalRinse();
+      G.bleach = 100;
+      showDossier();
+    }
+    window.addEventListener("resize", resize);
+    window.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if (e.code === "Digit1") selectTool("lance");
+      if (e.code === "Digit2") selectTool("scrub");
+      if (e.code === "Digit3") selectTool("stamp");
+      if (["Space","ArrowLeft","ArrowRight","Digit1","Digit2","Digit3"].includes(e.code)) e.preventDefault();
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+    canvas.addEventListener("pointerdown", e => { pointer.down = true; movePointer(e); canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointerup", () => pointer.down = false);
+    canvas.addEventListener("pointercancel", () => pointer.down = false);
+    canvas.addEventListener("pointermove", movePointer);
+    function movePointer(e) { const r = canvas.getBoundingClientRect(); pointer.x = (e.clientX - r.left) / r.width * VW; pointer.y = (e.clientY - r.top) / r.height * VH; }
+
+    stations.forEach((s, i) => {
+      const chip = document.createElement("span");
+      chip.textContent = `${i + 1}. ${s.id}`;
+      ui.route.appendChild(chip);
+    });
+    updateRoute();
+    updateLyrics();
+    loadSongAudio();
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

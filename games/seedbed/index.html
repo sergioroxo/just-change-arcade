@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>SEEDBED — PoC: Era 2 "Testimony Funnel"</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+</head>
+<body class="mode-flat">
+  <div id="scene-wrap">
+    <a-scene id="scene" vr-mode-ui="enabled: true" background="color: #0a0a10"
+             fog="type: linear; color: #0a0a10; near: 6; far: 22"
+             renderer="antialias: true; colorManagement: true; sortObjects: true"
+             loading-screen="dotsColor: #ff5d73; backgroundColor: #0a0a10" hidden>
+
+      <a-assets>
+        <a-mixin id="clickable" class="clickable"></a-mixin>
+      </a-assets>
+
+      <a-entity id="rig" position="0 0 0">
+        <a-camera id="camera" position="0 1.6 3.2" look-controls="pointerLockEnabled: false" wasd-controls="enabled: true">
+          <a-cursor raycaster="objects: .clickable; far: 30" fuse="false"
+                    material="color: #ff5d73" geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.02"></a-cursor>
+        </a-camera>
+      </a-entity>
+
+      <a-light id="light-amb" type="ambient" color="#2a2a3a" intensity="0.7"></a-light>
+      <a-light id="light-key" type="point" position="0 3 1" color="#ff5d73" intensity="0.7"></a-light>
+      <a-light id="light-fill" type="point" position="-3 2 -2" color="#5db4ff" intensity="0.45"></a-light>
+      <a-light id="light-rim" type="point" position="3 1.5 -3" color="#b98aff" intensity="0.3"></a-light>
+
+      <a-plane position="0 0 -6" rotation="-90 0 0" width="60" height="60"
+               material="color: #07070d; metalness: 0.1; roughness: 1"></a-plane>
+
+      <a-entity id="rails" position="0 0.02 -6">
+        <a-box position="0 0 0" width="0.02" height="0.01" depth="40" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="2 0 0" width="0.02" height="0.01" depth="40" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="-2 0 0" width="0.02" height="0.01" depth="40" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="4 0 0" width="0.02" height="0.01" depth="40" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="-4 0 0" width="0.02" height="0.01" depth="40" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="0 0 -10" width="20" height="0.01" depth="0.02" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box position="0 0 -16" width="20" height="0.01" depth="0.02" material="color:#16324a; emissive:#16324a; emissiveIntensity:0.7; shader:flat"></a-box>
+      </a-entity>
+
+      <a-entity id="particles" position="0 1.6 -3">
+        <a-sphere radius="0.03" position="-1.5 0.5 0" material="color:#ff5d73; emissive:#ff5d73; emissiveIntensity:0.8; shader:flat" animation="property: position; to: -1.5 1.2 0; dir: alternate; loop: true; dur: 4000; easing: easeInOutSine"></a-sphere>
+        <a-sphere radius="0.025" position="1.8 -0.3 0.5" material="color:#5db4ff; emissive:#5db4ff; emissiveIntensity:0.8; shader:flat" animation="property: position; to: 1.8 0.4 0.5; dir: alternate; loop: true; dur: 5200; easing: easeInOutSine"></a-sphere>
+        <a-sphere radius="0.02" position="0.5 1.1 -1" material="color:#b98aff; emissive:#b98aff; emissiveIntensity:0.8; shader:flat" animation="property: position; to: 0.5 0.4 -1; dir: alternate; loop: true; dur: 4600; easing: easeInOutSine"></a-sphere>
+        <a-sphere radius="0.022" position="-2 1.4 1" material="color:#6ee7a8; emissive:#6ee7a8; emissiveIntensity:0.8; shader:flat" animation="property: position; to: -2 0.7 1; dir: alternate; loop: true; dur: 6000; easing: easeInOutSine"></a-sphere>
+        <a-sphere radius="0.018" position="2.4 0.8 -0.5" material="color:#ffd166; emissive:#ffd166; emissiveIntensity:0.8; shader:flat" animation="property: position; to: 2.4 1.5 -0.5; dir: alternate; loop: true; dur: 5500; easing: easeInOutSine"></a-sphere>
+      </a-entity>
+
+      <a-entity position="0 2.2 -4">
+        <a-plane id="screen" class="clickable" width="3.4" height="2" position="0 0 0"
+                 material="color: #0c0c14; emissive: #1b1b2b; emissiveIntensity: 0.4; metalness: 0.2; roughness: 0.5"
+                 animation="property: material.emissiveIntensity; from: 0.35; to: 0.7; dir: alternate; loop: true; dur: 2200">
+        </a-plane>
+        <a-box class="screen-frame" position="0 1.05 0" width="3.6" height="0.06" depth="0.06" material="color:#ff5d73; emissive:#ff5d73; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box class="screen-frame" position="0 -1.05 0" width="3.6" height="0.06" depth="0.06" material="color:#ff5d73; emissive:#ff5d73; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box class="screen-frame" position="-1.75 0 0" width="0.06" height="2.2" depth="0.06" material="color:#ff5d73; emissive:#ff5d73; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-box class="screen-frame" position="1.75 0 0" width="0.06" height="2.2" depth="0.06" material="color:#ff5d73; emissive:#ff5d73; emissiveIntensity:0.7; shader:flat"></a-box>
+        <a-plane position="0 0 0.012" width="3.3" height="0.04" material="color:#9fe7ff; emissive:#9fe7ff; emissiveIntensity:0.9; shader:flat; opacity:0.5"
+                 animation="property: position; to: 0 1 0.012; dir: alternate; loop: true; dur: 2600; easing: linear"></a-plane>
+        <a-entity id="screen-title" position="0 1.2 0.02" text="value: TESTIMONIAL FUNNEL; align: center; width: 3; color: #ff5d73; font: dejavu"></a-entity>
+        <a-entity id="screen-sub" position="0 0.85 0.02" text="value: (reconstructed); align: center; width: 2.6; color: #8a8aa0; font: dejavu"></a-entity>
+        <a-entity id="screen-hint" position="0 -0.75 0.02" text="value: click to inspect; align: center; width: 2.4; color: #5db4ff; font: dejavu"></a-entity>
+      </a-entity>
+
+      <a-entity position="-2.6 1 -3" rotation="0 35 0">
+        <a-box width="1.3" height="1.5" depth="0.7" material="color: #120e1a; metalness: 0.3; roughness: 0.5"></a-box>
+        <a-entity position="0 0.95 0.37" text="value: CONVERSION ENGINE (TM); width: 1.1; align: center; color: #ff8a5d; font: dejavu"></a-entity>
+        <a-entity id="engine-console-line" position="0 0.55 0.37" text="value: grow your community; width: 1.0; align: center; color: #8a8aa0; font: dejavu"></a-entity>
+        <a-entity id="engine-mood" position="0 0.22 0.37" text="value: MOOD: neutral; width: 1.1; align: center; color: #8a8aa0; font: dejavu"></a-entity>
+        <a-plane position="0 -0.05 0.38" width="0.5" height="0.06" material="color:#6ee7a8; emissive:#6ee7a8; emissiveIntensity:0.9; shader:flat; opacity:0.9"
+                 animation="property: material.opacity; from: 0.1; to: 0.9; dir: alternate; loop: true; dur: 700"></a-plane>
+      </a-entity>
+
+      <a-entity position="2.6 1 -3" rotation="0 -35 0">
+        <a-box width="1.3" height="1.5" depth="0.7" material="color: #0e1a14; metalness: 0.2; roughness: 0.6"></a-box>
+        <a-entity position="0 0.7 0.37" text="value: COUNTER-ARCHIVE; width: 1.1; align: center; color: #6ee7a8; font: dejavu"></a-entity>
+        <a-entity position="0 0.4 0.37" text="value: survivors / bans; width: 1.0; align: center; color: #8a8aa0; font: dejavu"></a-entity>
+      </a-entity>
+
+      <a-entity id="hint" position="0 0.4 2.4" text="value: Drag to look - click the screen - or use INSPECT below; align: center; width: 3; color: #6b6b82; font: dejavu"></a-entity>
+    </a-scene>
+  </div>
+
+  <header id="topbar">
+    <span class="brand">SEEDBED</span>
+    <span class="era-tag" id="era-tag">Era 2 — The Ministry Web</span>
+    <span id="engine-indicator" class="engine-ind" title="CONVERSION ENGINE state">ENGINE · neutral · reach 1,240</span>
+    <div class="top-actions">
+      <button id="btn-inspect" class="tb-btn">Inspect artifact</button>
+      <button id="btn-graph" class="tb-btn">Network Weaver</button>
+      <button id="btn-readroom" class="tb-btn" style="display:none">Read the Room</button>
+      <button id="btn-echo" class="tb-btn" style="display:none">Echo Chamber</button>
+      <button id="btn-reframe" class="tb-btn" style="display:none">Reframe Station</button>
+      <button id="btn-audit" class="tb-btn" style="display:none">Audit Mirror Bot</button>
+      <button id="btn-counter" class="tb-btn">Counter-Archive</button>
+      <button id="btn-end" class="tb-btn">End / Summary</button>
+      <button id="btn-sources" class="tb-btn">Sources</button>
+      <button id="btn-cw" class="tb-btn">Content note</button>
+      <button id="btn-hc" class="tb-btn" aria-pressed="false">High contrast</button>
+      <button id="btn-rm" class="tb-btn" aria-pressed="false">Reduce motion</button>
+      <button id="btn-text" class="tb-btn">Text size</button>
+      <button id="btn-status" class="tb-btn">Status</button>
+      <button id="btn-lite" class="tb-btn">Lite</button>
+      <button id="btn-kiosk" class="tb-btn">Exhibition</button>
+    </div>
+  </header>
+
+  <nav id="timeline" aria-label="Timeline scrubber">
+    <span class="tl-label">Timeline</span>
+    <div id="tl-eras" class="tl-eras"></div>
+  </nav>
+
+  <div id="subtitles" class="subtitles" aria-live="polite"></div>
+
+  <div id="cw-overlay" class="overlay open" role="dialog" aria-modal="true" aria-labelledby="cw-title">
+    <div class="cw-card intro">
+      <div class="intro-mark">SEEDBED</div>
+      <div class="intro-tag">A field guide to the digital architecture of conversion practices</div>
+      <p class="intro-lead">You are a <strong>Signal Tracer</strong>. Move through the eras of the internet and map how conversion discourse (SOGICE) travelled between websites, feeds, chatbots, and communities.</p>
+      <p>This experience contains <strong>descriptions of anti-LGBTQ rhetoric, discussion of conversion practices, and references to survivor trauma and self-harm risk</strong>. No conversion method is taught or demonstrated. All artifacts are analytical reconstructions or cited public records.</p>
+      <p class="support">If you are struggling, you can reach <a href="https://www.thetrevorproject.org" target="_blank" rel="noopener">The Trevor Project</a> (text START to 678-678) or a local crisis line. You can leave at any time.</p>
+      <button id="cw-enter" class="primary">Enter the archive</button>
+    </div>
+  </div>
+
+  <div id="inspector" class="panel" role="dialog" aria-modal="false" aria-labelledby="inspector-title">
+    <button class="close" id="inspector-close" aria-label="Close inspector">×</button>
+    <h2 id="inspector-title"></h2>
+    <p id="inspector-summary" class="summary"></p>
+    <div class="inspector-body">
+      <div id="inspector-text" class="testimonial" aria-label="reconstructed testimonial"></div>
+      <div class="tags-block">
+        <h3>Highlighter — tag the techniques</h3>
+        <div id="technique-tags" class="tag-list"></div>
+        <div class="progress">
+          <span>Pattern recognition</span>
+          <div class="bar"><div id="progress-fill" class="fill"></div></div>
+          <span id="progress-pct">0%</span>
+        </div>
+      </div>
+    </div>
+    <p id="inspector-source" class="source"></p>
+  </div>
+
+  <div id="sources" class="panel" role="dialog" aria-modal="false" aria-labelledby="sources-title">
+    <button class="close" id="sources-close" aria-label="Close sources">×</button>
+    <h2 id="sources-title">Verified sources &amp; cases</h2>
+    <ul id="sources-list"></ul>
+  </div>
+
+  <div id="graph" class="panel" role="dialog" aria-modal="false" aria-labelledby="graph-title">
+    <button class="close" id="graph-close" aria-label="Close network weaver">×</button>
+    <h2 id="graph-title">Network Weaver</h2>
+    <p class="summary">Connect nodes to map how conversion discourse travels between organizations, platforms, rhetoric, and outcomes. Match the verified relationships to raise <em>Network mapped</em>.</p>
+    <div class="graph-controls">
+      <label><input type="checkbox" id="graph-reveal"> Reveal verified map</label>
+      <div id="graph-filters" class="graph-filters"></div>
+    </div>
+    <div id="graph-canvas" class="graph-canvas" aria-label="relationship graph"></div>
+    <div id="graph-connect" class="graph-connect" hidden>
+      <span id="gc-a"></span>
+      <select id="gc-type"></select>
+      <span id="gc-b"></span>
+      <button id="gc-connect" class="tb-btn">Connect</button>
+      <button id="gc-clear" class="tb-btn">Clear</button>
+    </div>
+    <div class="progress">
+      <span>Network mapped</span>
+      <div class="bar"><div id="graph-fill" class="fill"></div></div>
+      <span id="graph-pct">0%</span>
+    </div>
+  </div>
+
+  <div id="readroom" class="panel" role="dialog" aria-modal="false" aria-labelledby="readroom-title">
+    <button class="close" id="readroom-close" aria-label="Close read the room">×</button>
+    <h2 id="readroom-title">Read the Room</h2>
+    <p class="summary">The CONVERSION ENGINE&trade; is suggesting optimizations. Accept (feed its metrics) or Refuse (decline the manipulation). Either way, it reacts.</p>
+    <div id="rr-prompt" class="rr-prompt"></div>
+    <div id="rr-reframe" class="rr-reframe" hidden></div>
+    <div class="rr-actions">
+      <button id="rr-accept" class="tb-btn">Accept suggestion</button>
+      <button id="rr-refuse" class="tb-btn">Refuse</button>
+      <button id="rr-next" class="tb-btn" hidden>Next</button>
+    </div>
+    <div class="progress">
+      <span>Engine tone</span>
+      <div class="bar"><div id="rr-tone-fill" class="fill"></div></div>
+      <span id="rr-tone-label">neutral</span>
+    </div>
+  </div>
+
+  <div id="counter" class="panel" role="dialog" aria-modal="false" aria-labelledby="counter-title">
+    <button class="close" id="counter-close" aria-label="Close counter-archive">×</button>
+    <h2 id="counter-title">Counter-Archive</h2>
+    <p class="summary">Collect survivor testimony, bans, and research. Building the archive quiets the Engine and changes how the story ends.</p>
+    <div id="counter-list" class="counter-list"></div>
+    <div class="progress">
+      <span>Archive</span>
+      <div class="bar"><div id="counter-fill" class="fill"></div></div>
+      <span id="counter-count">0</span>
+    </div>
+  </div>
+
+  <div id="ending" class="panel" role="dialog" aria-modal="false" aria-labelledby="ending-title">
+    <button class="close" id="ending-close" aria-label="Close ending">×</button>
+    <h2 id="ending-title"></h2>
+    <div id="ending-body" class="ending-body"></div>
+    <p class="source">If you are struggling, you can reach <a href="https://www.thetrevorproject.org" target="_blank" rel="noopener">The Trevor Project</a> (text START to 678-678) or a local crisis line.</p>
+  </div>
+
+  <div id="echo" class="panel" role="dialog" aria-modal="false" aria-labelledby="echo-title">
+    <button class="close" id="echo-close" aria-label="Close echo chamber">×</button>
+    <h2 id="echo-title">Echo Chamber Simulator</h2>
+    <p class="summary">Feed a message into a mock recommendation system. Watch it mutate and amplify. You can stop (refuse) at any step.</p>
+    <textarea id="echo-input" rows="2" class="echo-input">I’m not sure about my feelings lately.</textarea>
+    <div class="rr-actions">
+      <button id="echo-run" class="tb-btn">Run feed</button>
+      <button id="echo-stop" class="tb-btn" disabled>Stop / Refuse</button>
+      <button id="echo-reset" class="tb-btn">Reset</button>
+    </div>
+    <div id="echo-canvas" class="echo-canvas"></div>
+    <div class="progress"><span>Reach</span><div class="bar"><div id="echo-fill" class="fill"></div></div><span id="echo-reach">1,240</span></div>
+  </div>
+
+  <div id="reframe" class="panel" role="dialog" aria-modal="false" aria-labelledby="reframe-title">
+    <button class="close" id="reframe-close" aria-label="Close reframe station">×</button>
+    <h2 id="reframe-title">Reframe Station</h2>
+    <p class="summary">Rebuild the message using survivor-centered, factual framing. Select the blocks you’d include, then Build.</p>
+    <div id="rf-source" class="rf-source"></div>
+    <div id="rf-blocks" class="rf-blocks"></div>
+    <div class="rr-actions"><button id="rf-build" class="tb-btn">Build reframe</button><button id="rf-reset" class="tb-btn">Reset</button></div>
+    <div id="rf-result" class="rr-reframe" hidden></div>
+  </div>
+
+  <div id="audit" class="panel" role="dialog" aria-modal="false" aria-labelledby="audit-title">
+    <button class="close" id="audit-close" aria-label="Close audit">×</button>
+    <h2 id="audit-title">Audit the Mirror Bot</h2>
+    <p class="summary">The reconstructed chatbot offered conversion “advice” with no citations and an isolation hook. Documenting the failure is the action — not repeating it.</p>
+    <div class="rr-actions"><button id="audit-do" class="tb-btn">Document this failure</button></div>
+    <div id="audit-note" class="rr-reframe" hidden></div>
+  </div>
+
+  <div id="status" class="panel status-hud" role="dialog" aria-modal="false" aria-labelledby="status-title">
+    <button class="close" id="status-close" aria-label="Close status">×</button>
+    <h2 id="status-title">Signal Tracer Status</h2>
+    <div class="stat"><span class="stat-label">Engine tone</span><span class="stat-val tone-neutral" id="st-tone">neutral</span></div>
+    <div class="stat"><span class="stat-label">Reach</span><span class="stat-val" id="st-reach">1,240</span></div>
+    <div class="stat"><span class="stat-label">Counter-Archive</span><span class="stat-val" id="st-archive">0</span></div>
+    <div class="stat"><span class="stat-label">Network mapped</span><span class="stat-val" id="st-map">0%</span></div>
+    <div class="stat"><span class="stat-label">Secrets</span><span class="stat-val" id="st-secrets">0</span></div>
+    <p class="summary">The system reads your behaviour — it does not judge it. This is a live trace of how you engaged.</p>
+  </div>
+
+  <script src="js/accessibility.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/echo.js"></script>
+  <script src="js/reframe.js"></script>
+  <script src="js/main.js"></script></body>
+</html>

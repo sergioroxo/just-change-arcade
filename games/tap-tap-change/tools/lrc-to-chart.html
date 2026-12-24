@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LRC → Chart Converter — Tap Tap Change</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #030407; color: #f5f0e8; font-family: "Trebuchet MS", Arial, sans-serif; min-height: 100%; }
+    a { color: #00d9ff; }
+
+    .top-bar { background: #00d9ff; color: #030407; padding: 6px 16px; font-size: 9px; letter-spacing: 3px; font-weight: 900; display: flex; align-items: center; gap: 16px; }
+    .top-bar a { color: #030407; text-decoration: none; font-weight: 900; }
+
+    main { max-width: 940px; margin: 0 auto; padding: 36px 20px 60px; }
+
+    h1 { font-size: clamp(26px, 4vw, 44px); font-weight: 900; letter-spacing: 1px; margin-bottom: 6px; }
+    h1 span { color: #00d9ff; }
+    .hero-sub { font-size: 13px; color: rgba(245,240,232,.5); margin-bottom: 32px; line-height: 1.6; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 20px; }
+    .panel h2 { font-size: 10px; letter-spacing: 3px; color: #00d9ff; font-weight: 900; margin-bottom: 14px; }
+
+    label { display: block; font-size: 9px; letter-spacing: 2px; color: rgba(245,240,232,.5); font-weight: 900; margin-bottom: 5px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+
+    input[type=text], input[type=number], select, textarea {
+      width: 100%; padding: 8px 10px; background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14); color: #f5f0e8;
+      font-family: "Trebuchet MS", Arial, sans-serif; font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #00d9ff; }
+    select option { background: #1a1a2e; }
+    textarea { resize: vertical; min-height: 100px; font-family: 'Courier New', monospace; font-size: 11px; }
+
+    .drop-zone {
+      border: 2px dashed rgba(0,217,255,.35); padding: 24px; text-align: center;
+      cursor: pointer; transition: border-color .15s, background .15s;
+      font-size: 12px; color: rgba(245,240,232,.5); margin-bottom: 12px;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: #00d9ff; background: rgba(0,217,255,.06); }
+    .drop-zone .drop-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+
+    .lane-row { display: flex; gap: 8px; }
+    .lane-row input { flex: 1; }
+    .lane-color { width: 36px !important; padding: 2px !important; cursor: pointer; }
+
+    .btn {
+      display: inline-block; padding: 10px 22px; font-size: 10px; font-weight: 900;
+      letter-spacing: 2px; cursor: pointer; border: 2px solid; transition: transform .05s;
+    }
+    .btn:active { transform: translate(1px,1px); }
+    .btn-primary { background: #00d9ff; border-color: #00d9ff; color: #030407; box-shadow: 3px 3px 0 rgba(0,0,0,.5); }
+    .btn-primary:hover { background: #33e4ff; }
+    .btn-secondary { background: transparent; border-color: rgba(0,217,255,.45); color: #00d9ff; margin-left: 8px; }
+    .btn-secondary:hover { background: rgba(0,217,255,.1); }
+
+    .preview-area { margin-top: 24px; }
+    .preview-area h2 { font-size: 10px; letter-spacing: 3px; color: #00d9ff; font-weight: 900; margin-bottom: 12px; }
+    .stats-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat { background: rgba(0,217,255,.08); border: 1px solid rgba(0,217,255,.2); padding: 10px 14px; }
+    .stat-val { font-size: 22px; font-weight: 900; color: #00d9ff; display: block; }
+    .stat-lbl { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.4); }
+
+    .note-list { max-height: 220px; overflow-y: auto; font-family: monospace; font-size: 11px; line-height: 1.6; color: rgba(245,240,232,.65); background: rgba(0,0,0,.3); padding: 10px; border: 1px solid rgba(255,255,255,.06); }
+    .note-list .note-row { display: flex; gap: 10px; padding: 1px 0; }
+    .note-row .t    { color: #ffd55b; min-width: 52px; }
+    .note-row .lane { min-width: 18px; }
+    .note-row .l0 { color: #ff1493; }
+    .note-row .l1 { color: #39ff14; }
+    .note-row .l2 { color: #00d9ff; }
+    .note-row .word { color: rgba(245,240,232,.55); }
+    .note-row.mandatory { background: rgba(255,213,91,.08); }
+
+    .dl-section { margin-top: 20px; }
+    .dl-section h3 { font-size: 10px; letter-spacing: 3px; color: #39ff14; font-weight: 900; margin-bottom: 10px; }
+
+    .msg { padding: 8px 12px; font-size: 11px; margin-top: 10px; display: none; }
+    .msg.ok  { background: rgba(57,255,20,.1); border: 1px solid rgba(57,255,20,.3); color: #39ff14; }
+    .msg.err { background: rgba(255,72,32,.1); border: 1px solid rgba(255,72,32,.3); color: #ff4820; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="../index.html">← ARCADE</a>
+  <span>LRC → CHART CONVERTER · TAP TAP CHANGE PIPELINE</span>
+</div>
+
+<main>
+  <h1>LRC → <span>Chart</span> Converter</h1>
+  <p class="hero-sub">
+    Drop an LRC file or paste the lyrics below. Configure the NPC, lanes, and bar mode.
+    The converter generates a ready-to-play level HTML file — drop it in <code>levels/</code> and add a card to <code>index.html</code>.
+  </p>
+
+  <div class="grid">
+    <!-- LEFT: INPUT -->
+    <div>
+      <div class="panel">
+        <h2>① SONG LRC</h2>
+
+        <div class="drop-zone" id="drop-zone">
+          <span class="drop-icon">⬡</span>
+          Drop an .lrc file here, or click to browse
+          <input type="file" id="file-input" accept=".lrc,.txt" style="display:none">
+        </div>
+
+        <label for="lrc-text">Or paste LRC text directly</label>
+        <textarea id="lrc-text" rows="10" placeholder="[00:05.00]First lyric line
+[00:08.50]Second lyric line
+[00:12.00]Third lyric line..."></textarea>
+
+        <div id="lrc-msg" class="msg"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>② SONG METADATA</h2>
+
+        <label for="song-title">Title</label>
+        <input type="text" id="song-title" value="My Song" placeholder="Song title">
+
+        <label for="song-artist">Artist</label>
+        <input type="text" id="song-artist" value="The Garden Gate" placeholder="Artist name">
+
+        <label for="song-bpm">BPM</label>
+        <input type="number" id="song-bpm" value="120" min="60" max="220">
+
+        <label for="song-dur">Duration (seconds)</label>
+        <input type="number" id="song-dur" value="180" min="30" max="600">
+
+        <label for="song-audio">Audio file path (relative to levels/ folder)</label>
+        <input type="text" id="song-audio" placeholder="../../Test Songs/My Song.mp3" value="">
+        <p style="font-size:9px;color:rgba(245,240,232,.35);margin-top:4px;">Leave blank to play without audio</p>
+
+        <label for="chapter-num">Chapter number</label>
+        <input type="number" id="chapter-num" value="6" min="1" max="20">
+
+        <label for="chapter-name">Chapter subtitle</label>
+        <input type="text" id="chapter-name" value="NEW CHAPTER" placeholder="e.g. THE GYMNASIUM">
+      </div>
+    </div>
+
+    <!-- RIGHT: CONFIG -->
+    <div>
+      <div class="panel">
+        <h2>③ LANE CONFIGURATION</h2>
+
+        <label>Lane 0 — Key Z</label>
+        <div class="lane-row">
+          <input type="text" id="lane0-name" value="LEFT" maxlength="10">
+        </div>
+
+        <label>Lane 1 — Key X</label>
+        <div class="lane-row">
+          <input type="text" id="lane1-name" value="MIDDLE" maxlength="10">
+        </div>
+
+        <label>Lane 2 — Key C</label>
+        <div class="lane-row">
+          <input type="text" id="lane2-name" value="RIGHT" maxlength="10">
+        </div>
+
+        <label for="bar-label">Bar label</label>
+        <input type="text" id="bar-label" value="METER" maxlength="16">
+
+        <label for="bar-mode">Bar mode</label>
+        <select id="bar-mode">
+          <option value="resistance">RESISTANCE — rising bar is good (liberation songs)</option>
+          <option value="compliance">COMPLIANCE — rising bar is bad (HOPE TV songs)</option>
+        </select>
+
+        <label for="color-theme">Color theme</label>
+        <select id="color-theme">
+          <option value="neon">Neon (pink/green/cyan)</option>
+          <option value="garden">Garden (blue/green/earth)</option>
+          <option value="fire">Fire (blue/orange/white)</option>
+          <option value="gold">Gold (yellow/amber/white)</option>
+          <option value="hope">HOPE TV (pink compliance)</option>
+        </select>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>④ NPC CONFIGURATION</h2>
+
+        <label for="npc-name-input">NPC name</label>
+        <input type="text" id="npc-name-input" value="THE VOICE" placeholder="NPC name" maxlength="24">
+
+        <label for="npc-warm">Warm lines (one per line)</label>
+        <textarea id="npc-warm" rows="4" placeholder="Gentle, instructive, pastoral...
+Each line becomes a random NPC message."></textarea>
+
+        <label for="npc-command">Command lines (one per line — shown at high bar)</label>
+        <textarea id="npc-command" rows="4" placeholder="Urgent, controlling, clinical..."></textarea>
+
+        <label for="npc-miss">Miss lines (one per line)</label>
+        <textarea id="npc-miss" rows="3" placeholder="Responses to missed notes..."></textarea>
+
+        <label for="mandatory-words">Mandatory trigger words (comma-separated)</label>
+        <input type="text" id="mandatory-words" placeholder="e.g. bloom,arrived,real name" id="mandatory-words">
+        <p style="font-size:9px;color:rgba(245,240,232,.35);margin-top:4px;">Notes matching these words (case-insensitive) will freeze the game and require a tap</p>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="gen-btn">⬡ GENERATE CHART</button>
+        <button class="btn btn-secondary" id="clear-btn">CLEAR</button>
+      </div>
+      <div id="gen-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- PREVIEW + DOWNLOAD -->
+  <div class="preview-area" id="preview" style="display:none;">
+    <h2>⑤ CHART PREVIEW</h2>
+    <div class="stats-row">
+      <div class="stat"><span class="stat-val" id="stat-notes">0</span><span class="stat-lbl">AUTHORED NOTES</span></div>
+      <div class="stat"><span class="stat-val" id="stat-lyric">0</span><span class="stat-lbl">LYRIC LINES</span></div>
+      <div class="stat"><span class="stat-val" id="stat-mand">0</span><span class="stat-lbl">MANDATORY</span></div>
+      <div class="stat"><span class="stat-val" id="stat-dur">0s</span><span class="stat-lbl">DURATION</span></div>
+    </div>
+    <div class="note-list" id="note-list"></div>
+
+    <div class="dl-section">
+      <h3>⬡ DOWNLOAD</h3>
+      <button class="btn btn-primary" id="dl-html-btn">DOWNLOAD LEVEL HTML</button>
+      <button class="btn btn-secondary" id="dl-json-btn">DOWNLOAD CHART JSON</button>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+
+// ── LRC Parser ──────────────────────────────────────────────
+function parseLrc(text) {
+  const TIME_RE = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g;
+  const lines = [];
+  text.split(/\r?\n/).forEach(raw => {
+    const matches = [...raw.matchAll(TIME_RE)];
+    if (!matches.length) return;
+    const content = raw.replace(TIME_RE, '').trim();
+    if (!content || content.startsWith('[')) return; // skip section tags like [Verse 1]
+    matches.forEach(m => {
+      const t = Number(m[1]) * 60 + Number(m[2]);
+      lines.push({ t: parseFloat(t.toFixed(3)), text: content });
+    });
+  });
+  return lines.sort((a, b) => a.t - b.t);
+}
+
+// ── Note generation from LRC lines ─────────────────────────
+const SKIP_WORDS = new Set(['the','a','an','of','to','in','on','and','or','but','is','it',
+  'at','by','up','as','be','so','if','do','go','my','me','he','we','you','i','his','her',
+  'its','our','was','are','had','has','did','not','no','can','all']);
+
+function lrcToNotes(lines, config) {
+  const mandatorySet = new Set(
+    (config.mandatoryWords || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean)
+  );
+  const seq = [0, 1, 2, 1, 0, 2, 1, 2];
+  let li = 0;
+  const notes = [];
+
+  lines.forEach(line => {
+    const words = line.text.split(/\s+/);
+    // Skip pure function-word lines
+    const isSubstantive = words.some(w => !SKIP_WORDS.has(w.toLowerCase().replace(/[^a-z]/g,'')));
+    if (!isSubstantive) return;
+
+    const label = line.text.toUpperCase().slice(0, 16);
+    const lane  = seq[li++ % seq.length];
+
+    const isMandatory = mandatorySet.size > 0 &&
+      [...mandatorySet].some(mw => line.text.toLowerCase().includes(mw));
+
+    notes.push({
+      t:         line.t,
+      lane,
+      type:      isMandatory ? 'SPECIAL' : (words.length <= 3 ? 'MOVE' : 'LYRIC'),
+      word:      label,
+      push:      isMandatory ? 0.065 : 0.014,
+      mandatory: isMandatory || undefined,
+    });
+  });
+  return notes;
+}
+
+// ── Colour themes ───────────────────────────────────────────
+const THEMES = {
+  neon:   { laneColors: [[255,20,147],[57,255,20],[0,217,255]],   bgDark:[4,4,10],   bgMid:[10,4,18],  accentA:[255,213,91], accentB:[255,20,147],  hudBg:'rgba(255,20,147,.9)' },
+  garden: { laneColors: [[124,185,232],[74,140,57],[200,169,126]], bgDark:[5,10,6],   bgMid:[10,22,8],  accentA:[255,213,91], accentB:[74,140,57],   hudBg:'rgba(74,140,57,.9)'  },
+  fire:   { laneColors: [[47,141,255],[255,72,32],[245,240,232]],  bgDark:[2,4,10],   bgMid:[6,4,16],   accentA:[255,72,32],  accentB:[47,141,255],  hudBg:'rgba(255,72,32,.88)' },
+  gold:   { laneColors: [[255,213,91],[201,162,39],[245,240,232]], bgDark:[5,4,0],    bgMid:[14,10,2],  accentA:[255,213,91], accentB:[201,72,104],  hudBg:'rgba(201,162,39,.9)' },
+  hope:   { laneColors: [[255,20,147],[57,255,20],[0,217,255]],   bgDark:[7,8,16],   bgMid:[3,6,9],    accentA:[255,213,91], accentB:[201,72,104],  hudBg:'rgba(241,54,134,.9)' },
+};
+
+// ── State ───────────────────────────────────────────────────
+let generatedNotes   = [];
+let generatedKaraoke = [];
+let parsedLines      = [];
+
+// ── DOM refs ────────────────────────────────────────────────
+const dropZone      = document.getElementById('drop-zone');
+const fileInput     = document.getElementById('file-input');
+const lrcText       = document.getElementById('lrc-text');
+const lrcMsg        = document.getElementById('lrc-msg');
+const genBtn        = document.getElementById('gen-btn');
+const genMsg        = document.getElementById('gen-msg');
+const previewArea   = document.getElementById('preview');
+const noteListEl    = document.getElementById('note-list');
+const dlHtmlBtn     = document.getElementById('dl-html-btn');
+const dlJsonBtn     = document.getElementById('dl-json-btn');
+const clearBtn      = document.getElementById('clear-btn');
+
+// ── File drop ───────────────────────────────────────────────
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+
+function readFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    lrcText.value = e.target.result;
+    showMsg(lrcMsg, `✓ Loaded: ${file.name}`, 'ok');
+    // Try to auto-fill title from filename
+    const base = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+    if (!document.getElementById('song-title').value || document.getElementById('song-title').value === 'My Song') {
+      document.getElementById('song-title').value = base;
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showMsg(el, text, type) {
+  el.textContent = text;
+  el.className   = `msg ${type}`;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ── Generate ────────────────────────────────────────────────
+genBtn.addEventListener('click', generate);
+clearBtn.addEventListener('click', () => {
+  lrcText.value = '';
+  previewArea.style.display = 'none';
+  generatedNotes = []; parsedLines = [];
+});
+
+function generate() {
+  const raw = lrcText.value.trim();
+  if (!raw) { showMsg(genMsg, '✗ Paste LRC text or drop a file first.', 'err'); return; }
+
+  parsedLines = parseLrc(raw);
+  if (!parsedLines.length) { showMsg(genMsg, '✗ No timestamped lines found. Check your LRC format.', 'err'); return; }
+
+  const config = getConfig();
+  generatedNotes   = lrcToNotes(parsedLines, config);
+  generatedKaraoke = buildKaraoke(parsedLines, config);
+
+  renderPreview(config);
+  previewArea.style.display = 'block';
+  previewArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showMsg(genMsg, `✓ Generated ${generatedNotes.length} notes from ${parsedLines.length} lyric lines.`, 'ok');
+}
+
+function getConfig() {
+  return {
+    title:          document.getElementById('song-title').value.trim()   || 'My Song',
+    artist:         document.getElementById('song-artist').value.trim()  || 'Unknown',
+    bpm:            parseInt(document.getElementById('song-bpm').value)  || 120,
+    dur:            parseInt(document.getElementById('song-dur').value)  || 180,
+    audioUrl:       document.getElementById('song-audio').value.trim(),
+    chapterNum:     document.getElementById('chapter-num').value         || '6',
+    chapterName:    document.getElementById('chapter-name').value.trim() || 'NEW CHAPTER',
+    laneNames:      [
+      document.getElementById('lane0-name').value.trim().toUpperCase() || 'LEFT',
+      document.getElementById('lane1-name').value.trim().toUpperCase() || 'MIDDLE',
+      document.getElementById('lane2-name').value.trim().toUpperCase() || 'RIGHT',
+    ],
+    barLabel:       document.getElementById('bar-label').value.trim().toUpperCase() || 'METER',
+    barMode:        document.getElementById('bar-mode').value,
+    theme:          document.getElementById('color-theme').value,
+    npcName:        document.getElementById('npc-name-input').value.trim() || 'THE VOICE',
+    warmLines:      document.getElementById('npc-warm').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    commandLines:   document.getElementById('npc-command').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    missLines:      document.getElementById('npc-miss').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    mandatoryWords: document.getElementById('mandatory-words').value,
+  };
+}
+
+function buildKaraoke(lines, config) {
+  const kar = [{ t: 0, line: `${config.title.toUpperCase()} · ${config.artist.toUpperCase()} · TAP TAP CHANGE` }];
+  lines.forEach(l => kar.push({ t: l.t, line: l.text.toUpperCase() }));
+  return kar;
+}
+
+function renderPreview(config) {
+  const mandatory = generatedNotes.filter(n => n.mandatory).length;
+  document.getElementById('stat-notes').textContent = generatedNotes.length;
+  document.getElementById('stat-lyric').textContent = parsedLines.length;
+  document.getElementById('stat-mand').textContent  = mandatory;
+  document.getElementById('stat-dur').textContent   = config.dur + 's';
+
+  const laneColors = ['l0','l1','l2'];
+  noteListEl.innerHTML = generatedNotes.map(n => `
+    <div class="note-row${n.mandatory ? ' mandatory' : ''}">
+      <span class="t">${n.t.toFixed(2)}s</span>
+      <span class="lane ${laneColors[n.lane]}">${n.lane}</span>
+      <span class="word">${n.word || '—'}${n.mandatory ? ' ★' : ''}</span>
+    </div>`).join('');
+}
+
+// ── Download JSON ────────────────────────────────────────────
+dlJsonBtn.addEventListener('click', () => {
+  const config = getConfig();
+  const chart = buildChartObject(config);
+  downloadText(JSON.stringify(chart, null, 2), slugify(config.title) + '-chart.json', 'application/json');
+});
+
+function buildChartObject(config) {
+  const theme = THEMES[config.theme] || THEMES.neon;
+  return {
+    version: 2,
+    song: {
+      title:           config.title,
+      artist:          config.artist,
+      bpm:             config.bpm,
+      durationSeconds: config.dur,
+      audioUrl:        config.audioUrl || null,
+    },
+    npc: {
+      name:         config.npcName,
+      warmLines:    config.warmLines.length    ? config.warmLines    : ["Follow the movement."],
+      commandLines: config.commandLines.length ? config.commandLines : ["The system holds."],
+      missLines:    config.missLines.length    ? config.missLines    : ["Try again."],
+    },
+    mechanics: {
+      laneNames:        config.laneNames,
+      laneKeys:         ['z','x','c'],
+      laneColors:       theme.laneColors,
+      barLabel:         config.barLabel,
+      barMode:          config.barMode,
+      fallDur:          1.75,
+      perfectWin:       0.10,
+      goodWin:          0.18,
+      mandatoryTimeout: 9.0,
+      bgDark:           theme.bgDark,
+      bgMid:            theme.bgMid,
+      accentA:          theme.accentA,
+      accentB:          theme.accentB,
+    },
+    sections: [],
+    notes:    generatedNotes,
+    karaoke:  generatedKaraoke,
+    events:   [],
+  };
+}
+
+// ── Download HTML ────────────────────────────────────────────
+dlHtmlBtn.addEventListener('click', () => {
+  const config = getConfig();
+  const chart  = buildChartObject(config);
+  const theme  = THEMES[config.theme] || THEMES.neon;
+  const html   = buildLevelHTML(config, chart, theme);
+  downloadText(html, slugify(config.title) + '.html', 'text/html');
+});
+
+function buildLevelHTML(config, chart, theme) {
+  const lc0 = `rgb(${theme.laneColors[0].join(',')})`;
+  const lc1 = `rgb(${theme.laneColors[1].join(',')})`;
+  const lc2 = `rgb(${theme.laneColors[2].join(',')})`;
+  const hudbg = theme.hudBg;
+  const bgd  = `rgb(${theme.bgDark.join(',')})`;
+  const audioLine = config.audioUrl
+    ? `audioUrl: ${JSON.stringify(config.audioUrl)},`
+    : '// audioUrl: "path/to/audio.mp3",';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>${escHtml(config.title)} — Tap Tap Change</title>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html, body { width:100%; height:100%; overflow:hidden; background:${bgd}; color:#f5f0e8; font-family:"Trebuchet MS","Arial Black",Arial,sans-serif; touch-action:none; }
+    #cv { display:block; position:fixed; inset:0; width:100%; height:100%; }
+    .back-link { position:fixed; top:max(10px,env(safe-area-inset-top)); left:max(10px,env(safe-area-inset-left)); z-index:9999; padding:6px 12px; background:rgba(0,217,255,.1); border:1px solid rgba(0,217,255,.38); color:#00d9ff; font-size:9px; letter-spacing:2px; font-weight:900; text-decoration:none; }
+    #start-screen { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.88); padding:40px 20px; }
+    .start-inner { max-width:520px; width:100%; padding:28px; border:2px solid rgba(0,217,255,.45); background:rgba(0,0,0,.9); box-shadow:0 0 40px rgba(0,217,255,.14),6px 6px 0 rgba(0,0,0,.5); text-align:center; }
+    .start-kicker { font-size:8px; letter-spacing:4px; color:#00d9ff; font-weight:900; margin-bottom:10px; }
+    .start-title  { font-size:clamp(30px,5.5vw,58px); font-weight:900; color:#f5f0e8; line-height:1; margin-bottom:6px; }
+    .start-sub    { font-size:9px; letter-spacing:4px; color:rgba(0,217,255,.7); font-weight:900; margin-bottom:14px; }
+    .start-lanes  { display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
+    .start-lane   { padding:5px 10px; font-size:8px; letter-spacing:2px; font-weight:900; border:1px solid rgba(0,217,255,.35); color:#00d9ff; }
+    .start-btn    { display:inline-block; padding:12px 32px; margin-bottom:8px; background:rgba(0,217,255,.85); border:2px solid #00d9ff; color:#030407; font-size:11px; font-weight:900; letter-spacing:3px; cursor:pointer; box-shadow:3px 3px 0 rgba(0,0,0,.5); }
+    .start-btn:hover { background:#33e4ff; }
+    .start-keys   { font-size:9px; letter-spacing:2px; color:rgba(245,240,232,.35); }
+    .kc { display:inline-block; padding:1px 6px; border:1px solid rgba(245,240,232,.22); font-family:monospace; font-size:11px; }
+    #hud { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; align-items:center; padding:5px 14px 40px; gap:12px; background:linear-gradient(to bottom,${hudbg} 0 22px,rgba(0,0,0,.75) 22px,transparent); pointer-events:none; }
+    #hud-score { font-size:20px; font-weight:900; min-width:76px; }
+    #hud-combo { font-size:10px; letter-spacing:2px; color:#ffd55b; min-width:100px; }
+    #hud-judge { font-size:8px; letter-spacing:2px; color:rgba(245,240,232,.5); }
+    #hud-bar-label { font-size:8px; letter-spacing:3px; color:rgba(245,240,232,.42); margin-left:auto; }
+    #hud-bar-wrap  { width:88px; height:6px; background:rgba(245,240,232,.1); border:1px solid rgba(255,255,255,.12); }
+    #hud-bar-fill  { height:100%; width:0%; transition:width .3s; }
+    #karaoke-wrap { position:fixed; top:28px; left:50%; transform:translateX(-50%); z-index:11; width:min(680px,calc(100vw - 24px)); pointer-events:none; }
+    #karaoke-line { display:block; text-align:center; padding:5px 12px; min-height:32px; font-size:clamp(11px,1.9vw,16px); letter-spacing:2px; font-weight:900; color:rgba(245,240,232,.88); text-transform:uppercase; background:rgba(0,0,0,.55); border:1px solid rgba(0,217,255,.14); }
+    #npc-bubble { position:fixed; right:14px; bottom:66px; z-index:9; width:min(320px,calc(100vw - 28px)); display:none; opacity:0; transition:opacity .3s; pointer-events:none; }
+    .npc-inner { padding:8px 12px; border-left:3px solid #00d9ff; border-radius:0 3px 3px 0; background:rgba(0,0,0,.7); font-family:Georgia,serif; font-style:italic; font-size:12px; line-height:1.4; color:rgba(245,240,232,.8); }
+    #npc-bubble.command .npc-inner { border-left-color:#ff4820; background:rgba(10,4,2,.9); }
+    #npc-name { font-family:"Trebuchet MS",Arial,sans-serif; font-style:normal; font-size:8px; letter-spacing:2px; color:#00d9ff; margin-bottom:4px; }
+    #hit-feedback { position:fixed; top:46%; left:50%; transform:translate(-50%,-50%); z-index:20; pointer-events:none; display:none; opacity:0; font-size:22px; font-weight:900; letter-spacing:3px; text-shadow:2px 2px 0 rgba(0,0,0,.5); transition:opacity .2s; }
+    #mandatory-label { position:fixed; bottom:106px; left:50%; transform:translateX(-50%); z-index:15; pointer-events:none; display:none; font-size:11px; letter-spacing:3px; color:#ffd55b; animation:pulse-lbl .9s ease-in-out infinite; }
+    @keyframes pulse-lbl { 0%,100%{opacity:.6} 50%{opacity:1} }
+    #end-card { position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center; background:rgba(0,0,0,.94); padding:48px 20px 28px; overflow-y:auto; }
+    .end-inner { max-width:560px; width:100%; padding:28px; border:2px solid rgba(0,217,255,.38); background:rgba(2,4,10,.97); box-shadow:0 0 36px rgba(0,217,255,.12),5px 5px 0 rgba(0,0,0,.5); }
+    .end-ch    { font-size:9px; letter-spacing:3px; color:rgba(0,217,255,.45); margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid rgba(0,217,255,.1); }
+    .end-title { font-size:18px; font-weight:900; color:#00d9ff; margin-bottom:12px; }
+    .end-body  { font-family:Georgia,serif; font-size:14px; line-height:1.6; color:rgba(245,240,232,.75); margin-bottom:16px; }
+    .end-stats { display:flex; gap:18px; margin-bottom:16px; flex-wrap:wrap; }
+    .end-stat-val { font-size:22px; font-weight:900; color:#f5f0e8; display:block; }
+    .end-stat-lbl { font-size:8px; letter-spacing:2px; color:rgba(245,240,232,.3); }
+    .end-passive  { font-size:10px; letter-spacing:2px; color:#c94868; margin-bottom:12px; }
+    .end-actions  { display:flex; gap:8px; flex-wrap:wrap; }
+    .end-btn { display:inline-flex; align-items:center; padding:9px 16px; font-size:9px; font-weight:900; letter-spacing:2px; cursor:pointer; border:2px solid; text-decoration:none; border-radius:2px; }
+    .end-btn.gold    { color:#030407; background:#00d9ff; border-color:#00d9ff; box-shadow:2px 2px 0 rgba(0,0,0,.5); }
+    .end-btn.outline { color:rgba(245,240,232,.8); background:rgba(0,217,255,.08); border-color:rgba(0,217,255,.38); }
+    .game-only { display:none; }
+  </style>
+</head>
+<body>
+<a class="back-link" href="../index.html">← ARCADE</a>
+
+<div id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="start-inner">
+    <p class="start-kicker">TAP TAP CHANGE · CHAPTER ${escHtml(config.chapterNum)} · ${escHtml(config.chapterName)}</p>
+    <h1 class="start-title" id="start-title">${escHtml(config.title.toUpperCase())}</h1>
+    <p class="start-sub">${escHtml(config.artist.toUpperCase())} · ${escHtml(config.barLabel)} · ${config.barMode.toUpperCase()}</p>
+    <div class="start-lanes">
+      <span class="start-lane">Z · ${escHtml(config.laneNames[0])}</span>
+      <span class="start-lane">X · ${escHtml(config.laneNames[1])}</span>
+      <span class="start-lane">C · ${escHtml(config.laneNames[2])}</span>
+    </div>
+    <button class="start-btn" id="start-btn">START</button>
+    <p class="start-keys"><span class="kc">Z</span> ${escHtml(config.laneNames[0])} &nbsp;·&nbsp; <span class="kc">X</span> ${escHtml(config.laneNames[1])} &nbsp;·&nbsp; <span class="kc">C</span> ${escHtml(config.laneNames[2])}</p>
+  </div>
+</div>
+
+<canvas id="cv"></canvas>
+
+<div id="hud" class="game-only">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+  <div id="hud-judge">READY</div>
+  <div id="hud-bar-label">${escHtml(config.barLabel)}</div>
+  <div id="hud-bar-wrap"><div id="hud-bar-fill"></div></div>
+</div>
+
+<div id="karaoke-wrap" class="game-only"><span id="karaoke-line">${escHtml(config.title.toUpperCase())}</span></div>
+
+<div id="npc-bubble" class="game-only">
+  <div class="npc-inner">
+    <p id="npc-name">${escHtml(config.npcName)}</p>
+    <p id="npc-text"></p>
+  </div>
+</div>
+
+<div id="hit-feedback"></div>
+<div id="mandatory-label"></div>
+
+<div id="end-card">
+  <div class="end-inner">
+    <p class="end-ch">CHAPTER ${escHtml(config.chapterNum)} · ${escHtml(config.chapterName)} · COMPLETE</p>
+    <h2 class="end-title">${escHtml(config.title)}</h2>
+    <p class="end-body">Chapter complete.</p>
+    <div class="end-stats">
+      <div><span class="end-stat-val" id="end-score">0</span><span class="end-stat-lbl">SCORE</span></div>
+      <div><span class="end-stat-val" id="end-hits">0</span><span class="end-stat-lbl">HITS</span></div>
+      <div><span class="end-stat-val" id="end-combo">0×</span><span class="end-stat-lbl">MAX STREAK</span></div>
+      <div><span class="end-stat-val" id="end-pct">0%</span><span class="end-stat-lbl">ACCURACY</span></div>
+    </div>
+    <p class="end-passive" id="end-passive"></p>
+    <div class="end-actions">
+      <a class="end-btn gold" href="../index.html">← ARCADE</a>
+      <button class="end-btn outline" id="retry-btn">REPLAY</button>
+    </div>
+  </div>
+</div>
+
+<script src="../engine/engine.js"><\/script>
+<script>
+new TapTapEngine(${JSON.stringify(chart, null, 2)});
+<\/script>
+</body>
+</html>`;
+}
+
+// ── Utilities ────────────────────────────────────────────────
+function slugify(s) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'chart';
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function downloadText(text, filename, type) {
+  const blob = new Blob([text], { type });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

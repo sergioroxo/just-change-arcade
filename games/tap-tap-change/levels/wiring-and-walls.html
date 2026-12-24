@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Wiring and Walls — Tap Tap Change</title>
+  <style>
+    :root {
+      --c0: #ff1493; --c1: #39ff14; --c2: #00d9ff;
+      --accent: #ffd55b; --npc: #ff1493; --bg: #04040a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: #f5f0e8; font-family: "Trebuchet MS", "Arial Black", Arial, sans-serif; touch-action: none; }
+    #cv { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+    .back-link { position: fixed; top: max(10px,env(safe-area-inset-top)); left: max(10px,env(safe-area-inset-left)); z-index: 9999; padding: 6px 12px; background: rgba(255,20,147,.12); border: 1px solid rgba(255,20,147,.45); color: #ff1493; font-size: 9px; letter-spacing: 2px; font-weight: 900; text-decoration: none; }
+    .back-link:hover { background: rgba(255,20,147,.24); }
+
+    /* start */
+    #start-screen { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 28%, rgba(255,20,147,.26) 0%, rgba(4,4,10,.94) 58%), linear-gradient(180deg, #060408 0%, #020204 100%); padding: 40px 20px; }
+    .start-inner { max-width: 560px; width: 100%; padding: 30px 28px 26px; border: 2px solid rgba(255,20,147,.5); border-radius: 3px; background: rgba(4,4,10,.88); box-shadow: 0 0 44px rgba(255,20,147,.2), 6px 6px 0 rgba(0,0,0,.5); text-align: center; }
+    .start-kicker { font-size: 8px; letter-spacing: 4px; color: #ff1493; font-weight: 900; margin-bottom: 10px; }
+    .start-title  { font-size: clamp(30px,5.5vw,60px); font-weight: 900; letter-spacing: 1px; color: #f5f0e8; line-height: 1.05; margin-bottom: 6px; }
+    .start-sub    { font-size: 10px; letter-spacing: 4px; color: #39ff14; font-weight: 900; margin-bottom: 16px; }
+    .start-cw { background: rgba(255,20,147,.08); border: 1px solid rgba(255,20,147,.24); border-radius: 3px; padding: 12px 14px; margin-bottom: 16px; font-family: Georgia, serif; font-size: 13px; line-height: 1.55; color: rgba(245,240,232,.75); text-align: left; }
+    .start-cw strong { display: block; font-family: "Trebuchet MS", Arial, sans-serif; font-style: normal; font-size: 8px; letter-spacing: 3px; color: #ff1493; margin-bottom: 5px; }
+    .start-lanes { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+    .start-lane { padding: 5px 10px; font-size: 8px; letter-spacing: 2px; font-weight: 900; border: 1px solid rgba(255,20,147,.35); }
+    .start-lane:nth-child(1) { color: #ff1493; }
+    .start-lane:nth-child(2) { color: #39ff14; }
+    .start-lane:nth-child(3) { color: #00d9ff; }
+    .start-btn { display: inline-block; padding: 14px 36px; margin-bottom: 10px; background: linear-gradient(180deg, rgba(255,20,147,.85), rgba(180,10,100,.9)); border: 2px solid #ff1493; color: #f5f0e8; font-size: 12px; font-weight: 900; letter-spacing: 3px; cursor: pointer; box-shadow: 4px 4px 0 rgba(0,0,0,.6); transition: transform .05s, box-shadow .05s; }
+    .start-btn:hover { background: linear-gradient(180deg, #ff4aac, #cc0b7a); }
+    .start-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+    .start-keys { font-size: 9px; letter-spacing: 2px; color: rgba(245,240,232,.4); margin-top: 6px; }
+    .kc { display: inline-block; padding: 1px 7px; border: 1px solid rgba(245,240,232,.25); font-family: monospace; font-size: 11px; }
+
+    /* HUD */
+    #hud { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; padding: 6px 14px 42px; gap: 12px; background: linear-gradient(to bottom, rgba(255,20,147,.88) 0 22px, rgba(0,0,0,.75) 22px, rgba(0,0,0,.12), transparent); pointer-events: none; }
+    #hud-score { font-size: 22px; font-weight: 900; min-width: 80px; }
+    #hud-combo { font-size: 11px; letter-spacing: 2px; color: #ffd55b; min-width: 110px; }
+    #hud-judge { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.5); }
+    #hud-bar-label { font-size: 8px; letter-spacing: 3px; color: rgba(245,240,232,.42); margin-left: auto; }
+    #hud-bar-wrap  { width: 90px; height: 6px; background: rgba(245,240,232,.1); border: 1px solid rgba(255,255,255,.14); }
+    #hud-bar-fill  { height: 100%; width: 0%; transition: width .3s, background .4s; }
+
+    /* karaoke */
+    #karaoke-wrap { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); z-index: 11; width: min(700px, calc(100vw - 28px)); pointer-events: none; }
+    #karaoke-line { display: block; text-align: center; padding: 6px 14px; min-height: 36px; font-size: clamp(12px,2vw,17px); letter-spacing: 2px; font-weight: 900; color: rgba(245,240,232,.88); text-transform: uppercase; background: rgba(4,4,10,.55); border: 1px solid rgba(255,20,147,.16); text-shadow: 0 0 12px rgba(255,20,147,.35); }
+
+    /* NPC */
+    #npc-bubble { position: fixed; right: 16px; bottom: 68px; z-index: 9; width: min(340px, calc(100vw - 32px)); display: none; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .npc-inner { padding: 8px 12px; border-left: 3px solid #ff1493; border-radius: 0 3px 3px 0; background: rgba(4,4,10,.72); font-family: Georgia, serif; font-style: italic; font-size: 13px; line-height: 1.4; color: rgba(245,240,232,.82); }
+    #npc-bubble.command .npc-inner { border-left-color: #39ff14; background: rgba(4,14,4,.92); }
+    #npc-name { font-family: "Trebuchet MS", Arial, sans-serif; font-style: normal; font-size: 8px; letter-spacing: 2px; color: #ff1493; margin-bottom: 4px; }
+
+    /* feedback */
+    #hit-feedback { position: fixed; top: 46%; left: 50%; transform: translate(-50%,-50%); z-index: 20; pointer-events: none; display: none; opacity: 0; font-size: 24px; font-weight: 900; letter-spacing: 3px; text-shadow: 2px 2px 0 rgba(0,0,0,.55); transition: opacity .2s; }
+    #mandatory-label { position: fixed; bottom: 108px; left: 50%; transform: translateX(-50%); z-index: 15; pointer-events: none; display: none; font-size: 11px; letter-spacing: 3px; color: #ffd55b; animation: pulse-lbl .9s ease-in-out infinite; }
+    @keyframes pulse-lbl { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* end card */
+    #end-card { position: fixed; inset: 0; z-index: 100; display: none; align-items: flex-start; justify-content: center; background: rgba(4,4,10,.94); padding: 48px 20px 28px; overflow-y: auto; }
+    .end-inner { max-width: 580px; width: 100%; padding: 30px; border: 2px solid rgba(255,20,147,.45); background: rgba(6,4,12,.96); box-shadow: 0 0 40px rgba(255,20,147,.18), 6px 6px 0 rgba(0,0,0,.5); }
+    .end-ch    { font-size: 9px; letter-spacing: 3px; color: rgba(255,20,147,.5); margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,20,147,.12); }
+    .end-title { font-size: 20px; font-weight: 900; color: #39ff14; margin-bottom: 14px; text-shadow: 0 0 14px rgba(57,255,20,.3); }
+    .end-body  { font-family: Georgia, serif; font-size: 15px; line-height: 1.65; color: rgba(245,240,232,.78); margin-bottom: 18px; }
+    .end-stats { display: flex; gap: 22px; margin-bottom: 18px; flex-wrap: wrap; }
+    .end-stat-val { font-size: 24px; font-weight: 900; color: #f5f0e8; display: block; }
+    .end-stat-lbl { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.32); }
+    .end-passive  { font-size: 10px; letter-spacing: 2px; color: #c94868; margin-bottom: 14px; }
+    .end-actions  { display: flex; gap: 10px; flex-wrap: wrap; }
+    .end-btn { display: inline-flex; align-items: center; padding: 10px 18px; font-size: 10px; font-weight: 900; letter-spacing: 2px; cursor: pointer; border: 2px solid; text-decoration: none; border-radius: 2px; transition: transform .05s; }
+    .end-btn:active { transform: translate(1px,1px); }
+    .end-btn.gold    { color: #030407; background: #39ff14; border-color: #39ff14; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }
+    .end-btn.outline { color: rgba(245,240,232,.8); background: rgba(255,20,147,.1); border-color: rgba(255,20,147,.45); }
+    .game-only { display: none; }
+    body[data-phase="playing"]  .game-only   { display: block; }
+    body[data-phase="playing"]  #hud         { display: flex;  }
+    body[data-phase="playing"]  #npc-bubble  { display: block; }
+    body[data-phase="playing"]  #hit-feedback{ display: block; }
+    body[data-phase="playing"]  #start-screen,
+    body[data-phase="ended"]    #start-screen{ display: none;  }
+    body[data-phase="ended"]    #end-card    { display: flex;  }
+
+    @media (max-width: 640px) {
+      #hud { padding-left: 8px; padding-right: 8px; }
+      #hud-score { font-size: 18px; min-width: 55px; }
+      .end-inner { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="back-link" href="../index.html">← ARCADE</a>
+
+<div id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="start-inner">
+    <p class="start-kicker">SIGNAL INTRUSION · CHAPTER 3 · BROADCAST TOWER</p>
+    <h1 class="start-title" id="start-title">WIRING<br>AND WALLS</h1>
+    <p class="start-sub">THEY CAN'T CUT MY WIRING NOW</p>
+    <div class="start-cw" role="note">
+      <strong>CHAPTER NOTE</strong>
+      REV. SNIP-CIRCUIT tried to cut the wiring. It didn't work. Your SIGNAL bar rises as you bloom.
+      The mandatory BLOOM moments are not compliance — they're transmission.
+      Hit them loud. Hit them true. Watch what happens to the reverend's interference.
+    </div>
+    <div class="start-lanes">
+      <span class="start-lane">Z · WIRED</span>
+      <span class="start-lane">X · GROW</span>
+      <span class="start-lane">C · BLOOM</span>
+    </div>
+    <button class="start-btn" id="start-btn">START THE BROADCAST</button>
+    <p class="start-keys">or tap anywhere · <span class="kc">Z</span> WIRED &nbsp;·&nbsp; <span class="kc">X</span> GROW &nbsp;·&nbsp; <span class="kc">C</span> BLOOM</p>
+  </div>
+</div>
+
+<canvas id="cv" aria-label="Wiring and Walls rhythm game" role="img"></canvas>
+
+<div id="hud" class="game-only" role="status" aria-live="off">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+  <div id="hud-judge">READY</div>
+  <div id="hud-bar-label">SIGNAL</div>
+  <div id="hud-bar-wrap"><div id="hud-bar-fill"></div></div>
+</div>
+
+<div id="karaoke-wrap" class="game-only" aria-live="off" aria-hidden="true">
+  <span id="karaoke-line">WIRING AND WALLS</span>
+</div>
+
+<div id="npc-bubble" class="game-only" role="status" aria-live="polite">
+  <div class="npc-inner">
+    <p id="npc-name">REV. SNIP-CIRCUIT</p>
+    <p id="npc-text"></p>
+  </div>
+</div>
+
+<div id="hit-feedback" aria-hidden="true"></div>
+<div id="mandatory-label" aria-live="assertive"></div>
+
+<div id="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title-label">
+  <div class="end-inner">
+    <p class="end-ch">CHAPTER 3 · BROADCAST TOWER · SIGNAL COMPLETE</p>
+    <h2 class="end-title" id="end-title-label">B-B-Bloom.</h2>
+    <p class="end-body">
+      The wiring held. The walls came down. REV. SNIP-CIRCUIT's interference never reached full power.
+      Your signal is out. The manual is ash. The cul-de-sac fills with smoke —
+      vibrant violet velvet on the tongue.
+    </p>
+    <hr style="border:none;border-top:1px solid rgba(255,20,147,.12);margin:14px 0;">
+    <div class="end-stats">
+      <div><span class="end-stat-val" id="end-score">0</span><span class="end-stat-lbl">SCORE</span></div>
+      <div><span class="end-stat-val" id="end-hits">0</span><span class="end-stat-lbl">BLOOMS</span></div>
+      <div><span class="end-stat-val" id="end-combo">0×</span><span class="end-stat-lbl">MAX STREAK</span></div>
+      <div><span class="end-stat-val" id="end-pct">0%</span><span class="end-stat-lbl">ACCURACY</span></div>
+    </div>
+    <p class="end-passive" id="end-passive"></p>
+    <div class="end-actions">
+      <a class="end-btn gold" href="../index.html">← BACK TO ARCADE</a>
+      <button class="end-btn outline" id="retry-btn">REPLAY</button>
+      <a class="end-btn outline" href="wash-it-off.html">CHAPTER 4 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../engine/engine.js"></script>
+<script>
+new TapTapEngine({
+  song: {
+    title:           'Wiring and Walls',
+    artist:          'The Garden Gate',
+    bpm:             128,
+    durationSeconds: 148,
+    audioUrl: encodeURI('../songs/The Garden Gate - Wiring and Walls - Sonauto.mp3'),
+  },
+  npc: {
+    name: 'REV. SNIP-CIRCUIT',
+    warmLines: [
+      "The wiring was always a metaphor. A helpful one.",
+      "Bloom is not a theological category.",
+      "We've seen this before. The signal fades.",
+      "You can't broadcast identity. It doesn't transmit.",
+      "Heavy doors swing both ways, remember.",
+    ],
+    commandLines: [
+      "The manual still applies. Burn nothing.",
+      "Actually — you're receiving interference.",
+      "This frequency is not approved.",
+      "We are cutting the signal.",
+      "The wiring is not yours to keep.",
+    ],
+    missLines: [
+      "Hesitation is holy. Take your time.",
+      "The circuit is complex. I understand.",
+      "Not every signal reaches its destination.",
+    ],
+  },
+  mechanics: {
+    laneNames:        ['WIRED', 'GROW', 'BLOOM'],
+    laneKeys:         ['z', 'x', 'c'],
+    laneColors:       [[255,20,147], [57,255,20], [0,217,255]],
+    barLabel:         'SIGNAL',
+    barMode:          'resistance',
+    fallDur:          1.75,
+    perfectWin:       0.10,
+    goodWin:          0.18,
+    mandatoryTimeout: 9.0,
+    bgDark:           [4, 4, 10],
+    bgMid:            [10, 4, 18],
+    accentA:          [255, 213, 91],
+    accentB:          [255, 20, 147],
+  },
+  sections: [
+    { t:  2.90, end: 23.30, type: 'verse'  },
+    { t: 23.30, end: 42.61, type: 'chorus' },
+    { t: 42.61, end: 46.87, type: 'drop'   },
+    { t: 46.87, end: 67.73, type: 'verse'  },
+    { t: 67.73, end: 85.75, type: 'chorus' },
+    { t: 85.75, end: 90.05, type: 'drop'   },
+    { t: 90.05, end: 113.12, type: 'bridge'},
+    { t:113.12, end: 132.72, type: 'chorus'},
+    { t:132.72, end: 147.0,  type: 'drop'  },
+  ],
+  notes: [
+    { t:  2.90, lane: 0, type: 'LYRIC',   word: 'SCISSORED',  push: 0.012 },
+    { t:  6.28, lane: 1, type: 'LYRIC',   word: 'BINDERS',    push: 0.012 },
+    { t: 10.66, lane: 2, type: 'LYRIC',   word: 'EASIER',     push: 0.014 },
+    { t: 14.22, lane: 0, type: 'LYRIC',   word: 'SWINGING',   push: 0.012 },
+    { t: 17.68, lane: 1, type: 'LYRIC',   word: 'CLOUDS',     push: 0.014 },
+    { t: 19.86, lane: 2, type: 'MOVE',    word: 'WIRING',     push: 0.022 },
+    { t: 23.30, lane: 0, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 25.86, lane: 1, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 28.20, lane: 2, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 30.16, lane: 0, type: 'LYRIC',   word: 'GLUE DRY',   push: 0.014 },
+    { t: 32.66, lane: 1, type: 'LYRIC',   word: 'SKIN RIGHT', push: 0.016 },
+    { t: 34.97, lane: 2, type: 'LYRIC',   word: 'FOUND KEY',  push: 0.014 },
+    { t: 37.51, lane: 0, type: 'LYRIC',   word: 'FOUND ROOM', push: 0.014 },
+    { t: 39.95, lane: 1, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 42.61, lane: 0, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.060, mandatory: true },
+    { t: 44.81, lane: 2, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.022 },
+    { t: 46.87, lane: 0, type: 'LYRIC',   word: 'STIFLED',    push: 0.012 },
+    { t: 49.77, lane: 1, type: 'LYRIC',   word: 'HUMID HEAT', push: 0.012 },
+    { t: 52.81, lane: 2, type: 'LYRIC',   word: 'THROTTLE',   push: 0.012 },
+    { t: 55.05, lane: 0, type: 'LYRIC',   word: 'BITTER',     push: 0.012 },
+    { t: 58.13, lane: 1, type: 'LYRIC',   word: 'STINGS',     push: 0.014 },
+    { t: 60.15, lane: 2, type: 'LYRIC',   word: 'TETHER',     push: 0.012 },
+    { t: 62.59, lane: 0, type: 'MOVE',    word: 'LIVE LOUD',  push: 0.018 },
+    { t: 64.25, lane: 1, type: 'MOVE',    word: 'LIVE LARGE', push: 0.018 },
+    { t: 67.73, lane: 2, type: 'MOVE',    word: 'LIVE LIGHT', push: 0.020 },
+    { t: 70.11, lane: 0, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 72.37, lane: 1, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 73.71, lane: 2, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 74.83, lane: 0, type: 'LYRIC',   word: 'GLUE DRY',   push: 0.014 },
+    { t: 76.87, lane: 1, type: 'LYRIC',   word: 'SKIN RIGHT', push: 0.014 },
+    { t: 78.97, lane: 2, type: 'LYRIC',   word: 'FOUND KEY',  push: 0.014 },
+    { t: 81.25, lane: 0, type: 'LYRIC',   word: 'FOUND ROOM', push: 0.014 },
+    { t: 84.01, lane: 1, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t: 85.75, lane: 2, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.060, mandatory: true },
+    { t: 88.45, lane: 0, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.022 },
+    { t: 90.05, lane: 1, type: 'LYRIC',   word: 'THEY KNEW',  push: 0.012 },
+    { t: 92.09, lane: 2, type: 'LYRIC',   word: 'THEY FEARED',push: 0.012 },
+    { t: 93.25, lane: 0, type: 'LYRIC',   word: "THEY'LL FADE",push:0.012 },
+    { t: 94.49, lane: 1, type: 'MOVE',    word: 'BURN MANUAL',push: 0.020 },
+    { t: 96.65, lane: 2, type: 'LYRIC',   word: 'SMOKE RISES',push: 0.012 },
+    { t: 99.47, lane: 0, type: 'LYRIC',   word: 'VIOLET',     push: 0.014 },
+    { t:102.19, lane: 1, type: 'SPECIAL', word: "I'M HERE",   push: 0.065, mandatory: true },
+    { t:105.64, lane: 2, type: 'SPECIAL', word: "I'M REAL",   push: 0.022 },
+    { t:108.64, lane: 0, type: 'SPECIAL', word: "I'M WHOLE",  push: 0.065, mandatory: true },
+    { t:113.12, lane: 1, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t:115.38, lane: 2, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t:117.62, lane: 0, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t:119.86, lane: 1, type: 'LYRIC',   word: 'GLUE DRY',   push: 0.014 },
+    { t:122.26, lane: 2, type: 'LYRIC',   word: 'SKIN RIGHT', push: 0.014 },
+    { t:124.14, lane: 0, type: 'LYRIC',   word: 'FOUND KEY',  push: 0.014 },
+    { t:126.46, lane: 1, type: 'LYRIC',   word: 'FOUND ROOM', push: 0.014 },
+    { t:128.82, lane: 2, type: 'MOVE',    word: 'BLOOM',      push: 0.018 },
+    { t:132.72, lane: 0, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.022 },
+    { t:134.28, lane: 1, type: 'SPECIAL', word: 'B-BLOOM',    push: 0.022 },
+    { t:139.64, lane: 2, type: 'SPECIAL', word: 'BLOOM',      push: 0.070, mandatory: true },
+    { t:140.52, lane: 0, type: 'SPECIAL', word: 'BLOOM',      push: 0.025 },
+  ],
+  karaoke: [
+    { t:  0.00, line: 'WIRING AND WALLS · THE GARDEN GATE · SIGNAL INTRUSION' },
+    { t:  2.90, line: 'SCISSORED UP THE SWEATERS' },
+    { t:  6.28, line: 'TOSSED THE BINDERS IN THE BLUE BIN' },
+    { t: 10.66, line: 'BREATH COMES EASIER' },
+    { t: 14.22, line: 'HEAVY DOORS FINALLY SWINGING WIDE' },
+    { t: 17.68, line: 'PINK CLOUDS FLOATING' },
+    { t: 19.86, line: 'THEY CAN\'T CUT MY WIRING NOW' },
+    { t: 23.30, line: 'WATCH ME BLOOM' },
+    { t: 25.86, line: 'WATCH ME BLOOM' },
+    { t: 28.20, line: 'WATCH ME BLOOM' },
+    { t: 30.16, line: 'THE GLUE IS DRY' },
+    { t: 32.66, line: 'THE SKIN IS RIGHT' },
+    { t: 34.97, line: 'I FOUND THE KEY' },
+    { t: 37.51, line: 'I FOUND THE ROOM' },
+    { t: 39.95, line: 'WATCH ME BLOOM' },
+    { t: 42.61, line: '★ B-B-BLOOM' },
+    { t: 44.81, line: 'B-B-BLOOM' },
+    { t: 46.87, line: 'STIFLED STARES FROM THE SIDEWALK' },
+    { t: 49.77, line: 'WALKING FASTER THROUGH THE HUMID HEAT' },
+    { t: 52.81, line: 'COLD HANDS ON THE THROTTLE' },
+    { t: 55.05, line: 'BITTER BITING WORDS FROM THE DINING TABLE' },
+    { t: 58.13, line: 'NOTHING STINGS ANYMORE' },
+    { t: 60.15, line: 'NOTHING PULLS THE TETHER TAUT' },
+    { t: 62.59, line: 'I LIVE LOUD · I LIVE LARGE · I LIVE LIGHT' },
+    { t: 70.11, line: 'WATCH ME BLOOM' },
+    { t: 74.83, line: 'THE GLUE IS DRY · THE SKIN IS RIGHT' },
+    { t: 78.97, line: 'I FOUND THE KEY · I FOUND THE ROOM' },
+    { t: 84.01, line: 'WATCH ME BLOOM' },
+    { t: 85.75, line: '★ B-B-BLOOM' },
+    { t: 90.05, line: 'MAYBE THEY KNEW · MAYBE THEY FEARED' },
+    { t: 93.25, line: "MAYBE THEY'LL FADE" },
+    { t: 94.49, line: 'BURN THE MANUAL THEY GAVE ME' },
+    { t: 96.65, line: 'SMOKE RISING IN THE CUL-DE-SAC' },
+    { t: 99.47, line: 'VIBRANT VIOLET VELVET ON THE TONGUE' },
+    { t:102.19, line: '★ ACTUALLY I\'M HERE' },
+    { t:105.64, line: 'ACTUALLY I\'M REAL' },
+    { t:108.64, line: '★ ACTUALLY I\'M WHOLE' },
+    { t:113.12, line: 'WATCH ME BLOOM' },
+    { t:119.86, line: 'THE GLUE IS DRY · THE SKIN IS RIGHT' },
+    { t:124.14, line: 'I FOUND THE KEY · I FOUND THE ROOM' },
+    { t:128.82, line: 'WATCH ME BLOOM' },
+    { t:132.72, line: 'B-B-BLOOM · B-B-BLOOM' },
+    { t:139.64, line: '★ BLOOM' },
+    { t:140.52, line: 'BLOOM' },
+  ],
+  events: [
+    { t:  2.90, event: 'NPC', text: "Interesting. Sweaters, binders. Let's talk about the body.", voice: 'WARM' },
+    { t: 19.86, event: 'NPC', text: "The wiring is a metaphor. I can still reach it.", voice: 'WARM' },
+    { t: 39.95, event: 'NPC', text: "Bloom. Interesting word. Very temporary, botanically speaking.", voice: 'WARM' },
+    { t: 62.59, event: 'NPC', text: "Loud, large, light. Three heretical adjectives.", voice: 'COMMAND' },
+    { t: 94.49, event: 'NPC', text: "You can't burn a manual that was written for you.", voice: 'COMMAND' },
+    { t:102.19, event: 'NPC', text: "This is not a clinical category. 'Here.' What does that mean.", voice: 'COMMAND' },
+    { t:108.64, event: 'NPC', text: "Whole. You are not whole. You are a work in progress.", voice: 'COMMAND' },
+    { t:139.64, event: 'NPC', text: "...", voice: 'WARM' },
+  ],
+});
+</script>
+</body>
+</html>

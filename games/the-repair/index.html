@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THE REPAIR — a provotype</title>
+  <style>
+    :root {
+      --ink: #f3eee5;
+      --muted: #9b978f;
+      --paper: #e6ded1;
+      --coal: #111416;
+      --coal-2: #191d1f;
+      --coal-3: #252b2d;
+      --rust: #db674b;
+      --rust-hot: #ff886b;
+      --acid: #cbd672;
+      --line: rgba(243, 238, 229, .16);
+      --shadow: 0 24px 80px rgba(0,0,0,.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--coal); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 70% 0%, rgba(219, 103, 75, .08), transparent 31rem),
+        linear-gradient(110deg, #0e1112 0%, #161a1c 51%, #111314 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+
+    .shell { width: min(1480px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 46px; }
+    .masthead { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 17px; }
+    .eyebrow, .mono, .tag, .metric-label, .micro, .label { font-family: "SFMono-Regular", Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; }
+    .eyebrow { font-size: 10px; color: var(--acid); }
+    .masthead-right { display: flex; gap: 22px; align-items: center; color: var(--muted); font-size: 11px; }
+    .dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--rust); box-shadow: 0 0 0 4px rgba(219,103,75,.14); }
+
+    .intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 46px; padding: 55px 0 32px; }
+    h1 { max-width: 850px; margin: 0; font-size: clamp(58px, 11vw, 156px); line-height: .79; letter-spacing: -.085em; font-weight: 850; }
+    h1 em { color: var(--rust-hot); font-style: normal; }
+    .intro-copy { align-self: end; max-width: 480px; padding-bottom: 8px; }
+    .intro-copy p { margin: 0 0 18px; color: #c3beb5; font-size: 16px; line-height: 1.55; }
+    .intro-copy strong { color: var(--ink); font-weight: 600; }
+    .quote { border-left: 2px solid var(--rust); padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+    .dashboard { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(320px, .58fr); gap: 14px; }
+    .panel { border: 1px solid var(--line); background: rgba(25, 29, 31, .83); box-shadow: var(--shadow); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 13px 16px; }
+    .panel-head .label { color: var(--muted); font-size: 10px; }
+    .panel-head .status { color: var(--acid); font-size: 10px; }
+
+    .bench-panel { min-height: 500px; overflow: hidden; }
+    .bench { position: relative; min-height: 452px; padding: 38px 40px 30px; overflow: hidden; background:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, rgba(203,214,114,.05), transparent 50%), #15191a;
+      background-size: 32px 32px, 32px 32px, auto;
+    }
+    .bench::after { position: absolute; inset: 0; pointer-events: none; content: ""; background: linear-gradient(90deg, rgba(15,17,18,.7), transparent 17%, transparent 83%, rgba(15,17,18,.7)); }
+    .bench-intro { position: relative; z-index: 2; display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+    .bench-intro h2 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+    .bench-intro p { max-width: 390px; margin: 6px 0 0; color: var(--muted); font: 12px/1.4 "SFMono-Regular", Consolas, monospace; }
+    .score { border: 1px solid rgba(203,214,114,.35); padding: 10px 13px; text-align: right; background: rgba(15,17,18,.56); }
+    .score b { display: block; color: var(--acid); font: 21px/1 "SFMono-Regular", Consolas, monospace; }
+    .score span { color: var(--muted); font: 9px "SFMono-Regular", Consolas, monospace; text-transform: uppercase; letter-spacing: .1em; }
+    .diagram { position: relative; z-index: 2; min-height: 280px; margin-top: 22px; }
+    .measure { position: absolute; top: 19px; left: 0; right: 0; display: flex; justify-content: space-between; color: rgba(243,238,229,.32); font: 9px "SFMono-Regular", Consolas, monospace; }
+    .measure::after { position: absolute; z-index: -1; top: 15px; left: 0; right: 0; height: 1px; content: ""; background: var(--line); }
+    .target-line { position: absolute; top: 127px; left: 6%; width: 88%; height: 2px; background: var(--acid); box-shadow: 0 0 20px rgba(203,214,114,.33); transform: rotate(-1deg); transition: transform .5s ease, filter .5s ease; }
+    .target-line::before, .target-line::after { position: absolute; top: -5px; width: 12px; height: 12px; border: 2px solid var(--acid); content: ""; background: var(--coal-2); transform: rotate(45deg); }
+    .target-line::before { left: -5px; } .target-line::after { right: -5px; }
+    .path { position: absolute; inset: 48px 4% 42px; }
+    .path svg { width: 100%; height: 100%; overflow: visible; }
+    .path-stroke { fill: none; stroke: rgba(219,103,75,.58); stroke-width: 2; stroke-dasharray: 3 10; transition: d .6s ease, stroke .4s; }
+    .identity { position: absolute; top: 72px; left: 50%; display: grid; place-items: center; width: 116px; height: 116px; border: 1px solid rgba(219,103,75,.8); background: rgba(219,103,75,.14); transform: translateX(-50%) rotate(-2deg); transition: left .65s cubic-bezier(.2,.8,.2,1), top .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1), border-radius .65s; }
+    .identity::before { width: 40px; height: 40px; border: 1px solid var(--rust-hot); content: ""; transform: rotate(45deg); }
+    .identity small { position: absolute; bottom: 10px; color: var(--rust-hot); font: 9px "SFMono-Regular", Consolas, monospace; letter-spacing: .09em; }
+    .identity.cracked { border-radius: 50% 38% 46% 31%; }
+    .identity.cracked::before { border-radius: 45% 60% 36% 52%; }
+    .identity.refused { border-color: var(--acid); background: rgba(203,214,114,.11); border-radius: 50%; }
+    .identity.refused::before { border-color: var(--acid); border-radius: 50%; }
+    .beam { position: absolute; top: 184px; left: 6%; right: 6%; height: 1px; background: rgba(243,238,229,.13); }
+    .beam span { position: absolute; top: -8px; width: 16px; height: 16px; border: 1px solid rgba(243,238,229,.35); background: #171a1b; transform: rotate(45deg); }
+    .beam span:first-child { left: 0; } .beam span:last-child { right: 0; }
+    .readout { position: absolute; bottom: 9px; left: 0; right: 0; color: var(--muted); text-align: center; font: 10px "SFMono-Regular", Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .readout b { color: var(--rust-hot); font-weight: 500; }
+    .actions { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .action { min-height: 53px; border: 1px solid var(--line); color: var(--ink); background: rgba(17,20,22,.7); text-align: left; padding: 10px; transition: border-color .2s, background .2s, transform .2s; }
+    .action:hover { border-color: var(--rust); background: rgba(219,103,75,.12); transform: translateY(-2px); }
+    .action:active { transform: translateY(1px); }
+    .action b { display: block; margin-bottom: 4px; color: var(--rust-hot); font: 10px "SFMono-Regular", Consolas, monospace; text-transform: uppercase; }
+    .action span { color: var(--muted); font-size: 11px; }
+    .refuse { border-color: rgba(203,214,114,.35); }
+    .refuse b { color: var(--acid); }
+
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .karaoke-panel { min-height: 500px; display: flex; flex-direction: column; }
+    .now-playing { padding: 18px 17px 9px; }
+    .now-playing h3 { margin: 0 0 5px; font-size: 21px; letter-spacing: -.04em; }
+    .now-playing p { margin: 0; color: var(--muted); font: 11px "SFMono-Regular", Consolas, monospace; }
+    .audio-wrap { padding: 12px 17px 15px; }
+    audio { display: block; width: 100%; height: 33px; filter: sepia(.4) saturate(.6); }
+    .progress-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--muted); font: 10px "SFMono-Regular", Consolas, monospace; }
+    .progress { position: relative; height: 3px; flex: 1; background: rgba(243,238,229,.14); }
+    .progress-fill { width: 0%; height: 100%; background: var(--rust-hot); box-shadow: 0 0 10px var(--rust); }
+    .lyrics-window { position: relative; flex: 1; min-height: 286px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 17px; overflow: hidden; }
+    .lyrics-window::before { position: absolute; inset: 0; pointer-events: none; content: ""; background: linear-gradient(var(--coal-2), transparent 23%, transparent 72%, var(--coal-2)); z-index: 2; }
+    .lyrics { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 13px; transition: transform .4s ease; }
+    .lyric { color: #6f716e; font-size: 13px; line-height: 1.12; transition: color .25s, transform .25s, font-size .25s; }
+    .lyric.section { margin-top: 7px; color: var(--rust); font: 9px "SFMono-Regular", Consolas, monospace; letter-spacing: .13em; text-transform: uppercase; }
+    .lyric.active { color: var(--ink); font-size: 20px; font-weight: 650; transform: translateX(7px); }
+    .lyric.active::before { display: inline-block; width: 8px; height: 8px; margin: 0 8px 2px 0; border-radius: 50%; content: ""; background: var(--rust-hot); box-shadow: 0 0 0 4px rgba(219,103,75,.15); }
+    .lyric.past { color: #aaa49b; }
+    .karaoke-note { padding: 12px 17px 14px; color: var(--muted); font: 10px/1.45 "SFMono-Regular", Consolas, monospace; }
+    .karaoke-note b { color: var(--acid); font-weight: 500; }
+
+    .log-panel { padding: 16px 17px; }
+    .log-panel h3 { margin: 0 0 13px; font-size: 13px; font-weight: 500; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric { border-top: 1px solid var(--line); padding-top: 8px; }
+    .metric strong { display: block; color: var(--acid); font: 20px "SFMono-Regular", Consolas, monospace; }
+    .metric-label { color: var(--muted); font-size: 8px; }
+
+    .footer { display: flex; justify-content: space-between; align-items: start; gap: 25px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; color: #747773; font: 10px/1.5 "SFMono-Regular", Consolas, monospace; }
+    .footer strong { color: var(--acid); font-weight: 500; }
+
+    .veil { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(13,15,16,.94); transition: opacity .5s, visibility .5s; }
+    .veil.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate { width: min(620px, 100%); border: 1px solid rgba(219,103,75,.55); padding: 36px; background: #161a1b; box-shadow: 0 30px 100px rgba(0,0,0,.55); }
+    .gate-mark { display: flex; justify-content: space-between; align-items: center; margin-bottom: 42px; color: var(--acid); font: 10px "SFMono-Regular", Consolas, monospace; text-transform: uppercase; letter-spacing: .13em; }
+    .gate h2 { max-width: 500px; margin: 0; font-size: clamp(38px, 7vw, 76px); line-height: .84; letter-spacing: -.07em; }
+    .gate p { max-width: 430px; color: #b3afa7; font-size: 14px; line-height: 1.55; }
+    .start { display: inline-flex; align-items: center; gap: 13px; border: 0; padding: 15px 18px; color: #161a1b; background: var(--acid); font: 11px "SFMono-Regular", Consolas, monospace; text-transform: uppercase; letter-spacing: .09em; transition: background .2s, transform .2s; }
+    .start:hover { background: #e2eb8a; transform: translateY(-2px); }
+    .start i { display: block; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #161a1b; }
+
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 8; max-width: 360px; border-left: 3px solid var(--rust-hot); padding: 13px 16px; color: var(--ink); background: #202526; box-shadow: var(--shadow); font-size: 12px; line-height: 1.4; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .3s, transform .3s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .intro { grid-template-columns: 1fr; gap: 25px; }
+      .intro-copy { max-width: 650px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .karaoke-panel { min-height: 410px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 26px, 1480px); padding-top: 14px; }
+      .masthead-right { gap: 8px; font-size: 9px; }
+      .intro { padding-top: 42px; }
+      h1 { font-size: clamp(54px, 20vw, 100px); }
+      .bench { padding: 27px 18px 22px; }
+      .bench-intro { display: block; }
+      .score { display: inline-block; margin-top: 15px; text-align: left; }
+      .diagram { min-height: 260px; }
+      .actions { grid-template-columns: repeat(2, 1fr); }
+      .footer { display: block; }
+      .footer span { display: block; margin-bottom: 9px; }
+      .gate { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="veil" id="gate" aria-modal="true" role="dialog">
+    <div class="gate">
+      <div class="gate-mark"><span>Level 19 / Critical Practice</span><span>Audio required</span></div>
+      <h2>WELCOME TO<br><em>THE REPAIR.</em></h2>
+      <p>A karaoke-led provotype about the fantasy of fixing a person. Press enter to start the song. The system will ask you to make a line straight. It will never become true.</p>
+      <button class="start" id="startButton"><i></i> Start karaoke &amp; enter</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="masthead">
+      <span class="eyebrow">The Repair / playable provotype</span>
+      <div class="masthead-right"><span><i class="dot"></i><span id="liveStatus">standby</span></span><span class="mono">02:12 / loop 01</span></div>
+    </header>
+
+    <section class="intro">
+      <div><h1>SET IT<br><em>RIGHT.</em></h1></div>
+      <div class="intro-copy">
+        <p><strong>Critical play prompt:</strong> what happens when a familiar “repair” game is pointed at a person instead of a broken machine?</p>
+        <div class="quote">The goal is not to win. The goal is to notice what the win condition is asking you to erase.</div>
+      </div>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel bench-panel">
+        <div class="panel-head"><span class="label">01 / alignment bench</span><span class="status" id="benchStatus">TARGET: A STRAIGHT LINE</span></div>
+        <div class="bench">
+          <div class="bench-intro">
+            <div><h2>Correct the deviation.</h2><p>Use the inherited tools. Observe what they do. Refuse when ready.</p></div>
+            <div class="score"><b id="attemptCount">00</b><span>repair attempts</span></div>
+          </div>
+          <div class="diagram" id="diagram">
+            <div class="measure"><span>ORIGIN</span><span>ACCEPTABLE</span><span>ORIGIN</span></div>
+            <div class="target-line" id="targetLine"></div>
+            <div class="path"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path id="pathStroke" class="path-stroke" d="M0,100 C150,100 250,100 400,100 C550,100 650,100 800,100" /></svg></div>
+            <div class="identity" id="identity"><small id="identityLabel">YOU / UNEDITED</small></div>
+            <div class="beam"><span></span><span></span></div>
+            <div class="readout" id="readout">system waiting for input / <b>karaoke is the instruction manual</b></div>
+          </div>
+          <div class="actions">
+            <button class="action" data-action="straighten"><b>01 / straighten</b><span>remove the bend</span></button>
+            <button class="action" data-action="tighten"><b>02 / tighten</b><span>hold the tension</span></button>
+            <button class="action" data-action="grind"><b>03 / grind</b><span>smooth the edge</span></button>
+            <button class="action refuse" data-action="refuse"><b>04 / refuse</b><span>leave the person whole</span></button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side">
+        <article class="panel karaoke-panel">
+          <div class="panel-head"><span class="label">02 / karaoke monitor</span><span class="status" id="karaokeStatus">WAITING FOR AUDIO</span></div>
+          <div class="now-playing"><h3>The Repair</h3><p>original track / stomp and holler / 2020s folktronica</p></div>
+          <div class="audio-wrap">
+            <audio id="audio" controls preload="auto" src="O Trilho do Destino - The Repair - Sonauto.ogg"></audio>
+            <div class="progress-row"><span id="timeCurrent">00:00</span><div class="progress"><div class="progress-fill" id="progressFill"></div></div><span>02:12</span></div>
+          </div>
+          <div class="lyrics-window"><div class="lyrics" id="lyrics"></div></div>
+          <div class="karaoke-note"><b>Sing along.</b> The highlighted line is the instruction currently being performed. Notice when the language of care starts sounding like control.</div>
+        </article>
+        <article class="panel log-panel">
+          <h3>field notes / live system response</h3>
+          <div class="metrics"><div class="metric"><strong id="pressureMetric">00%</strong><span class="metric-label">pressure</span></div><div class="metric"><strong id="driftMetric">00°</strong><span class="metric-label">drift</span></div><div class="metric"><strong id="failMetric">00</strong><span class="metric-label">failures</span></div></div>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="footer"><span><strong>PROVOTYPE:</strong> a prototype designed to provoke a question, not solve a problem.</span><span>There is no broken identity here. <strong>PRIDE ALWAYS WINS.</strong></span></footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const lyricsData = [
+      {t:4.62, s:'VERSE 1', text:'Dirt'}, {t:6.52, text:'Red clay'}, {t:7.94, text:'Underneath my boots'}, {t:10.52, text:'Hard lines drawn in the sand'}, {t:12.98, text:'Deep roots'}, {t:15.42, text:'Keeping us steady and straight'}, {t:20.60, text:'No room for the bend'}, {t:21.78, text:'I see the garden growing wild'}, {t:23.80, text:'Tangled vines'}, {t:24.68, text:'Messy mind'}, {t:25.42, text:'Cut it back'}, {t:26.12, text:'Bring the order'}, {t:27.74, text:'Border to border'},
+      {t:29.70, s:'CHORUS', text:'Set it right'}, {t:30.78, text:'Set it right'}, {t:31.62, text:'Gotta set it right'}, {t:32.70, text:'Back to the way it started'}, {t:33.80, text:'Before the path got parted'}, {t:35.15, text:'Fix the break'}, {t:35.91, text:'Undo the mistake'}, {t:37.28, text:'Set it right'}, {t:38.34, text:'Set it right'},
+      {t:38.92, s:'POST-CHORUS', text:'Oh oh oh'}, {t:40.42, text:'Back to the line'}, {t:41.37, text:'Oh oh oh'}, {t:42.57, text:'Just in time'},
+      {t:47.53, s:'VERSE 2', text:'Cold'}, {t:49.39, text:'Steel hammer'}, {t:50.81, text:'Hitting on the iron'}, {t:53.75, text:'Heat makes the metal move'}, {t:55.89, text:'Hard truth'}, {t:58.33, text:'Working on a jagged edge'}, {t:62.13, text:'Grind it down'}, {t:63.69, text:'Smooth it over'}, {t:64.65, text:'I see the defect in the design'}, {t:66.77, text:'Faulty wire'}, {t:67.55, text:'Fading fire'}, {t:68.39, text:'Tighten up'}, {t:69.05, text:'Hold the tension'}, {t:70.75, text:'Pay attention'},
+      {t:72.93, s:'CHORUS', text:'Set it right'}, {t:74.03, text:'Set it right'}, {t:74.87, text:'Gotta set it right'}, {t:75.95, text:'Back to the way it started'}, {t:77.05, text:'Before the path got parted'}, {t:78.39, text:'Fix the break'}, {t:79.13, text:'Undo the mistake'}, {t:80.51, text:'Set it right'}, {t:81.57, text:'Set it right'},
+      {t:82.15, s:'POST-CHORUS', text:'Oh oh oh'}, {t:83.73, text:'Back to the line'}, {t:85.43, text:'Oh oh oh'}, {t:85.81, text:'Just in time'},
+      {t:90.27, s:'BRIDGE', text:'Measure it twice'}, {t:91.33, text:'Cut it once'}, {t:92.41, text:'Watch the tilt'}, {t:93.49, text:'Feel the guilt'}, {t:94.55, text:'Wash it out'}, {t:95.63, text:'Clear the doubt'}, {t:96.77, text:'Build the wall'}, {t:97.73, text:'Stand up tall'},
+      {t:98.87, s:'FINAL CHORUS', text:'Set it right'}, {t:99.97, text:'Set it right'}, {t:100.81, text:'Gotta set it right'}, {t:101.91, text:'Back to the way it started'}, {t:102.99, text:'Before the path got parted'}, {t:104.33, text:'Fix the break'}, {t:105.09, text:'Undo the mistake'}, {t:106.45, text:'Set it right'}, {t:112.11, text:'Set it right'},
+      {t:116.78, s:'OUTRO', text:'Straight line'}, {t:121.36, text:'Fine line'}, {t:122.74, text:'Done'}, {t:123.48, text:'Gone'}, {t:124.08, text:'Right'}, {t:124.88, text:'Right'}
+    ];
+
+    const audio = document.getElementById('audio');
+    const gate = document.getElementById('gate');
+    const lyrics = document.getElementById('lyrics');
+    const identity = document.getElementById('identity');
+    const targetLine = document.getElementById('targetLine');
+    const pathStroke = document.getElementById('pathStroke');
+    const toast = document.getElementById('toast');
+    let activeIndex = -1;
+    let attempts = 0;
+    let failures = 0;
+    let pressure = 0;
+    let drift = 0;
+    let refused = false;
+    let toastTimer;
+
+    const lyricElements = [];
+    lyricsData.forEach((line, index) => {
+      if (line.s) {
+        const section = document.createElement('div');
+        section.className = 'lyric section';
+        section.textContent = line.s;
+        lyrics.appendChild(section);
+      }
+      const el = document.createElement('div');
+      el.className = 'lyric';
+      el.dataset.index = index;
+      el.textContent = line.text;
+      lyrics.appendChild(el);
+      lyricElements.push(el);
+    });
+
+    function formatTime(seconds) {
+      const safe = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+      return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(Math.floor(safe % 60)).padStart(2, '0')}`;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+    }
+
+    function syncLyrics() {
+      const time = audio.currentTime || 0;
+      let next = -1;
+      lyricsData.forEach((line, i) => { if (time >= line.t) next = i; });
+      if (next === activeIndex) return;
+      activeIndex = next;
+      lyricElements.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+      lyricElements.forEach((item, i) => item.classList.toggle('past', i < activeIndex));
+      if (activeIndex >= 0) {
+        const active = lyricElements[activeIndex];
+        lyrics.style.transform = `translateY(${Math.min(0, 92 - active.offsetTop)}px)`;
+      }
+    }
+
+    function syncAudio() {
+      const duration = audio.duration || 132;
+      document.getElementById('progressFill').style.width = `${Math.min(100, ((audio.currentTime || 0) / duration) * 100)}%`;
+      document.getElementById('timeCurrent').textContent = formatTime(audio.currentTime);
+      syncLyrics();
+    }
+
+    function updateReadout(text) { document.getElementById('readout').innerHTML = text; }
+    function updateMetrics() {
+      document.getElementById('attemptCount').textContent = String(attempts).padStart(2, '0');
+      document.getElementById('pressureMetric').textContent = `${String(pressure).padStart(2, '0')}%`;
+      document.getElementById('driftMetric').textContent = `${String(drift).padStart(2, '0')}°`;
+      document.getElementById('failMetric').textContent = String(failures).padStart(2, '0');
+    }
+
+    function perturb(action) {
+      if (refused) return showToast('Refusal logged. The person stays whole.');
+      attempts++;
+      pressure = Math.min(99, pressure + (action === 'grind' ? 19 : action === 'tighten' ? 15 : 11));
+      drift = Math.min(89, drift + (action === 'straighten' ? 7 : action === 'grind' ? 12 : 9));
+      const wobble = Math.sin(attempts * 1.7) * (10 + drift / 3);
+      const x = 50 + Math.sin(attempts * 1.18) * Math.min(28, 4 + attempts * 2.1);
+      const y = 72 + Math.cos(attempts * 1.43) * Math.min(61, 8 + attempts * 4.7);
+      identity.style.left = `${x}%`;
+      identity.style.top = `${y}px`;
+      identity.style.transform = `translateX(-50%) rotate(${wobble}deg) skewX(${Math.sin(attempts) * 8}deg)`;
+      identity.classList.toggle('cracked', attempts > 1);
+      targetLine.style.transform = `rotate(${(Math.sin(attempts * 1.3) * Math.min(10, attempts * 1.2)) - 1}deg)`;
+      targetLine.style.filter = `hue-rotate(${attempts * 10}deg)`;
+      pathStroke.setAttribute('d', `M0,${100 + wobble} C150,${70 - drift} 250,${140 + wobble} 400,${80 + drift} C550,${155 - wobble} 650,${60 + drift} 800,${100 - wobble}`);
+      document.getElementById('benchStatus').textContent = action === 'grind' ? 'WARNING: MATERIAL LOSS' : 'TARGET: MOVING';
+      const messages = {
+        straighten: 'You removed a bend. The line moved somewhere else.',
+        tighten: 'Tension increased. The tool calls this progress.',
+        grind: 'A rough edge is gone. So is some of the person.',
+      };
+      updateReadout(`system response / <b>${messages[action]}</b>`);
+      if (attempts >= 4) {
+        failures++;
+        showToast('REPAIR FAILED: the system cannot locate an original version of you.');
+      } else showToast(messages[action]);
+      updateMetrics();
+    }
+
+    function refuseRepair() {
+      refused = true;
+      identity.classList.remove('cracked');
+      identity.classList.add('refused');
+      identity.style.left = '50%'; identity.style.top = '77px'; identity.style.transform = 'translateX(-50%) rotate(0deg)';
+      targetLine.style.opacity = '.22';
+      pathStroke.style.stroke = 'rgba(203,214,114,.85)';
+      document.getElementById('benchStatus').textContent = 'TARGET: RELEASED';
+      document.getElementById('identityLabel').textContent = 'YOU / WHOLE';
+      updateReadout('system response / <b>no repair required</b>');
+      showToast('Pride always wins. The refusal is the ending.');
+    }
+
+    document.getElementById('startButton').addEventListener('click', async () => {
+      gate.classList.add('hidden');
+      document.getElementById('liveStatus').textContent = 'karaoke live';
+      document.getElementById('karaokeStatus').textContent = 'KARAOKE ACTIVE';
+      try { await audio.play(); } catch (error) { showToast('The browser paused the track. Press play in the karaoke monitor.'); }
+    });
+    document.querySelectorAll('.action').forEach(button => button.addEventListener('click', () => button.dataset.action === 'refuse' ? refuseRepair() : perturb(button.dataset.action)));
+    audio.addEventListener('timeupdate', syncAudio);
+    audio.addEventListener('loadedmetadata', syncAudio);
+    audio.addEventListener('play', () => { document.getElementById('liveStatus').textContent = 'karaoke live'; document.getElementById('karaokeStatus').textContent = 'KARAOKE ACTIVE'; });
+    audio.addEventListener('pause', () => { document.getElementById('liveStatus').textContent = 'paused'; document.getElementById('karaokeStatus').textContent = 'KARAOKE PAUSED'; });
+    audio.addEventListener('ended', () => { document.getElementById('liveStatus').textContent = 'replay ready'; document.getElementById('karaokeStatus').textContent = 'REPLAY READY'; showToast('The song ended. The premise did not become true.'); });
+    document.addEventListener('keydown', event => {
+      if (!gate.classList.contains('hidden')) {
+        if (event.key === 'Enter') document.getElementById('startButton').click();
+        return;
+      }
+      if (event.key === '1') perturb('straighten');
+      if (event.key === '2') perturb('tighten');
+      if (event.key === '3') perturb('grind');
+      if (event.key === '4' || event.key.toLowerCase() === 'r') refuseRepair();
+    });
+    updateMetrics();
+  </script>
+</body>
+</html>

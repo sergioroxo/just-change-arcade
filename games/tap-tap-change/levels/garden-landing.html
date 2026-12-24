@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Garden Landing — Tap Tap Change</title>
+  <style>
+    :root {
+      --c0: #7cb9e8; --c1: #4a8c39; --c2: #c8a97e;
+      --accent: #ffd55b; --npc: #4a8c39; --bar-fg: #39ff14;
+      --bg: #050a06; --cream: #f5f0e8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--cream); font-family: "Trebuchet MS", "Arial Black", Arial, sans-serif; touch-action: none; }
+    #cv { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+
+    /* ── return link ── */
+    .back-link {
+      position: fixed; top: max(10px,env(safe-area-inset-top)); left: max(10px,env(safe-area-inset-left));
+      z-index: 9999; padding: 6px 12px;
+      background: rgba(74,140,57,.18); border: 1px solid rgba(74,140,57,.5);
+      color: #39ff14; font-size: 9px; letter-spacing: 2px; font-weight: 900;
+      text-decoration: none;
+    }
+    .back-link:hover { background: rgba(74,140,57,.32); }
+
+    /* ── start screen ── */
+    #start-screen {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 30%, rgba(74,140,57,.28) 0%, rgba(5,10,6,.92) 62%),
+                  linear-gradient(180deg, #060d07 0%, #030704 100%);
+      padding: 40px 20px;
+    }
+    .start-inner {
+      max-width: 560px; width: 100%; padding: 30px 28px 26px;
+      border: 2px solid rgba(74,140,57,.55); border-radius: 3px;
+      background: rgba(5,10,6,.88);
+      box-shadow: 0 0 44px rgba(74,140,57,.22), 6px 6px 0 rgba(0,0,0,.5);
+      text-align: center;
+    }
+    .start-kicker { font-size: 8px; letter-spacing: 4px; color: #39ff14; font-weight: 900; margin-bottom: 10px; }
+    .start-title  { font-size: clamp(34px,6vw,66px); font-weight: 900; letter-spacing: 2px; color: #f5f0e8; line-height: 1; margin-bottom: 6px; }
+    .start-sub    { font-size: 10px; letter-spacing: 4px; color: #39ff14; font-weight: 900; margin-bottom: 16px; }
+    .start-cw {
+      background: rgba(74,140,57,.1); border: 1px solid rgba(74,140,57,.28);
+      border-radius: 3px; padding: 12px 14px; margin-bottom: 16px;
+      font-family: Georgia, serif; font-size: 13px; line-height: 1.55; color: rgba(245,240,232,.75); text-align: left;
+    }
+    .start-cw strong { display: block; font-family: "Trebuchet MS", Arial, sans-serif; font-style: normal; font-size: 8px; letter-spacing: 3px; color: #39ff14; margin-bottom: 5px; }
+    .start-lanes { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+    .start-lane { padding: 5px 10px; font-size: 8px; letter-spacing: 2px; font-weight: 900; border: 1px solid rgba(74,140,57,.4); color: #39ff14; }
+    .start-btn {
+      display: inline-block; padding: 14px 36px; margin-bottom: 10px;
+      background: linear-gradient(180deg, rgba(74,140,57,.85), rgba(34,90,25,.9));
+      border: 2px solid #4a8c39; color: #f5f0e8; font-size: 12px; font-weight: 900;
+      letter-spacing: 3px; cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,.6); transition: transform .05s, box-shadow .05s;
+    }
+    .start-btn:hover { background: linear-gradient(180deg, #5aac44, #3a7020); }
+    .start-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+    .start-keys { font-size: 9px; letter-spacing: 2px; color: rgba(245,240,232,.45); margin-top: 6px; }
+    .kc { display: inline-block; padding: 1px 7px; border: 1px solid rgba(245,240,232,.28); font-family: monospace; font-size: 11px; }
+
+    /* ── HUD ── */
+    #hud {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; padding: 6px 14px 42px; gap: 12px;
+      background: linear-gradient(to bottom, rgba(74,140,57,.9) 0 22px, rgba(0,0,0,.75) 22px, rgba(0,0,0,.12), transparent);
+      pointer-events: none;
+    }
+    #hud-score { font-size: 22px; font-weight: 900; min-width: 80px; }
+    #hud-combo { font-size: 11px; letter-spacing: 2px; color: var(--accent); min-width: 110px; }
+    #hud-judge { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.55); }
+    #hud-bar-label { font-size: 8px; letter-spacing: 3px; color: rgba(245,240,232,.45); margin-left: auto; }
+    #hud-bar-wrap  { width: 90px; height: 6px; background: rgba(245,240,232,.12); border: 1px solid rgba(255,255,255,.15); }
+    #hud-bar-fill  { height: 100%; width: 0%; background: #39ff14; transition: width .3s, background .4s; }
+
+    /* ── karaoke ── */
+    #karaoke-wrap {
+      position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+      z-index: 11; width: min(700px, calc(100vw - 28px)); pointer-events: none;
+    }
+    #karaoke-line {
+      display: block; text-align: center; padding: 6px 14px; min-height: 36px;
+      font-size: clamp(12px,2vw,17px); letter-spacing: 2px; font-weight: 900;
+      color: rgba(245,240,232,.88); text-transform: uppercase;
+      background: rgba(5,10,6,.55); border: 1px solid rgba(74,140,57,.18);
+      text-shadow: 0 0 12px rgba(74,140,57,.4);
+    }
+
+    /* ── NPC bubble ── */
+    #npc-bubble {
+      position: fixed; right: 16px; bottom: 68px; z-index: 9;
+      width: min(340px, calc(100vw - 32px));
+      display: none; opacity: 0; transition: opacity .3s; pointer-events: none;
+    }
+    .npc-inner {
+      padding: 8px 12px; border-left: 3px solid var(--npc); border-radius: 0 3px 3px 0;
+      background: rgba(5,10,6,.7); font-family: Georgia, serif; font-style: italic;
+      font-size: 13px; line-height: 1.4; color: rgba(245,240,232,.82);
+    }
+    #npc-bubble.command .npc-inner { border-left-color: #c94868; background: rgba(14,4,8,.92); }
+    #npc-name { font-family: "Trebuchet MS", Arial, sans-serif; font-style: normal; font-size: 8px; letter-spacing: 2px; color: #39ff14; margin-bottom: 4px; }
+
+    /* ── feedback ── */
+    #hit-feedback {
+      position: fixed; top: 46%; left: 50%; transform: translate(-50%,-50%);
+      z-index: 20; pointer-events: none; display: none; opacity: 0;
+      font-size: 24px; font-weight: 900; letter-spacing: 3px;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.55); transition: opacity .2s;
+    }
+    #mandatory-label {
+      position: fixed; bottom: 108px; left: 50%; transform: translateX(-50%);
+      z-index: 15; pointer-events: none; display: none;
+      font-size: 11px; letter-spacing: 3px; color: var(--accent);
+      animation: pulse-lbl .9s ease-in-out infinite;
+    }
+    @keyframes pulse-lbl { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* ── end card ── */
+    #end-card {
+      position: fixed; inset: 0; z-index: 100;
+      display: none; align-items: flex-start; justify-content: center;
+      background: rgba(5,10,6,.94); padding: 48px 20px 28px; overflow-y: auto;
+    }
+    .end-inner {
+      max-width: 580px; width: 100%; padding: 30px;
+      border: 2px solid rgba(74,140,57,.5);
+      background: rgba(8,16,9,.96);
+      box-shadow: 0 0 40px rgba(74,140,57,.2), 6px 6px 0 rgba(0,0,0,.5);
+    }
+    .end-ch    { font-size: 9px; letter-spacing: 3px; color: rgba(74,140,57,.55); margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(74,140,57,.12); }
+    .end-title { font-size: 20px; font-weight: 900; color: #39ff14; margin-bottom: 14px; }
+    .end-body  { font-family: Georgia, serif; font-size: 15px; line-height: 1.65; color: rgba(245,240,232,.78); margin-bottom: 18px; }
+    .end-stats { display: flex; gap: 22px; margin-bottom: 18px; flex-wrap: wrap; }
+    .end-stat-val { font-size: 24px; font-weight: 900; color: #f5f0e8; display: block; }
+    .end-stat-lbl { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.35); }
+    .end-passive  { font-size: 10px; letter-spacing: 2px; color: #c94868; margin-bottom: 14px; }
+    .end-actions  { display: flex; gap: 10px; flex-wrap: wrap; }
+    .end-btn {
+      display: inline-flex; align-items: center; padding: 10px 18px;
+      font-size: 10px; font-weight: 900; letter-spacing: 2px;
+      cursor: pointer; border: 2px solid; text-decoration: none; border-radius: 2px;
+      transition: transform .05s;
+    }
+    .end-btn:active { transform: translate(1px,1px); }
+    .end-btn.gold    { color: #030407; background: #39ff14; border-color: #39ff14; box-shadow: 3px 3px 0 rgba(0,0,0,.6); }
+    .end-btn.outline { color: rgba(245,240,232,.8); background: rgba(74,140,57,.12); border-color: rgba(74,140,57,.5); }
+
+    /* ── phase system (replaces old game-only hack) ── */
+    .game-only { display: none; }
+    body[data-phase="playing"]  .game-only   { display: block; }
+    body[data-phase="playing"]  #hud         { display: flex;  }
+    body[data-phase="playing"]  #npc-bubble  { display: block; }
+    body[data-phase="playing"]  #hit-feedback{ display: block; }
+    body[data-phase="playing"]  #start-screen,
+    body[data-phase="ended"]    #start-screen{ display: none;  }
+    body[data-phase="ended"]    #end-card    { display: flex;  }
+
+    @media (max-width: 640px) {
+      #hud { padding-left: 8px; padding-right: 8px; }
+      #hud-score { font-size: 18px; min-width: 55px; }
+      #hud-combo { min-width: 70px; font-size: 9px; }
+      .end-inner { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="back-link" href="../index.html">← ARCADE</a>
+
+<!-- START SCREEN -->
+<div id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="start-inner">
+    <p class="start-kicker">SIGNAL INTRUSION · CHAPTER 2 · ARRIVAL FREQUENCY</p>
+    <h1 class="start-title" id="start-title">GARDEN LANDING</h1>
+    <p class="start-sub">THE GARDEN GATE · TAP TAP CHANGE</p>
+    <div class="start-cw" role="note">
+      <strong>CHAPTER NOTE</strong>
+      DR. PROJECT is losing your chart. You are not a patient anymore, not a project, not a case number.
+      Your ARRIVAL bar rises as you land. Each tap is a root going down.
+      The mandatory moments are yours to claim — not compliances. Arrivals.
+    </div>
+    <div class="start-lanes" aria-label="Lane names: FLOAT, LAND, ROOT">
+      <span class="start-lane">Z · FLOAT</span>
+      <span class="start-lane">X · LAND</span>
+      <span class="start-lane">C · ROOT</span>
+    </div>
+    <button class="start-btn" id="start-btn">ENTER THE GARDEN</button>
+    <p class="start-keys">or tap anywhere · <span class="kc">Z</span> FLOAT &nbsp;·&nbsp; <span class="kc">X</span> LAND &nbsp;·&nbsp; <span class="kc">C</span> ROOT</p>
+  </div>
+</div>
+
+<canvas id="cv" aria-label="Garden Landing rhythm game" role="img"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="game-only" role="status" aria-live="off">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+  <div id="hud-judge">READY</div>
+  <div id="hud-bar-label">ARRIVAL</div>
+  <div id="hud-bar-wrap"><div id="hud-bar-fill"></div></div>
+</div>
+
+<!-- KARAOKE -->
+<div id="karaoke-wrap" class="game-only" aria-live="off" aria-hidden="true">
+  <span id="karaoke-line">GARDEN LANDING</span>
+</div>
+
+<!-- NPC -->
+<div id="npc-bubble" class="game-only" role="status" aria-live="polite">
+  <div class="npc-inner">
+    <p id="npc-name">DR. PROJECT</p>
+    <p id="npc-text"></p>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div id="hit-feedback" aria-hidden="true"></div>
+<div id="mandatory-label" aria-live="assertive"></div>
+
+<!-- END CARD -->
+<div id="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title-label">
+  <div class="end-inner">
+    <p class="end-ch">CHAPTER 2 · THE GARDEN · ARRIVAL COMPLETE</p>
+    <h2 class="end-title" id="end-title-label">You Landed.</h2>
+    <p class="end-body">
+      Not a project. Not a case. Not a clinical outcome. Just a girl in the garden,
+      standing in the sunlight, done with the labels.
+      The ARRIVAL bar is full. DR. PROJECT has lost the chart.
+    </p>
+    <hr style="border:none;border-top:1px solid rgba(74,140,57,.15);margin:14px 0;">
+    <div class="end-stats">
+      <div><span class="end-stat-val" id="end-score">0</span><span class="end-stat-lbl">SCORE</span></div>
+      <div><span class="end-stat-val" id="end-hits">0</span><span class="end-stat-lbl">ARRIVALS</span></div>
+      <div><span class="end-stat-val" id="end-combo">0×</span><span class="end-stat-lbl">MAX STREAK</span></div>
+      <div><span class="end-stat-val" id="end-pct">0%</span><span class="end-stat-lbl">ACCURACY</span></div>
+    </div>
+    <p class="end-passive" id="end-passive"></p>
+    <div class="end-actions">
+      <a class="end-btn gold" href="../index.html">← BACK TO ARCADE</a>
+      <button class="end-btn outline" id="retry-btn">REPLAY</button>
+      <a class="end-btn outline" href="wiring-and-walls.html">CHAPTER 3 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../engine/engine.js"></script>
+<script>
+new TapTapEngine({
+  song: {
+    title:           'Garden Landing',
+    artist:          'The Garden Gate',
+    bpm:             118,
+    durationSeconds: 116,
+    audioUrl: encodeURI('../songs/The Garden Gate - Garden Landing - Sonauto.mp3'),
+  },
+  npc: {
+    name: 'DR. PROJECT',
+    warmLines: [
+      "Still showing signs of resistance. Let's reassess.",
+      "The desistance rate at this stage is encouraging.",
+      "Your chart is quite complex today.",
+      "We need to monitor this closely.",
+      "This is a recognized phase. It will pass.",
+      "The assessment notes improvement in compliance.",
+    ],
+    commandLines: [
+      "This is not clinical progress.",
+      "The data says otherwise.",
+      "I need you to stay in the assessment room.",
+      "You're still a patient here.",
+      "The file is not closed.",
+    ],
+    missLines: [
+      "Resistance is a recognized stage. Noted in file.",
+      "We'll add this to the intake notes.",
+      "Take your time. The process is slow.",
+    ],
+  },
+  mechanics: {
+    laneNames:        ['FLOAT', 'LAND', 'ROOT'],
+    laneKeys:         ['z', 'x', 'c'],
+    laneColors:       [[124,185,232], [74,140,57], [200,169,126]],
+    barLabel:         'ARRIVAL',
+    barMode:          'resistance',
+    fallDur:          1.9,
+    perfectWin:       0.10,
+    goodWin:          0.19,
+    mandatoryTimeout: 9.0,
+    bgDark:           [5, 10, 6],
+    bgMid:            [10, 22, 8],
+    accentA:          [255, 213, 91],
+    accentB:          [74, 140, 57],
+  },
+  sections: [
+    { t:  0.60, end: 10.36, type: 'verse'  },
+    { t: 10.36, end: 31.36, type: 'chorus' },
+    { t: 31.36, end: 36.67, type: 'drop'   },
+    { t: 36.67, end: 53.79, type: 'verse'  },
+    { t: 53.79, end: 72.99, type: 'chorus' },
+    { t: 72.99, end: 75.99, type: 'drop'   },
+    { t: 75.99, end: 83.71, type: 'bridge' },
+    { t: 83.71, end: 101.06, type: 'chorus'},
+    { t:101.06, end: 107.96, type: 'drop'  },
+    { t:107.96, end: 115.0,  type: 'outro' },
+  ],
+  notes: [
+    { t:  0.60, lane: 0, type: 'LYRIC',   word: 'NEEDLES',    push: 0.010 },
+    { t:  3.12, lane: 1, type: 'LYRIC',   word: 'WINTER RAIN',push: 0.012 },
+    { t:  4.48, lane: 2, type: 'LYRIC',   word: 'MIRROR BOX', push: 0.012 },
+    { t:  6.86, lane: 0, type: 'LYRIC',   word: 'BLUE HEAT',  push: 0.012 },
+    { t:  8.24, lane: 1, type: 'MOVE',    word: 'FINALLY HOME',push:0.018 },
+    { t:  8.74, lane: 2, type: 'MOVE',    word: 'FINALLY ME', push: 0.018 },
+    { t:  9.58, lane: 0, type: 'SPECIAL', word: 'NOT A PROJECT',push:0.022},
+    { t: 10.36, lane: 1, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 11.00, lane: 2, type: 'MOVE',    word: 'GHOSTS',     push: 0.016 },
+    { t: 11.58, lane: 0, type: 'SPECIAL', word: 'THE GARDEN', push: 0.022 },
+    { t: 12.04, lane: 1, type: 'SPECIAL', word: 'I LANDED',   push: 0.055, mandatory: true },
+    { t: 12.60, lane: 2, type: 'MOVE',    word: 'ARRIVED',    push: 0.018 },
+    { t: 13.28, lane: 0, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 31.36, lane: 1, type: 'SPECIAL', word: 'GIRL',       push: 0.022 },
+    { t: 35.25, lane: 2, type: 'SPECIAL', word: 'JUST A GIRL',push: 0.020 },
+    { t: 36.67, lane: 0, type: 'MOVE',    word: 'CUT CORDS',  push: 0.016 },
+    { t: 37.73, lane: 1, type: 'LYRIC',   word: 'BURNT BRIDGE',push:0.014 },
+    { t: 40.21, lane: 2, type: 'LYRIC',   word: 'SOFT SKIN',  push: 0.014 },
+    { t: 42.03, lane: 0, type: 'LYRIC',   word: 'TEN YEARS',  push: 0.014 },
+    { t: 44.79, lane: 1, type: 'MOVE',    word: 'FOUND DOOR', push: 0.016 },
+    { t: 45.41, lane: 2, type: 'MOVE',    word: 'FOUND LOCK', push: 0.016 },
+    { t: 46.23, lane: 0, type: 'LYRIC',   word: 'FOUND PEACE',push: 0.014 },
+    { t: 48.35, lane: 1, type: 'LYRIC',   word: 'BITTER PILLS',push:0.012 },
+    { t: 50.83, lane: 2, type: 'MOVE',    word: 'SAFE',       push: 0.018 },
+    { t: 51.49, lane: 0, type: 'MOVE',    word: 'SWEET',      push: 0.018 },
+    { t: 52.57, lane: 1, type: 'MOVE',    word: 'STRONG',     push: 0.020 },
+    { t: 53.79, lane: 2, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 61.37, lane: 0, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 63.83, lane: 1, type: 'SPECIAL', word: 'THE GARDEN', push: 0.022 },
+    { t: 66.17, lane: 2, type: 'SPECIAL', word: 'I LANDED',   push: 0.055, mandatory: true },
+    { t: 67.59, lane: 0, type: 'MOVE',    word: 'ARRIVED',    push: 0.018 },
+    { t: 69.99, lane: 1, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 72.99, lane: 2, type: 'SPECIAL', word: 'GIRL',       push: 0.022 },
+    { t: 75.29, lane: 0, type: 'SPECIAL', word: 'JUST A GIRL',push: 0.020 },
+    { t: 75.99, lane: 1, type: 'LYRIC',   word: 'WASH AWAY',  push: 0.014 },
+    { t: 78.63, lane: 2, type: 'LYRIC',   word: 'WASH AWAY',  push: 0.014 },
+    { t: 80.29, lane: 0, type: 'MOVE',    word: 'EVERY DR',   push: 0.016 },
+    { t: 81.31, lane: 1, type: 'MOVE',    word: 'EVERY DOUBT',push: 0.014 },
+    { t: 82.19, lane: 2, type: 'MOVE',    word: 'LET IT OUT', push: 0.016 },
+    { t: 82.89, lane: 0, type: 'MOVE',    word: 'LET IT OUT', push: 0.016 },
+    { t: 83.71, lane: 1, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t: 89.19, lane: 2, type: 'MOVE',    word: 'GHOSTS',     push: 0.016 },
+    { t: 91.69, lane: 0, type: 'SPECIAL', word: 'THE GARDEN', push: 0.022 },
+    { t: 93.52, lane: 1, type: 'SPECIAL', word: 'I LANDED',   push: 0.055, mandatory: true },
+    { t: 94.94, lane: 2, type: 'MOVE',    word: 'ARRIVED',    push: 0.018 },
+    { t: 96.39, lane: 0, type: 'MOVE',    word: 'NO MORE',    push: 0.016 },
+    { t:101.06, lane: 1, type: 'SPECIAL', word: 'GIRL',       push: 0.022 },
+    { t:105.84, lane: 2, type: 'SPECIAL', word: 'JUST A GIRL',push: 0.020 },
+    { t:106.36, lane: 0, type: 'SPECIAL', word: 'JUST A GIRL',push: 0.020 },
+    { t:107.28, lane: 1, type: 'SPECIAL', word: 'JUST A GIRL',push: 0.020 },
+    { t:107.96, lane: 2, type: 'MOVE',    word: 'I AM HERE',  push: 0.025 },
+    { t:108.28, lane: 0, type: 'MOVE',    word: 'SUNLIGHT',   push: 0.018 },
+    { t:109.94, lane: 1, type: 'MOVE',    word: 'NO LABELS',  push: 0.020 },
+    { t:111.86, lane: 2, type: 'MOVE',    word: 'FREE',       push: 0.018 },
+    { t:112.98, lane: 0, type: 'LYRIC',   word: 'QUIET',      push: 0.012 },
+    { t:113.64, lane: 1, type: 'MOVE',    word: 'FINALLY',    push: 0.014 },
+    { t:114.64, lane: 2, type: 'LYRIC',   word: 'QUIET',      push: 0.012 },
+  ],
+  karaoke: [
+    { t:  0.00, line: 'GARDEN LANDING · THE GARDEN GATE · SIGNAL INTRUSION' },
+    { t:  0.60, line: 'NEEDLES — BLOOD AND THE BAND-AIDS' },
+    { t:  3.12, line: 'GONE WITH THE WINTER RAIN' },
+    { t:  4.48, line: 'STUCK INSIDE A MIRROR BOX FOR A DECADE' },
+    { t:  6.86, line: 'FEELING NOTHING BUT THE BLUE HEAT' },
+    { t:  8.24, line: 'FINALLY HOME · FINALLY ME' },
+    { t:  9.58, line: 'NOT A PROJECT ANYMORE' },
+    { t: 10.36, line: 'NO MORE CHASING GHOSTS' },
+    { t: 11.58, line: 'JUST A GIRL IN THE GARDEN' },
+    { t: 12.04, line: '★ I FINALLY LANDED' },
+    { t: 12.60, line: 'I FINALLY ARRIVED' },
+    { t: 13.28, line: 'NO MORE CHASING GHOSTS' },
+    { t: 31.36, line: 'GIRL IN THE GARDEN' },
+    { t: 35.25, line: 'JUST A GIRL' },
+    { t: 36.67, line: 'CUT THE CORDS' },
+    { t: 37.73, line: 'BURNT EVERY SINGLE BRIDGE BACK' },
+    { t: 40.21, line: 'SOFT SKIN AND A SILENT MIND' },
+    { t: 42.03, line: 'TOOK TEN YEARS TO FIND THE EXIT SIGN' },
+    { t: 44.79, line: 'FOUND THE DOOR · FOUND THE LOCK' },
+    { t: 46.23, line: 'FOUND THE PEACE I NEVER KNEW I LACKED' },
+    { t: 48.35, line: 'BITTER PILLS LEFT ON THE KITCHEN FLOOR' },
+    { t: 50.83, line: 'SAFE AT LAST · SWEET AT LAST · STRONG AT LAST' },
+    { t: 53.79, line: 'NO MORE CHASING GHOSTS' },
+    { t: 63.83, line: 'JUST A GIRL IN THE GARDEN' },
+    { t: 66.17, line: '★ I FINALLY LANDED' },
+    { t: 67.59, line: 'I FINALLY ARRIVED' },
+    { t: 72.99, line: 'GIRL IN THE GARDEN' },
+    { t: 75.99, line: 'WASH IT ALL AWAY' },
+    { t: 80.29, line: 'EVERY DOCTOR · EVERY DOUBT' },
+    { t: 82.19, line: 'LET IT OUT' },
+    { t: 83.71, line: 'NO MORE CHASING GHOSTS' },
+    { t: 91.69, line: 'JUST A GIRL IN THE GARDEN' },
+    { t: 93.52, line: '★ I FINALLY LANDED' },
+    { t: 94.94, line: 'I FINALLY ARRIVED' },
+    { t:101.06, line: 'GIRL IN THE GARDEN · JUST A GIRL' },
+    { t:107.96, line: 'I AM HERE — STANDING IN THE SUNLIGHT' },
+    { t:109.94, line: 'DONE WITH THE LABELS · FREE FROM THE WEIGHT' },
+    { t:112.98, line: 'QUIET · FINALLY · QUIET' },
+  ],
+  events: [
+    { t:  0.60, event: 'NPC', text: "Case file: persistent self-concept misalignment. Monitoring.", voice: 'WARM' },
+    { t:  9.58, event: 'NPC', text: "Interesting. Still insisting you're not a project.", voice: 'WARM' },
+    { t: 12.04, event: 'NPC', text: "Arrival is a clinical term. I wouldn't use it yet.", voice: 'COMMAND' },
+    { t: 36.67, event: 'NPC', text: "Burning bridges is not a recovery behavior.", voice: 'COMMAND' },
+    { t: 50.83, event: 'NPC', text: "Safe, sweet, strong. I've heard this at every stage.", voice: 'WARM' },
+    { t: 66.17, event: 'NPC', text: "This is not landing. This is a cognitive distortion.", voice: 'COMMAND' },
+    { t: 80.29, event: 'NPC', text: "Every doubt serves a function. Don't let it out.", voice: 'COMMAND' },
+    { t: 93.52, event: 'NPC', text: "The file is still open. You're still here.", voice: 'COMMAND' },
+    { t:107.96, event: 'NPC', text: "...", voice: 'WARM' },
+  ],
+});
+</script>
+</body>
+</html>

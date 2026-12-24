@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey to Wholeness · The Youth Hall</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151612;color:#eadbc3;font:16px Georgia,serif;min-height:100svh;display:grid;place-items:center;padding:16px}
+main{width:min(920px,100%)}
+#view{position:relative;aspect-ratio:4/3;background:#29241e;overflow:hidden;border:1px solid #655747;box-shadow:0 24px 75px #050604}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation}
+#caption,#status{position:absolute;left:16px;right:16px;margin:0;pointer-events:none;text-shadow:0 2px 5px #000}
+#caption{top:12px;letter-spacing:.09em;font-size:13px}
+#status{bottom:12px;font-size:clamp(12px,2.45vw,18px);text-align:center}
+#cover{position:absolute;inset:0;display:grid;align-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse,#403729e8,#181612fa 80%)}
+h1{font-size:clamp(28px,7vw,64px);font-weight:normal;margin:0}
+button{font:inherit;color:#eadbc3;background:#30291f;border:1px solid #837359;padding:7px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid #eadbc3;outline-offset:3px}
+#enter{justify-self:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav button{font-size:13px}
+nav button[aria-current=true]{background:#5a4630}
+[hidden]{display:none!important}
+dialog{color:#292218;background:#ede0c4;border:1px solid #8d7456;max-width:min(460px,90vw);padding:22px}
+dialog::backdrop{background:#151410ad}
+dialog h2{margin-top:0}
+dialog a{color:#53391c}
+#actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<main>
+<div id="view">
+<p id="caption">JUSTCHANGE / THE YOUTH HALL</p>
+<p id="status" role="status"></p>
+<div id="cover"><h1>Journey to Wholeness</h1><p>The youth hall is empty. A projector is still plugged in.</p><button id="enter" disabled>Loading room…</button><p id="loadError" role="status" hidden></p></div>
+</div>
+<nav id="controls" aria-label="Room controls" hidden>
+<button data-stop="entry">Entrance</button><button data-stop="table">Registration</button><button data-stop="booth">Projection booth</button><button id="inspect">Inspect</button><button id="leave">Leave hall</button>
+</nav>
+</main>
+<dialog id="detail"><h2 id="detailTitle"></h2><p id="detailText"></p><div id="actions"></div></dialog>
+<script type="module">
+const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(el=>[el.id,el]));
+try {
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+  build(THREE);
+} catch (error) {
+  console.error(error);
+  ui.enter.hidden = true;
+  ui.loadError.hidden = false;
+  ui.loadError.textContent = "The room could not load. This prototype needs WebGL and a connection to load Three.js. Reload to try again.";
+}
+function build(T) {
+  const renderer = new T.WebGLRenderer({antialias:true});
+  renderer.setSize(640,480,false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  ui.view.prepend(renderer.domElement);
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x29241a);
+  scene.fog = new T.FogExp2(0x302a21,.034);
+  const camera = new T.PerspectiveCamera(54,4/3,.06,42);
+  scene.add(new T.HemisphereLight(0xffe2b9,0x514031,1.66));
+
+  function grain(color, kind) {
+    const cvs = document.createElement("canvas");
+    cvs.width=cvs.height=128;
+    const ctx=cvs.getContext("2d");
+    ctx.fillStyle=color;
+    ctx.fillRect(0,0,128,128);
+    let seed=103;
+    for(let i=0;i<3300;i++){
+      seed=(seed*16807)%2147483647;
+      const x=seed%128;
+      seed=(seed*16807)%2147483647;
+      const y=seed%128;
+      ctx.fillStyle=i%3===0?"#00000025":"#ffffff14";
+      ctx.fillRect(x,y,kind==="wood"?2:1,kind==="wood"?8:2);
+    }
+    const texture=new T.CanvasTexture(cvs);
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.wrapS=texture.wrapT=T.RepeatWrapping;
+    return texture;
+  }
+  const mat=(color,map)=>new T.MeshStandardMaterial({color,map,roughness:.91});
+  const plaster=mat(0xffffff,grain("#a3977c","wall"));
+  const wood=mat(0xffffff,grain("#4c2c1d","wood"));
+  const floorTex=grain("#696455","floor");
+  floorTex.repeat.set(11,15);
+  const floor=mat(0xffffff,floorTex);
+  const metal=mat(0x443e33), dark=mat(0x25211a), curtain=mat(0x482422);
+  const cloth=mat(0x615341), paper=mat(0xd8bf88);
+  function mesh(geometry,material,x,y,z){
+    const m=new T.Mesh(geometry,material);
+    m.position.set(x,y,z);
+    m.castShadow=true;
+    m.receiveShadow=true;
+    scene.add(m);
+    return m;
+  }
+  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
+  function lamp(x,y,z,power,color){
+    const light=new T.PointLight(color,power,13,2);
+    light.position.set(x,y,z);
+    light.castShadow=true;
+    light.shadow.mapSize.set(512,512);
+    light.shadow.bias=-.001;
+    scene.add(light);
+  }
+  box(0,-.15,0,10,.3,14,floor);
+  box(0,2.1,-7,10,4.2,.18,plaster);
+  box(0,2.1,7,10,4.2,.18,plaster);
+  for(const side of [-1,1]){
+    box(side*5,2.1,0,.18,4.2,14,plaster);
+    box(side*4.88,.55,0,.09,1.1,14,wood);
+    for(const z of [-4.5,0,4.5]){
+      box(side*4.85,2.8,z,.1,1.7,1.56,wood);
+      box(side*4.78,2.8,z,.05,1.49,1.36,new T.MeshBasicMaterial({color:0x8a8c75}));
+      box(side*4.74,2.8,z,.07,1.49,.035,wood);
+      box(side*4.74,2.8,z,.07,.04,1.36,wood);
+    }
+  }
+  box(0,4.25,0,10,.15,14,plaster);
+  for(const z of [-5,-1,3,6]) box(0,3.98,z,10,.30,.18,wood);
+  lamp(0,3.2,-3.8,140,0xffbc78);
+  lamp(-2.5,2.95,2.4,105,0xffc98e);
+  lamp(3.2,2.75,-.8,96,0xffd1a3);
+  for(const z of [-3.8,2.4]){
+    box(0,3.72,z,.04,.62,.04,metal);
+    box(0,3.37,z,.54,.11,.36,new T.MeshBasicMaterial({color:0xe0c498}));
+  }
+  box(0,.2,-5.4,9,.4,2.8,wood);
+  box(0,.07,-3.8,2.0,.14,.48,wood);
+  for(let i=0;i<22;i++){
+    const x=(i<11?-1:1)*(2.55+(i%11)*.19);
+    box(x,2.1,-6.6,.22,3.55,.22+(i%2)*.11,curtain);
+  }
+  const screen=box(0,2.45,-6.66,4.65,2.5,.11,wood);
+  const projection=mesh(new T.PlaneGeometry(4.42,2.24),mat(0xb6a883),0,2.45,-6.59);
+  box(3.2,.9,-5.25,.70,1,.55,wood);
+  box(3.2,1.43,-5.24,.82,.11,.63,wood);
+  for(const z of [-2.5,-1.2,.1,1.4]){
+    for(const x of [-3.2,-2.22,-1.24,1.24,2.22,3.2]){
+      box(x,.51,z,.65,.10,.62,cloth);
+      box(x,.81,z+.26,.65,.54,.10,wood);
+      for(const dx of [-.23,.23]) for(const dz of [-.22,.22]) box(x+dx,.24,z+dz,.045,.49,.045,metal);
+    }
+  }
+  function table(x,z,w,d){
+    box(x,.88,z,w,.13,d,wood);
+    for(const dx of [-w/2+.13,w/2-.13]) for(const dz of [-d/2+.12,d/2-.12]) box(x+dx,.42,z+dz,.10,.84,.10,wood);
+  }
+  table(-3.32,4.07,2.75,1.14);
+  table(3.5,3.5,1.82,1.03);
+  function print(lines,bg,fg){
+    const c=document.createElement("canvas");
+    c.width=512;c.height=256;
+    const ctx=c.getContext("2d");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,512,256);
+    ctx.fillStyle=fg;ctx.textAlign="center";
+    lines.forEach((line,i)=>{
+      ctx.font=(i===0?"33px":"24px")+" Georgia";
+      ctx.fillText(line,256,76+i*54);
+    });
+    const tex=new T.CanvasTexture(c);
+    tex.colorSpace=T.SRGBColorSpace;
+    return tex;
+  }
+  const ad=box(-3.70,.958,3.96,.68,.026,.48,paper);
+  const adLabel=mesh(new T.PlaneGeometry(.64,.44),mat(0xffffff,print(["CAMPUS NOTICE","October 1995"],"#cab685","#3d241b")),-3.70,.975,3.96);
+  adLabel.rotation.x=-Math.PI/2;
+  const binder=box(-2.65,.967,4.06,.53,.06,.43,mat(0x624e71));
+  const slide=box(-3.27,.96,4.42,.28,.035,.24,dark);
+  box(-3.27,.982,4.42,.16,.012,.12,paper);
+  const projector=box(3.48,1.10,3.42,.63,.32,.77,metal);
+  const lens=mesh(new T.CylinderGeometry(.106,.106,.18,16),dark,3.48,1.12,2.98);
+  lens.rotation.x=Math.PI/2;
+  box(3.69,1.276,3.6,.10,.02,.13,paper);
+  const beam=mesh(new T.ConeGeometry(2.6,10.38,4,1,true),new T.MeshBasicMaterial({
+    color:0xf3c77f,transparent:true,opacity:.055,side:T.DoubleSide,depthWrite:false
+  }),1.74,1.78,-1.87);
+  beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(3.48,-1.33,9.65).normalize());
+  beam.visible=false;
+  const slides=[
+    ["JOURNEY TO WHOLENESS","A record of attendance","Submitted to the review office"],
+    ["REVIEW COPY","Attendance entered as change","Measure of attraction: —"]
+  ].map(lines=>new T.MeshBasicMaterial({map:print(lines,"#e5cfa0","#422d20")}));
+  const stops={
+    entry:[[.12,1.67,6.45],[0,1.65,-5.5],"Explore the registration table or projection booth."],
+    table:[[-3.24,1.86,5.35],[-3.24,.86,3.95],"Inspect the papers and the slide mount."],
+    booth:[[3.65,1.72,5.08],[2.75,1.26,1.55],"The projector faces the stage."],
+    stage:[[.18,1.69,-2.75],[0,2.48,-6.56],"Read the projection. Click it to advance the slide."]
+  };
+  let stop="entry", carrying=false, powered=false, index=0, active=false;
+  let progress=1;
+  const eye=new T.Vector3(), target=new T.Vector3(), from=new T.Vector3(), fromTarget=new T.Vector3();
+  function move(id,immediate=false){
+    stop=id;
+    from.copy(camera.position);
+    fromTarget.copy(target);
+    eye.fromArray(stops[id][0]);
+    progress=immediate?1:0;
+    if(immediate){camera.position.copy(eye);target.fromArray(stops[id][1]);camera.lookAt(target);}
+    ui.status.textContent=stops[id][2];
+    for(const b of ui.controls.querySelectorAll("[data-stop]")) b.setAttribute("aria-current",b.dataset.stop===id);
+    ui.inspect.textContent=id==="entry"?"Inspect room":id==="table"?"Inspect table":id==="booth"?"Use projector":"Advance slide";
+  }
+  function details(title,body,options=[],source){
+    ui.detailTitle.textContent=title;
+    ui.detailText.textContent=body;
+    ui.actions.replaceChildren();
+    if(source){
+      const link=document.createElement("a");
+      link.href=source;link.target="_blank";link.rel="noopener";
+      link.textContent="View archival source";
+      ui.actions.append(link);
+    }
+    for(const [label,fn] of [...options,["Close",()=>{}]]){
+      const b=document.createElement("button");
+      b.textContent=label;
+      b.onclick=()=>{ui.detail.close();fn();};
+      ui.actions.append(b);
+    }
+    ui.detail.showModal();
+  }
+  function nextSlide(){
+    if(!powered){ui.status.textContent="The screen is blank. The projector is in the booth.";return;}
+    if(stop!=="stage"){move("stage");return;}
+    index=(index+1)%slides.length;
+    projection.material=slides[index];
+    ui.status.textContent=index===0?"Slide 1 / 2 · Attendance record":"Slide 2 / 2 · Review copy";
+  }
+  function useProjector(){
+    if(!carrying){ui.status.textContent="There is no slide in the gate. Check registration.";return;}
+    powered=true;beam.visible=true;projection.material=slides[index];
+    move("stage");
+  }
+  function take(){
+    if(carrying)return;
+    carrying=true;slide.visible=false;
+    for(const part of scene.children) if(part.position.x===-3.27 && part!==slide) part.visible=false;
+    ui.status.textContent="You picked up the slide mount. Try it in the projector.";
+  }
+  const showAd=()=>details("Campus notice · October 1995","A paid ad in the student paper used a personal narrative and offered a longer printed account by telephone. The notice on this table is a fictional prop.",[],"https://arc.lib.montana.edu/msu-exponent/objects/exp-088-10-001-024.pdf");
+  const showBinder=()=>details("Projection notes","Two frames are mounted together. The first records attendance. The second shows how the office classified the same record.");
+  const objects=new Map([[ad,showAd],[adLabel,showAd],[binder,showBinder],[slide,take],[projector,useProjector],[lens,useProjector],[screen,nextSlide],[projection,nextSlide]]);
+  function zone(x,y,z,w,h,d,fn){
+    const hit=box(x,y,z,w,h,d,new T.MeshBasicMaterial({visible:false}));
+    hit.castShadow=false;
+    objects.set(hit,fn);
+  }
+  zone(-3.32,.65,4.09,2.8,.4,1.12,()=>{if(stop!=="table")move("table");});
+  zone(3.5,.72,3.5,1.84,.38,1.05,()=>{if(stop!=="booth")move("booth");});
+  const ray=new T.Raycaster(), pointer=new T.Vector2();
+  function hit(event){
+    const rect=renderer.domElement.getBoundingClientRect();
+    pointer.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
+    ray.setFromCamera(pointer,camera);
+    return ray.intersectObjects([...objects.keys()].filter(o=>o.visible))[0]?.object;
+  }
+  renderer.domElement.addEventListener("pointermove",e=>{renderer.domElement.style.cursor=active&&hit(e)?"pointer":"default";});
+  renderer.domElement.addEventListener("click",e=>{
+    if(!active)return;
+    const object=hit(e);
+    if(!object)return;
+    if([ad,adLabel,binder,slide].includes(object)&&stop!=="table")move("table");
+    else if([projector,lens].includes(object)&&stop!=="booth")move("booth");
+    else objects.get(object)();
+  });
+  for(const b of ui.controls.querySelectorAll("[data-stop]")) b.onclick=()=>move(b.dataset.stop);
+  ui.inspect.onclick=()=>{
+    if(stop==="entry")move("table");
+    else if(stop==="booth")useProjector();
+    else if(stop==="stage")nextSlide();
+    else details("Registration table","A campus notice, a binder, and a slide mount.",[
+      ["Read campus notice",showAd],["Read projection notes",showBinder],
+      ...(!carrying?[["Pick up slide mount",take]]:[])
+    ]);
+  };
+  ui.leave.onclick=()=>{
+    active=false;ui.controls.hidden=true;ui.cover.hidden=false;
+    ui.cover.querySelector("p").textContent="The hall is closed.";
+    ui.enter.textContent="Return to hall";
+    ui.enter.focus();
+  };
+  ui.enter.disabled=false;
+  ui.enter.textContent="Enter hall";
+  ui.enter.onclick=()=>{
+    active=true;ui.cover.hidden=true;ui.controls.hidden=false;
+    move("entry",true);ui.controls.querySelector("button").focus();
+  };
+  move("entry",true);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const destination=new T.Vector3();
+  let then=0;
+  renderer.setAnimationLoop(now=>{
+    const dt=Math.min(.05,(now-then)/1000);then=now;
+    if(progress<1){
+      progress=reduced?1:Math.min(1,progress+dt*2);
+      const t=progress*progress*(3-2*progress);
+      camera.position.lerpVectors(from,eye,t);
+      target.lerpVectors(fromTarget,destination.fromArray(stops[stop][1]),t);
+      camera.lookAt(target);
+    }
+    renderer.render(scene,camera);
+  });
+}
+</script>
+</html>

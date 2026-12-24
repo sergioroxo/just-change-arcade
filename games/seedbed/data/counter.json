@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "id": "c-prayaway", "label": "Pray Away (2021)", "note": "A documentary centering survivors and defectors from the ex-gay movement.", "sourceRef": "src-prayaway" },
+    { "id": "c-jonah",    "label": "JONAH ruling (2015)", "note": "A court found the ex-gay organization liable under consumer-fraud law.", "sourceRef": "src-jonah" },
+    { "id": "c-trevor",   "label": "The Trevor Project", "note": "Crisis support and research on the harm of conversion efforts.", "sourceRef": "src-trevor" },
+    { "id": "c-itgets",   "label": "It Gets Better", "note": "An LGBTQ youth counter-narrative launched in 2010.", "sourceRef": "src-youtube" },
+    { "id": "c-williams", "label": "Williams Institute", "note": "Estimates of how many LGBTQ people were subjected to conversion efforts.", "sourceRef": "src-williams" },
+    { "id": "c-un",       "label": "UN Independent Expert", "note": "Documented conversion practices as a human-rights concern.", "sourceRef": "src-un" }
+  ]
+}

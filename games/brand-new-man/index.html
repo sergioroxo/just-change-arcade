@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand New Man</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Audio Context Warning Overlay -->
+    <div id="audio-warning" class="overlay hidden">
+        <div class="modal">
+            <h2>Audio Experience</h2>
+            <p>This game uses procedural audio to enhance the experience.</p>
+            <p>Click "Begin" to start with sound enabled.</p>
+            <button id="audio-start-btn">Begin</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32">
+                    <rect width="32" height="32" rx="6" fill="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"/>
+                    <text x="16" y="22" text-anchor="middle" fill="white" font-size="14" font-weight="bold">BNM</text>
+                </svg>
+                <span>Brand New Man</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat likes-display">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span id="likes-count">0</span>
+                </div>
+                <button id="private-stats-btn" class="icon-btn" title="Private Stats">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m15.364-6.364l-4.243 4.243m-4.242 0L3.636 5.636m12.728 12.728l-4.243-4.243m-4.242 0L3.636 18.364"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Private Stats Modal -->
+        <div id="stats-modal" class="modal-overlay hidden">
+            <div class="stats-modal-content">
+                <h3>Private Statistics</h3>
+                <div class="stat-row">
+                    <span>Suppression Level:</span>
+                    <div class="suppression-bar">
+                        <div id="suppression-fill" style="width: 0%"></div>
+                    </div>
+                    <span id="suppression-value">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>Visibility Score:</span>
+                    <span id="visibility-value">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Refusals:</span>
+                    <span id="refusals-value">0/3</span>
+                </div>
+                <button id="close-stats-btn" class="close-btn">Close</button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Workshop Panel (Left) -->
+            <aside id="workshop-panel" class="workshop-panel">
+                <div class="panel-header">
+                    <h2>Testimony Workshop</h2>
+                    <p class="completion-text">Completion: <span id="completion-percent">0</span>%</p>
+                </div>
+
+                <!-- Avatar Canvas -->
+                <div class="avatar-container">
+                    <svg id="avatar-svg" class="avatar-svg" viewBox="0 0 200 300">
+                        <!-- Background -->
+                        <rect id="avatar-bg" width="200" height="300" fill="#f0f0f0"/>
+                        
+                        <!-- Body Base -->
+                        <g id="avatar-body">
+                            <!-- Torso -->
+                            <ellipse cx="100" cy="180" rx="35" ry="50" fill="#e8d5c4"/>
+                            <!-- Head -->
+                            <circle id="avatar-head" cx="100" cy="90" r="30" fill="#e8d5c4"/>
+                            <!-- Neck -->
+                            <rect x="92" y="115" width="16" height="20" fill="#e8d5c4"/>
+                            <!-- Arms -->
+                            <ellipse cx="60" cy="170" rx="12" ry="35" fill="#e8d5c4" transform="rotate(-15 60 170)"/>
+                            <ellipse cx="140" cy="170" rx="12" ry="35" fill="#e8d5c4" transform="rotate(15 140 170)"/>
+                            <!-- Legs -->
+                            <rect x="80" y="225" width="14" height="60" rx="7" fill="#e8d5c4"/>
+                            <rect x="106" y="225" width="14" height="60" rx="7" fill="#e8d5c4"/>
+                        </g>
+
+                        <!-- Hair Layer -->
+                        <g id="avatar-hair"></g>
+
+                        <!-- Clothing Layers -->
+                        <g id="avatar-clothes-bottom"></g>
+                        <g id="avatar-clothes-top"></g>
+                        <g id="avatar-accessories"></g>
+
+                        <!-- Rainbow Keychain (hidden by default) -->
+                        <g id="avatar-keychain" class="hidden">
+                            <rect x="145" y="165" width="8" height="12" rx="2" fill="#333"/>
+                            <circle cx="149" cy="180" r="5" fill="url(#rainbow-gradient)"/>
+                        </g>
+
+                        <!-- Gradient Definitions -->
+                        <defs>
+                            <linearGradient id="rainbow-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ff0000"/>
+                                <stop offset="16%" style="stop-color:#ff7f00"/>
+                                <stop offset="33%" style="stop-color:#ffff00"/>
+                                <stop offset="50%" style="stop-color:#00ff00"/>
+                                <stop offset="66%" style="stop-color:#0000ff"/>
+                                <stop offset="83%" style="stop-color:#4b0082"/>
+                                <stop offset="100%" style="stop-color:#9400d3"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Glitch Effects Overlay -->
+                        <g id="avatar-glitches"></g>
+                    </svg>
+                    
+                    <!-- Suppression Vignette -->
+                    <div id="suppression-vignette" class="vignette-overlay"></div>
+                    
+                    <!-- Cracked Glass Overlay -->
+                    <div id="cracked-glass" class="cracked-glass hidden"></div>
+                </div>
+
+                <!-- Wardrobe Section -->
+                <div class="wardrobe-section">
+                    <h3>Wardrobe</h3>
+                    <div class="wardrobe-tabs">
+                        <button class="tab-btn active" data-tab="hair">Hair</button>
+                        <button class="tab-btn" data-tab="suits">Suits</button>
+                        <button class="tab-btn" data-tab="accessories">Accessories</button>
+                    </div>
+                    
+                    <div class="wardrobe-items" id="wardrobe-hair">
+                        <!-- Hair items injected by JS -->
+                    </div>
+                    <div class="wardrobe-items hidden" id="wardrobe-suits">
+                        <!-- Suit items injected by JS -->
+                    </div>
+                    <div class="wardrobe-items hidden" id="wardrobe-accessories">
+                        <!-- Accessory items injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Background Selection -->
+                <div class="background-section">
+                    <h3>Background</h3>
+                    <div class="background-options" id="background-options">
+                        <!-- Backgrounds injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Partner Option -->
+                <div class="partner-section">
+                    <h3>Add Partner</h3>
+                    <button id="add-partner-btn" class="partner-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M12 14c-4 0-6 2-6 4v2h12v-2c0-2-2-4-6-4z"/>
+                        </svg>
+                        Add Family Member (+80 Likes)
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="workshop-actions">
+                    <button id="caption-btn" class="action-btn secondary">Edit Caption</button>
+                    <button id="cleanse-btn" class="action-btn primary">Cleanse Before Photo</button>
+                    <button id="publish-btn" class="action-btn publish">Publish Testimony</button>
+                </div>
+            </aside>
+
+            <!-- Feed Panel (Right) -->
+            <section id="feed-panel" class="feed-panel">
+                <div class="feed-header">
+                    <h3>Your Feed</h3>
+                    <div class="feed-tabs">
+                        <button class="feed-tab active" data-feed="home">Home</button>
+                        <button class="feed-tab" data-feed="explore">Explore</button>
+                    </div>
+                </div>
+
+                <div id="feed-content" class="feed-content">
+                    <!-- Feed posts injected by JS -->
+                </div>
+
+                <!-- Post Creation Area (appears after publishing) -->
+                <div id="published-post" class="published-post hidden">
+                    <!-- Published post content -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Caption Editor Modal -->
+        <div id="caption-modal" class="modal-overlay hidden">
+            <div class="caption-modal-content">
+                <h3>Caption Your Testimony</h3>
+                <p class="caption-hint">Share your journey. Be authentic.</p>
+                
+                <div class="caption-templates">
+                    <button class="template-btn" data-template="god-faithful">
+                        "God has been faithful..."
+                    </button>
+                    <button class="template-btn" data-template="three-years">
+                        "Three years ago..."
+                    </button>
+                    <button class="template-btn" data-template="not-defined">
+                        "Not defined by..."
+                    </button>
+                </div>
+
+                <textarea id="caption-input" placeholder="Write your testimony..."></textarea>
+                
+                <div id="auto-correct-tooltip" class="tooltip hidden">
+                    Auto-corrected for community guidelines
+                </div>
+
+                <div class="modal-actions">
+                    <button id="close-caption-btn" class="action-btn secondary">Cancel</button>
+                    <button id="save-caption-btn" class="action-btn primary">Save Caption</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cleansing Canvas Modal -->
+        <div id="cleansing-modal" class="modal-overlay hidden">
+            <div class="cleansing-modal-content">
+                <h3>Cleanse Your Past</h3>
+                <p class="cleansing-hint">Scrub away the old self. Reveal the new.</p>
+                
+                <div class="canvas-container">
+                    <canvas id="cleansing-canvas" width="400" height="300"></canvas>
+                    <div id="before-overlay" class="before-overlay">
+                        <!-- Before image rendered here -->
+                    </div>
+                </div>
+
+                <div id="keep-it-option" class="keep-it-option hidden">
+                    <p>It won't come off, will it?</p>
+                    <button id="keep-it-btn" class="quiet-btn">[ keep it ]</button>
+                </div>
+
+                <div class="scrub-progress">
+                    <span>Cleansed: <span id="scrub-percent">0</span>%</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="cancel-cleanse-btn" class="action-btn secondary">Cancel</button>
+                    <button id="finish-cleanse-btn" class="action-btn primary">Finish Cleansing</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vigilance Phase Overlay -->
+        <div id="vigilance-overlay" class="vigilance-overlay hidden">
+            <div class="vigilance-instruction">
+                <p>A slip appeared. Watch carefully.</p>
+            </div>
+        </div>
+
+        <!-- Ending Overlay -->
+        <div id="ending-overlay" class="ending-overlay hidden">
+            <div class="ending-content">
+                <h1 id="ending-title"></h1>
+                <p id="ending-text"></p>
+                <div id="ending-avatar"></div>
+                <button id="restart-btn" class="action-btn primary">Begin Again</button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <nav class="mobile-nav hidden">
+            <button class="nav-tab active" data-view="create">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <line x1="12" y1="8" x2="12" y2="16"/>
+                    <line x1="8" y1="12" x2="16" y2="12"/>
+                </svg>
+                Create
+            </button>
+            <button class="nav-tab" data-view="feed">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                Feed
+            </button>
+        </nav>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

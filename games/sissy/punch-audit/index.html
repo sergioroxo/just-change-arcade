@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punch Through! • Just Change</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4d7;background:radial-gradient(ellipse at 68% 45%,#36235b,transparent 58%),#120f22;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1060px,94%);margin:auto}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #5b486e;padding:15px 0;margin-bottom:24px}b,button,small,.line,footer{font:bold 13px/1.4 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}header b{color:#55efd8}header b:before{content:'◩ ◩ ◩';color:#ff658c;margin-right:12px}
+button{color:inherit;background:#211936;border:1px solid #69548a;border-radius:4px;padding:9px 13px;cursor:pointer}button:hover,button:focus-visible{color:#110f23;background:#68efdb}button:active{transform:translateY(2px)}button:disabled{opacity:.5}
+section{display:grid;grid-template-columns:42% 52%;gap:6%;align-items:center}h1{font:1000 clamp(56px,6.6vw,89px)/.87 system-ui;letter-spacing:-.08em;text-transform:uppercase;margin:25px 0 34px;transform:skewY(-5deg) skewX(-7deg);color:#fff3bb;text-shadow:0 4px #f78054,0 8px #b33270,0 12px #511e55}
+h1 span{display:block;color:#ffdd51}small{color:#ff94be}p{color:#d9cfe9;max-width:42ch}strong{color:#ffdf65}
+.panel{padding:16px 0;border-block:1px dashed #766093;margin:22px 0}.line{color:#bdb2d5;margin:6px 0}.line output{color:#6af7d7;font-size:19px}
+#verdict{font:bold 15px monospace;color:#ffe173;margin-top:12px}#cabinet{margin:auto;width:min(100%,65vh);background:#100c21;border:3px solid #8862aa;padding:7px;box-shadow:0 5px #4e3364,0 9px #0f0920,0 0 45px #a951c323;border-radius:12px;position:relative}
+canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#action{display:block;background:#ffdc58;color:#281331;font-size:16px;width:100%;border:0;box-shadow:0 4px #c06442;padding:14px}#action:hover{background:#ffed9c}
+#readout{font:bold 14px/1.4 monospace;text-align:center;padding:11px 1px;color:#75efda;min-height:42px}
+footer{padding:18px 0;color:#b8a4c7;font-size:11px}dialog{background:#211834;border:2px solid #936fae;color:inherit;width:min(94%,560px);padding:24px}dialog::backdrop{background:#090718de}a{color:#64f9d5}h2{font-size:30px;line-height:1.06}#mini{display:none}
+@media(max-width:780px){main{width:min(96%,480px)}section{display:flex;flex-direction:column;gap:10px}header{padding:7px 0;margin-bottom:7px}button,header b{font-size:11px;padding:7px 6px;letter-spacing:0}header b:before{display:none}aside{width:100%}h1{font-size:37px;transform:skewX(-7deg);margin:7px 0 18px;text-shadow:0 3px #be4265;text-align:center}h1 span{display:inline}aside small{display:none}p{font-size:14px;margin:6px 0;max-width:none}.panel{display:none}#mini{display:flex;margin:6px auto;font:700 12px monospace;justify-content:space-between;color:#ffdf65}#cabinet{width:min(100%,60svh);padding:4px}body.running .intro,body.running h1{display:none}#action{padding:9px;font-size:14px}#readout{min-height:28px;padding:5px;font-size:12px}footer{font-size:9px;padding:10px 0}body.running #cabinet{width:min(100%,calc((100svh - 185px)*.857))}}
+
+#evidence{display:flex;gap:3px;margin:12px 0 18px}
+#evidence i{height:13px;flex:1;background:#7ce6ce;border-radius:2px}
+#evidence i.flag{background:#ff6178}
+#evidence i.cut{background:transparent;border:1px dashed #917393}
+@media(max-width:780px){#evidence{margin:5px 0 10px}.running #evidence{display:none}}
+</style>
+<main><header><b>Just Change</b><div><button id="audio">Sound on</button> <button id="pause" disabled>Pause</button> <button id="exit">Exit ↗</button></div></header>
+<section><aside>
+<small>Behaviour lab &nbsp; / &nbsp; Audit edition</small>
+<h1>Punch <span>Through!</span></h1>
+<p class="intro">The clinic flags 10 of 30 seconds of play as “too feminine”. Your job is to make the flags disappear before publication.</p>
+<div class="panel">
+<div class="line">Seconds cut <output id="score"></output></div>
+<div class="line">Flags / seconds kept <output id="flags"></output></div>
+<div class="line">Original tape <output id="combo"></output></div>
+<div id="verdict"></div></div>
+<div id="mini"></div><div id="evidence"></div>
+<p class="intro"><strong>Target red F tiles.</strong> Removing M or N shrinks the sample too. Move with ← → or drag. Bounce off the paddle’s edges to aim. You have five balls.</p>
+<p class="intro">Hold Space or keep your finger down to catch a return. Release to fire, carry it left to <strong>OFF</strong>, or right to <strong>AUDIT</strong> and publish both counts.</p>
+<button id="action">▶ Start shift</button>
+</aside>
+<div id="cabinet"><canvas width="336" height="392" aria-label="Brick breaker. Move the paddle to bounce a ball into the observation tape."></canvas><div id="readout" role="status"></div></div>
+</section>
+<footer><span>SurvivingSOGICE · Childhood conversion practices</span><button id="file">Dossier</button></footer></main>
+<dialog id="modal"><div class="line"><small>Observation unit 02</small><button onclick="modal.close()">Close</button></div><div id="report"></div></dialog>
+<script src="game.js"></script></html>

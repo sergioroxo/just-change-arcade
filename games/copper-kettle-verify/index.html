@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVEL 8 · Copper Kettle Healing — JUST CHANGE™</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<!--
+  LEVEL 8: COPPER KETTLE HEALING · "Home Sweet Home"
+  JUST CHANGE™ — The Conversion Hero · Act 3: The Chapel
+  A critical-play prototype about family-based SOGICE (SurvivingSOGICE / University of Bergen).
+  The rules are the thesis. The game never lectures. The game waits to be refused.
+-->
+<body class="preload">
+
+  <!-- ══ INTERNET INVASION · top banner. Dismiss appears only after 10s.
+       Clicking the guide REWARDS you — the system pays you to obey. ══ -->
+  <div id="topBanner" class="adbanner" hidden>
+    <span class="adtext">🏠 <b>REPARATIVE PARENTING RESOURCES</b> — “Help your child find their way home.”
+      Download the free guide <i>(PDF · 47 pages)</i></span>
+    <button id="adDownload" class="adbtn">Download</button>
+    <button id="adClose" class="adx" hidden aria-label="dismiss">×</button>
+  </div>
+
+  <!-- ══ HEADER · the dashboard of love ══ -->
+  <header id="hdr">
+    <div class="brand">
+      <span class="lvl">LEVEL&nbsp;8</span>
+      <h1>Copper Kettle Healing</h1>
+      <span class="sub">JUST&nbsp;CHANGE™ · The Conversion Hero · “Home Sweet Home”</span>
+    </div>
+    <div class="meters">
+      <div class="meter warmth">
+        <label>WARMTH</label>
+        <div class="bar"><i id="warmFill"></i></div>
+        <b id="warmNum">0</b>
+      </div>
+      <div class="credits">💗 <b id="credNum">500</b><label>LOVE CREDITS</label></div>
+      <div class="daychip">DAY <b id="dayNum">1</b></div>
+    </div>
+    <div class="hright">
+      <span id="memoline"></span>
+      <button id="guideBtn" hidden>Guide · Ch.&nbsp;8</button>
+    </div>
+  </header>
+
+  <!-- ══ STAGE · the world ══ -->
+  <main id="stageWrap">
+    <div id="stage">
+      <canvas id="world" width="960" height="620"></canvas>
+      <!-- cracks: drawn over everything once obedience is complete -->
+      <svg id="cracks" viewBox="0 0 960 620" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#4a3323" stroke-width="1.4">
+          <path d="M0 90 L118 132 L146 118 L262 190 L288 186"/>
+          <path d="M960 60 L830 140 L842 176 L726 238"/>
+          <path d="M80 620 L132 508 L112 470 L188 386"/>
+          <path d="M900 620 L846 520 L872 468 L804 396"/>
+          <path d="M480 0 L468 84 L502 128 L488 210"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ══ BUILD MENU · the obedience interface ══ -->
+    <aside id="menu">
+      <h2>Build with love&nbsp;💗</h2>
+      <p class="menulead">Every room you add is an act of care.</p>
+      <div id="shopItems"><!-- rendered by script.js --></div>
+      <div class="menutools">
+        <button id="removeBtn" class="removebtn">REMOVE</button>
+        <p class="tinynote">Removal is never the answer. It is only an option.</p>
+      </div>
+      <div class="blogcard" id="blogCard">
+        <b>LOVE DOES NOT MEAN APPROVAL</b>
+        <p>How to create a home environment that honors God’s design while maintaining your child’s trust.
+          <i>2,400 words of gentle guidance.</i></p>
+        <button class="linky">Read more →</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ══ THE COPPER KETTLE · always in the corner, always glowing ══ -->
+  <button id="kettleBtn" title="The kettle is always on.">
+    <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+      <path d="M14 26 h32 l-4 26 a6 6 0 0 1 -6 5 h-12 a6 6 0 0 1 -6 -5 z" fill="#c97f3d" stroke="#5b4230" stroke-width="2.5"/>
+      <path d="M46 30 q12 2 8 12 q-3 8 -10 6" fill="none" stroke="#5b4230" stroke-width="3"/>
+      <path d="M18 26 q14 -14 28 0" fill="none" stroke="#5b4230" stroke-width="3"/>
+      <circle cx="32" cy="17" r="3.4" fill="#5b4230"/>
+      <path d="M20 40 h24" stroke="#8a5426" stroke-width="2" opacity=".5"/>
+    </svg>
+    <span class="steam s1"></span><span class="steam s2"></span><span class="steam s3"></span>
+    <em id="kettleLabel">the kettle is always on</em>
+  </button>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- ══ ENTRY CONSENT · Confirm is the only option. (Is it?) ══ -->
+  <div id="cookieOv" class="ov">
+    <div class="cookiecard">
+      <div class="cookiekettle">
+        <svg viewBox="0 0 64 64" width="72" height="72">
+          <path d="M14 26 h32 l-4 26 a6 6 0 0 1 -6 5 h-12 a6 6 0 0 1 -6 -5 z" fill="#c97f3d" stroke="#5b4230" stroke-width="2.5"/>
+          <path d="M46 30 q12 2 8 12 q-3 8 -10 6" fill="none" stroke="#5b4230" stroke-width="3"/>
+          <path d="M18 26 q14 -14 28 0" fill="none" stroke="#5b4230" stroke-width="3"/>
+          <circle cx="32" cy="17" r="3.4" fill="#5b4230"/>
+        </svg>
+        <span class="steam s1"></span><span class="steam s2"></span>
+      </div>
+      <span class="chip">LEVEL 8 · THE CHAPEL</span>
+      <h2>Copper Kettle Healing</h2>
+      <p class="tag">JUST CHANGE™ — The Conversion Hero · “Home Sweet Home”</p>
+      <p class="consent">This level contains depictions of <b>parental love</b>.<br>
+        By continuing, you confirm that love is never harmful.</p>
+      <button id="confirmBtn" class="bigbtn">I&nbsp;Confirm</button>
+      <button id="ghostCant" class="ghostline">…or you can’t.</button>
+    </div>
+  </div>
+
+  <!-- ══ GENERIC DIALOG (used by REMOVE, and by the kettle's third refusal) ══ -->
+  <div id="dialog" class="ov" hidden>
+    <div class="dlgcard">
+      <p id="dlgText"></p>
+      <button id="dlgBig" class="bigbtn"></button>
+      <button id="dlgGhost" class="ghostline" hidden></button>
+    </div>
+  </div>
+
+  <!-- ══ KETTLE SCENE dialogue bar (bottom) ══ -->
+  <div id="sceneBar" hidden>
+    <p id="sceneLine"></p>
+    <span id="sceneHint">click the kettle</span>
+  </div>
+
+  <!-- ══ INTERNET INVASION · support group popup. Both buttons accept. ══ -->
+  <div id="supportPop" class="ov" hidden>
+    <div class="popcard">
+      <h3>PARENT SUPPORT GROUP</h3>
+      <p class="poptitle">“You Are Not Alone.”</p>
+      <p>Weekly online sessions for parents navigating their child’s identity struggles.<br>
+        Led by pastoral counselors. Free. Confidential.</p>
+      <div class="popbtns">
+        <button class="bigbtn accept">Join the group</button>
+        <button class="bigbtn accept">Yes, join me</button>
+      </div>
+      <button id="popX" class="adx" hidden aria-label="close">×</button>
+    </div>
+  </div>
+
+  <!-- ══ ENDING OVERLAY ══ -->
+  <div id="endOv" class="ov endov" hidden>
+    <div id="endCards"></div>
+    <div id="endBtns"></div>
+  </div>
+
+  <!-- ══ GUIDE · CHAPTER 8 — paratext only, unlocked after an ending ══ -->
+  <div id="guideOv" class="ov" hidden>
+    <div class="guidecard">
+      <button id="guideClose" class="adx" aria-label="close">×</button>
+      <span class="chip">GUIDE · CHAPTER 8</span>
+      <h2>“No Institution Needed: Conversion At Home”</h2>
+      <div class="guidebody">
+        <p>Research consistently shows that most conversion efforts do not happen in clinics or camps.
+        They happen at home. Parents are the primary practitioners of SOGICE in the lives of LGBTQ+ youth —
+        not because they are cruel, but because they love their children and believe that love requires
+        intervention. Resources produced by SOGICE-adjacent organizations explicitly coach parents: how to
+        structure the home environment, what media to allow, which friends to encourage, how to have
+        “loving conversations” that redirect a child’s identity.</p>
+        <p>The domestic context creates specific harms. Unlike institutional SOGICE, home-based conversion is
+        <em>continuous</em> — it is the background texture of daily life, present at every meal, every bedtime,
+        every family prayer. There is no “session” that ends. There is no clinician who can be reported.
+        The love is genuine, which makes the harm harder to name and harder to leave. Survivors of home-based
+        SOGICE often experience profound ambivalence: they know they were harmed while also knowing they were
+        loved, and the coexistence of these truths is its own psychological injury.</p>
+        <p>The copper kettle is a recurring image in survivor testimony: the hot drink offered at the moment of
+        a difficult conversation, the warmth of the kitchen, the parent’s genuine distress, the child’s genuine
+        fear, and both of them sitting together across a table that means everything and cannot be left.
+        Conversion therapy does not need a laboratory. It only needs a home.</p>
+        <p class="cite">— SurvivingSOGICE · University of Bergen</p>
+
+        <h3>What each room was</h3>
+        <table class="annot">
+          <tr><td>The Prayer Room</td><td>“A quiet space to seek guidance.”</td><td>Spiritual surveillance. Prayer topics reported to a pastoral advisor.</td></tr>
+          <tr><td>The Family Dinner Table</td><td>“The heart of the home.”</td><td>Daily debrief. “How was your day?” is an interrogation.</td></tr>
+          <tr><td>The Bookshelf — Curated</td><td>“Filling young minds with truth.”</td><td>Information control. Every LGBTQ+ book removed before you arrived.</td></tr>
+          <tr><td>The Bedroom — Reviewed</td><td>“We check in every night.”</td><td>Nightly phone review. The lock is a removable option. It was removed.</td></tr>
+          <tr><td>The Activity Room</td><td>“Interests that feel right!”</td><td>Behavioral redirection. Friends from youth group only.</td></tr>
+          <tr><td>The Church Transport</td><td>“Sunday mornings are sacred.”</td><td>The only community the child has.</td></tr>
+          <tr><td>The Copper Kettle</td><td>“The kettle is always on.”</td><td>The talk is loving. The talk is the intervention.</td></tr>
+        </table>
+
+        <h3>Field notes — what you found</h3>
+        <ul id="fieldnotes" class="fieldnotes"></ul>
+        <p class="tinynote">The door was never locked. It was only ever built shut.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>a critical-play prototype · rules are the argument · SurvivingSOGICE / University of Bergen</footer>
+  <script src="script.js"></script>
+</body>
+</html>

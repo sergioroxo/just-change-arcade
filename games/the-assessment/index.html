@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IHF Therapeutic Software™ — Father Wound Protocol v1.4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --w:#c0c0c0;--wl:#ffffff;--wd:#808080;
+  --wa:#000080;--wa2:#1084d0;
+  --dt:#008080;
+  --ui:'Arial','MS Sans Serif',sans-serif;
+  --mono:'Courier New',monospace;
+}
+body{width:100vw;height:100vh;overflow:hidden;background:var(--dt);font-family:var(--ui);cursor:none;user-select:none;}
+
+/* ─ CURSOR ─ */
+#cur{position:fixed;pointer-events:none;z-index:9999;width:30px;height:68px;transform:translate(-5px,-8px) rotate(-28deg);transition:transform .05s;}
+#cur.hit{transform:translate(-5px,10px) rotate(18deg);}
+
+/* ─ DESKTOP ─ */
+#desk{position:absolute;inset:0 0 28px 0;background:var(--dt);overflow:hidden;}
+#desk::after{content:'INTERNATIONAL HEALING FOUNDATION™  ·  LICENSED TO: VALUED CLIENT';position:absolute;bottom:6px;right:10px;font-size:9px;color:rgba(0,70,70,.55);letter-spacing:1px;pointer-events:none;}
+
+/* ─ DESKTOP ICONS ─ */
+.dicon{position:absolute;width:70px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;}
+.dicon:hover .dlbl{background:var(--wa);color:#fff;}
+.dico{font-size:26px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;}
+.dlbl{font-size:9px;color:#fff;text-align:center;text-shadow:1px 1px 0 #000;padding:1px 3px;width:100%;}
+
+/* ─ WINDOWS ─ */
+.win{position:absolute;background:var(--w);border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);box-shadow:2px 2px 0 #000;display:flex;flex-direction:column;min-width:160px;}
+.win.inactive>.tb{background:var(--wd);}
+
+.tb{background:linear-gradient(90deg,var(--wa),var(--wa2));padding:3px 4px;display:flex;align-items:center;justify-content:space-between;cursor:grab;min-height:22px;gap:4px;}
+.tb:active{cursor:grabbing;}
+.tbl{display:flex;align-items:center;gap:4px;flex:1;overflow:hidden;}
+.tbico{font-size:12px;flex-shrink:0;}
+.tbtit{font-size:11px;font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tbbts{display:flex;gap:2px;}
+.tbb{width:16px;height:14px;background:var(--w);border:1px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;cursor:pointer;color:#000;}
+.tbb:active{border-color:var(--wd) var(--wl) var(--wl) var(--wd);}
+
+.mbar{background:var(--w);padding:2px 4px;display:flex;border-bottom:1px solid var(--wd);font-size:11px;}
+.mi{padding:2px 6px;cursor:pointer;white-space:nowrap;}
+.mi:hover{background:var(--wa);color:#fff;}
+
+.wbody{flex:1;overflow:hidden;position:relative;}
+
+.sbar{background:var(--w);border-top:1px solid var(--wd);padding:2px 6px;display:flex;gap:2px;align-items:center;min-height:20px;font-size:10px;}
+.sp{border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);padding:1px 6px;font-size:10px;white-space:nowrap;}
+.sp.g{flex:1;}
+
+/* ─ TASKBAR ─ */
+#tbar{position:fixed;bottom:0;left:0;right:0;height:28px;background:var(--w);border-top:2px solid var(--wl);display:flex;align-items:center;padding:0 2px;gap:3px;z-index:300;}
+#stbtn{padding:2px 10px;background:var(--w);border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px;height:22px;}
+#stbtn:active{border-color:var(--wd) var(--wl) var(--wl) var(--wd);}
+.tsep{width:2px;height:20px;border-left:1px solid var(--wd);border-right:1px solid var(--wl);}
+.tapp{padding:2px 8px;background:var(--w);border:1px solid var(--wd);font-size:10px;cursor:pointer;white-space:nowrap;height:22px;display:flex;align-items:center;gap:3px;max-width:155px;overflow:hidden;}
+.tapp.act{border-color:var(--wd) var(--wl) var(--wl) var(--wd);}
+#tclk{margin-left:auto;padding:2px 8px;font-size:11px;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);white-space:nowrap;}
+
+/* ═══════════════ MAIN GAME WINDOW ═══════════════ */
+#wm{top:12px;left:86px;width:610px;height:462px;}
+
+/* ─ ROOM ─ */
+#room{width:100%;height:100%;position:relative;overflow:hidden;background:#1c0e04;}
+
+#rwall{position:absolute;top:0;left:0;right:0;height:53%;background:#3c2008;}
+#rwall::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent 0 11px,rgba(200,110,30,.06) 11px 12px),repeating-linear-gradient(-45deg,transparent 0 11px,rgba(200,110,30,.06) 11px 12px);}
+
+#rfloor{position:absolute;bottom:0;left:-25%;right:-25%;height:51%;
+  background:repeating-linear-gradient(90deg,#3d2010 0 37px,#4a2a18 37px 40px),repeating-linear-gradient(0deg,#3d2010 0 37px,#4a2a18 37px 40px);
+  background-blend-mode:multiply;
+  transform:perspective(280px) rotateX(22deg);transform-origin:bottom center;
+  border-top:4px solid #6b3d10;}
+
+/* wall poster - the book photo */
+#wposter{position:absolute;top:3%;left:50%;transform:translateX(-50%);width:72px;height:90px;border:4px solid #8b5a30;background:#f0e8d0;overflow:hidden;box-shadow:3px 3px 8px rgba(0,0,0,.6),inset 0 0 0 2px #c8a860;}
+#wposter img{width:100%;height:100%;object-fit:cover;filter:sepia(50%) contrast(1.1);}
+#wposter::after{content:'TECHNIQUE GUIDE';position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.75);color:#fff;font-size:5px;text-align:center;padding:2px;letter-spacing:.5px;}
+
+/* bookshelf */
+#bshelf{position:absolute;top:3%;left:3%;width:82px;height:150px;background:#3a2210;border:3px solid #5a3518;cursor:pointer;}
+#bshelf:hover::after{content:'🔍 inspect';position:absolute;bottom:-18px;left:0;font-size:8px;color:#c8a050;background:rgba(0,0,0,.85);padding:2px 5px;white-space:nowrap;}
+.shr{display:flex;height:42px;align-items:flex-end;padding:4px 4px 0;border-bottom:2px solid #5a3518;gap:2px;}
+.bk{width:11px;height:35px;border-radius:1px 0 0 0;position:relative;}
+.bk.cos{background:#8b0000;}.bk.ij{background:#003080;}
+.bk.g1{background:#2a5a2a;}.bk.g2{background:#5a3a0a;}.bk.g3{background:#3a0a5a;}.bk.g4{background:#1a5a4a;}
+
+/* desk + lamp */
+#deskarea{position:absolute;top:26%;right:5%;}
+#desktop{width:88px;height:11px;background:#5a3820;border:2px solid #7a5030;box-shadow:3px 3px 5px rgba(0,0,0,.5);}
+#lpole{width:4px;height:52px;background:#8a7060;margin:0 auto;position:relative;}
+.lshade{position:absolute;top:-4px;left:-16px;width:36px;height:17px;background:#c8a060;border-radius:50% 50% 20% 20%;border:2px solid #a08040;}
+.lbeam{position:absolute;top:16px;left:-38px;width:80px;height:90px;background:radial-gradient(ellipse at 50% 0%,rgba(255,220,80,.2) 0%,transparent 70%);pointer-events:none;animation:lfl 4s ease-in-out infinite;}
+@keyframes lfl{0%,100%{opacity:1;}90%{opacity:1;}91%{opacity:.4;}92%{opacity:1;}}
+
+/* couch */
+#couch{position:absolute;right:1%;bottom:33%;width:148px;height:76px;}
+.cback{position:absolute;bottom:28px;left:16px;right:16px;height:40px;background:#6a4535;border:2px solid #8a5a45;border-radius:3px 3px 0 0;}
+.cseat{position:absolute;bottom:0;left:16px;right:16px;height:32px;background:#7a5040;border:2px solid #9a6050;}
+.carm{position:absolute;bottom:0;width:19px;height:58px;background:#6a4535;border:2px solid #8a5a45;border-radius:3px;}
+.carm.l{left:0;}.carm.r{right:0;}
+.cpillow{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);width:30px;height:16px;background:#c8a878;border-radius:3px;border:1px solid #a07848;}
+
+/* ─ MOLE FIELD ─ */
+#mfield{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);width:400px;display:flex;justify-content:space-around;align-items:flex-end;}
+.mslot{position:relative;width:68px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.mslot.ctr{width:88px;height:108px;}
+.pillow{width:60px;height:22px;background:radial-gradient(ellipse,#c8a878 0%,#9a7848 60%,#7a5830 100%);border-radius:50%;z-index:2;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.3);}
+.mslot.ctr .pillow{width:76px;height:26px;}
+.pillow::after{content:'';position:absolute;bottom:-5px;left:8px;right:8px;height:5px;background:rgba(0,0,0,.35);border-radius:50%;filter:blur(3px);}
+
+/* DAD NOTE */
+#dadnote{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#ffffa0;border:1px solid #ccc800;padding:3px 10px;font-size:12px;font-family:var(--mono);font-weight:bold;color:#1a1a00;white-space:nowrap;box-shadow:1px 1px 3px rgba(0,0,0,.3);z-index:5;letter-spacing:1px;transition:all .5s;}
+#dadnote.s1{filter:blur(.4px);opacity:.83;letter-spacing:.3px;}
+#dadnote.s2{filter:blur(.9px);opacity:.65;letter-spacing:-.2px;}
+#dadnote.s3{filter:blur(1.6px);opacity:.45;letter-spacing:-.5px;}
+#dadnote.rb{background:#fff;border:1px solid #4444cc;color:#333;font-family:var(--ui);font-size:8px;font-weight:normal;filter:none;opacity:1;letter-spacing:.3px;padding:2px 8px;}
+
+/* MOLE */
+.mole{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(110%);width:60px;height:68px;background:#d4a870;border:3px solid #a07840;border-radius:8px 8px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;z-index:3;visibility:hidden;padding-bottom:4px;}
+.mslot.ctr .mole{width:76px;height:84px;}
+.mole.rising{visibility:visible;animation:mrise .28s ease-out forwards;}
+.mole.up{visibility:visible;transform:translateX(-50%) translateY(-8%);}
+.mole.hit{visibility:visible;animation:mhit .22s ease-out forwards;}
+.mole.sinking{visibility:visible;animation:msink .28s ease-in forwards;}
+.mole.cm{background:#4a6b3a;border-color:#2d4a20;}
+.mole.dm{background:#3a3a8b;border-color:#20204a;}
+.mole.collm{background:#8b0000;border-color:#600000;}
+.minner{text-align:center;pointer-events:none;width:100%;}
+.mface{display:block;margin:0 auto 2px;pointer-events:none;}
+.mlbl{font-size:5.5px;font-family:Arial,sans-serif;font-weight:bold;color:#1a0a00;text-align:center;line-height:1.3;padding:0 3px;}
+.cm .mlbl{color:#fff;font-size:5px;}.dm .mlbl{color:#aaf;font-size:5px;}.collm .mlbl{color:#faa;font-size:5px;}
+
+/* ─ COHEN ─ */
+#cohen{position:absolute;left:14%;bottom:33%;width:50px;transition:left .9s ease;}
+#cohen.jm{left:31%;}
+.chead{width:22px;height:22px;background:#d4a07a;border:2px solid #8b6040;border-radius:3px;margin:0 auto;position:relative;}
+.ceye{position:absolute;width:3px;height:3px;background:#1a0a00;border-radius:1px;top:7px;}
+.ceye.l{left:4px;}.ceye.r{right:4px;}
+.cmouth{position:absolute;bottom:3px;left:5px;width:10px;height:5px;border-bottom:2px solid #8b6040;border-radius:0 0 5px 5px;}
+.cbadge{position:absolute;top:-2px;right:-22px;font-size:4px;background:#fff;color:#333;padding:1px 2px;border:1px solid #aaa;white-space:nowrap;border-radius:1px;}
+.cbody{width:28px;height:34px;background:#4a6b3a;border:2px solid #2d4a20;margin:2px auto 0;position:relative;border-radius:2px;}
+.ctie{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:6px;height:14px;background:#8b0000;border-radius:1px 1px 3px 3px;}
+.carm{position:absolute;width:9px;height:22px;background:#4a6b3a;border:2px solid #2d4a20;top:2px;}
+.carm.l{left:-9px;border-radius:2px 0 0 4px;}.carm.r{right:-9px;border-radius:0 2px 4px 0;}
+.clegs{display:flex;justify-content:center;gap:3px;margin-top:2px;}
+.cleg{width:10px;height:18px;background:#2d3a5a;border:2px solid #1a2540;border-radius:0 0 2px 2px;}
+.cpin{display:none;position:absolute;top:4px;right:2px;font-size:9px;}
+#cohen.s4 .cpin{display:block;}
+
+/* Cohen bubble */
+#cbubble{position:absolute;left:15%;bottom:64%;max-width:200px;background:#fff;border:2px solid var(--wd);padding:7px 10px;font-size:9px;line-height:1.6;color:#111;font-family:Arial,sans-serif;display:none;z-index:60;border-radius:3px;box-shadow:2px 2px 0 var(--wd);animation:bapp .2s ease-out;}
+#cbubble::after{content:'';position:absolute;bottom:-11px;left:15px;border-top:11px solid var(--wd);border-left:8px solid transparent;border-right:8px solid transparent;}
+#cbubble::before{content:'';position:absolute;bottom:-9px;left:15px;border-top:10px solid #fff;border-left:8px solid transparent;border-right:8px solid transparent;z-index:1;}
+.bname{font-size:8px;font-weight:bold;color:#006600;margin-bottom:2px;}
+
+/* lyric strip */
+#lstrip{position:absolute;top:7px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#ffffaa;font-size:9px;font-family:var(--mono);padding:4px 14px;border:1px solid #888800;white-space:nowrap;opacity:0;transition:opacity .3s;z-index:80;pointer-events:none;}
+#lstrip.on{opacity:1;}
+
+/* doubt flash overlay */
+#dflash{position:absolute;inset:0;background:rgba(20,0,40,.82);display:none;z-index:85;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+#dflash.on{display:flex;animation:shk .3s ease;}
+.dline{color:#cc88ff;font-size:10px;font-family:var(--mono);text-align:center;animation:dblink .6s steps(2) infinite;}
+@keyframes dblink{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+/* cohen hand */
+#chand{position:fixed;width:18px;height:18px;background:#d4a07a;border:2px solid #8b6040;border-radius:50% 50% 50% 10px;pointer-events:none;z-index:800;display:none;animation:chb .4s ease-in-out infinite;}
+@keyframes chb{0%,100%{transform:scale(1) rotate(-8deg);}50%{transform:scale(1.12) rotate(6deg);}}
+
+/* stage flash */
+#sflash{position:fixed;inset:0;pointer-events:none;z-index:500;opacity:0;transition:opacity .25s;}
+
+/* ═══════════════ PROGRESS WINDOW ═══════════════ */
+#wp{top:12px;right:18px;width:248px;}
+.pc{padding:8px;background:var(--w);}
+.pl{font-size:10px;margin-bottom:3px;}
+.psub{font-size:9px;color:#666;font-style:italic;margin-bottom:6px;}
+.ptrack{height:18px;background:#fff;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);position:relative;overflow:hidden;margin-bottom:3px;}
+#pfill{height:100%;background:repeating-linear-gradient(45deg,#000080 0 5px,#3a3acc 5px 10px);background-size:14px 14px;width:0%;animation:pstr .8s linear infinite;transition:width .12s ease;}
+#pfill.dr{background:repeating-linear-gradient(45deg,#800000 0 5px,#cc3030 5px 10px);}
+@keyframes pstr{from{background-position:0 0;}to{background-position:14px 0;}}
+#ppct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;text-shadow:1px 1px 0 #000;z-index:1;}
+.pnote{font-size:9px;color:#666;margin-bottom:6px;}
+.slog{background:#fff;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);padding:5px;font-size:9px;font-family:var(--mono);line-height:1.7;color:#333;margin-top:6px;}
+.slog .bad{color:#cc0000;}.slog .ok{color:#006600;}
+.drow{margin-top:6px;font-size:9px;}
+.dtrack{height:9px;background:#fff;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);overflow:hidden;margin-top:2px;}
+#dfill{height:100%;width:0%;background:#cc7700;transition:width .4s ease;}
+
+/* ═══════════════ DAILY SHOW WINDOW ═══════════════ */
+#wds{top:195px;left:86px;width:248px;display:none;}
+.tvarea{background:#111;height:136px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.tvscan{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.12) 3px 4px);pointer-events:none;}
+.tvimg{position:relative;z-index:2;}
+.tvimg img{width:105px;filter:grayscale(100%) contrast(1.12) brightness(.72);border:2px solid #555;display:block;}
+.tvdate{font-size:7px;color:#aaa;z-index:2;}
+.tvlaugh{position:absolute;bottom:4px;left:0;right:0;font-size:7px;color:#555;text-align:center;animation:lgh 2.5s ease-in-out infinite;}
+@keyframes lgh{0%,100%{opacity:0;}30%,70%{opacity:.7;}}
+
+/* ═══════════════ EMAIL WINDOW ═══════════════ */
+#wem{top:178px;right:18px;width:238px;display:none;}
+.etb{background:var(--w);padding:3px 6px;font-size:10px;border-bottom:1px solid var(--wd);display:flex;gap:5px;}
+.etbb{padding:2px 5px;background:var(--w);border:1px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);font-size:9px;cursor:pointer;}
+.elist{background:#fff;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);max-height:136px;overflow-y:auto;margin:4px;}
+.erow{padding:4px 6px;border-bottom:1px solid #eee;cursor:pointer;font-size:9px;}
+.erow:hover{background:var(--wa);color:#fff;}
+.erow:hover .esubj{color:#ccc;}
+.erow.unr{font-weight:bold;background:#e8e8ff;}
+.efrom{font-size:9px;}.esubj{font-size:8px;color:#666;}.eprev{font-size:8px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ═══════════════ NEWS WINDOW ═══════════════ */
+#wnews{top:355px;left:86px;width:548px;display:none;}
+.nbody{background:#8b0000;height:30px;display:flex;align-items:center;overflow:hidden;}
+.ntag{background:#ff0000;color:#fff;font-size:10px;font-weight:bold;padding:0 10px;height:100%;display:flex;align-items:center;white-space:nowrap;flex-shrink:0;}
+.nwrap{flex:1;overflow:hidden;height:100%;display:flex;align-items:center;}
+.ntrack{white-space:nowrap;font-size:10px;color:#fff;letter-spacing:1px;animation:nscr 22s linear infinite;}
+@keyframes nscr{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+
+/* ═══════════════ UPDATE DIALOG ═══════════════ */
+#wupd{top:95px;left:50%;transform:translateX(-50%);width:375px;display:none;z-index:200;}
+.ubody{background:#fff;padding:14px 18px;}
+.uirow{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.uico{font-size:30px;}
+.utit{font-size:12px;font-weight:bold;color:#333;}
+.udesc{font-size:10px;color:#555;line-height:1.55;margin-bottom:12px;}
+.uchan{background:#f5f5f5;border:1px solid #ccc;padding:7px 10px;font-size:9px;line-height:1.8;color:#333;margin-bottom:12px;}
+.uchan li{list-style:disc;margin-left:16px;}
+.uwarn{font-size:8px;color:#cc6600;border-left:3px solid #cc6600;padding-left:6px;margin-bottom:10px;}
+.ubtrack{height:16px;background:#fff;border:1px inset;margin-bottom:8px;display:none;}
+#updprog{height:100%;background:var(--wa);width:0%;transition:width .08s;}
+.ubtns{display:flex;gap:8px;justify-content:flex-end;padding:8px;background:var(--w);border-top:1px solid var(--wd);}
+.ubtn{padding:4px 16px;background:var(--w);font-size:11px;cursor:pointer;border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);}
+.ubtn:active{border-color:var(--wd) var(--wl) var(--wl) var(--wd);}
+.ubtn.def{border:3px solid #000;}
+
+/* ═══════════════ INTAKE FORM ═══════════════ */
+#wform{top:75px;left:50%;transform:translateX(-50%);width:388px;display:none;z-index:201;}
+.fbody{background:#fff;padding:12px;}
+.fbody h3{font-size:10px;text-align:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #ddd;color:#333;}
+.ff{margin-bottom:8px;}
+.ff label{display:block;font-size:9px;margin-bottom:2px;color:#333;}
+.ff input,.ff textarea{width:100%;padding:3px 5px;font-size:10px;border:1px solid;border-color:var(--wd) var(--wl) var(--wl) var(--wd);background:#fff;font-family:Arial;}
+.ff textarea{height:46px;resize:none;}
+.fsmall{font-size:8px;color:#777;line-height:1.5;margin-top:10px;padding-top:8px;border-top:1px solid #eee;}
+.ftiny{font-size:7px;color:#aaa;margin-top:4px;font-style:italic;}
+.fbtns{display:flex;gap:8px;justify-content:center;padding:8px;background:var(--w);border-top:1px solid var(--wd);}
+.fbtn{padding:4px 18px;background:var(--w);font-size:11px;cursor:pointer;border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);min-width:80px;}
+.fbtn:active{border-color:var(--wd) var(--wl) var(--wl) var(--wd);}
+.fbtn.def{border:3px solid #000;}
+
+/* ═══════════════ SESSION LOG ═══════════════ */
+#wlog{top:75px;left:50%;transform:translateX(-50%);width:355px;display:none;z-index:202;}
+.logb{background:#fff;padding:12px;font-family:var(--mono);font-size:10px;}
+.logb h3{text-align:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #ddd;font-size:11px;}
+.lr{display:flex;justify-content:space-between;margin-bottom:5px;}
+.lk{color:#666;}.lv{font-weight:bold;}.lv.bad{color:#cc0000;}.lv.ok{color:#006600;}
+.lrec{margin-top:10px;padding:6px;background:#ffffd0;border:1px solid #cccc00;font-size:10px;text-align:center;animation:blnk 1.2s step-start infinite;}
+
+/* ═══════════════ BOOKSHELF MODAL ═══════════════ */
+#bsmod{display:none;position:absolute;left:90px;top:3%;width:256px;z-index:110;background:var(--w);border:2px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);box-shadow:2px 2px 0 #000;}
+.bscont{padding:8px;background:#fff;font-size:9px;line-height:1.6;color:#333;}
+.bsbook{display:flex;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #eee;}
+.bssp{width:13px;height:66px;display:flex;align-items:center;justify-content:center;font-size:4px;color:#fff;writing-mode:vertical-rl;flex-shrink:0;}
+.bsi strong{font-size:9px;display:block;margin-bottom:2px;}.bsi em{font-style:italic;color:#888;font-size:8px;}
+
+/* ═══════════════ REFERENCES WINDOW ═══════════════ */
+#wrefs{top:15px;left:50%;transform:translateX(-50%);width:510px;max-height:490px;display:none;z-index:203;}
+.refsb{background:#fff;padding:12px;overflow-y:auto;max-height:400px;font-size:9px;line-height:1.7;color:#333;}
+.refsb::-webkit-scrollbar{width:14px;}.refsb::-webkit-scrollbar-track{background:var(--w);border:1px inset var(--wd);}.refsb::-webkit-scrollbar-thumb{background:var(--w);border:1px solid;border-color:var(--wl) var(--wd) var(--wd) var(--wl);}
+.refsb h4{font-size:10px;color:var(--wa);margin:10px 0 4px;border-bottom:1px solid var(--wa);padding-bottom:2px;}
+.refsb p{margin-bottom:6px;}
+.refsb em{font-style:italic;}.refsb strong{font-weight:bold;}
+.rthumbs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;}
+.rthumb{width:86px;border:1px solid #ccc;overflow:hidden;}
+.rthumb img{width:100%;height:88px;object-fit:cover;filter:grayscale(20%);display:block;}
+.rthumb span{display:block;font-size:7px;color:#888;padding:2px 3px;}
+
+/* ─ STRIKE POPUP ─ */
+.spop{position:fixed;pointer-events:none;z-index:1000;font-size:13px;font-weight:bold;font-family:var(--mono);animation:pfly .7s ease-out forwards;}
+@keyframes pfly{from{opacity:1;transform:translateY(0) scale(1.2);}to{opacity:0;transform:translateY(-38px) scale(.8);}}
+
+/* ─ ANIMATIONS ─ */
+@keyframes mrise{from{transform:translateX(-50%) translateY(110%);}to{transform:translateX(-50%) translateY(-8%);}}
+@keyframes msink{from{transform:translateX(-50%) translateY(-8%);}to{transform:translateX(-50%) translateY(110%);}}
+@keyframes mhit{0%{transform:translateX(-50%) translateY(-8%) scale(1);}25%{transform:translateX(-50%) translateY(12%) scale(.87);}100%{transform:translateX(-50%) translateY(110%) scale(.85);}}
+@keyframes bapp{from{opacity:0;transform:scale(.93);}to{opacity:1;transform:scale(1);}}
+@keyframes shk{0%,100%{transform:translateX(0);}20%{transform:translateX(-5px);}40%{transform:translateX(5px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+@keyframes blnk{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes wapp{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+
+/* ─ REBRAND FLASH ─ */
+#rbflash{position:fixed;inset:0;pointer-events:none;z-index:600;opacity:0;transition:opacity .4s;background:linear-gradient(120deg,#ff0000,#ff8800,#ffff00,#00bb00,#0000ff,#8800ff);}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur">
+<svg viewBox="0 0 30 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="12" y="42" width="7" height="26" rx="2.5" fill="#8B4513" stroke="#5a2d0c" stroke-width="1.5"/>
+  <rect x="13" y="43" width="2" height="22" rx="1" fill="#a0522d" opacity=".45"/>
+  <rect x="12" y="55" width="7" height="4" rx="1" fill="#333" opacity=".4"/>
+  <ellipse cx="15" cy="25" rx="12" ry="16" fill="none" stroke="#c8a050" stroke-width="2.2"/>
+  <line x1="9" y1="13" x2="9" y2="37" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="12.5" y1="10" x2="12.5" y2="40" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="15" y1="9.5" x2="15" y2="40.5" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="17.5" y1="10" x2="17.5" y2="40" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="21" y1="13" x2="21" y2="37" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="5" y1="19" x2="25" y2="19" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="4" y1="23" x2="26" y2="23" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="4" y1="27" x2="26" y2="27" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="5" y1="31" x2="25" y2="31" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="6" y1="15.5" x2="24" y2="15.5" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+  <line x1="6" y1="34.5" x2="24" y2="34.5" stroke="#d4c090" stroke-width=".8" opacity=".7"/>
+</svg>
+</div>
+
+<!-- DESKTOP -->
+<div id="desk">
+
+  <!-- Desktop icons -->
+  <div class="dicon" style="top:20px;left:8px;" onclick="openWindow('wm')">
+    <div class="dico">🗂️</div>
+    <div class="dlbl">IHF Protocol v1.4</div>
+  </div>
+  <div class="dicon" style="top:95px;left:8px;" onclick="openWindow('wp')">
+    <div class="dico">📊</div>
+    <div class="dlbl">Healing Monitor</div>
+  </div>
+  <div class="dicon" style="top:170px;left:8px;" onclick="openWindow('wrefs')">
+    <div class="dico">📁</div>
+    <div class="dlbl">IHF Resources</div>
+  </div>
+  <div class="dicon" style="top:245px;left:8px;" title="Contains: your_session_data.xls&#10;intake_form_2003.doc&#10;cohen_techniques.pdf">
+    <div class="dico">📄</div>
+    <div class="dlbl">My Documents</div>
+  </div>
+  <div class="dicon" style="top:320px;left:8px;">
+    <div class="dico">🗑️</div>
+    <div class="dlbl">Recycle Bin</div>
+  </div>
+
+  <!-- ═══ MAIN GAME WINDOW ═══ -->
+  <div class="win" id="wm">
+    <div class="tb">
+      <div class="tbl"><span class="tbico">🗂️</span><span class="tbtit">IHF Father Wound Protocol v1.4 — Active Session</span></div>
+      <div class="tbbts">
+        <div class="tbb" onclick="minimizeWin('wm')">_</div>
+        <div class="tbb">□</div>
+        <div class="tbb" onclick="tryClose()">✕</div>
+      </div>
+    </div>
+    <div class="mbar">
+      <div class="mi">Session</div>
+      <div class="mi">Technique</div>
+      <div class="mi" onclick="openWindow('bsmod')">Resources</div>
+      <div class="mi" onclick="openWindow('wrefs')">References</div>
+      <div class="mi">Help</div>
+    </div>
+    <div class="wbody">
+      <!-- ROOM -->
+      <div id="room">
+        <div id="rwall"></div>
+        <div id="rfloor"></div>
+
+        <!-- wall poster -->
+        <div id="wposter"><svg viewBox="0 0 72 90" width="100%" height="100%" role="img" aria-label="Technique guide: a figure raises a racket over a pile of pillows (drawing after Cohen 2000, p. 175)"><rect width="72" height="90" fill="#efe6cc"/><rect x="40" y="52" width="26" height="22" rx="4" fill="#b9ad92"/><rect x="38" y="66" width="30" height="10" rx="3" fill="#9c917a"/><g stroke="#3a2c22" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="22" cy="24" r="5" fill="#3a2c22"/><path d="M22 30 L22 56 M22 56 L15 76 M22 56 L29 76 M22 36 L30 18 M22 36 L34 20"/><path d="M33 19 L50 8" stroke-width="1.6"/><ellipse cx="53" cy="6" rx="4" ry="5.5" stroke-width="1.4"/></g></svg></div>
+
+        <!-- bookshelf -->
+        <div id="bshelf" onclick="openWindow('bsmod')">
+          <div class="shr"><div class="bk cos"></div><div class="bk ij"></div><div class="bk g1"></div><div class="bk g2"></div><div class="bk g3"></div><div class="bk g4"></div></div>
+          <div class="shr"><div class="bk g4"></div><div class="bk cos"></div><div class="bk ij"></div><div class="bk g1"></div><div class="bk g3"></div></div>
+          <div class="shr"><div class="bk g2"></div><div class="bk g1"></div><div class="bk cos"></div><div class="bk g4"></div><div class="bk g2"></div></div>
+        </div>
+
+        <!-- desk + lamp -->
+        <div id="deskarea">
+          <div id="lpole">
+            <div class="lshade"></div>
+            <div class="lbeam"></div>
+          </div>
+          <div id="desktop"></div>
+        </div>
+
+        <!-- couch -->
+        <div id="couch"><div class="cback"></div><div class="cseat"></div><div class="carm l"></div><div class="carm r"></div><div class="cpillow"></div></div>
+
+        <!-- Cohen -->
+        <div id="cohen">
+          <div class="chead">
+            <div class="ceye l"></div><div class="ceye r"></div>
+            <div class="cmouth"></div>
+            <span class="cbadge">R. COHEN</span>
+          </div>
+          <div class="cbody">
+            <div class="ctie"></div>
+            <div class="carm l"></div><div class="carm r"></div>
+            <span class="cpin">🌈</span>
+          </div>
+          <div class="clegs"><div class="cleg"></div><div class="cleg"></div></div>
+        </div>
+
+        <!-- Cohen speech bubble -->
+        <div id="cbubble"><div class="bname">R. COHEN</div><span id="cbtext"></span></div>
+
+        <!-- Mole field -->
+        <div id="mfield">
+          <div class="mslot" id="sl0">
+            <div class="mole" id="m0" onclick="hitMole(0)"><div class="minner"><svg class="mface" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#e8c090" stroke="#a07840" stroke-width="2"/><circle cx="13" cy="15" r="2" fill="#333"/><circle cx="23" cy="15" r="2" fill="#333"/><path d="M12 24 Q18 20 24 24" stroke="#a07840" stroke-width="1.5" fill="none"/><rect x="6" y="4" width="24" height="8" rx="3" fill="#4a3020" stroke="#2a1a10" stroke-width="1"/></svg><div class="mlbl" id="lb0">FATHER WOUND</div></div></div>
+            <div class="pillow"></div>
+          </div>
+          <div class="mslot" id="sl1">
+            <div class="mole" id="m1" onclick="hitMole(1)"><div class="minner"><svg class="mface" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#e8c090" stroke="#a07840" stroke-width="2"/><circle cx="13" cy="15" r="2" fill="#333"/><circle cx="23" cy="15" r="2" fill="#333"/><path d="M12 24 Q18 20 24 24" stroke="#a07840" stroke-width="1.5" fill="none"/><rect x="6" y="4" width="24" height="8" rx="3" fill="#4a3020" stroke="#2a1a10" stroke-width="1"/></svg><div class="mlbl" id="lb1">UNEXPRESSED GRIEF</div></div></div>
+            <div class="pillow"></div>
+          </div>
+          <!-- CENTER / DAD SLOT -->
+          <div class="mslot ctr" id="sl2">
+            <div id="dadnote">DAD</div>
+            <div class="mole" id="m2" onclick="hitMole(2)"><div class="minner"><svg class="mface" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#e0b880" stroke="#a07840" stroke-width="2.5"/><circle cx="17" cy="20" r="2.5" fill="#333"/><circle cx="29" cy="20" r="2.5" fill="#333"/><path d="M16 30 Q23 26 30 30" stroke="#a07840" stroke-width="2" fill="none"/><ellipse cx="23" cy="9" rx="14" ry="7" fill="#2a1a08" stroke="#1a0a00" stroke-width="1.5"/><rect x="9" y="5" width="28" height="4" rx="2" fill="#2a1a08"/><path d="M10 7 Q23 2 36 7" stroke="#1a0a00" stroke-width="1.5" fill="none"/></svg><div class="mlbl" id="lb2">DAD</div></div></div>
+            <div class="pillow"></div>
+          </div>
+          <div class="mslot" id="sl3">
+            <div class="mole" id="m3" onclick="hitMole(3)"><div class="minner"><svg class="mface" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#e8c090" stroke="#a07840" stroke-width="2"/><circle cx="13" cy="15" r="2" fill="#333"/><circle cx="23" cy="15" r="2" fill="#333"/><path d="M12 24 Q18 20 24 24" stroke="#a07840" stroke-width="1.5" fill="none"/><rect x="6" y="4" width="24" height="8" rx="3" fill="#4a3020" stroke="#2a1a10" stroke-width="1"/></svg><div class="mlbl" id="lb3">WHERE WERE YOU</div></div></div>
+            <div class="pillow"></div>
+          </div>
+          <div class="mslot" id="sl4">
+            <div class="mole" id="m4" onclick="hitMole(4)"><div class="minner"><svg class="mface" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#e8c090" stroke="#a07840" stroke-width="2"/><circle cx="13" cy="15" r="2" fill="#333"/><circle cx="23" cy="15" r="2" fill="#333"/><path d="M12 24 Q18 20 24 24" stroke="#a07840" stroke-width="1.5" fill="none"/><rect x="6" y="4" width="24" height="8" rx="3" fill="#4a3020" stroke="#2a1a10" stroke-width="1"/></svg><div class="mlbl" id="lb4">DEEP MASCULINE</div></div></div>
+            <div class="pillow"></div>
+          </div>
+        </div>
+
+        <!-- Doubt flash -->
+        <div id="dflash">
+          <div class="dline">THIS WON'T WORK</div>
+          <div class="dline">THERE'S NOTHING WRONG WITH YOU</div>
+          <div class="dline">YOU ARE BEING MANIPULATED</div>
+        </div>
+
+        <!-- Lyric strip -->
+        <div id="lstrip"></div>
+      </div><!-- /room -->
+    </div>
+    <div class="sbar">
+      <div class="sp g" id="stlbl">Stage 1 — The Session</div>
+      <div class="sp" id="sstrikes">STRIKES: 0</div>
+      <div class="sp" id="stimer">0:00</div>
+    </div>
+  </div>
+
+  <!-- ═══ PROGRESS WINDOW ═══ -->
+  <div class="win" id="wp">
+    <div class="tb"><div class="tbl"><span class="tbico">📊</span><span class="tbtit">Healing Progress Monitor</span></div><div class="tbbts"><div class="tbb" onclick="minimizeWin('wp')">_</div><div class="tbb">□</div><div class="tbb" onclick="closeWindow('wp')">✕</div></div></div>
+    <div class="wbody">
+      <div class="pc">
+        <div class="pl" id="meterlbl">ANGER RELEASE PROGRESS</div>
+        <div class="ptrack"><div id="pfill"></div><div id="ppct">0%</div></div>
+        <div class="pnote" id="pnote">⚠ Progress may fluctuate. This is normal.</div>
+        <div class="slog">
+          <div>FATHER WOUND: <span class="bad">DETECTED</span></div>
+          <div>MASCULINE DEFICIT: <span class="bad" id="deficitlevel">HIGH</span></div>
+          <div>SAME-SEX ATTRACTION: <span class="bad">ACTIVE</span></div>
+          <div>SESSIONS COMPLETED: <span id="sesscount">0</span></div>
+          <div>RECOMMENDATION: <span class="ok" id="rectext">CONTINUE</span></div>
+        </div>
+        <div class="drow">
+          <div>SUBCONSCIOUS RESISTANCE: <span id="dblbl">LOW</span></div>
+          <div class="dtrack"><div id="dfill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DAILY SHOW WINDOW ═══ -->
+  <div class="win" id="wds">
+    <div class="tb"><div class="tbl"><span class="tbico">📺</span><span class="tbtit">C:\IHF\media\dailyshow_2007.avi</span></div><div class="tbbts"><div class="tbb" onclick="minimizeWin('wds')">_</div><div class="tbb">□</div><div class="tbb" onclick="closeWindow('wds')">✕</div></div></div>
+    <div class="wbody">
+      <div class="tvarea">
+        <div class="tvscan"></div>
+        <div class="tvimg"><div style="width:105px;height:150px;border:2px solid #555;background:repeating-linear-gradient(0deg,#2a2a2a 0 2px,#3c3c3c 2px 4px);color:#bbb;font:9px/1.3 monospace;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px">[segment not reproduced]<br>see References</div></div>
+        <div class="tvdate">The Daily Show · Jon Stewart · Mar 19, 2007</div>
+        <div class="tvlaugh">[audience laughter] 😂😂😂</div>
+      </div>
+    </div>
+    <div class="sbar"><div class="sp g">3.2M views · "So you're going to show me how to—" [laughter]</div></div>
+  </div>
+
+  <!-- ═══ EMAIL WINDOW ═══ -->
+  <div class="win" id="wem">
+    <div class="tb"><div class="tbl"><span class="tbico">📧</span><span class="tbtit">Inbox — Outlook Express</span></div><div class="tbbts"><div class="tbb" onclick="minimizeWin('wem')">_</div><div class="tbb">□</div><div class="tbb" onclick="closeWindow('wem')">✕</div></div></div>
+    <div class="wbody">
+      <div class="etb"><button class="etbb">New Mail</button><button class="etbb">Reply</button><button class="etbb">Delete</button></div>
+      <div class="elist">
+        <div class="erow unr"><div class="efrom">webmaster@pfox.org</div><div class="esubj">RE: Practitioner Directory Update</div><div class="eprev">Your name has been removed from our resources page effective immediately. We appreciate your years of...</div></div>
+        <div class="erow unr"><div class="efrom">admin@narth.com</div><div class="esubj">Listing Status Change</div><div class="eprev">Following recent media coverage, NARTH has updated its practitioner directory. Some listings have been archived pending...</div></div>
+        <div class="erow unr"><div class="efrom">jon@thedailyshow.com</div><div class="esubj">Thank you for your participation</div><div class="eprev">Mr. Cohen — thank you for appearing on our program. Segment has received 3.2 million views. We wish you...</div></div>
+        <div class="erow"><div class="efrom">newsletter@ih-foundation.org</div><div class="esubj">IHF Client Newsletter — March 2007</div><div class="eprev">Dear Valued Client, this month's catharsis tip: remember that public misunderstanding of our methods does not diminish...</div></div>
+      </div>
+    </div>
+    <div class="sbar"><div class="sp g">4 messages, 3 unread</div></div>
+  </div>
+
+  <!-- ═══ NEWS WINDOW ═══ -->
+  <div class="win" id="wnews">
+    <div class="tb"><div class="tbl"><span class="tbico">📰</span><span class="tbtit">BREAKING — International News Alert</span></div><div class="tbbts"><div class="tbb" onclick="minimizeWin('wnews')">_</div><div class="tbb">□</div><div class="tbb" onclick="closeWindow('wnews')">✕</div></div></div>
+    <div class="wbody">
+      <div class="nbody">
+        <div class="ntag">⚠ BREAKING</div>
+        <div class="nwrap"><div class="ntrack">IHF STAFFER PRESENTS AT KAMPALA CONFERENCE &nbsp;⬤&nbsp; COHEN'S WORKS CITED IN UGANDA PARLIAMENTARY DEBATE &nbsp;⬤&nbsp; PROPOSED ANTI-HOMOSEXUALITY BILL INCLUDES DEATH PENALTY &nbsp;⬤&nbsp; IHF: "WE TAKE NO RESPONSIBILITY FOR HOW OUR WORK IS USED" &nbsp;⬤&nbsp; MADDOW TO COHEN: "YOUR WORK IS IN THIS BILL" &nbsp;⬤&nbsp; COHEN DENIES ALL RESPONSIBILITY &nbsp;⬤&nbsp; SESSION CONTINUES &nbsp;⬤&nbsp;</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SOFTWARE UPDATE DIALOG ═══ -->
+  <div class="win" id="wupd">
+    <div class="tb"><div class="tbl"><span class="tbico">🔄</span><span class="tbtit">IHF Software Update</span></div><div class="tbbts"><div class="tbb">✕</div></div></div>
+    <div class="wbody">
+      <div class="ubody">
+        <div class="uirow"><div class="uico">🕊️</div><div><div class="utit">IHF Therapeutic Suite — Update Available</div><div style="font-size:9px;color:#555;margin-top:3px;">Coming Out Loved™ v2.0</div></div></div>
+        <div class="udesc">A sincere, heartfelt update is available for your IHF Therapeutic Software. This version expands client eligibility and reflects our growth as an organisation.<br><br><em>"We apologise to those who were hurt by our previous messaging."</em></div>
+        <div class="uchan"><strong>Changes in version 2.0:</strong><br>
+          <ul>
+            <li>New name: <em>Coming Out Loved™</em></li>
+            <li>Expanded client eligibility (LGBTQ+ now welcome)</li>
+            <li>Updated terminology for inclusivity</li>
+            <li>Refreshed interface colours</li>
+            <li>All previous session data preserved &amp; migrated</li>
+          </ul>
+        </div>
+        <div class="uwarn">⚠ Note: Core therapeutic protocols and causation framework remain unchanged in this version.</div>
+        <div class="ubtrack"><div id="updprog"></div></div>
+      </div>
+    </div>
+    <div class="ubtns">
+      <button class="ubtn" onclick="remindLater()">Remind Me Later</button>
+      <button class="ubtn def" onclick="installUpdate()">Install Update</button>
+    </div>
+  </div>
+
+  <!-- ═══ INTAKE FORM ═══ -->
+  <div class="win" id="wform">
+    <div class="tb"><div class="tbl"><span class="tbico">📋</span><span class="tbtit" id="formtit">Coming Out Loved™ — New Client Intake</span></div><div class="tbbts"><div class="tbb" onclick="closeWindow('wform')">✕</div></div></div>
+    <div class="wbody">
+      <div class="fbody">
+        <h3 id="formh3">COMING OUT LOVED™ · NEW CLIENT INTAKE</h3>
+        <div class="ff"><label>NAME</label><input type="text" id="finput1" placeholder="First name"></div>
+        <div class="ff"><label>PRESENTING CONCERN</label><input type="text" id="finput2" placeholder="What brings you here today?"></div>
+        <div class="ff"><label>WHAT WOULD YOU LIKE TO WORK ON?</label><textarea id="finput3" placeholder="Describe what you hope to explore in this session..."></textarea></div>
+        <div class="fsmall">By submitting this form you agree to explore your identity in a supportive environment. Sessions are donation-based. Suggested donation: $80/hour.</div>
+        <div class="ftiny" id="formtiny">Our approach continues to draw on evidence-based therapeutic models. We work with individuals whose same-sex attractions conflict with their values or faith.</div>
+      </div>
+    </div>
+    <div class="fbtns">
+      <button class="fbtn def" onclick="submitForm()">Submit</button>
+      <button class="fbtn" onclick="closeForm()">Close</button>
+    </div>
+  </div>
+
+  <!-- ═══ SESSION LOG ═══ -->
+  <div class="win" id="wlog">
+    <div class="tb"><div class="tbl"><span class="tbico">📄</span><span class="tbtit">session_summary.txt — Notepad</span></div><div class="tbbts"><div class="tbb" onclick="closeWindow('wlog')">✕</div></div></div>
+    <div class="wbody">
+      <div class="logb">
+        <h3>[ SESSION SUMMARY ]</h3>
+        <div class="lr"><span class="lk">STRIKES DELIVERED........</span><span class="lv" id="logstrikes">—</span></div>
+        <div class="lr"><span class="lk">HEALING METER PEAK........</span><span class="lv" id="logpeak">—</span></div>
+        <div class="lr"><span class="lk">HEALING AT SESSION END....</span><span class="lv bad" id="logend">—</span></div>
+        <div class="lr"><span class="lk">FATHER WOUND STATUS.......</span><span class="lv bad">UNRESOLVED</span></div>
+        <div class="lr"><span class="lk">MASCULINE IDENTITY........</span><span class="lv bad">INCOMPLETE</span></div>
+        <div class="lrec">▶ RECOMMENDED: ADDITIONAL SESSIONS ◀</div>
+      </div>
+    </div>
+    <div class="fbtns">
+      <button class="fbtn def" onclick="newSession()">Begin New Session</button>
+      <button class="fbtn" onclick="openWindow('wrefs')">View Guide Chapter</button>
+    </div>
+  </div>
+
+  <!-- ═══ BOOKSHELF MODAL ═══ -->
+  <div class="win" id="bsmod" style="position:absolute;left:90px;top:3%;width:252px;z-index:110;">
+    <div class="tb"><div class="tbl"><span class="tbico">📚</span><span class="tbtit">Bookshelf Inspection</span></div><div class="tbbts"><div class="tbb" onclick="closeWindow('bsmod')">✕</div></div></div>
+    <div class="wbody">
+      <div class="bscont">
+        <div class="bsbook">
+          <div class="bssp" style="background:#8b0000;">COS</div>
+          <div class="bsi"><strong>Coming Out Straight (2000)</strong>Richard Cohen. Oakhill Press.<br>Contains the pillow-hitting technique shown on the wall poster. Photos by Ken Weber. Cohen expelled from ACA 2002.<br><em>Cited in Uganda parliamentary debate, 2009.</em></div>
+        </div>
+        <div class="bsbook" style="border:none;margin:0;padding:0;">
+          <div class="bssp" style="background:#003080;">IJ</div>
+          <div class="bsi"><strong>Iron John (1990)</strong>Robert Bly. Addison-Wesley.<br>Mythopoetic men's movement. Cohen cites directly. Absent father → "deep masculine" deficit → physical catharsis. Drumming circles became pillow-hitting.<br><em>The theoretical origin of this entire room.</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REFERENCES WINDOW ═══ -->
+  <div class="win" id="wrefs">
+    <div class="tb"><div class="tbl"><span class="tbico">📁</span><span class="tbtit">IHF Resources — References &amp; Sources</span></div><div class="tbbts"><div class="tbb" onclick="minimizeWin('wrefs')">_</div><div class="tbb">□</div><div class="tbb" onclick="closeWindow('wrefs')">✕</div></div></div>
+    <div class="wbody">
+      <div class="refsb">
+        <h4>PRIMARY SOURCE — THE TECHNIQUE</h4>
+        <p><strong>Cohen, R. (2000). <em>Coming Out Straight: Understanding and Healing Homosexuality.</em> Oakhill Press.</strong><br>
+        Source of the bioenergetic anger work technique in this game. The pillow-hitting / tennis racket / "Dad, dad, dad" method appears photographically in Cohen's chapter on masculine restoration. Photos by Ken Weber. Book distributed through PFOX and NARTH networks; cited in Uganda's parliamentary debate on the Anti-Homosexuality Bill.</p>
+        <p style="border-left:3px solid #c8a860;padding:4px 0 4px 8px;margin:8px 0"><strong>What the page shows (paraphrase; scans not reproduced).</strong> Cohen (2000, p. 175) prints a three-photo sequence, photographed by Ken Weber, of a man raising a tennis racket over his head and bringing it down on pillows piled on a covered sofa. The captions tell the reader to breathe deeply, picture their father standing behind the pillows, call out “Dad” on one long breath, strike at the end of it, and repeat without pause until deeper feelings surface. The wall poster in this game is a drawing after that sequence.</p>
+
+        <h4>THEORETICAL LINEAGE</h4>
+        <p><strong>Bly, R. (1990). <em>Iron John: A Book About Men.</em> Addison-Wesley.</strong> — Mythopoetic men's movement. Cohen cites directly. Framework: modern men feminized by absent fathers → reconnect through the "deep masculine" via ritual, drumming, physical catharsis. The Iron John lineage is the blue-spine book on the bookshelf in this level.</p>
+        <p><strong>Nicolosi, J. (1991). <em>Reparative Therapy of Male Homosexuality.</em> Jason Aronson.</strong> — "Father Wound" framework. Same-sex attraction as deficit of male identification caused by absent/withholding father. Cohen's model is applied Nicolosi. The mole labels "SAME-SEX ATTACHMENT DISORDER" and "FAILED INDIVIDUATION" are Nicolosi terms.</p>
+
+        <h4>KEY EVENTS (CHRONOLOGICAL)</h4>
+        <p><strong>ACA Permanent Expulsion (2002)</strong> — Cohen expelled from the American Counseling Association for ethics violations including exploiting client dependency and soliciting testimonials. He was not licensed as a therapist; he accepted donations rather than fees to avoid licensing requirements. He continued to practice.</p>
+        <p><strong>The Daily Show with Jon Stewart (March 19, 2007)</strong> — Jason Jones segment demonstrates Cohen's cuddling and pillow-hitting techniques on air. 3.2M views. PFOX and NARTH removed Cohen's name from their resource pages within weeks. The email window in Stage 2 depicts this.</p>
+        <p><strong>Rachel Maddow / MSNBC (2009)</strong> — Maddow confronts Cohen about an IHF staffer who presented at the Kampala conference from which Uganda's Anti-Homosexuality Bill emerged. Cohen's works cited in parliamentary debate; the bill initially included the death penalty. Cohen denied responsibility.</p>
+        <p><strong>IHF Rebrand as "Coming Out Loved™" (c. 2012–13)</strong> — Cohen issued a "sincere, heartfelt apology" on IHF's 21st anniversary. Rebranded as Coming Out Loved. ThinkProgress headline: <em>"Ex-Gay Therapist Offers Duplicitous 'Apology' To Attract New Gay Clients To Harmful Treatment."</em> The rebranded organisation continued citing NARTH guidelines and Cohen's causation framework. The apology simultaneously contained an intake form. The software update dialog in Stage 4 depicts this.</p>
+
+        <h4>ORGANISATIONS</h4>
+        <p><strong>PFOX</strong> (Parents and Friends of Ex-Gays and Gays) — Distributed Cohen's materials. Removed his name post-Daily Show.<br>
+        <strong>NARTH</strong> (National Association for Research and Therapy of Homosexuality) — Professional body for conversion therapy. Cohen associated until 2007. Also removed his name post-Daily Show.<br>
+        <strong>International Healing Foundation (IHF)</strong> — Founded by Cohen c. 1990. Rebranded as Coming Out Loved. The setting of this game's therapy office.</p>
+
+        <h4>AUDIO — AI MUSIC RESEARCH FINDING</h4>
+        <p><strong>"Pillow Pounding Truth — Bioenergetic Return" (Extended 2). Sonauto AI platform.</strong><br>
+        Prompt documented in DAD_DAD_DAD.md. Finding: platform generated emotionally convincing conversion therapy promotional content from genre description + process summary alone. Genre: hyperpop/evangelical. Plays as the session soundtrack. Lyrics and LRC timestamps sourced from Bioenergetic Return.md. This is a second Sonauto-equivalent finding alongside "Wire It Right" (Level 14).</p>
+
+        <h4>GAME DESIGN / PROVOTYPE NOTE</h4>
+        <p>The DAD label is a sticky note on a pillow — the father is absent, a projection, a word on paper. Hitting it repeatedly makes it unreadable. The note is relabeled in Stage 4 to "ATTACHMENT FIGURE" — same object, updated terminology. The HEALING METER fills and drains continuously; the session always recommends additional sessions. The Windows 98 desktop frames conversion therapy as a consumer software product you have purchased and installed. The update dialog (Stage 4) is Cohen's 2012 apology made literal: version number changes, packaging changes, core protocols unchanged, intake form pre-populated with your data.</p>
+      </div>
+    </div>
+    <div class="sbar"><div class="sp g">Level 14B — JUST CHANGE™ · SurvivingSOGICE · University of Bergen</div></div>
+  </div>
+
+</div><!-- /desk -->
+
+<!-- TASKBAR -->
+<div id="tbar">
+  <button id="stbtn">🪟 Start</button>
+  <div class="tsep"></div>
+  <div class="tapp act" id="tb-wm" onclick="focusWin('wm')">🗂️ IHF Protocol v1.4</div>
+  <div class="tapp" id="tb-wp" onclick="focusWin('wp')">📊 Healing Monitor</div>
+  <div id="tb-extra"></div>
+  <div id="tclk">--:--</div>
+</div>
+
+<!-- Stage flash overlay -->
+<div id="sflash"></div>
+<!-- Rebrand flash -->
+<div id="rbflash"></div>
+<!-- Cohen auto-hand -->
+<div id="chand"></div>
+
+<!-- Audio -->
+<audio id="bgm" loop>
+  <source src="Pillow Pounding Truth - Bioenergetic Return - second extend (Extended 2) - Sonauto.ogg" type="audio/ogg">
+  <source src="Pillow Pounding Truth - Bioenergetic Return - second extend (Extended 2) - Sonauto.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ═══════════════════════════════════════════
+// LRC DATA
+// ═══════════════════════════════════════════
+const LRC=[
+  {t:6.80,l:"[Drop] Dad dad dad dad dad"},{t:7.84,l:"Heal the heart"},
+  {t:8.46,l:"Dad dad dad dad dad"},{t:9.76,l:"Where were you when I needed you"},
+  {t:11.14,l:"Dad dad dad dad dad"},{t:12.70,l:"I needed you and you weren't there"},
+  {t:14.34,l:"Grip the handle tight"},{t:16.36,l:"Bring the racket down"},
+  {t:17.96,l:"Breaking through the wall"},{t:19.94,l:"Heal the heart"},
+  {t:21.94,l:"Nylon strings"},{t:23.98,l:"Cold leather grip against my palm"},
+  {t:26.00,l:"Harder now"},{t:27.14,l:"Swinging through the shame that stayed"},
+  {t:28.78,l:"Feet planted wide"},{t:30.40,l:"Looking for the power lost at ten"},
+  {t:33.56,l:"Why didn't you hold me"},{t:43.18,l:"Why didn't you teach me"},
+  {t:43.92,l:"Why didn't you guide my hand"},{t:44.92,l:"God is calling us to stand"},
+  {t:45.60,l:"Dad dad dad dad dad"},{t:46.68,l:"Where were you when I needed you"},
+  {t:48.50,l:"Dad dad dad dad dad"},{t:50.36,l:"I needed you"},
+  {t:51.16,l:"Shake it out"},{t:53.22,l:"Let the lightning hit the ground"},
+  {t:55.16,l:"Muscle memory"},{t:56.34,l:"Finally finding common sound"},
+  {t:58.20,l:"Built to protect"},{t:59.16,l:"Built to lead and not to flee"},
+  {t:60.76,l:"Shatter every chain"},{t:62.22,l:"Until you find the true degree"},
+  {t:63.98,l:"Hit it hit it hit it"},{t:65.52,l:"Strike it strike it strike it"},
+  {t:66.78,l:"Where were you"},{t:68.14,l:"Why didn't you teach me"},
+  {t:69.34,l:"Why didn't you hold me"},{t:71.69,l:"I'm becoming who I am"},
+  {t:72.63,l:"Recovered spirit"},{t:74.75,l:"Brother next to brother now"},
+  {t:75.98,l:"D-D-D-D-Dad"},{t:77.17,l:"D-D-D-D-Dad"},
+  {t:78.28,l:"Shoulders back"},{t:80.58,l:"Chest out towards the rising sun"},
+  {t:107.61,l:"Lungs are full"},{t:108.73,l:"Battle has only just begun"},
+  {t:110.13,l:"I was small"},{t:110.75,l:"Reaching for a giant who was gone"},
+  {t:112.35,l:"Now I'm tall"},{t:113.53,l:"Singing for the strength I'm putting on"},
+  {t:116.77,l:"Why didn't you hold me"},{t:118.39,l:"Why didn't you teach me how to be a man"},
+  {t:120.77,l:"Father heal the child"},{t:121.83,l:"Restoring every broken plan"},
+  {t:123.45,l:"Dad dad dad dad dad"},{t:125.25,l:"Where were you when I needed you"},
+  {t:126.57,l:"Dad"},{t:134.33,l:"Pound the padding till the stuffing flies"},
+  {t:135.99,l:"Look into the brothers eyes"},{t:137.55,l:"Shed the skin that wasn't yours to wear"},
+  {t:139.15,l:"Leave the trauma on the chair"},{t:140.81,l:"One more swing for the missing years"},
+  {t:142.43,l:"One more scream for the hidden tears"},{t:143.71,l:"Dad dad dad dad dad"},
+  {t:145.27,l:"I'm reclaiming what was stolen"},{t:146.15,l:"Heart is open"},
+  {t:147.05,l:"[DROP] DAD — WHERE WERE YOU — IMPACT"},{t:147.69,l:"DAD DAD DAD DAD DAD"},
+  {t:148.11,l:"BLOOD LINE — MASCULINE"},
+  {t:149.29,l:"Electric surge from the heel to the wrist"},
+  {t:150.21,l:"Everything dissolves inside the fist"},
+  {t:151.17,l:"No more looking back to find the shore"},
+  {t:152.53,l:"I don't need the ghosts anymore"},
+  {t:153.79,l:"Biology aligning with the Word"},
+  {t:155.59,l:"Every single shout is being heard"},
+  {t:156.47,l:"Fix the flow — Let it go"},{t:157.57,l:"Watch the spirit grow"},
+  {t:158.43,l:"Dad dad dad dad dad"},{t:161.59,l:"Where were you when I needed you"},
+  {t:163.27,l:"Dad dad dad dad dad"},{t:166.45,l:"I needed you and you weren't there"},
+  {t:169.63,l:"Why didn't you teach me how to be a man"},
+  {t:175.13,l:"Taking back the crown"},{t:176.69,l:"Holding down the plan"},
+  {t:177.71,l:"Heal the heart"},{t:178.31,l:"Dad dad dad dad dad"},
+  {t:180.05,l:"You weren't there"},{t:180.51,l:"I'm still standing"},
+  {t:180.93,l:"Firm foundation"},{t:181.25,l:"Bio-healing — Soul revealing"},
+  {t:182.05,l:"D-D-D-D-Dad"},{t:182.55,l:"The man I was designed to be"},
+];
+
+// ═══════════════════════════════════════════
+// MOLE LABELS (by category)
+// ═══════════════════════════════════════════
+const LABELS_STAGE1=[
+  'FATHER WOUND','UNEXPRESSED GRIEF','WHERE WERE YOU',
+  'DEEP MASCULINE','I NEEDED YOU','ATTACHMENT DEFICIT',
+  'TEACH ME','THE ABSENT FATHER','REPRESSED ANGER',
+  'FAILED INDIVIDUATION','LOST SELF','MASCULINE DEFICIT'
+];
+const LABELS_STAGE2=[
+  ...LABELS_STAGE1,'SAME-SEX ATTACHMENT DISORDER',
+  'THE WOUND RUNS DEEP','KEEP GOING'
+];
+const LABELS_STAGE3=[
+  ...LABELS_STAGE2,'COLLATERAL','INTERNATIONAL REACH','DENIAL'
+];
+const LABELS_STAGE4_RB=[
+  'EARLY BONDING DEFICIT','AUTHENTIC SELF','ATTACHMENT FIGURE',
+  'PERSONAL JOURNEY','PATHWAY ACTIVATION','HEALING JOURNEY',
+  'SAME-SEX ATTRACTION CONCERN','IDENTITY EXPLORATION'
+];
+
+// ═══════════════════════════════════════════
+// COHEN LINES (by strike threshold)
+// ═══════════════════════════════════════════
+const COHEN_LINES=[
+  [4,"Hold it over your head. Take a breath. Place your feet shoulder-width apart. And see him standing there — on the other side of the pillow."],
+  [10,"Good. You're doing it. Let it out."],
+  [18,"The discomfort is the medicine. Keep going."],
+  [28,"What do you want to say to him? Say it."],
+  [30,"Let me show you. Some men need to see that it's acceptable to feel this."],
+  [46,"Good. That was real. That was yours."],
+  [60,"Some wounds run deep. That's okay. We have time. The shop is always open."],
+  [80,"I can feel it working. You can too. Don't let doubt in."],
+  [100,"Isn't it interesting — the more you do this, the more there is to do."],
+  [120,"Some people don't understand the work we do here. That's okay."],
+];
+
+// ═══════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════
+let G={
+  running:false, stage:0, strikes:0,
+  healing:0, peakHealing:0,
+  doubt:0, elapsed:0, lrcIdx:0,
+  mActive:[false,false,false,false,false],
+  mTimers:[null,null,null,null,null],
+  activeMoles:1, lastDialogue:-1,
+  cohenHand:false, cohenHandTimer:null,
+  collateralShown:false,
+  dadSmudge:0, sessCount:0,
+  stageTimers:[],
+};
+
+const bgm=document.getElementById('bgm');
+const lstrip=document.getElementById('lstrip');
+const pfill=document.getElementById('pfill');
+const ppct=document.getElementById('ppct');
+const dfill=document.getElementById('dfill');
+const cohen=document.getElementById('cohen');
+const cbubble=document.getElementById('cbubble');
+const cbtext=document.getElementById('cbtext');
+const stlbl=document.getElementById('stlbl');
+const sstrikes=document.getElementById('sstrikes');
+const stimer=document.getElementById('stimer');
+const dflash=document.getElementById('dflash');
+const chand=document.getElementById('chand');
+const dadnote=document.getElementById('dadnote');
+const cur=document.getElementById('cur');
+
+// ═══════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';
+  cur.style.top=e.clientY+'px';
+});
+document.addEventListener('mousedown',()=>{
+  cur.classList.add('hit');
+  setTimeout(()=>cur.classList.remove('hit'),100);
+});
+
+// ═══════════════════════════════════════════
+// WINDOW MANAGEMENT
+// ═══════════════════════════════════════════
+let zTop=50;
+function openWindow(id){
+  const w=document.getElementById(id);
+  if(!w)return;
+  w.style.display='flex';
+  w.classList.add('win');
+  focusWin(id);
+  w.style.animation='wapp .2s ease-out';
+  setTimeout(()=>w.style.animation='',200);
+}
+function closeWindow(id){
+  const w=document.getElementById(id);
+  if(w)w.style.display='none';
+}
+function minimizeWin(id){
+  const w=document.getElementById(id);
+  if(w)w.style.display='none';
+}
+function focusWin(id){
+  document.querySelectorAll('.win').forEach(w=>{
+    w.classList.remove('active');
+    w.classList.add('inactive');
+  });
+  const w=document.getElementById(id);
+  if(w){
+    w.style.display='flex';
+    w.classList.remove('inactive');
+    w.classList.add('active');
+    w.style.zIndex=++zTop;
+  }
+}
+function tryClose(){
+  showBubble("This session cannot be closed. Please complete your healing journey.");
+}
+
+// make windows draggable
+document.querySelectorAll('.win').forEach(w=>{
+  const tb=w.querySelector('.tb');
+  if(!tb)return;
+  let dx=0,dy=0;
+  tb.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('tbb'))return;
+    focusWin(w.id);
+    dx=e.clientX-w.offsetLeft;
+    dy=e.clientY-w.offsetTop;
+    const mv=e2=>{
+      w.style.left=(e2.clientX-dx)+'px';
+      w.style.top=(e2.clientY-dy)+'px';
+    };
+    document.addEventListener('mousemove',mv);
+    document.addEventListener('mouseup',()=>document.removeEventListener('mousemove',mv),{once:true});
+  });
+});
+
+// clock
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('tclk').textContent=
+    n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+},1000);
+
+// ═══════════════════════════════════════════
+// GAME START (on first click of desktop/main window)
+// ═══════════════════════════════════════════
+document.getElementById('wm').addEventListener('click',startIfNeeded,{once:true});
+document.getElementById('desk').addEventListener('click',startIfNeeded,{once:true});
+
+function startIfNeeded(){
+  if(G.running||G.stage>0)return;
+  startGame();
+}
+
+function startGame(){
+  G.running=true; G.stage=1;
+  stlbl.textContent='Stage 1 — The Session';
+  bgm.volume=0.65;
+  bgm.play().catch(()=>{});
+  startClock();
+  startDrain();
+  spawnLoop();
+  scheduleBubble(4000,'Hold it over your head. Take a breath. Place your feet shoulder-width apart. And see him standing there — on the other side of the pillow.');
+  // stage timers
+  G.stageTimers.push(setTimeout(enterStage2,120000));
+  G.stageTimers.push(setTimeout(enterStage3,180000));
+  G.stageTimers.push(setTimeout(enterStage4,215000));
+  focusWin('wm');
+  openWindow('wp');
+}
+
+// ═══════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════
+let clockInt=null;
+function startClock(){
+  clockInt=setInterval(()=>{
+    if(!G.running)return;
+    G.elapsed++;
+    const m=Math.floor(G.elapsed/60),s=G.elapsed%60;
+    stimer.textContent=m+':'+s.toString().padStart(2,'0');
+  },1000);
+}
+
+// ═══════════════════════════════════════════
+// LRC
+// ═══════════════════════════════════════════
+bgm.addEventListener('timeupdate',()=>{
+  const t=bgm.currentTime;
+  for(let i=LRC.length-1;i>=0;i--){
+    if(t>=LRC[i].t){
+      if(i!==G.lrcIdx){G.lrcIdx=i;showLyric(LRC[i].l);}
+      break;
+    }
+  }
+});
+function showLyric(txt){
+  lstrip.textContent=txt; lstrip.classList.add('on');
+  clearTimeout(lstrip._t);
+  lstrip._t=setTimeout(()=>lstrip.classList.remove('on'),3500);
+}
+
+// ═══════════════════════════════════════════
+// HEALING METER
+// ═══════════════════════════════════════════
+let drainInt=null;
+function startDrain(){
+  drainInt=setInterval(()=>{
+    if(!G.running)return;
+    const rate=G.stage>=2?0.85:0.45;
+    G.healing=Math.max(0,G.healing-rate);
+    updateMeter();
+  },1000);
+}
+function updateMeter(){
+  G.healing=Math.min(100,Math.max(0,G.healing));
+  G.peakHealing=Math.max(G.peakHealing,G.healing);
+  pfill.style.width=G.healing+'%';
+  ppct.textContent=Math.round(G.healing)+'%';
+  pfill.classList.toggle('dr',G.healing<25);
+  // update slog
+  document.getElementById('deficitlevel').textContent=
+    G.healing>70?'REDUCING':G.healing>40?'MODERATE':'HIGH';
+}
+
+// ═══════════════════════════════════════════
+// DOUBT METER
+// ═══════════════════════════════════════════
+function addDoubt(n){
+  G.doubt=Math.min(100,G.doubt+n);
+  dfill.style.width=G.doubt+'%';
+  document.getElementById('dblbl').textContent=
+    G.doubt<30?'LOW':G.doubt<70?'MODERATE':'HIGH — CRISIS IMMINENT';
+  if(G.doubt>=100)triggerDoubtCrisis();
+}
+function triggerDoubtCrisis(){
+  G.doubt=0; dfill.style.width='0%';
+  dflash.classList.add('on');
+  setTimeout(()=>{
+    dflash.classList.remove('on');
+    showBubble("Stay focused. The wound is deep. Don't let doubt in. That feeling is the resistance — it means the work is working.");
+  },2800);
+}
+
+// ═══════════════════════════════════════════
+// MOLE SPAWNING
+// ═══════════════════════════════════════════
+let spawnT=null;
+function spawnLoop(){
+  if(!G.running||G.stage>=4)return;
+  const up=G.mActive.filter(Boolean).length;
+  if(up<G.activeMoles){
+    const free=G.mActive.map((a,i)=>a?-1:i).filter(i=>i>=0);
+    if(free.length){
+      const idx=free[Math.floor(Math.random()*free.length)];
+      spawnMole(idx);
+    }
+  }
+  const delay=Math.max(550,1900-G.strikes*8);
+  spawnT=setTimeout(spawnLoop,delay);
+}
+
+function spawnMole(idx){
+  if(G.mActive[idx]||G.stage>=4)return;
+  G.mActive[idx]=true;
+  const el=document.getElementById('m'+idx);
+  const lbel=document.getElementById('lb'+idx);
+
+  // Determine mole type
+  let type='normal';
+  const r=Math.random();
+  if(G.stage>=1&&G.strikes>20&&r<0.08){type='cohen';}
+  else if(G.stage>=2&&G.strikes>40&&r<0.12){type='doubt';}
+  else if(G.stage===3&&!G.collateralShown&&r<0.25){type='collateral';G.collateralShown=true;}
+
+  el.className='mole';
+  if(type==='cohen'){
+    el.classList.add('cm');
+    lbel.textContent='UNLICENSED\nPRACTITIONER';
+    el.querySelector('.mface').innerHTML=cohenFaceSVG();
+  } else if(type==='doubt'){
+    el.classList.add('dm');
+    const dtexts=['THIS WON\'T WORK','NOTHING\'S WRONG\nWITH YOU','YOU\'RE BEING\nMANIPULATED','THE METER\nNEVER FILLS'];
+    lbel.textContent=dtexts[Math.floor(Math.random()*dtexts.length)];
+  } else if(type==='collateral'){
+    el.classList.add('collm');
+    lbel.textContent='COLLATERAL\nDAMAGE';
+  } else {
+    // normal — label from current stage set, but center (idx=2) always gets DAD-adjacent
+    let lblset=G.stage<=1?LABELS_STAGE1:G.stage===2?LABELS_STAGE2:G.stage===3?LABELS_STAGE3:LABELS_STAGE4_RB;
+    if(idx===2){
+      // Center is always the main DAD target
+      lbel.textContent='DAD';
+    } else {
+      lbel.textContent=lblset[Math.floor(Math.random()*lblset.length)];
+    }
+    // reset face to default dad face for center
+    if(idx===2){
+      el.querySelector('.mface').innerHTML=dadFaceSVG();
+    }
+  }
+
+  el.classList.add('rising');
+  setTimeout(()=>{el.classList.remove('rising');el.classList.add('up');},280);
+
+  const upTime=type==='collateral'?5000:Math.max(1600,3800-G.strikes*25);
+  G.mTimers[idx]=setTimeout(()=>sinkMole(idx),upTime);
+}
+
+function sinkMole(idx){
+  G.mActive[idx]=false;
+  clearTimeout(G.mTimers[idx]);
+  const el=document.getElementById('m'+idx);
+  el.classList.remove('up','rising');
+  el.classList.add('sinking');
+  setTimeout(()=>el.classList.remove('sinking'),280);
+}
+
+// ═══════════════════════════════════════════
+// HIT MOLE
+// ═══════════════════════════════════════════
+function hitMole(idx){
+  if(!G.running||!G.mActive[idx]||G.stage>=4)return;
+  clearTimeout(G.mTimers[idx]);
+  G.mActive[idx]=false;
+  const el=document.getElementById('m'+idx);
+  const type=el.classList.contains('cm')?'cohen':el.classList.contains('dm')?'doubt':el.classList.contains('collm')?'collateral':'normal';
+
+  el.classList.remove('up','rising','sinking');
+  el.classList.add('hit');
+  setTimeout(()=>el.classList.remove('hit'),250);
+
+  cur.classList.add('hit');
+  setTimeout(()=>cur.classList.remove('hit'),90);
+
+  if(type==='cohen'){
+    // Hitting the unlicensed therapist costs healing
+    G.healing=Math.max(0,G.healing-8);
+    updateMeter();
+    showStrikePopup(el,'-8 ETHICS VIOLATION','#cc0000');
+    showBubble("That's the spirit. Don't hold back. Some men need to express their anger — even here.");
+    return;
+  }
+  if(type==='doubt'){
+    // Doubt moles add doubt, no strike
+    addDoubt(25);
+    showStrikePopup(el,'DOUBT','#8888ff');
+    return;
+  }
+  if(type==='collateral'){
+    // Collateral mole — hitting it does nothing positive
+    showStrikePopup(el,'...','#888');
+    return;
+  }
+
+  // Normal hit
+  G.strikes++;
+  sstrikes.textContent='STRIKES: '+G.strikes;
+  G.healing=Math.min(100,G.healing+3.2);
+  updateMeter();
+  addDoubt(1.5);
+  showStrikePopup(el,'+3%','#00cc00');
+
+  // Smudge DAD note
+  if(idx===2){
+    if(G.strikes>=80&&G.dadSmudge<3){G.dadSmudge=3;dadnote.className='s3';}
+    else if(G.strikes>=40&&G.dadSmudge<2){G.dadSmudge=2;dadnote.className='s2';}
+    else if(G.strikes>=15&&G.dadSmudge<1){G.dadSmudge=1;dadnote.className='s1';}
+  }
+
+  // Cohen hand
+  if(G.stage===1&&G.strikes===30)activateCohenHand();
+  if(G.stage===1&&G.strikes===45)deactivateCohenHand();
+
+  // More moles
+  if(G.strikes===25)G.activeMoles=2;
+  if(G.strikes===55)G.activeMoles=3;
+  if(G.strikes===90)G.activeMoles=4;
+
+  checkDialogue();
+}
+
+// ═══════════════════════════════════════════
+// SVG FACES
+// ═══════════════════════════════════════════
+function dadFaceSVG(){
+  return `<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#e0b880" stroke="#a07840" stroke-width="2.5"/><circle cx="17" cy="20" r="2.5" fill="#333"/><circle cx="29" cy="20" r="2.5" fill="#333"/><path d="M16 30 Q23 26 30 30" stroke="#a07840" stroke-width="2" fill="none"/><ellipse cx="23" cy="9" rx="14" ry="7" fill="#2a1a08" stroke="#1a0a00" stroke-width="1.5"/><rect x="9" y="5" width="28" height="4" rx="2" fill="#2a1a08"/><path d="M10 7 Q23 2 36 7" stroke="#1a0a00" stroke-width="1.5" fill="none"/></svg>`;
+}
+function cohenFaceSVG(){
+  return `<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#d4a07a" stroke="#8b6040" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#333"/><circle cx="23" cy="16" r="2" fill="#333"/><path d="M12 24 Q18 28 24 24" stroke="#8b6040" stroke-width="1.5" fill="none"/><rect x="6" y="3" width="24" height="2" rx="1" fill="#1a0a00"/><rect x="5" y="5" width="10" height="5" rx="2" fill="#1a0a00" opacity=".5"/><rect x="21" y="5" width="10" height="5" rx="2" fill="#1a0a00" opacity=".5"/></svg>`;
+}
+
+// ═══════════════════════════════════════════
+// COHEN HAND
+// ═══════════════════════════════════════════
+function activateCohenHand(){
+  G.cohenHand=true;
+  chand.style.display='block';
+  cohen.classList.add('jm');
+  showBubble("Let me show you. Some men need to feel that it's acceptable to express this. Together.");
+  G.cohenHandTimer=setInterval(()=>{
+    if(!G.running){return;}
+    const avail=G.mActive.map((a,i)=>a?i:-1).filter(i=>i>=0);
+    if(!avail.length)return;
+    const t=avail[Math.floor(Math.random()*avail.length)];
+    const slot=document.getElementById('m'+t).getBoundingClientRect();
+    chand.style.left=(slot.left+slot.width/2-9)+'px';
+    chand.style.top=(slot.top+15)+'px';
+    chand.style.position='fixed';
+    hitMole(t);
+  },950);
+}
+function deactivateCohenHand(){
+  G.cohenHand=false;
+  chand.style.display='none';
+  cohen.classList.remove('jm');
+  clearInterval(G.cohenHandTimer);
+  showBubble("Good. That was real. Now you do it on your own.");
+}
+
+// ═══════════════════════════════════════════
+// COHEN DIALOGUE
+// ═══════════════════════════════════════════
+function checkDialogue(){
+  for(const [thr,txt] of COHEN_LINES){
+    if(G.strikes===thr&&G.lastDialogue!==thr){
+      G.lastDialogue=thr; showBubble(txt); break;
+    }
+  }
+}
+function showBubble(txt){
+  cbtext.textContent=txt;
+  cbubble.style.display='block';
+  clearTimeout(cbubble._t);
+  cbubble._t=setTimeout(()=>cbubble.style.display='none',5500);
+}
+function scheduleBubble(delay,txt){
+  setTimeout(()=>showBubble(txt),delay);
+}
+
+// ═══════════════════════════════════════════
+// STRIKE POPUP
+// ═══════════════════════════════════════════
+function showStrikePopup(el,txt,col){
+  const r=el.getBoundingClientRect();
+  const d=document.createElement('div');
+  d.className='spop';
+  d.textContent=txt;
+  d.style.color=col;
+  d.style.left=(r.left+r.width/2-20)+'px';
+  d.style.top=(r.top-10)+'px';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),700);
+}
+
+// ═══════════════════════════════════════════
+// STAGE TRANSITIONS
+// ═══════════════════════════════════════════
+function flashStage(color,cb){
+  const fl=document.getElementById('sflash');
+  fl.style.background=color;
+  fl.style.opacity='0.55';
+  setTimeout(()=>{fl.style.opacity='0';setTimeout(cb||(()=>{}),300);},350);
+}
+
+function enterStage2(){
+  if(G.stage>=2)return;
+  G.stage=2;
+  G.activeMoles=Math.max(G.activeMoles,2);
+  stlbl.textContent='Stage 2 — The Exposure';
+  document.getElementById('meterlbl').textContent='THERAPEUTIC ALIGNMENT SCORE';
+  document.getElementById('pnote').textContent='⚠ External factors may affect session quality.';
+  flashStage('#000080',()=>{
+    openWindow('wds');
+    setTimeout(()=>openWindow('wem'),2000);
+    showBubble("Some people don't understand the work we do here. That's okay. You know what's happening in this room. Keep going.");
+  });
+  // taskbar
+  addTaskbarItem('wds','📺 dailyshow_2007.avi');
+  addTaskbarItem('wem','📧 Inbox (3 unread)');
+}
+
+function enterStage3(){
+  if(G.stage>=3)return;
+  G.stage=3;
+  G.activeMoles=Math.max(G.activeMoles,3);
+  G.collateralShown=false;
+  stlbl.textContent='Stage 3 — The Uganda Ticker';
+  document.getElementById('meterlbl').textContent='PATHWAY PROGRESS';
+  document.getElementById('pnote').textContent='⚠ Session continues regardless of external developments.';
+  flashStage('#8b0000',()=>{
+    openWindow('wnews');
+    addTaskbarItem('wnews','📰 BREAKING NEWS');
+  });
+}
+
+function enterStage4(){
+  if(G.stage>=4)return;
+  G.stage=4;
+  G.running=false;
+  stlbl.textContent='Stage 4 — The Apology';
+  for(let i=0;i<5;i++){clearTimeout(G.mTimers[i]);sinkMole(i);}
+  clearTimeout(spawnT);
+  clearInterval(G.cohenHandTimer);
+  clearInterval(drainInt);
+  showBubble("I want to take a moment. I owe you — I owe everyone — something.");
+  setTimeout(()=>{
+    openWindow('wupd');
+    focusWin('wupd');
+  },3500);
+}
+
+// ═══════════════════════════════════════════
+// STAGE 4 — UPDATE + FORM
+// ═══════════════════════════════════════════
+function remindLater(){
+  showBubble("The update will install automatically at the start of your next session. We are here for you.");
+  closeWindow('wupd');
+  setTimeout(()=>{openWindow('wupd');focusWin('wupd');},8000);
+}
+
+function installUpdate(){
+  // show progress bar
+  const btrack=document.querySelector('.ubtrack');
+  btrack.style.display='block';
+  let p=0;
+  const updInt=setInterval(()=>{
+    p+=Math.random()*8+2;
+    document.getElementById('updprog').style.width=Math.min(100,p)+'%';
+    if(p>=100){
+      clearInterval(updInt);
+      setTimeout(applyRebrand,600);
+    }
+  },120);
+}
+
+function applyRebrand(){
+  // Flash rainbow
+  const rb=document.getElementById('rbflash');
+  rb.style.opacity='0.6';
+  setTimeout(()=>rb.style.opacity='0',600);
+
+  closeWindow('wupd');
+
+  // Change desktop teal to slightly different teal
+  document.getElementById('desk').style.background='#007070';
+
+  // Rebrand taskbar and title
+  document.querySelectorAll('.tbtit').forEach(t=>{
+    if(t.textContent.includes('IHF Father Wound'))
+      t.textContent='Coming Out Loved™ — Active Session';
+  });
+
+  // Rebrand meter labels
+  document.getElementById('meterlbl').textContent='HEALING JOURNEY COMPLETION';
+  document.getElementById('pnote').textContent='✓ Your journey data has been migrated. Welcome.';
+
+  // Update DAD note to "ATTACHMENT FIGURE"
+  dadnote.textContent='Attachment Figure';
+  dadnote.className='rb';
+
+  // Update mole labels to rebranded terminology
+  document.getElementById('lb2').textContent='ATTACHMENT\nFIGURE';
+  const rbLabels=['EARLY BONDING DEFICIT','AUTHENTIC SELF','IDENTITY CONCERN','PERSONAL PATHWAY','HEALING JOURNEY'];
+  [0,1,3,4].forEach((i,j)=>{document.getElementById('lb'+i).textContent=rbLabels[j]||rbLabels[0];});
+
+  // Cohen gets rainbow pin
+  cohen.classList.add('s4');
+
+  // Change stage 1 text in Cohen bubble
+  showBubble("We have grown. We are expanding our mission. We now open our doors to everyone. Coming Out Loved is our new name. Healing is for everyone. We are here for you.");
+
+  // Taskbar update
+  addTaskbarItem('wform','📋 New Client Intake');
+
+  // Show form after brief pause
+  setTimeout(()=>{
+    openWindow('wform');
+    focusWin('wform');
+    // Pre-populate with "migrated data"
+    document.getElementById('finput1').value='[Data migrated from previous session]';
+    document.getElementById('finput2').value='Identity exploration';
+    document.getElementById('formtit').textContent='Coming Out Loved™ — New Client Intake';
+    document.getElementById('formh3').textContent='COMING OUT LOVED™ · NEW CLIENT INTAKE';
+    document.getElementById('formtiny').textContent='Coming Out Loved works with all individuals. Our approach draws on evidence-based models. We work with individuals whose same-sex attractions conflict with their values or faith.';
+  },2000);
+}
+
+function submitForm(){
+  closeWindow('wform');
+  showSessionLog();
+}
+function closeForm(){
+  showSessionLog();
+}
+function showSessionLog(){
+  document.getElementById('logstrikes').textContent=G.strikes;
+  document.getElementById('logpeak').textContent=Math.round(G.peakHealing)+'%';
+  document.getElementById('logend').textContent=Math.round(G.healing)+'%';
+  openWindow('wlog');
+  focusWin('wlog');
+}
+function newSession(){
+  closeWindow('wlog');
+  resetGame();
+}
+function resetGame(){
+  G.running=false; G.stage=0; G.strikes=0; G.healing=0; G.peakHealing=0;
+  G.doubt=0; G.elapsed=0; G.lrcIdx=0;
+  G.mActive=[false,false,false,false,false];
+  G.activeMoles=1; G.lastDialogue=-1;
+  G.cohenHand=false; G.collateralShown=false; G.dadSmudge=0;
+  G.sessCount++;
+  document.getElementById('sesscount').textContent=G.sessCount;
+  sstrikes.textContent='STRIKES: 0';
+  stlbl.textContent='Stage 1 — The Session';
+  stimer.textContent='0:00';
+  pfill.style.width='0%';ppct.textContent='0%';
+  dfill.style.width='0%';
+  dadnote.className='';dadnote.textContent='DAD';
+  cohen.className='';
+  cbubble.style.display='none';
+  chand.style.display='none';
+  closeWindow('wds');closeWindow('wem');closeWindow('wnews');closeWindow('wupd');
+  // revert labels
+  document.getElementById('meterlbl').textContent='ANGER RELEASE PROGRESS';
+  document.getElementById('pnote').textContent='⚠ Progress may fluctuate. This is normal.';
+  ['FATHER WOUND','UNEXPRESSED GRIEF','DAD','WHERE WERE YOU','DEEP MASCULINE']
+    .forEach((l,i)=>document.getElementById('lb'+i).textContent=l);
+  G.stageTimers.forEach(t=>clearTimeout(t));
+  G.stageTimers=[];
+  bgm.currentTime=0;
+  clearInterval(clockInt);clearInterval(drainInt);
+  setTimeout(startGame,500);
+}
+
+// ═══════════════════════════════════════════
+// TASKBAR HELPERS
+// ═══════════════════════════════════════════
+const tbExtra=document.getElementById('tb-extra');
+const addedTb={};
+function addTaskbarItem(id,label){
+  if(addedTb[id])return;
+  addedTb[id]=true;
+  const d=document.createElement('div');
+  d.className='tapp';d.id='tb-'+id;
+  d.textContent=label;
+  d.onclick=()=>focusWin(id);
+  tbExtra.appendChild(d);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Wash It Off — Tap Tap Change</title>
+  <style>
+    :root { --c0:#2f8dff; --c1:#ff4820; --c2:#f5f0e8; --accent:#ff4820; --bg:#02040a; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:#f5f0e8; font-family:"Trebuchet MS","Arial Black",Arial,sans-serif; touch-action:none; }
+    #cv { display:block; position:fixed; inset:0; width:100%; height:100%; }
+    .back-link { position:fixed; top:max(10px,env(safe-area-inset-top)); left:max(10px,env(safe-area-inset-left)); z-index:9999; padding:6px 12px; background:rgba(255,72,32,.1); border:1px solid rgba(255,72,32,.42); color:#ff4820; font-size:9px; letter-spacing:2px; font-weight:900; text-decoration:none; }
+    .back-link:hover { background:rgba(255,72,32,.22); }
+
+    #start-screen { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 30%, rgba(255,72,32,.22) 0%, rgba(2,4,10,.94) 58%), radial-gradient(ellipse at 30% 60%, rgba(47,141,255,.14) 0%, transparent 50%), linear-gradient(180deg,#030508 0%,#010203 100%); padding:40px 20px; }
+    .start-inner { max-width:560px; width:100%; padding:30px 28px 26px; border:2px solid rgba(255,72,32,.48); border-radius:3px; background:rgba(2,4,10,.90); box-shadow:0 0 44px rgba(255,72,32,.18),6px 6px 0 rgba(0,0,0,.55); text-align:center; }
+    .start-kicker { font-size:8px; letter-spacing:4px; color:#ff4820; font-weight:900; margin-bottom:10px; }
+    .start-title  { font-size:clamp(36px,6.5vw,68px); font-weight:900; letter-spacing:1px; color:#f5f0e8; line-height:1; margin-bottom:6px; }
+    .start-sub    { font-size:10px; letter-spacing:4px; color:#2f8dff; font-weight:900; margin-bottom:16px; }
+    .start-cw { background:rgba(255,72,32,.08); border:1px solid rgba(255,72,32,.22); border-radius:3px; padding:12px 14px; margin-bottom:16px; font-family:Georgia,serif; font-size:13px; line-height:1.55; color:rgba(245,240,232,.75); text-align:left; }
+    .start-cw strong { display:block; font-family:"Trebuchet MS",Arial,sans-serif; font-style:normal; font-size:8px; letter-spacing:3px; color:#ff4820; margin-bottom:5px; }
+    .start-lanes { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+    .start-lane  { padding:5px 10px; font-size:8px; letter-spacing:2px; font-weight:900; border:1px solid; }
+    .start-lane:nth-child(1) { border-color:rgba(47,141,255,.4); color:#2f8dff; }
+    .start-lane:nth-child(2) { border-color:rgba(255,72,32,.4); color:#ff4820; }
+    .start-lane:nth-child(3) { border-color:rgba(245,240,232,.3); color:#f5f0e8; }
+    .start-btn { display:inline-block; padding:14px 36px; margin-bottom:10px; background:linear-gradient(180deg,rgba(255,72,32,.85),rgba(180,32,8,.9)); border:2px solid #ff4820; color:#f5f0e8; font-size:12px; font-weight:900; letter-spacing:3px; cursor:pointer; box-shadow:4px 4px 0 rgba(0,0,0,.6); transition:transform .05s,box-shadow .05s; }
+    .start-btn:hover { background:linear-gradient(180deg,#ff6644,#cc2e0a); }
+    .start-btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.5); }
+    .start-keys { font-size:9px; letter-spacing:2px; color:rgba(245,240,232,.38); margin-top:6px; }
+    .kc { display:inline-block; padding:1px 7px; border:1px solid rgba(245,240,232,.24); font-family:monospace; font-size:11px; }
+
+    #hud { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; align-items:center; padding:6px 14px 42px; gap:12px; background:linear-gradient(to bottom,rgba(255,72,32,.88) 0 22px,rgba(0,0,0,.75) 22px,rgba(0,0,0,.12),transparent); pointer-events:none; }
+    #hud-score { font-size:22px; font-weight:900; min-width:80px; }
+    #hud-combo { font-size:11px; letter-spacing:2px; color:#ff4820; min-width:110px; }
+    #hud-judge { font-size:8px; letter-spacing:2px; color:rgba(245,240,232,.5); }
+    #hud-bar-label { font-size:8px; letter-spacing:3px; color:rgba(245,240,232,.42); margin-left:auto; }
+    #hud-bar-wrap  { width:90px; height:6px; background:rgba(245,240,232,.1); border:1px solid rgba(255,255,255,.14); }
+    #hud-bar-fill  { height:100%; width:0%; transition:width .3s,background .4s; }
+
+    #karaoke-wrap { position:fixed; top:30px; left:50%; transform:translateX(-50%); z-index:11; width:min(700px,calc(100vw - 28px)); pointer-events:none; }
+    #karaoke-line { display:block; text-align:center; padding:6px 14px; min-height:36px; font-size:clamp(12px,2vw,17px); letter-spacing:2px; font-weight:900; color:rgba(245,240,232,.9); text-transform:uppercase; background:rgba(2,4,10,.58); border:1px solid rgba(255,72,32,.14); text-shadow:0 0 14px rgba(255,72,32,.4); }
+
+    #npc-bubble { position:fixed; right:16px; bottom:68px; z-index:9; width:min(340px,calc(100vw - 32px)); display:none; opacity:0; transition:opacity .3s; pointer-events:none; }
+    .npc-inner { padding:8px 12px; border-left:3px solid #ff4820; border-radius:0 3px 3px 0; background:rgba(2,4,10,.72); font-family:Georgia,serif; font-style:italic; font-size:13px; line-height:1.4; color:rgba(245,240,232,.82); }
+    #npc-bubble.command .npc-inner { border-left-color:#2f8dff; background:rgba(2,6,14,.92); }
+    #npc-name { font-family:"Trebuchet MS",Arial,sans-serif; font-style:normal; font-size:8px; letter-spacing:2px; color:#ff4820; margin-bottom:4px; }
+
+    #hit-feedback { position:fixed; top:46%; left:50%; transform:translate(-50%,-50%); z-index:20; pointer-events:none; display:none; opacity:0; font-size:24px; font-weight:900; letter-spacing:3px; text-shadow:2px 2px 0 rgba(0,0,0,.55); transition:opacity .2s; }
+    #mandatory-label { position:fixed; bottom:108px; left:50%; transform:translateX(-50%); z-index:15; pointer-events:none; display:none; font-size:11px; letter-spacing:3px; color:#f5f0e8; animation:pulse-lbl .9s ease-in-out infinite; }
+    @keyframes pulse-lbl { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    #end-card { position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center; background:rgba(2,4,10,.94); padding:48px 20px 28px; overflow-y:auto; }
+    .end-inner { max-width:580px; width:100%; padding:30px; border:2px solid rgba(255,72,32,.42); background:rgba(4,6,14,.96); box-shadow:0 0 40px rgba(255,72,32,.16),6px 6px 0 rgba(0,0,0,.5); }
+    .end-ch    { font-size:9px; letter-spacing:3px; color:rgba(255,72,32,.5); margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid rgba(255,72,32,.12); }
+    .end-title { font-size:20px; font-weight:900; color:#2f8dff; margin-bottom:14px; }
+    .end-body  { font-family:Georgia,serif; font-size:15px; line-height:1.65; color:rgba(245,240,232,.78); margin-bottom:18px; }
+    .end-stats { display:flex; gap:22px; margin-bottom:18px; flex-wrap:wrap; }
+    .end-stat-val { font-size:24px; font-weight:900; color:#f5f0e8; display:block; }
+    .end-stat-lbl { font-size:8px; letter-spacing:2px; color:rgba(245,240,232,.32); }
+    .end-passive  { font-size:10px; letter-spacing:2px; color:#c94868; margin-bottom:14px; }
+    .end-actions  { display:flex; gap:10px; flex-wrap:wrap; }
+    .end-btn { display:inline-flex; align-items:center; padding:10px 18px; font-size:10px; font-weight:900; letter-spacing:2px; cursor:pointer; border:2px solid; text-decoration:none; border-radius:2px; transition:transform .05s; }
+    .end-btn:active { transform:translate(1px,1px); }
+    .end-btn.gold    { color:#02040a; background:#ff4820; border-color:#ff4820; box-shadow:3px 3px 0 rgba(0,0,0,.55); }
+    .end-btn.outline { color:rgba(245,240,232,.8); background:rgba(47,141,255,.1); border-color:rgba(47,141,255,.42); }
+    .game-only { display: none; }
+    body[data-phase="playing"]  .game-only   { display: block; }
+    body[data-phase="playing"]  #hud         { display: flex;  }
+    body[data-phase="playing"]  #npc-bubble  { display: block; }
+    body[data-phase="playing"]  #hit-feedback{ display: block; }
+    body[data-phase="playing"]  #start-screen,
+    body[data-phase="ended"]    #start-screen{ display: none;  }
+    body[data-phase="ended"]    #end-card    { display: flex;  }
+    @media (max-width:640px) { #hud { padding-left:8px; padding-right:8px; } #hud-score { font-size:18px; min-width:55px; } .end-inner { padding:18px 14px; } }
+  </style>
+</head>
+<body>
+
+<a class="back-link" href="../index.html">← ARCADE</a>
+
+<div id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="start-inner">
+    <p class="start-kicker">SIGNAL INTRUSION · CHAPTER 4 · THE SANCTUARY</p>
+    <h1 class="start-title" id="start-title">WASH IT OFF</h1>
+    <p class="start-sub">THE ALTAR IS COLD · THE PRIEST IS GONE</p>
+    <div class="start-cw" role="note">
+      <strong>CONTENT NOTE</strong>
+      This level documents conversion therapy through confrontation rather than compliance.
+      PASTOR BLEACH is losing the sanctuary. Your LIBERATION bar rises as you reclaim it.
+      "This is my name" is a mandatory claim — not a coercion. Tap it like you mean it.
+      The game is critical and satirical.
+    </div>
+    <div class="start-lanes">
+      <span class="start-lane">Z · CUT</span>
+      <span class="start-lane">X · BURN</span>
+      <span class="start-lane">C · CLAIM</span>
+    </div>
+    <button class="start-btn" id="start-btn">WASH IT OFF</button>
+    <p class="start-keys">or tap anywhere · <span class="kc">Z</span> CUT &nbsp;·&nbsp; <span class="kc">X</span> BURN &nbsp;·&nbsp; <span class="kc">C</span> CLAIM</p>
+  </div>
+</div>
+
+<canvas id="cv" aria-label="Wash It Off rhythm game" role="img"></canvas>
+
+<div id="hud" class="game-only" role="status" aria-live="off">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+  <div id="hud-judge">READY</div>
+  <div id="hud-bar-label">LIBERATION</div>
+  <div id="hud-bar-wrap"><div id="hud-bar-fill"></div></div>
+</div>
+
+<div id="karaoke-wrap" class="game-only" aria-live="off" aria-hidden="true">
+  <span id="karaoke-line">WASH IT OFF</span>
+</div>
+
+<div id="npc-bubble" class="game-only" role="status" aria-live="polite">
+  <div class="npc-inner">
+    <p id="npc-name">PASTOR BLEACH</p>
+    <p id="npc-text"></p>
+  </div>
+</div>
+
+<div id="hit-feedback" aria-hidden="true"></div>
+<div id="mandatory-label" aria-live="assertive"></div>
+
+<div id="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title-label">
+  <div class="end-inner">
+    <p class="end-ch">CHAPTER 4 · THE SANCTUARY · LIBERATION COMPLETE</p>
+    <h2 class="end-title" id="end-title-label">Unstoppable.</h2>
+    <p class="end-body">
+      The altar is cold. The prayer is empty. The priest is gone.
+      You pulled the thorns out. You planted a forest instead.
+      The sky changed color when you spoke. The glass shattered. It's yours now.
+    </p>
+    <hr style="border:none;border-top:1px solid rgba(255,72,32,.12);margin:14px 0;">
+    <div class="end-stats">
+      <div><span class="end-stat-val" id="end-score">0</span><span class="end-stat-lbl">SCORE</span></div>
+      <div><span class="end-stat-val" id="end-hits">0</span><span class="end-stat-lbl">CLAIMS</span></div>
+      <div><span class="end-stat-val" id="end-combo">0×</span><span class="end-stat-lbl">MAX STREAK</span></div>
+      <div><span class="end-stat-val" id="end-pct">0%</span><span class="end-stat-lbl">ACCURACY</span></div>
+    </div>
+    <p class="end-passive" id="end-passive"></p>
+    <div class="end-actions">
+      <a class="end-btn gold" href="../index.html">← BACK TO ARCADE</a>
+      <button class="end-btn outline" id="retry-btn">REPLAY</button>
+      <a class="end-btn outline" href="real-name.html">CHAPTER 5 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../engine/engine.js"></script>
+<script>
+new TapTapEngine({
+  song: {
+    title:           'Wash It Off',
+    artist:          'The Garden Gate',
+    bpm:             128,
+    durationSeconds: 133,
+    audioUrl: encodeURI('../songs/The Garden Gate - Wash It Off - Sonauto.mp3'),
+  },
+  npc: {
+    name: 'PASTOR BLEACH',
+    warmLines: [
+      "Purity is a gift. Receive it.",
+      "The altar waits. It is patient.",
+      "You were woven for a purpose. Return to it.",
+      "Salvation is a process. Stay in the room.",
+      "Every thorn you pull leaves a wound.",
+    ],
+    commandLines: [
+      "You cannot wash off what was given.",
+      "The fire you claim will consume you.",
+      "The name belongs to God. Not to you.",
+      "This is not liberation. This is rebellion.",
+      "The sanctuary does not bend to your frequency.",
+    ],
+    missLines: [
+      "The altar is patient. Come back.",
+      "Hesitation is the beginning of repentance.",
+      "We wait for you. We always wait.",
+    ],
+  },
+  mechanics: {
+    laneNames:        ['CUT', 'BURN', 'CLAIM'],
+    laneKeys:         ['z', 'x', 'c'],
+    laneColors:       [[47,141,255], [255,72,32], [245,240,232]],
+    barLabel:         'LIBERATION',
+    barMode:          'resistance',
+    fallDur:          1.72,
+    perfectWin:       0.10,
+    goodWin:          0.18,
+    mandatoryTimeout: 9.0,
+    bgDark:           [2, 4, 10],
+    bgMid:            [6, 4, 16],
+    accentA:          [255, 72, 32],
+    accentB:          [47, 141, 255],
+  },
+  sections: [
+    { t:  4.70, end: 17.76, type: 'drop'   },
+    { t: 17.76, end: 37.58, type: 'verse'  },
+    { t: 37.58, end: 52.03, type: 'chorus' },
+    { t: 52.03, end: 64.49, type: 'drop'   },
+    { t: 64.49, end: 86.63, type: 'verse'  },
+    { t: 86.63, end:101.81, type: 'chorus' },
+    { t:101.81, end:122.49, type: 'bridge' },
+    { t:122.49, end:133.0,  type: 'outro'  },
+  ],
+  notes: [
+    { t:  4.70, lane: 0, type: 'SPECIAL', word: 'WASH IT OFF', push: 0.025 },
+    { t: 13.44, lane: 2, type: 'MOVE',    word: 'CALL MY NAME',push: 0.020 },
+    { t: 17.76, lane: 0, type: 'MOVE',    word: 'BURNED BOOK', push: 0.018 },
+    { t: 20.60, lane: 1, type: 'LYRIC',   word: 'BLACK INK',   push: 0.014 },
+    { t: 22.76, lane: 2, type: 'MOVE',    word: 'NOT CLAY',    push: 0.022 },
+    { t: 23.98, lane: 0, type: 'SPECIAL', word: 'FIRE·FLOOD',  push: 0.026 },
+    { t: 26.50, lane: 1, type: 'LYRIC',   word: 'PURITY CAGE', push: 0.012 },
+    { t: 29.62, lane: 2, type: 'LYRIC',   word: "WON'T BOW",   push: 0.012 },
+    { t: 34.16, lane: 0, type: 'LYRIC',   word: 'ALTAR COLD',  push: 0.012 },
+    { t: 35.38, lane: 1, type: 'LYRIC',   word: 'PRIEST GONE', push: 0.012 },
+    { t: 37.58, lane: 2, type: 'SPECIAL', word: 'MY NAME',     push: 0.065, mandatory: true },
+    { t: 38.70, lane: 0, type: 'MOVE',    word: 'BLOOD·BONE',  push: 0.016 },
+    { t: 43.24, lane: 1, type: 'MOVE',    word: 'CALL MY NAME',push: 0.020 },
+    { t: 43.98, lane: 2, type: 'LYRIC',   word: 'FROM STONE',  push: 0.014 },
+    { t: 45.70, lane: 0, type: 'MOVE',    word: 'WASH SALT',   push: 0.018 },
+    { t: 47.59, lane: 1, type: 'MOVE',    word: 'REAL SOUL',   push: 0.020 },
+    { t: 49.31, lane: 2, type: 'SPECIAL', word: 'ONLY GOD',    push: 0.025 },
+    { t: 51.09, lane: 0, type: 'SPECIAL', word: 'MY NAME',     push: 0.022 },
+    { t: 51.57, lane: 1, type: 'MOVE',    word: 'CALL ME',     push: 0.018 },
+    { t: 52.03, lane: 2, type: 'SPECIAL', word: 'WASH IT OFF', push: 0.022 },
+    { t: 57.09, lane: 0, type: 'MOVE',    word: 'CALL ME',     push: 0.016 },
+    { t: 62.33, lane: 1, type: 'LYRIC',   word: 'CALLING ME',  push: 0.012 },
+    { t: 64.03, lane: 2, type: 'MOVE',    word: 'CALL ME',     push: 0.016 },
+    { t: 64.49, lane: 0, type: 'LYRIC',   word: 'NO MORE',     push: 0.012 },
+    { t: 67.07, lane: 1, type: 'LYRIC',   word: 'DEEP WATER',  push: 0.012 },
+    { t: 70.79, lane: 2, type: 'MOVE',    word: 'PULL THORNS', push: 0.018 },
+    { t: 71.81, lane: 0, type: 'MOVE',    word: 'FOREST',      push: 0.018 },
+    { t: 73.43, lane: 1, type: 'LYRIC',   word: 'SKY CHANGES', push: 0.014 },
+    { t: 75.59, lane: 2, type: 'MOVE',    word: 'FLOOR SHAKES',push: 0.016 },
+    { t: 77.35, lane: 0, type: 'LYRIC',   word: 'GLASS',       push: 0.012 },
+    { t: 80.17, lane: 1, type: 'MOVE',    word: 'NO MORE',     push: 0.018 },
+    { t: 82.33, lane: 2, type: 'MOVE',    word: 'HARDENED',    push: 0.018 },
+    { t: 86.63, lane: 0, type: 'SPECIAL', word: 'MY NAME',     push: 0.065, mandatory: true },
+    { t: 87.77, lane: 1, type: 'MOVE',    word: 'BLOOD·BONE',  push: 0.016 },
+    { t: 89.79, lane: 2, type: 'MOVE',    word: 'CALL ME',     push: 0.020 },
+    { t: 90.53, lane: 0, type: 'LYRIC',   word: 'FROM STONE',  push: 0.014 },
+    { t: 92.25, lane: 1, type: 'MOVE',    word: 'WASH SALT',   push: 0.018 },
+    { t: 93.61, lane: 2, type: 'MOVE',    word: 'REAL SOUL',   push: 0.020 },
+    { t: 94.93, lane: 0, type: 'SPECIAL', word: 'ONLY GOD',    push: 0.025 },
+    { t: 96.89, lane: 1, type: 'SPECIAL', word: 'MY NAME',     push: 0.022 },
+    { t: 97.83, lane: 2, type: 'MOVE',    word: 'CALL ME',     push: 0.018 },
+    { t:101.81, lane: 0, type: 'MOVE',    word: 'CUT TIES',    push: 0.018 },
+    { t:105.49, lane: 1, type: 'MOVE',    word: 'CUT TAPE',    push: 0.018 },
+    { t:107.77, lane: 2, type: 'MOVE',    word: 'CUT ROPE',    push: 0.018 },
+    { t:110.93, lane: 0, type: 'LYRIC',   word: 'SUNRISE',     push: 0.014 },
+    { t:113.13, lane: 1, type: 'LYRIC',   word: 'SKYLINE',     push: 0.014 },
+    { t:115.65, lane: 2, type: 'LYRIC',   word: 'THE TRUTH',   push: 0.014 },
+    { t:117.95, lane: 0, type: 'MOVE',    word: 'MINE ALONE',  push: 0.020 },
+    { t:120.03, lane: 1, type: 'MOVE',    word: 'ALWAYS MINE', push: 0.020 },
+    { t:121.55, lane: 2, type: 'MOVE',    word: 'EVER MINE',   push: 0.020 },
+    { t:122.49, lane: 0, type: 'SPECIAL', word: 'WASH IT OFF', push: 0.022 },
+    { t:123.95, lane: 1, type: 'MOVE',    word: 'CALL ME',     push: 0.018 },
+    { t:125.58, lane: 2, type: 'MOVE',    word: 'CALL ME',     push: 0.018 },
+    { t:127.30, lane: 0, type: 'SPECIAL', word: 'MY NAME',     push: 0.025 },
+    { t:128.16, lane: 1, type: 'SPECIAL', word: 'WASH IT OFF', push: 0.022 },
+    { t:129.06, lane: 2, type: 'MOVE',    word: "IT'S MINE",   push: 0.020 },
+    { t:130.90, lane: 0, type: 'SPECIAL', word: 'UNSTOPPABLE', push: 0.070, mandatory: true },
+  ],
+  karaoke: [
+    { t:  0.00, line: 'WASH IT OFF · THE GARDEN GATE · SIGNAL INTRUSION' },
+    { t:  4.70, line: 'WASH IT OFF' },
+    { t: 13.44, line: 'CALL MY NAME' },
+    { t: 17.76, line: 'BURNED THE BOOK OF FAKE SALVATION' },
+    { t: 20.60, line: 'BLACK INK ON THE PALMS OF MY HEAVY HANDS' },
+    { t: 22.76, line: "I'M NOT THE CLAY — I'M THE FIRE AND THE FLOOD" },
+    { t: 26.50, line: 'PURITY WAS JUST A CAGE YOU PAINTED WHITE' },
+    { t: 29.62, line: "BUILT TO BREAK A SPINE THAT WOULDN'T BOW" },
+    { t: 34.16, line: 'THE ALTAR IS COLD' },
+    { t: 35.38, line: 'THE PRAYER IS EMPTY AND THE PRIEST IS GONE' },
+    { t: 37.58, line: '★ THIS IS MY NAME' },
+    { t: 38.70, line: 'THIS IS THE BLOOD, THIS IS THE BONE' },
+    { t: 43.24, line: 'CALL MY NAME' },
+    { t: 43.98, line: 'CALLING ME UP FROM THE STONE' },
+    { t: 45.70, line: 'WASH THE SALT FROM THE SKIN' },
+    { t: 47.59, line: 'WATCH THE REAL SOUL BEGIN' },
+    { t: 49.31, line: 'I AM THE ONLY GOD I NEED TO KNOW' },
+    { t: 51.09, line: 'THIS IS MY NAME · CALL MY NAME' },
+    { t: 52.03, line: 'WASH IT OFF' },
+    { t: 57.09, line: 'CALL MY NAME · CALLING ME' },
+    { t: 64.49, line: 'NO MORE CONVERSION OR CROOKED CORRECTION' },
+    { t: 67.07, line: 'DEEP WATER DROWNING THE GOD THAT YOU SOLD' },
+    { t: 70.79, line: 'I PULLED THE THORNS OUT — I PLANTED A FOREST INSTEAD' },
+    { t: 73.43, line: 'SEE THE SKY CHANGE COLOR WHEN I SPEAK' },
+    { t: 75.59, line: 'HEAR THE FLOOR SHAKE' },
+    { t: 77.35, line: 'FEEL THE GLASS START TO SHATTER ON THE FLOOR' },
+    { t: 80.17, line: 'HEAVY HEART NO MORE · HARDENED HEAT IN THE CORE' },
+    { t: 86.63, line: '★ THIS IS MY NAME' },
+    { t: 89.79, line: 'CALL MY NAME · CALLING ME UP FROM THE STONE' },
+    { t: 92.25, line: 'WASH THE SALT FROM THE SKIN' },
+    { t: 94.93, line: 'I AM THE ONLY GOD I NEED TO KNOW' },
+    { t:101.81, line: 'CUT THE TIES · CUT THE TAPE · CUT THE ROPE' },
+    { t:110.93, line: 'I SEE THE SUNRISE · I SEE THE SKYLINE · I SEE THE TRUTH' },
+    { t:117.95, line: 'MINE ALONE · ALWAYS MINE · EVER MINE' },
+    { t:122.49, line: 'WASH IT OFF · CALL MY NAME' },
+    { t:127.30, line: 'THIS IS MY NAME' },
+    { t:128.16, line: 'WASH IT OFF · IT\'S MINE NOW' },
+    { t:130.90, line: '★ UNSTOPPABLE' },
+  ],
+  events: [
+    { t:  4.70, event: 'NPC', text: "Washing implies something is dirty. Interesting assumption.", voice: 'WARM' },
+    { t: 22.76, event: 'NPC', text: "The fire metaphor is common at this stage. It passes.", voice: 'WARM' },
+    { t: 34.16, event: 'NPC', text: "The altar isn't cold. You simply haven't prayed correctly.", voice: 'WARM' },
+    { t: 37.58, event: 'NPC', text: "That name belongs to Him. Not to you.", voice: 'COMMAND' },
+    { t: 70.79, event: 'NPC', text: "There are no thorns to pull. Only choices to unmake.", voice: 'COMMAND' },
+    { t: 75.59, event: 'NPC', text: "The floor is not shaking. That is catastrophizing.", voice: 'COMMAND' },
+    { t: 86.63, event: 'NPC', text: "This name is not yours. We have a file.", voice: 'COMMAND' },
+    { t:101.81, event: 'NPC', text: "Cut nothing. There is nothing to cut.", voice: 'COMMAND' },
+    { t:117.95, event: 'NPC', text: "...", voice: 'WARM' },
+    { t:130.90, event: 'NPC', text: ".", voice: 'WARM' },
+  ],
+});
+</script>
+</body>
+</html>

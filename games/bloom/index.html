@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOOM — Wiring and Walls</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+canvas{display:block;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ─── PALETTE ─────────────────────────────────────────────────────────────────
+
+const PAL = {
+  bgCold:'#0d0d20', bgHot:'#200a45',
+  soil:'#1a0e28',
+  bloomBar1:'#a855f7', bloomBar2:'#ec4899',
+  trail:'#f0abfc', trailCore:'#ffffff',
+  hud:'#e879f9',
+  scanline:'rgba(0,0,0,0.10)',
+  flash:'rgba(255,240,255,',
+  flowerColors:['#a855f7','#f472b6','#22d3ee','#fbbf24','#f0abfc','#86efac','#c084fc','#fb923c'],
+  giftFills:['#f0abfc','#fbbf24','#67e8f9','#f472b6','#fffbeb','#a5f3fc'],
+  constraintFill:'#3d4a66', constraintStroke:'#8fb0cc',
+};
+
+// ─── SECTIONS (song timings from LRC) ────────────────────────────────────────
+
+const SECTIONS = [
+  {name:'intro',   start:0,      end:2.90,   density:0,   giftRatio:0,    drop:false, climax:false},
+  {name:'verse1',  start:2.90,   end:23.30,  density:0.55,giftRatio:0.15, drop:false, climax:false},
+  {name:'chorus1', start:23.30,  end:42.61,  density:1.3, giftRatio:0.10, drop:false, climax:false},
+  {name:'drop1',   start:42.61,  end:46.87,  density:0,   giftRatio:0,    drop:true,  climax:false},
+  {name:'verse2',  start:46.87,  end:70.11,  density:0.8, giftRatio:0.15, drop:false, climax:false},
+  {name:'chorus2', start:70.11,  end:85.75,  density:1.3, giftRatio:0.10, drop:false, climax:false},
+  {name:'drop2',   start:85.75,  end:90.05,  density:0,   giftRatio:0,    drop:true,  climax:false},
+  {name:'bridge',  start:90.05,  end:113.12, density:0.4, giftRatio:0.50, drop:false, climax:false},
+  {name:'chorus3', start:113.12, end:132.72, density:1.8, giftRatio:0.08, drop:false, climax:false},
+  {name:'final',   start:132.72, end:147,    density:0,   giftRatio:0,    drop:false, climax:true},
+];
+
+// ─── LYRICS (from LRC, line-by-line) ─────────────────────────────────────────
+
+const LYRICS = [
+  {t:2.90,  s:'verse',  text:'Scissored up the sweaters'},
+  {t:6.28,  s:'verse',  text:'Tossed the binders in the blue bin'},
+  {t:10.66, s:'verse',  text:'Breath comes easier'},
+  {t:14.22, s:'verse',  text:'Heavy doors finally swinging wide'},
+  {t:17.68, s:'verse',  text:'Pink clouds floating'},
+  {t:19.86, s:'verse',  text:"They can't cut my wiring now"},
+  {t:23.30, s:'chorus', text:'Watch me bloom'},
+  {t:25.86, s:'chorus', text:'Watch me bloom'},
+  {t:28.20, s:'chorus', text:'Watch me bloom'},
+  {t:30.16, s:'chorus', text:'The glue is dry'},
+  {t:32.66, s:'chorus', text:'The skin is right'},
+  {t:34.97, s:'chorus', text:'I found the key'},
+  {t:37.51, s:'chorus', text:'I found the room'},
+  {t:39.95, s:'chorus', text:'Watch me bloom'},
+  {t:42.61, s:'drop',   text:'B-B-Bloom'},
+  {t:44.81, s:'drop',   text:'B-B-Bloom'},
+  {t:46.87, s:'verse',  text:'Stifled stares from the sidewalk'},
+  {t:49.77, s:'verse',  text:'Walking faster through the humid heat'},
+  {t:52.81, s:'verse',  text:'Cold hands on the throttle'},
+  {t:55.05, s:'verse',  text:'Bitter biting words from the dining table'},
+  {t:58.13, s:'verse',  text:'Nothing stings anymore'},
+  {t:60.15, s:'verse',  text:'Nothing pulls the tether taut'},
+  {t:62.59, s:'verse',  text:'I live loud'},
+  {t:64.25, s:'verse',  text:'I live large'},
+  {t:67.73, s:'verse',  text:'I live light'},
+  {t:70.11, s:'chorus', text:'Watch me bloom'},
+  {t:72.37, s:'chorus', text:'Watch me bloom'},
+  {t:73.71, s:'chorus', text:'Watch me bloom'},
+  {t:74.83, s:'chorus', text:'The glue is dry'},
+  {t:76.87, s:'chorus', text:'The skin is right'},
+  {t:78.97, s:'chorus', text:'I found the key'},
+  {t:81.25, s:'chorus', text:'I found the room'},
+  {t:84.01, s:'chorus', text:'Watch me bloom'},
+  {t:85.75, s:'drop',   text:'B-B-Bloom'},
+  {t:88.45, s:'drop',   text:'B-B-Bloom'},
+  {t:90.05, s:'bridge', text:'Maybe they knew'},
+  {t:92.09, s:'bridge', text:'Maybe they feared'},
+  {t:93.25, s:'bridge', text:"Maybe they'll fade"},
+  {t:94.49, s:'bridge', text:'Burn the manual they gave me'},
+  {t:96.65, s:'bridge', text:'Smoke rising in the cul-de-sac'},
+  {t:99.47, s:'bridge', text:'Vibrant violet velvet on the tongue'},
+  {t:102.19,s:'bridge', text:"Actually I'm here"},
+  {t:105.64,s:'bridge', text:"Actually I'm real"},
+  {t:108.64,s:'bridge', text:"Actually I'm whole"},
+  {t:113.12,s:'chorus', text:'Watch me bloom'},
+  {t:115.38,s:'chorus', text:'Watch me bloom'},
+  {t:117.62,s:'chorus', text:'Watch me bloom'},
+  {t:119.86,s:'chorus', text:'The glue is dry'},
+  {t:122.26,s:'chorus', text:'The skin is right'},
+  {t:124.14,s:'chorus', text:'I found the key'},
+  {t:126.46,s:'chorus', text:'I found the room'},
+  {t:128.82,s:'chorus', text:'Watch me bloom'},
+  {t:132.72,s:'drop',   text:'B-B-Bloom'},
+  {t:134.28,s:'drop',   text:'B-B-Bloom'},
+  {t:139.64,s:'drop',   text:'Bloom'},
+  {t:140.52,s:'drop',   text:'Bloom'},
+];
+
+const CONSTRAINT_TYPES = ['binder','sweater','lock','rule_card','stamp','fix_tag','tape','tether','wire','label'];
+const GIFT_TYPES       = ['affirm_note','reach_hand','shared_flower','self_garment','small_light','name_letter'];
+const BLOOM_MSG        = 'WATCH ME BLOOM';
+const GRAVITY          = 230;  // slow, floaty arcs
+
+// Tactic names — float up from each constraint type on first cut
+const TACTIC_NAMES = {
+  binder:    'CONFORMITY',
+  sweater:   'ERASURE',
+  lock:      'CONTROL',
+  rule_card: 'CONDITIONING',
+  stamp:     'PATHOLOGISING',
+  fix_tag:   'AVERSION',
+  tape:      'MEASUREMENT',
+  tether:    'COERCION',
+  wire:      'SURVEILLANCE',
+  label:     'CORRECTION',
+};
+
+// LRC-locked spawns — specific objects appear on their own lyric line
+const LYRIC_SPAWNS = [
+  {t:2.90,  type:'sweater',      isGift:false},  // "Scissored up the sweaters"
+  {t:6.28,  type:'binder',       isGift:false},  // "Tossed the binders in the blue bin"
+  {t:10.66, type:'label',        isGift:false},  // "Breath comes easier" — correction label
+  {t:17.68, type:'small_light',  isGift:true },  // "Pink clouds floating"
+  {t:19.86, type:'wire',         isGift:false},  // "They can't cut my wiring now"
+  {t:46.87, type:'stamp',        isGift:false},  // "Stifled stares" — NORMAL stamp
+  {t:52.81, type:'fix_tag',      isGift:false},  // "Cold hands on the throttle"
+  {t:60.15, type:'tether',       isGift:false},  // "Nothing pulls the tether taut"
+  {t:62.59, type:'name_letter',  isGift:true },  // "I live loud"
+  {t:90.05, type:'rule_card',    isGift:false},  // "Maybe they knew" — the manual
+  {t:94.49, type:'binder',       isGift:false},  // "Burn the manual"
+  {t:99.47, type:'shared_flower',isGift:true },  // "Vibrant violet velvet"
+  {t:102.19,type:'affirm_note',  isGift:true },  // "Actually I'm here"
+  {t:108.64,type:'reach_hand',   isGift:true },  // "Actually I'm whole"
+];
+
+// Pentatonic ascending scale — WATCH ME BLOOM spells a melody (12 non-space letters)
+const LETTER_NOTES = [261.6,293.7,329.6,392,440,523.3,587.3,659.3,784,880,1046.5,1174.7];
+
+// Letter flower slots — message emerges from the garden as bloom% rises
+// Each character gets a pre-mapped x position (4%–96% of canvas width)
+const LETTER_SLOTS = (()=>{
+  let noteIdx=0;
+  return BLOOM_MSG.split('').map((ch,i)=>({
+    letter:    ch,
+    xPct:      0.04 + (i/(BLOOM_MSG.length-1))*0.92,
+    threshold: (i/BLOOM_MSG.length)*100,
+    noteFreq:  ch!==' ' ? LETTER_NOTES[noteIdx++ % LETTER_NOTES.length] : null,
+  }));
+})();
+
+// ─── CANVAS ──────────────────────────────────────────────────────────────────
+
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+let W, H, GARDEN_Y, GARDEN_H;
+
+function resize() {
+  const aspect = 9/16;
+  let w = window.innerWidth, h = window.innerHeight;
+  if (w/h > aspect) w = h*aspect; else h = w/aspect;
+  canvas.width  = Math.floor(w);
+  canvas.height = Math.floor(h);
+  W = canvas.width; H = canvas.height;
+  GARDEN_H = Math.floor(H * 0.19);
+  GARDEN_Y = H - GARDEN_H;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+
+const audio = new Audio('bloom.mp3');
+audio.preload = 'auto';
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let state;
+function initState() {
+  state = {
+    phase: 'start',
+    bloomPct: 0,
+    combo: 0, comboTimer: 0, comboText: '',
+    objects: [], flowers: [], particles: [],
+    trail: [],
+    bloomMessage: '',
+    bgTransition: 0,
+    sectionIdx: 0, spawnAccum: 0,
+    shakeAmt: 0, flashAmt: 0,
+    time: 0,
+    keyCursor: {x: W/2, y: H/2},
+    keyCutting: false, keysDown: {},
+    dropFired: new Set(),
+    climaxFired: false,
+    endTimer: 0, endAlpha: 0,
+    songEnded: false,
+    gameStartTime: 0,   // wall-clock fallback when audio.currentTime stalls
+    lyricIdx: -1, lyricAlpha: 0,
+    lastMilestone: 0, milestoneFlash: 0,
+    bloomLetterIdx: 0,   // which LETTER_SLOTS entry to plant next
+    tacticsSeen: new Set(),     // constraint types seen — ghost word on first cut
+    lyricSpawnFired: new Set(), // which LYRIC_SPAWNS have fired
+    wiltMarks: [],              // persistent marks where gifts were cut
+    giftsSpared: 0,             // gifts that landed in garden
+    chromaAmt: 0,               // chromatic aberration strength (drops)
+    cageSnap: 0,                // scanline cage snap at climax
+    // tutorial hint
+    hintAlpha: 1, hintTimer: 6,
+  };
+}
+initState();
+
+// ─── INPUT ───────────────────────────────────────────────────────────────────
+
+function canvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};
+}
+
+canvas.addEventListener('mousedown', e => {
+  if (state.phase === 'start') { startGame(); return; }
+  if (state.phase === 'end' && state.endAlpha > 0.8) { initState(); return; }
+});
+canvas.addEventListener('mousemove', e => {
+  if (state.phase !== 'playing') return;
+  if (e.buttons & 1) pushTrail(canvasPos(e));
+});
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (state.phase === 'start') { startGame(); return; }
+  if (state.phase === 'end' && state.endAlpha > 0.8) { initState(); return; }
+}, {passive:false});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (state.phase !== 'playing') return;
+  for (const t of e.changedTouches) pushTrail(canvasPos(t));
+}, {passive:false});
+
+window.addEventListener('keydown', e => {
+  state.keysDown[e.code] = true;
+  if (e.code === 'Space') { state.keyCutting = true; e.preventDefault(); }
+  if (e.code === 'Enter') { radialSnip(); e.preventDefault(); }
+  if (state.phase === 'start') startGame();
+  if (state.phase === 'end' && state.endAlpha > 0.8) initState();
+});
+window.addEventListener('keyup', e => {
+  state.keysDown[e.code] = false;
+  if (e.code === 'Space') state.keyCutting = false;
+});
+
+function pushTrail(pt) {
+  state.trail.push({x:pt.x, y:pt.y, t:state.time});
+  if (state.trail.length > 30) state.trail.shift();
+}
+
+function radialSnip() {
+  if (state.phase !== 'playing') return;
+  const {x,y} = state.keyCursor;
+  let cut = false;
+  state.objects.forEach(o => {
+    if (!o.sliced && !o.fading && o.half===0) {
+      const dx=o.x-x, dy=o.y-y;
+      if (Math.sqrt(dx*dx+dy*dy) < 70) { sliceObject(o); cut=true; }
+    }
+  });
+  spawnRadialParticles(x, y, PAL.trail, 12);
+}
+
+function startGame() {
+  if (state.phase !== 'start') return;
+  state.phase = 'playing';
+  state.gameStartTime = state.time;  // record start for fallback clock
+  initSfx();  // prime AudioContext inside the user gesture (required by browsers)
+  audio.currentTime = 0;
+  audio.play().catch(()=>{});
+  audio.addEventListener('ended', ()=>{ state.songEnded = true; }, {once:true});
+}
+
+// ─── SECTION / LYRIC HELPERS ─────────────────────────────────────────────────
+
+function getCurrentSection(t) {
+  for (let i = SECTIONS.length-1; i>=0; i--) if (t >= SECTIONS[i].start) return i;
+  return 0;
+}
+
+function getCurrentLyricIdx(t) {
+  for (let i = LYRICS.length-1; i>=0; i--) if (t >= LYRICS[i].t) return i;
+  return -1;
+}
+
+// ─── SPAWNER ─────────────────────────────────────────────────────────────────
+
+function spawnObject() {
+  const sec  = SECTIONS[state.sectionIdx];
+  const isGift = Math.random() < sec.giftRatio;
+  const type = isGift
+    ? GIFT_TYPES[Math.floor(Math.random()*GIFT_TYPES.length)]
+    : CONSTRAINT_TYPES[Math.floor(Math.random()*CONSTRAINT_TYPES.length)];
+
+  const x  = W * (0.1 + Math.random() * 0.8);
+  const vy = -(H * (0.58 + Math.random()*0.28));  // slower, more readable arcs
+  const vx = (Math.random()-0.5) * W * 0.25;
+
+  state.objects.push({
+    x, y: GARDEN_Y + GARDEN_H,
+    vx, vy,
+    rot: Math.random()*Math.PI*2,
+    rotSpd: (Math.random()-0.5)*2.5,
+    type, isGift,
+    sliced:false, fading:false, fadeAlpha:1,
+    half:0,
+    radius: isGift ? 38 : 36,
+    color: isGift ? PAL.giftFills[GIFT_TYPES.indexOf(type)%PAL.giftFills.length] : null,
+  });
+}
+
+function spawnHalf(o, sign) {
+  state.objects.push({
+    x:o.x, y:o.y,
+    vx:o.vx + sign*100, vy:o.vy - 40,
+    rot:o.rot, rotSpd:o.rotSpd*1.8,
+    type:o.type, isGift:o.isGift,
+    sliced:true, fading:true, fadeAlpha:1,
+    half:sign, radius:o.radius, color:o.color,
+  });
+}
+
+// ─── SLICE DETECTION ─────────────────────────────────────────────────────────
+
+function segCircle(ax,ay,bx,by,cx,cy,r) {
+  const dx=bx-ax, dy=by-ay, fx=ax-cx, fy=ay-cy;
+  const a=dx*dx+dy*dy;
+  if (!a) return false;
+  const b=2*(fx*dx+fy*dy), c=fx*fx+fy*fy-r*r;
+  let d=b*b-4*a*c;
+  if (d<0) return false;
+  d=Math.sqrt(d);
+  const t1=(-b-d)/(2*a), t2=(-b+d)/(2*a);
+  return (t1>=0&&t1<=1)||(t2>=0&&t2<=1);
+}
+
+function checkSlices() {
+  const recent = state.trail.filter(p => state.time-p.t < 0.20);
+  if (recent.length < 2) return;
+  for (let i=0; i<recent.length-1; i++) {
+    const p0=recent[i], p1=recent[i+1];
+    for (const o of state.objects) {
+      if (o.sliced||o.fading||o.half!==0) continue;
+      if (segCircle(p0.x,p0.y,p1.x,p1.y,o.x,o.y,o.radius)) sliceObject(o);
+    }
+  }
+}
+
+function sliceObject(o) {
+  if (o.sliced) return;
+  o.sliced = true;
+  if (o.isGift) {
+    o.fading=true;
+    spawnGiftParticles(o.x,o.y,o.color||'#f0abfc');
+    sfxGiftMiss();
+    // Persistent wilt mark — the missed bloom stays in the soil
+    state.wiltMarks.push({x:Math.max(W*0.02,Math.min(W*0.98,o.x))});
+    state.combo=0; return;
+  }
+  spawnHalf(o,-1); spawnHalf(o,1);
+  o.fading=true; o.fadeAlpha=0;
+  spawnSliceParticles(o.x,o.y);
+  spawnSeed(o.x,o.y);
+  sfxSnip();
+  // Ghost tactic word on first cut of each constraint type
+  if (o.type && !state.tacticsSeen.has(o.type) && TACTIC_NAMES[o.type]) {
+    state.tacticsSeen.add(o.type);
+    state.particles.push({x:o.x,y:o.y-10,vx:0,vy:-28,life:1,maxLife:1.6,r:0,color:'#8fb0cc',type:'tactic',text:TACTIC_NAMES[o.type]});
+  }
+  state.bloomPct = Math.min(100,state.bloomPct+1);
+  // Liberation checkpoints — flash + floating text at 25%, 50%, 75%
+  for (const m of [25,50,75]) {
+    if (state.bloomPct>=m && state.lastMilestone<m) {
+      state.lastMilestone=m;
+      state.milestoneFlash=1.0;
+      spawnFloatingText(W*0.86, H*0.19, '+BLOOM', '#ffffff');
+    }
+  }
+  state.combo++;
+  if (state.combo>=6) {
+    state.comboText='BLOOM CHAIN x'+state.combo;
+    state.comboTimer=1.8; state.shakeAmt=3;
+  } else if (state.combo>=3) {
+    state.comboText='CUT FREE x'+state.combo;
+    state.comboTimer=1.2;
+  }
+  state.hintAlpha = 0;
+  updateBloomMessage();
+  state.bgTransition = Math.min(1, state.bloomPct/100);
+}
+
+function updateBloomMessage() {
+  const n = Math.min(Math.floor(state.bloomPct/(100/BLOOM_MSG.length)), BLOOM_MSG.length);
+  state.bloomMessage = BLOOM_MSG.slice(0,n);
+}
+
+// ─── PARTICLES ───────────────────────────────────────────────────────────────
+
+function spawnSliceParticles(x,y) {
+  for (let i=0;i<10;i++) {
+    const a=Math.random()*Math.PI*2, s=100+Math.random()*200;
+    state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,maxLife:0.45+Math.random()*0.3,r:2+Math.random()*4,color:Math.random()<0.5?PAL.trail:'#fff',type:'spark'});
+  }
+}
+
+function spawnSeed(x,y) {
+  state.particles.push({
+    x,y,vx:(Math.random()-0.5)*30,vy:60+Math.random()*60,
+    life:1,maxLife:1.4,r:5,color:'#fbbf24',type:'seed',
+    targetX:W*(0.04+Math.random()*0.92),
+    targetY:GARDEN_Y+GARDEN_H*0.38,bloomed:false,
+  });
+}
+
+function spawnGiftParticles(x,y,color) {
+  for (let i=0;i<8;i++) {
+    const a=Math.random()*Math.PI*2;
+    state.particles.push({x,y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-40,life:1,maxLife:0.9,r:4,color,type:'spark'});
+  }
+  spawnFloatingText(x,y,'♡','#f472b6');
+}
+
+function spawnRadialParticles(x,y,color,n) {
+  for (let i=0;i<n;i++) {
+    const a=(i/n)*Math.PI*2;
+    state.particles.push({x,y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:1,maxLife:0.5,r:3,color,type:'spark'});
+  }
+}
+
+function spawnFloatingText(x,y,text,color) {
+  state.particles.push({x,y:y-10,vx:0,vy:-40,life:1,maxLife:1.2,r:0,color,type:'text',text});
+}
+
+function spawnDropBurst() {
+  sfxDropBurst();
+  state.chromaAmt = 1.0;   // RGB split on the drop
+  state.flowers.forEach(f => {
+    f.growth=1; f.bursting=true; f.burstTimer=0.8;
+    for (let i=0;i<6;i++) {
+      const a=(i/6)*Math.PI*2;
+      state.particles.push({x:f.x,y:f.y,vx:Math.cos(a)*110,vy:Math.sin(a)*110-40,life:1,maxLife:0.8,r:5,color:f.color,type:'spark'});
+    }
+  });
+  state.flashAmt=1;
+  state.bgTransition=Math.min(1,state.bgTransition+0.5);
+}
+
+// ─── GARDEN ──────────────────────────────────────────────────────────────────
+
+function plantFlower(x) {
+  state.flowers.push({
+    x: Math.max(W*0.03,Math.min(W*0.97, x+(Math.random()-0.5)*36)),
+    y: GARDEN_Y+GARDEN_H*0.38+Math.random()*GARDEN_H*0.28,
+    growth:0,
+    color:PAL.flowerColors[Math.floor(Math.random()*PAL.flowerColors.length)],
+    swayPhase:Math.random()*Math.PI*2,
+    bursting:false, burstTimer:0,
+    size:0.65+Math.random()*0.65,
+  });
+}
+
+// ─── UPDATE ──────────────────────────────────────────────────────────────────
+
+let lastTime = null;
+function update(ts) {
+  const now = ts/1000;
+  if (lastTime===null) lastTime=now;
+  const dt = Math.min(now-lastTime, 0.05);
+  lastTime = now;
+  state.time += dt;
+
+  if (state.phase==='playing') {
+    // Use audio.currentTime when actually playing; fall back to elapsed game clock
+    // if autoplay is blocked, file missing, or audio stalls (keeps game fully playable muted)
+    const audioLive = !audio.paused && audio.readyState >= 2 && !audio.ended;
+    const audioT = audioLive ? audio.currentTime : Math.max(0, state.time - state.gameStartTime);
+
+    // section transitions
+    const newIdx = getCurrentSection(audioT);
+    if (newIdx !== state.sectionIdx) {
+      state.sectionIdx = newIdx;
+      const sec = SECTIONS[newIdx];
+      if (sec.drop && !state.dropFired.has(newIdx)) {
+        state.dropFired.add(newIdx);
+        spawnDropBurst();
+        // Drops are celebrations, not free rides — bonus points only,
+        // player slicing remains the primary growth driver
+        const dropBonus = newIdx<=3 ? 12 : 18;
+        state.bloomPct = Math.min(100, state.bloomPct + dropBonus);
+        updateBloomMessage();
+        state.bgTransition = Math.min(1,state.bloomPct/100);
+      }
+      if (sec.climax && !state.climaxFired) {
+        state.climaxFired=true;
+        spawnDropBurst();
+        state.cageSnap=1.0;   // felt cage rupture at the climax
+        // Final climax: reward player's work, give a strong finish bonus
+        state.bloomPct = Math.min(100, state.bloomPct + 20);
+        state.flashAmt=1;
+        updateBloomMessage();
+        state.bgTransition=Math.min(1,state.bloomPct/100);
+      }
+    }
+
+    // lyric tracking
+    const newLyric = getCurrentLyricIdx(audioT);
+    if (newLyric !== state.lyricIdx) {
+      state.lyricIdx = newLyric;
+      state.lyricAlpha = 0;
+    }
+    if (state.lyricIdx >= 0) {
+      state.lyricAlpha = Math.min(1, state.lyricAlpha + dt*5);
+      const nextT = LYRICS[state.lyricIdx+1]?.t ?? 999;
+      const timeLeft = nextT - audioT;
+      if (timeLeft < 0.6) state.lyricAlpha = Math.max(0, timeLeft/0.6);
+    }
+
+    // plant letter flowers — message grows out of the garden as bloom% rises
+    while (state.bloomLetterIdx < LETTER_SLOTS.length) {
+      const slot = LETTER_SLOTS[state.bloomLetterIdx];
+      if (state.bloomPct >= slot.threshold) {
+        if (slot.letter !== ' ') {
+          state.flowers.push({
+            x: Math.floor(slot.xPct * W),
+            y: GARDEN_Y + GARDEN_H * (0.38 + (state.bloomLetterIdx % 4) * 0.055),
+            growth: 0,
+            color: PAL.flowerColors[state.bloomLetterIdx % PAL.flowerColors.length],
+            swayPhase: state.bloomLetterIdx * 0.71,
+            bursting: false, burstTimer: 0,
+            size: 0.78 + (state.bloomLetterIdx % 3) * 0.09,
+            isLetter: true, letter: slot.letter,
+            noteFreq: slot.noteFreq, noteTriggered: false,
+          });
+        }
+        state.bloomLetterIdx++;
+      } else { break; }
+    }
+
+    // spawner
+    const sec2 = SECTIONS[state.sectionIdx];
+    if (sec2.density>0) {
+      state.spawnAccum += sec2.density*dt;
+      while (state.spawnAccum>=1) { state.spawnAccum-=1; spawnObject(); }
+    }
+
+    // keyboard cursor
+    const spd = (state.keysDown.ShiftLeft||state.keysDown.ShiftRight) ? 520:310;
+    if (state.keysDown.ArrowLeft ||state.keysDown.KeyA) state.keyCursor.x-=spd*dt;
+    if (state.keysDown.ArrowRight||state.keysDown.KeyD) state.keyCursor.x+=spd*dt;
+    if (state.keysDown.ArrowUp   ||state.keysDown.KeyW) state.keyCursor.y-=spd*dt;
+    if (state.keysDown.ArrowDown ||state.keysDown.KeyS) state.keyCursor.y+=spd*dt;
+    state.keyCursor.x=Math.max(0,Math.min(W,state.keyCursor.x));
+    state.keyCursor.y=Math.max(0,Math.min(H,state.keyCursor.y));
+    if (state.keyCutting) pushTrail({x:state.keyCursor.x,y:state.keyCursor.y});
+
+    state.trail = state.trail.filter(p=>state.time-p.t<0.24);
+    checkSlices();
+
+    // LRC-locked spawns — specific objects appear on their lyric line
+    LYRIC_SPAWNS.forEach((ls,idx)=>{
+      if (!state.lyricSpawnFired.has(idx) && audioT>=ls.t && audioT<ls.t+1.5) {
+        state.lyricSpawnFired.add(idx);
+        const x=W*(0.15+Math.random()*0.70);
+        const vy=-(H*(0.56+Math.random()*0.16));
+        const vx=(Math.random()-0.5)*W*0.12;
+        state.objects.push({
+          x, y:GARDEN_Y+GARDEN_H,
+          vx, vy, rot:Math.random()*Math.PI*2, rotSpd:(Math.random()-0.5)*2.5,
+          type:ls.type, isGift:ls.isGift,
+          sliced:false, fading:false, fadeAlpha:1, half:0,
+          radius:ls.isGift?38:36,
+          color:ls.isGift?PAL.giftFills[GIFT_TYPES.indexOf(ls.type)%PAL.giftFills.length]:null,
+          lyricLinked:true,
+        });
+      }
+    });
+
+    // object physics — gift landing in garden blooms on its own
+    state.objects = state.objects.filter(o=>{
+      o.x+=o.vx*dt; o.y+=o.vy*dt; o.vy+=GRAVITY*dt; o.rot+=o.rotSpd*dt;
+      if (o.fading) { o.fadeAlpha-=dt*2.8; return o.fadeAlpha>0; }
+      // Gift lands uncut: it blooms on its own — cutting it cuts away a bloom
+      if (!o.sliced && o.isGift && o.half===0 && o.y>=GARDEN_Y && o.vy>0) {
+        o.fading=true; o.fadeAlpha=0;
+        plantGiftFlower(o.x, o.color);
+        return false;
+      }
+      return o.y < H+80;
+    });
+
+    // combo decay
+    state.comboTimer-=dt;
+    if (state.comboTimer<=0) { state.combo=0; state.comboText=''; }
+
+    // hint timer
+    state.hintTimer-=dt;
+
+    // particles
+    state.particles = state.particles.filter(p=>{
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if (p.type==='spark') p.vy+=220*dt;
+      p.life-=dt/p.maxLife;
+      if (p.type==='seed'&&!p.bloomed) {
+        p.x+=(p.targetX-p.x)*dt*2.5;
+        p.y+=(p.targetY-p.y)*dt*2.5;
+        if (p.life<0.12) { plantFlower(p.x); p.bloomed=true; sfxBloomTone(); }
+      }
+      return p.life>0;
+    });
+
+    // flowers — letter note trigger on first bloom reveal
+    state.flowers.forEach(f=>{
+      f.growth=Math.min(1,f.growth+dt*0.5);
+      if (f.bursting&&f.burstTimer>0) f.burstTimer-=dt;
+      if (f.isLetter && !f.noteTriggered && f.growth>=0.55 && f.noteFreq) {
+        f.noteTriggered=true;
+        sfxLetterNote(f.noteFreq);
+      }
+    });
+
+    if (state.shakeAmt>0) state.shakeAmt=Math.max(0,state.shakeAmt-dt*14);
+    if (state.flashAmt>0) state.flashAmt=Math.max(0,state.flashAmt-dt*2.2);
+    if (state.milestoneFlash>0) state.milestoneFlash=Math.max(0,state.milestoneFlash-dt/0.6);
+    if (state.chromaAmt>0) state.chromaAmt=Math.max(0,state.chromaAmt-dt/0.55);
+    if (state.cageSnap>0) state.cageSnap=Math.max(0,state.cageSnap-dt/0.80);
+
+    if (state.songEnded||audioT>=146) {
+      state.phase='end';
+      state.endTimer=0;
+      state.bloomPct=100;
+      state.bgTransition=1;
+      updateBloomMessage();
+    }
+  }
+
+  if (state.phase==='end') {
+    state.endTimer+=dt;
+    state.endAlpha=Math.min(1,state.endTimer/1.8);
+    state.bgTransition=1;
+    state.flowers.forEach(f=>{ f.growth=1; });
+    // gentle end-state petal spawns
+    if (state.flowers.length>0 && Math.random()<dt*2) {
+      const f=state.flowers[Math.floor(Math.random()*state.flowers.length)];
+      state.particles.push({x:f.x,y:f.y,vx:(Math.random()-0.5)*60,vy:-40-Math.random()*60,life:1,maxLife:1.5,r:4,color:f.color,type:'spark'});
+    }
+    state.particles=state.particles.filter(p=>{
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=60*dt; p.life-=dt/p.maxLife; return p.life>0;
+    });
+    state.flowers.forEach(f=>{
+      if (f.bursting&&f.burstTimer>0) f.burstTimer-=dt;
+    });
+  }
+}
+
+// ─── WEB AUDIO SFX ───────────────────────────────────────────────────────────
+// All sounds synthesised — no extra files. Created lazily after user gesture.
+
+let sfxCtx = null, sfxOut = null;
+
+function initSfx() {
+  if (sfxCtx) return;
+  sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+  sfxOut  = sfxCtx.createGain();
+  sfxOut.gain.value = 0.20;  // quiet relative to music
+  sfxOut.connect(sfxCtx.destination);
+}
+
+function sfxSnip() {
+  // Sharp scissor-on-wire sound: filtered noise burst + brief metallic ping
+  try {
+    initSfx(); const ac=sfxCtx, t=ac.currentTime, sr=ac.sampleRate;
+    const len=Math.floor(sr*0.07), buf=ac.createBuffer(1,len,sr), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const hpf=ac.createBiquadFilter(); hpf.type='highpass'; hpf.frequency.value=3200;
+    const g=ac.createGain(); g.gain.setValueAtTime(0.55,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+    src.connect(hpf); hpf.connect(g); g.connect(sfxOut); src.start(t);
+    // metallic ping
+    const osc=ac.createOscillator(), og=ac.createGain();
+    osc.type='triangle'; osc.frequency.value=820;
+    og.gain.setValueAtTime(0.08,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.06);
+    osc.connect(og); og.connect(sfxOut); osc.start(t); osc.stop(t+0.06);
+  } catch(e){}
+}
+
+function sfxBloomTone() {
+  // Warm ascending tone — seed arriving, something opening
+  try {
+    initSfx(); const ac=sfxCtx, t=ac.currentTime;
+    const osc=ac.createOscillator(), g=ac.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(490,t); osc.frequency.exponentialRampToValueAtTime(680,t+0.18);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.09,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.30);
+    osc.connect(g); g.connect(sfxOut); osc.start(t); osc.stop(t+0.30);
+  } catch(e){}
+}
+
+function sfxGiftMiss() {
+  // Soft descending "oh" — gentle, no shame, no punishment
+  try {
+    initSfx(); const ac=sfxCtx, t=ac.currentTime;
+    const osc=ac.createOscillator(), g=ac.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(420,t); osc.frequency.exponentialRampToValueAtTime(260,t+0.28);
+    g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+    osc.connect(g); g.connect(sfxOut); osc.start(t); osc.stop(t+0.28);
+  } catch(e){}
+}
+
+function sfxDropBurst() {
+  // Rising whoosh + open chord — the world cracking open
+  try {
+    initSfx(); const ac=sfxCtx, t=ac.currentTime, sr=ac.sampleRate;
+    const len=Math.floor(sr*0.45), buf=ac.createBuffer(1,len,sr), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.2);
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const bpf=ac.createBiquadFilter(); bpf.type='bandpass'; bpf.Q.value=2.5;
+    bpf.frequency.setValueAtTime(150,t); bpf.frequency.exponentialRampToValueAtTime(2800,t+0.35);
+    const wg=ac.createGain(); wg.gain.setValueAtTime(0.35,t); wg.gain.exponentialRampToValueAtTime(0.001,t+0.45);
+    src.connect(bpf); bpf.connect(wg); wg.connect(sfxOut); src.start(t);
+    // open chord: root, fifth, octave, third
+    [[165,0.10],[247,0.08],[330,0.07],[415,0.05]].forEach(([freq,amp])=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(amp,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.6);
+      o.connect(g); g.connect(sfxOut); o.start(t); o.stop(t+0.6);
+    });
+  } catch(e){}
+}
+
+function sfxLetterNote(freq) {
+  // Each WATCH ME BLOOM letter plays its pentatonic note as it blooms
+  try {
+    initSfx(); const ac=sfxCtx, t=ac.currentTime;
+    const osc=ac.createOscillator(), g=ac.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.015, t+0.12);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.10, t+0.025);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.45);
+    osc.connect(g); g.connect(sfxOut); osc.start(t); osc.stop(t+0.45);
+  } catch(e){}
+}
+
+function plantGiftFlower(x, color) {
+  // A spared gift lands and blooms — warmer, larger, distinct from cut-grown flowers
+  state.flowers.push({
+    x: Math.max(W*0.02, Math.min(W*0.98, x + (Math.random()-0.5)*18)),
+    y: GARDEN_Y + GARDEN_H*(0.32 + Math.random()*0.22),
+    growth: 0,
+    color: color||'#f0abfc',
+    swayPhase: Math.random()*Math.PI*2,
+    bursting: false, burstTimer: 0,
+    size: 0.90 + Math.random()*0.45,
+    isGiftFlower: true,   // visual distinction: extra glow, no letter
+  });
+  state.giftsSpared++;
+  sfxBloomTone();
+}
+
+// ─── DRAWING HELPERS ─────────────────────────────────────────────────────────
+
+function lerpColor(a,b,t) {
+  const p=v=>parseInt(v,16);
+  const r1=p(a.slice(1,3)),g1=p(a.slice(3,5)),b1=p(a.slice(5,7));
+  const r2=p(b.slice(1,3)),g2=p(b.slice(3,5)),b2=p(b.slice(5,7));
+  return `rgb(${Math.round(r1+(r2-r1)*t)},${Math.round(g1+(g2-g1)*t)},${Math.round(b1+(b2-b1)*t)})`;
+}
+
+// 4-stage background ramp: caged → shifting → the room has colour → liberated
+function bgColor(t) {
+  const stops=[{t:0,c:'#0d0d20'},{t:0.45,c:'#160530'},{t:0.80,c:'#1c0038'},{t:1.0,c:'#200a45'}];
+  for (let i=1;i<stops.length;i++) {
+    if (t<=stops[i].t) {
+      const f=(t-stops[i-1].t)/(stops[i].t-stops[i-1].t);
+      return lerpColor(stops[i-1].c,stops[i].c,f);
+    }
+  }
+  return stops[stops.length-1].c;
+}
+
+function pixelFont(size) { ctx.font=`${size}px 'Press Start 2P', monospace`; }
+
+// ─── CONSTRAINT SHAPES ───────────────────────────────────────────────────────
+
+function drawConstraint(t) {
+  const f=PAL.constraintFill, s=PAL.constraintStroke;
+  ctx.fillStyle=f; ctx.strokeStyle=s; ctx.lineWidth=2.5;
+
+  if (t==='binder') {
+    ctx.fillRect(-20,-26,40,52); ctx.strokeRect(-20,-26,40,52);
+    ctx.strokeStyle='#9ca3af'; ctx.lineWidth=1.5;
+    for (let i=-13;i<=13;i+=13){ctx.beginPath();ctx.arc(-20,i,6,Math.PI*1.5,Math.PI*0.5);ctx.stroke();}
+  } else if (t==='sweater') {
+    ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(28,2);ctx.lineTo(20,30);ctx.lineTo(-20,30);ctx.lineTo(-28,2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-15);ctx.quadraticCurveTo(0,-9,9,-15);ctx.stroke();
+    ctx.strokeStyle='#4b5563';ctx.lineWidth=1.5;
+    for(let y=-4;y<28;y+=7){ctx.beginPath();ctx.moveTo(-18,y);ctx.lineTo(18,y);ctx.stroke();}
+  } else if (t==='lock') {
+    ctx.fillRect(-16,0,32,24); ctx.strokeRect(-16,0,32,24);
+    ctx.lineWidth=6; ctx.strokeStyle=s;
+    ctx.beginPath();ctx.arc(0,-3,13,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#4b5563';ctx.beginPath();ctx.arc(0,11,5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#6b7280';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,11,5,0,Math.PI*2);ctx.stroke();
+  } else if (t==='rule_card') {
+    ctx.fillRect(-24,-18,48,36); ctx.strokeRect(-24,-18,48,36);
+    ctx.strokeStyle='#6b7280';ctx.lineWidth=1.5;
+    for(let y=-9;y<=9;y+=9){ctx.beginPath();ctx.moveTo(-18,y);ctx.lineTo(18,y);ctx.stroke();}
+    pixelFont(6);ctx.fillStyle='#9ca3af';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RULES',0,-14+3);
+  } else if (t==='stamp') {
+    ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.stroke();
+    pixelFont(6);ctx.fillStyle='#9ca3af';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('NORMAL',0,0);
+  } else if (t==='fix_tag') {
+    ctx.beginPath();ctx.moveTo(-22,-16);ctx.lineTo(22,-16);ctx.lineTo(26,16);ctx.lineTo(-18,16);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(-16,-7,5,0,Math.PI*2);ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.stroke();
+    pixelFont(7);ctx.fillStyle='#9ca3af';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('FIX',5,2);
+  } else if (t==='tape') {
+    ctx.fillRect(-15,-20,30,40); ctx.strokeRect(-15,-20,30,40);
+    ctx.beginPath();ctx.ellipse(0,-20,13,6,0,0,Math.PI*2);ctx.fillStyle='#374151';ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#9ca3af';ctx.lineWidth=1;
+    for(let y=-14;y<=14;y+=7){ctx.beginPath();ctx.moveTo(-15,y);ctx.lineTo(-9,y);ctx.stroke();}
+  } else if (t==='tether') {
+    ctx.fillRect(-9,-24,18,14);ctx.strokeRect(-9,-24,18,14);
+    ctx.fillRect(-9,12,18,14);ctx.strokeRect(-9,12,18,14);
+    ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(0,-10);ctx.bezierCurveTo(18,0,-18,0,0,12);ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (t==='wire') {
+    ctx.strokeStyle='#718096';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-30,0);
+    for(let i=1;i<=7;i++) ctx.lineTo(-30+i*8, i%2===0?-16:16);
+    ctx.lineTo(30,0);ctx.stroke();
+  } else if (t==='label') {
+    ctx.fillRect(-22,-14,44,28); ctx.strokeRect(-22,-14,44,28);
+    ctx.strokeStyle='#9ca3af';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-16,-8);ctx.lineTo(16,8);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(16,-8);ctx.lineTo(-16,8);ctx.stroke();
+  }
+}
+
+// ─── GIFT SHAPES ─────────────────────────────────────────────────────────────
+
+function drawGift(t, color) {
+  ctx.shadowBlur=16; ctx.shadowColor=color;
+  ctx.fillStyle=color; ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=2;
+
+  if (t==='affirm_note') {
+    ctx.fillRect(-20,-16,40,32);ctx.strokeRect(-20,-16,40,32);
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#ec4899';
+    ctx.beginPath();
+    ctx.moveTo(0,6);ctx.bezierCurveTo(-12,-4,-18,2,-12,8);ctx.bezierCurveTo(-6,14,0,16,0,6);
+    ctx.moveTo(0,6);ctx.bezierCurveTo(12,-4,18,2,12,8);ctx.bezierCurveTo(6,14,0,16,0,6);
+    ctx.fill();
+    pixelFont(6);ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('you\'re ok',0,-14);
+  } else if (t==='reach_hand') {
+    ctx.lineWidth=6;ctx.strokeStyle=color;ctx.lineCap='round';
+    [[-12,-22],[-5,-28],[4,-28],[13,-24],[20,-18]].forEach(([fx,fy])=>{ctx.beginPath();ctx.moveTo(fx,12);ctx.lineTo(fx,fy);ctx.stroke();});
+    ctx.fillStyle=color;ctx.fillRect(-15,0,34,16);ctx.strokeRect(-15,0,34,16);
+  } else if (t==='shared_flower') {
+    const c2=PAL.flowerColors[2];
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ctx.beginPath();ctx.ellipse(Math.cos(a)*15,Math.sin(a)*15,9,5,a,0,Math.PI*2);ctx.fill();}
+    ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();
+  } else if (t==='self_garment') {
+    ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(28,2);ctx.lineTo(20,30);ctx.lineTo(-20,30);ctx.lineTo(-28,2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-9,-15);ctx.quadraticCurveTo(0,-9,9,-15);ctx.stroke();
+    for(let y=-4;y<28;y+=8){ctx.beginPath();ctx.moveTo(-18,y);ctx.lineTo(18,y);ctx.stroke();}
+  } else if (t==='small_light') {
+    ctx.shadowBlur=32;ctx.shadowColor=color;
+    ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.8)';ctx.beginPath();ctx.arc(-5,-5,7,0,Math.PI*2);ctx.fill();
+  } else if (t==='name_letter') {
+    ctx.fillRect(-20,-16,40,32);ctx.strokeRect(-20,-16,40,32);
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-20,-16);ctx.lineTo(0,4);ctx.lineTo(20,-16);ctx.stroke();
+    pixelFont(9);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,10);
+  }
+}
+
+// ─── DRAW OBJECT ─────────────────────────────────────────────────────────────
+
+function drawObjectShape(o, alpha) {
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(o.x,o.y);
+  if (!o.sliced && !o.fading) {
+    if (!o.isGift) {
+      // Constraint: ±2° wobble at ~1Hz — feels tense, vibrating, held
+      const wobble=Math.sin(state.time*6.28+o.x*0.017)*(Math.PI/90);
+      ctx.rotate(o.rot+wobble);
+    } else {
+      // Gift: gentle scale breath at ~0.7Hz — feels alive, pulsing
+      const breath=1+Math.sin(state.time*4.4+o.y*0.02)*0.04;
+      ctx.rotate(o.rot);
+      ctx.scale(breath,breath);
+    }
+  } else {
+    ctx.rotate(o.rot);
+  }
+  if (o.half!==0) {
+    ctx.beginPath();
+    ctx.rect(-1000,o.half>0?0:-1000,2000,1000);
+    ctx.clip();
+  }
+  if (o.isGift) drawGift(o.type,o.color||'#c084fc');
+  else drawConstraint(o.type);
+  ctx.restore();
+}
+
+// ─── DRAW FLOWER ─────────────────────────────────────────────────────────────
+
+function drawFlower(f) {
+  if (f.growth<=0) return;
+  const sw=f.size*f.growth*(W/420);
+  const sx=f.x+Math.sin(state.time*1.1+f.swayPhase)*5*f.growth;
+  ctx.save();
+  ctx.translate(sx,f.y);
+  ctx.scale(sw,sw);
+  // stem
+  ctx.strokeStyle='#4ade80';ctx.lineWidth=2.5/sw;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,42);ctx.stroke();
+  // petals — gift flowers carry extra glow (they weren't cut, they chose to bloom)
+  ctx.shadowBlur=f.bursting&&f.burstTimer>0?20:f.isGiftFlower?14:7;
+  ctx.shadowColor=f.color;
+  for (let i=0;i<6;i++) {
+    const a=i/6*Math.PI*2;
+    ctx.beginPath();ctx.ellipse(Math.cos(a)*12,Math.sin(a)*12,8,4.5,a,0,Math.PI*2);
+    ctx.fillStyle=f.color;ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);
+  ctx.fillStyle='#fbbf24';ctx.fill();
+  // Letter flower: reveal character in the amber centre as the flower opens
+  if (f.isLetter && f.letter && f.growth >= 0.55) {
+    const la = Math.min(1, (f.growth - 0.55) / 0.35);
+    // font size in user-coords: 10px scales with the canvas transform → readable at any sw
+    ctx.font = "10px 'Press Start 2P', monospace";
+    ctx.fillStyle = `rgba(255,255,255,${la * 0.95})`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f.letter, 0, 0);
+  }
+  ctx.restore();
+}
+
+// ghost flower positions — golden-ratio spread, percentage-based so they scale with canvas
+const GHOST_FLOWERS = Array.from({length:12},(_,i)=>({
+  xPct:((i*0.618+0.08)%1)*0.84+0.08,
+  yPct:((i*0.382+0.04)%1)*0.72+0.04,
+  colorIdx:i%8, scale:1.6+(i%5)*0.55, swayPhase:i*0.94,
+}));
+
+// ─── DRAW BACKGROUND ─────────────────────────────────────────────────────────
+
+function drawBackground() {
+  const t=state.bgTransition;
+  ctx.fillStyle=bgColor(t);
+  ctx.fillRect(0,0,W,H);
+
+  // central radial ambient glow — warms and brightens as garden grows
+  const rg=ctx.createRadialGradient(W/2,GARDEN_Y*0.55,0,W/2,GARDEN_Y*0.55,W*0.75);
+  rg.addColorStop(0,`rgba(${120+Math.round(t*80)},${30+Math.round(t*30)},${200+Math.round(t*30)},${0.10+t*0.18})`);
+  rg.addColorStop(0.5,`rgba(80,0,140,${t*0.06})`);
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+
+  // ghost flower silhouettes — tint the backdrop with blooming shapes
+  if (t>0.02) {
+    GHOST_FLOWERS.forEach(gf=>{
+      const x=gf.xPct*W, y=gf.yPct*GARDEN_Y;
+      const color=PAL.flowerColors[gf.colorIdx];
+      const sc=gf.scale*(W/420);
+      const sway=Math.sin(state.time*0.5+gf.swayPhase)*7;
+      const alpha=(t*0.20)*(0.7+Math.sin(state.time*0.35+gf.swayPhase)*0.3);
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      ctx.translate(x+sway,y);ctx.scale(sc,sc);
+      for(let i=0;i<6;i++){
+        const a=i/6*Math.PI*2;
+        ctx.beginPath();ctx.ellipse(Math.cos(a)*13,Math.sin(a)*13,9,5,a,0,Math.PI*2);
+        ctx.fillStyle=color;ctx.fill();
+      }
+      ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);
+      ctx.fillStyle='rgba(251,191,36,0.6)';ctx.fill();
+      ctx.restore();
+    });
+    ctx.globalAlpha=1;
+  }
+
+  // grid — brighter when hot
+  const gc=`rgba(${Math.round(55+t*140)},${Math.round(35+t*55)},${Math.round(95+t*160)},${0.16+t*0.14})`;
+  ctx.strokeStyle=gc; ctx.lineWidth=1;
+  const gs=Math.floor(W/13);
+  for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GARDEN_Y);ctx.stroke();}
+  for(let y=0;y<GARDEN_Y;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // organic vines when hot
+  if (t>0.22) {
+    const va=(t-0.22)*0.42;
+    ctx.strokeStyle=`rgba(74,222,128,${va})`;ctx.lineWidth=1.5;
+    for(let i=0;i<5;i++){
+      const bx=W*(0.08+i*0.21);
+      ctx.beginPath();ctx.moveTo(bx,GARDEN_Y);
+      ctx.bezierCurveTo(bx+(i%2?-26:26),GARDEN_Y-80,bx+(i%2?20:-20),GARDEN_Y-160,bx+(i%2?-16:16),GARDEN_Y-240);
+      ctx.stroke();
+    }
+  }
+}
+
+// ─── DRAW GARDEN ─────────────────────────────────────────────────────────────
+
+function drawGarden() {
+  // soil gradient — surface colour at top, darker rootward for depth
+  const soilGrad=ctx.createLinearGradient(0,GARDEN_Y,0,H);
+  soilGrad.addColorStop(0,PAL.soil);    // #1a0e28 — soil surface
+  soilGrad.addColorStop(1,'#0d0820');   // darker, rootward
+  ctx.fillStyle=soilGrad;
+  ctx.fillRect(0,GARDEN_Y,W,GARDEN_H);
+
+  // soil texture lines
+  ctx.strokeStyle='rgba(120,60,160,0.18)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=16){ctx.beginPath();ctx.moveTo(x,GARDEN_Y+5);ctx.lineTo(x+10,H);ctx.stroke();}
+
+  // horizon line — thin dark stage-edge, tells the eye where performance ends and garden begins
+  ctx.strokeStyle=`rgba(61,26,92,${0.55+state.bgTransition*0.25})`;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,GARDEN_Y);ctx.lineTo(W,GARDEN_Y);ctx.stroke();
+  // slim violet accent just above — blooms brighter as garden fills
+  ctx.strokeStyle=`rgba(168,85,247,${0.12+state.bgTransition*0.28})`;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,GARDEN_Y-1);ctx.lineTo(W,GARDEN_Y-1);ctx.stroke();
+
+  // Wilt marks — persistent grey buds where gifts were cut instead of spared
+  state.wiltMarks.forEach(m=>{
+    ctx.save();
+    ctx.globalAlpha=0.35;
+    const wy=GARDEN_Y+GARDEN_H*0.48;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(m.x,wy+4);
+    ctx.quadraticCurveTo(m.x+6,wy-6,m.x+3,wy-16);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(m.x+3,wy-16,4,0,Math.PI*2);
+    ctx.fillStyle='#2d3748'; ctx.fill();
+    ctx.restore();
+  });
+
+  // Regular flowers first (background layer)
+  state.flowers.forEach(f => { if (!f.isLetter && !f.isGiftFlower) drawFlower(f); });
+  // Gift flowers above regular (they earned their prominence)
+  state.flowers.forEach(f => { if (f.isGiftFlower) drawFlower(f); });
+  // Letter flowers on top — always visible, never buried under other blooms
+  state.flowers.forEach(f => { if (f.isLetter) drawFlower(f); });
+}
+
+// ─── DRAW TRAIL ──────────────────────────────────────────────────────────────
+
+function drawTrail() {
+  const pts=state.trail.filter(p=>state.time-p.t<0.22);
+  if (pts.length<2) return;
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=1;i<pts.length;i++){
+    const age=(state.time-pts[i].t)/0.22;
+    const a=Math.pow(1-age,0.7);
+    ctx.shadowBlur=16*a;ctx.shadowColor=PAL.trail;
+    ctx.strokeStyle=`rgba(240,171,252,${a*0.95})`;
+    ctx.lineWidth=(4*a+1);
+    ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y);ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+  }
+  // bright core
+  if (pts.length>3) {
+    ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1.5;ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(pts[pts.length-3].x,pts[pts.length-3].y);
+    for(let i=pts.length-2;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ─── DRAW KEYBOARD CURSOR ────────────────────────────────────────────────────
+
+function drawKeyCursor() {
+  if (!Object.values(state.keysDown).some(Boolean)) return;
+  const {x,y}=state.keyCursor;
+  ctx.save();
+  ctx.shadowBlur=18;ctx.shadowColor='#e879f9';
+  const c=state.keyCutting?'#fff':'#e879f9';
+  ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2.5;
+  const s=14;
+  ctx.beginPath();ctx.moveTo(x-s,y-s);ctx.lineTo(x+s,y+s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+s,y-s);ctx.lineTo(x-s,y+s);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+  if (state.keyCutting) {
+    ctx.shadowBlur=24;ctx.strokeStyle='rgba(240,171,252,0.4)';ctx.lineWidth=8;
+    ctx.beginPath();ctx.moveTo(x-s,y-s);ctx.lineTo(x+s,y+s);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+s,y-s);ctx.lineTo(x-s,y+s);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ─── DRAW HUD ────────────────────────────────────────────────────────────────
+
+function drawHUD() {
+  const bw=Math.floor(W*0.038),bh=Math.floor(H*0.30);
+  const bx=W-bw-Math.floor(W*0.04),by=Math.floor(H*0.05);
+
+  // shadow glow around bar
+  ctx.shadowBlur=state.bloomPct>80?20:0;
+  ctx.shadowColor='#ec4899';
+  ctx.fillStyle='rgba(10,0,20,0.85)';
+  ctx.fillRect(bx-3,by-3,bw+6,bh+6);
+  ctx.strokeStyle=state.bloomPct>80?'#ec4899':'#a855f7';
+  ctx.lineWidth=2;ctx.strokeRect(bx-3,by-3,bw+6,bh+6);
+  ctx.shadowBlur=0;
+
+  // fill
+  const fh=Math.floor(bh*state.bloomPct/100);
+  if (fh>0) {
+    const g=ctx.createLinearGradient(0,by+bh-fh,0,by+bh);
+    g.addColorStop(0,'#a855f7');g.addColorStop(0.5,'#d946ef');g.addColorStop(1,'#ec4899');
+    ctx.fillStyle=g;
+    ctx.shadowBlur=state.bloomPct>90?12:0;ctx.shadowColor='#ec4899';
+    ctx.fillRect(bx,by+bh-fh,bw,fh);
+    ctx.shadowBlur=0;
+    // Liberation checkpoint flash — bright line at fill top
+    if (state.milestoneFlash>0) {
+      ctx.save();ctx.globalAlpha=state.milestoneFlash*0.9;
+      ctx.fillStyle='#ffffff';ctx.fillRect(bx,by+bh-fh,bw,2);
+      ctx.globalAlpha=1;ctx.restore();
+    }
+  }
+
+  // label
+  ctx.save();
+  ctx.translate(bx-8,by+bh/2);ctx.rotate(-Math.PI/2);
+  pixelFont(Math.max(7,Math.floor(W*0.019)));
+  ctx.fillStyle=PAL.hud;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowBlur=8;ctx.shadowColor=PAL.hud;
+  ctx.fillText('BLOOM',0,0);ctx.shadowBlur=0;
+  ctx.restore();
+
+  pixelFont(Math.max(6,Math.floor(W*0.016)));
+  ctx.fillStyle='#c084fc';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(Math.floor(state.bloomPct)+'%',bx+bw/2,by+bh+7);
+}
+
+// ─── DRAW BLOOM MESSAGE ──────────────────────────────────────────────────────
+
+function drawBloomMessage() {
+  if (!state.bloomMessage) return;
+  const msg=state.bloomMessage;
+  const fsize=Math.max(9,Math.floor(W*0.026));
+  pixelFont(fsize);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const spacing=fsize*1.7;
+  const totalW=(msg.length-1)*spacing;
+  const startX=W/2-totalW/2;
+  const y=GARDEN_Y-Math.floor(H*0.045);  // fixed zone: just above garden
+  for(let i=0;i<msg.length;i++){
+    if(msg[i]===' ') continue;
+    const cx=startX+i*spacing;
+    const sway=Math.sin(state.time*0.85+i*0.7)*2.5;
+    ctx.shadowBlur=14;ctx.shadowColor='#a855f7';
+    ctx.fillStyle=i%2===0?'#e879f9':'#f0abfc';
+    ctx.fillText(msg[i],cx,y+sway);
+  }
+  ctx.shadowBlur=0;
+}
+
+// ─── DRAW LYRICS ─────────────────────────────────────────────────────────────
+
+function drawLyrics(audioT) {
+  if (state.lyricIdx<0||state.lyricAlpha<=0) return;
+  const lyric=LYRICS[state.lyricIdx];
+  if (!lyric) return;
+  const isChorus=lyric.s==='chorus';
+  const isDrop=lyric.s==='drop';
+  const isBridge=lyric.s==='bridge';
+  const alpha=state.lyricAlpha;
+
+  let fsize, color, glow;
+  if (isDrop) {
+    // White core, fuchsia corona — the world is emanating from this word
+    fsize=Math.max(14,Math.floor(W*0.045));
+    color=`rgba(255,255,255,${alpha})`;
+    glow='#f0abfc';
+  } else if (isChorus) {
+    // Fuchsia-bloomed, forward — the payoff of every verse's restraint
+    fsize=Math.max(11,Math.floor(W*0.028));
+    color=`rgba(240,171,252,${alpha})`;
+    glow='#f0abfc';
+  } else if (isBridge) {
+    // Blue-violet, present but reflective
+    fsize=Math.max(8,Math.floor(W*0.018));
+    color=`rgba(192,132,252,${alpha*0.85})`;
+    glow='#a855f7';
+  } else {
+    // Verse: intentionally recessive — exists behind the play field
+    fsize=Math.max(8,Math.floor(W*0.017));
+    color=`rgba(155,89,182,${alpha*0.55})`;
+    glow='rgba(120,60,200,0.4)';
+  }
+
+  // Vertical zones — separated by emotional register
+  // Drop:   35%  — plays above midfield action
+  // Chorus: 62%  — just above garden horizon
+  // Verse:  72%  — ambient, close to garden, recessive
+  let yBase;
+  if (isDrop)        yBase = H * 0.35;
+  else if (isChorus) yBase = GARDEN_Y * 0.62;
+  else               yBase = GARDEN_Y * 0.72;
+
+  // Beat-locked pulse for drop lines (~140 BPM)
+  const BEAT_DUR=60/140;
+  const beatPhase=(audioT%BEAT_DUR)/BEAT_DUR;
+  const pulse=isDrop?(1+Math.sin(beatPhase*Math.PI*2)*0.06):1;
+
+  pixelFont(fsize);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();
+  if (isDrop) ctx.scale(pulse,pulse);
+  const tx=isDrop?W/(2*pulse):W/2, ty=isDrop?yBase/pulse:yBase;
+  // Pass 1: dark ground shadow — pushes lyrics off the animated background
+  ctx.shadowColor='rgba(0,0,12,0.92)';ctx.shadowBlur=10;ctx.shadowOffsetY=1;
+  ctx.fillStyle=color;
+  ctx.fillText(lyric.text,tx,ty);
+  // Pass 2: colored glow — identity of each section's register
+  ctx.shadowColor=glow;ctx.shadowBlur=isDrop?28:14;ctx.shadowOffsetY=0;
+  ctx.fillStyle=color;
+  ctx.fillText(lyric.text,tx,ty);
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+// ─── DRAW COMBO ──────────────────────────────────────────────────────────────
+
+function drawCombo() {
+  if (!state.comboText||state.comboTimer<=0) return;
+  const a=Math.min(1,state.comboTimer);
+  pixelFont(Math.max(10,Math.floor(W*0.030)));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowBlur=18;ctx.shadowColor='#f0abfc';
+  ctx.fillStyle=`rgba(240,171,252,${a})`;
+  ctx.fillText(state.comboText,W/2,H*0.24);
+  ctx.shadowBlur=0;
+}
+
+// ─── DRAW HINT ───────────────────────────────────────────────────────────────
+
+function drawHint() {
+  if (state.hintTimer<=0||state.hintAlpha<=0) return;
+  const a=Math.min(1,state.hintTimer)*state.hintAlpha;
+  const y=H*0.55;
+  pixelFont(Math.max(7,Math.floor(W*0.018)));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=`rgba(168,85,247,${a*0.7})`;
+  ctx.fillText('DRAG  ·  SPACE TO SLICE',W/2,y);
+}
+
+// ─── DRAW PARTICLES ──────────────────────────────────────────────────────────
+
+function drawParticles() {
+  state.particles.forEach(p=>{
+    if (p.type==='tactic') {
+      // Ghost tactic word — ice-blue, fades up and out on first cut of each type
+      const a=Math.min(1,p.life)*(p.life>0.3?1:p.life/0.3);
+      pixelFont(Math.max(6,Math.floor(W*0.016)));
+      ctx.fillStyle=`rgba(143,176,204,${a*0.88})`;
+      ctx.shadowColor='#1a2a3a'; ctx.shadowBlur=6;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(p.text,p.x,p.y);
+      ctx.shadowBlur=0;
+      return;
+    }
+    if (p.type==='text') {
+      const a=Math.max(0,p.life);
+      pixelFont(Math.max(8,Math.floor(W*0.025)));
+      ctx.fillStyle=`rgba(244,114,182,${a})`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(p.text,p.x,p.y);
+      return;
+    }
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.shadowBlur=6;ctx.shadowColor=p.color;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r*(p.type==='seed'?1:p.life),0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur=0;
+  });
+  ctx.globalAlpha=1;
+}
+
+// ─── DRAW SCANLINES ──────────────────────────────────────────────────────────
+
+function drawScanlines() {
+  // The cage lifts as liberation rises: 10% → 6% opacity
+  let opacity = Math.max(0.06, 0.10 - state.bgTransition*0.04);
+  // Cage snap at climax: intensify briefly then visibly break
+  if (state.cageSnap > 0) {
+    const cs = state.cageSnap;
+    if (cs > 0.65) {
+      opacity = Math.min(0.28, opacity + (cs-0.65)/0.35 * 0.24);  // cage surges
+    } else if (cs > 0.25) {
+      opacity = Math.max(0, opacity * ((cs-0.25)/0.40));           // cage shatters
+    }
+    // (0–0.25): settles back to baseline naturally
+  }
+  ctx.fillStyle=`rgba(0,0,0,${opacity.toFixed(3)})`;
+  for(let y=0;y<H;y+=3) ctx.fillRect(0,y,W,1);
+}
+
+// ─── DRAW CHROMA ─────────────────────────────────────────────────────────────
+
+function drawChromaEffect() {
+  if (state.chromaAmt <= 0.01) return;
+  const ca = state.chromaAmt;
+  const xo = Math.round(ca * 5);
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  // Red channel left, cyan right — classic RGB split fringe
+  ctx.globalAlpha = ca * 0.07;
+  ctx.fillStyle = '#ff0044';
+  ctx.fillRect(-xo, 0, W+xo, H);
+  ctx.fillStyle = '#00ffdd';
+  ctx.fillRect(xo, 0, W-xo, H);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+}
+
+// ─── DRAW START SCREEN ───────────────────────────────────────────────────────
+
+function drawStart() {
+  ctx.fillStyle=PAL.bgCold;ctx.fillRect(0,0,W,H);
+  // subtle grid
+  ctx.strokeStyle='rgba(80,60,120,0.2)';ctx.lineWidth=1;
+  const gs=Math.floor(W/13);
+  for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  drawScanlines();
+
+  // big title
+  ctx.save();
+  ctx.shadowBlur=36;ctx.shadowColor='#a855f7';
+  pixelFont(Math.floor(W*0.115));
+  ctx.fillStyle='#e879f9';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('BLOOM',W/2,H*0.32);
+  ctx.shadowBlur=0;ctx.restore();
+
+  // subtitle
+  pixelFont(Math.max(8,Math.floor(W*0.024)));
+  ctx.fillStyle='#9333ea';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('WIRING AND WALLS',W/2,H*0.46);
+
+  // blink
+  if (Math.floor(state.time*2)%2===0) {
+    pixelFont(Math.max(8,Math.floor(W*0.021)));
+    ctx.fillStyle='#f0abfc';ctx.textAlign='center';
+    ctx.fillText('CLICK  /  ANY KEY',W/2,H*0.60);
+  }
+
+  // controls mini-guide
+  const fs2=Math.max(6,Math.floor(W*0.014));
+  pixelFont(fs2);
+  ctx.fillStyle='rgba(168,85,247,0.65)';ctx.textAlign='center';
+  ctx.fillText('MOUSE DRAG / TOUCH SWIPE  to slice',W/2,H*0.71);
+  ctx.fillText('WASD + SPACE  to move & cut',W/2,H*0.77);
+  ctx.fillText('ENTER  radial snip',W/2,H*0.82);
+
+  // decorative flowers row
+  for(let i=0;i<6;i++){
+    const fx=W*(0.08+i*0.17),fy=H*0.91;
+    const color=PAL.flowerColors[i%PAL.flowerColors.length];
+    ctx.save();ctx.translate(fx,fy);ctx.scale(0.65,0.65);
+    ctx.shadowBlur=10;ctx.shadowColor=color;
+    for(let p=0;p<6;p++){const a=p/6*Math.PI*2;ctx.beginPath();ctx.ellipse(Math.cos(a)*12,Math.sin(a)*12,8,4.5,a,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+    ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();
+    ctx.shadowBlur=0;ctx.restore();
+  }
+}
+
+// ─── DRAW END SCREEN ─────────────────────────────────────────────────────────
+
+function drawEnd() {
+  if (state.endAlpha<=0) return;
+  const a=state.endAlpha;
+
+  // full-garden background is already drawn (bgTransition=1)
+  // particles are already animating
+
+  // dark tinted veil - not full opacity, let garden breathe through
+  ctx.fillStyle=`rgba(8,0,18,${a*0.78})`;
+  ctx.fillRect(0,0,W,H);
+
+  const pw=W*0.84, ph=H*0.72;
+  const px=W/2-pw/2, py=H*0.09;
+
+  // outer glow
+  ctx.save();
+  ctx.shadowBlur=50*a;ctx.shadowColor='#a855f7';
+  ctx.fillStyle=`rgba(14,0,26,${a*0.97})`;
+  ctx.fillRect(px,py,pw,ph);
+  ctx.shadowBlur=0;
+
+  // double border
+  ctx.strokeStyle=`rgba(168,85,247,${a})`;ctx.lineWidth=2.5;
+  ctx.strokeRect(px,py,pw,ph);
+  ctx.strokeStyle=`rgba(240,171,252,${a*0.35})`;ctx.lineWidth=1;
+  ctx.strokeRect(px+6,py+6,pw-12,ph-12);
+  ctx.restore();
+
+  ctx.globalAlpha=a;
+
+  // header strip
+  const hh=Math.floor(H*0.072);
+  const hGrad=ctx.createLinearGradient(px,py,px+pw,py);
+  hGrad.addColorStop(0,'#3b0764');hGrad.addColorStop(0.5,'#7e22ce');hGrad.addColorStop(1,'#3b0764');
+  ctx.fillStyle=hGrad;ctx.fillRect(px,py,pw,hh);
+
+  // small top label
+  pixelFont(Math.max(6,Math.floor(W*0.014)));
+  ctx.fillStyle='rgba(216,180,254,0.7)';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('JUST CHANGE  /  THE GARDEN GATE',W/2,py+hh*0.38);
+
+  // "WATCH ME BLOOM" as the big panel title
+  ctx.save();
+  ctx.shadowBlur=22;ctx.shadowColor='#e879f9';
+  pixelFont(Math.max(14,Math.floor(W*0.056)));
+  ctx.fillStyle='#f0abfc';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('WATCH ME BLOOM',W/2,py+hh+12);
+  ctx.shadowBlur=0;ctx.restore();
+
+  // divider
+  const divY=py+hh+Math.floor(W*0.10);
+  ctx.strokeStyle='rgba(168,85,247,0.5)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(px+18,divY);ctx.lineTo(px+pw-18,divY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // flower row on divider
+  for(let i=0;i<5;i++){
+    const fx=px+pw*(0.12+i*0.19),fy=divY;
+    const color=PAL.flowerColors[i%PAL.flowerColors.length];
+    ctx.save();ctx.translate(fx,fy);ctx.scale(0.38,0.38);
+    for(let p=0;p<6;p++){const ang=p/6*Math.PI*2;ctx.beginPath();ctx.ellipse(Math.cos(ang)*12,Math.sin(ang)*12,8,4.5,ang,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+    ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();
+    ctx.restore();
+  }
+
+  // quote text block
+  const lines=[
+    'The other game told you',
+    'to leave the struggle behind',
+    'by leaving yourself behind.',
+    '',
+    'Here, the only thing you',
+    'cut away is what was',
+    'cutting you.',
+    '',
+    'This is what grows when',
+    'the wire is no longer a cage.',
+  ];
+  const fs=Math.max(7,Math.floor(W*0.0175));
+  pixelFont(fs);
+  ctx.fillStyle='#c084fc';ctx.textAlign='center';ctx.textBaseline='top';
+  const lineH=fs*2.2;
+  let ly=divY+20;
+  lines.forEach(l=>{
+    if(l==='') { ly+=fs*0.9; return; }
+    ctx.fillText(l,W/2,ly); ly+=lineH;
+  });
+
+  // stats row
+  const statY=py+ph-Math.floor(H*0.068);
+  ctx.strokeStyle='rgba(168,85,247,0.3)';ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(px+18,statY);ctx.lineTo(px+pw-18,statY);ctx.stroke();
+  pixelFont(Math.max(6,Math.floor(W*0.014)));
+  ctx.fillStyle='rgba(192,132,252,0.8)';ctx.textAlign='center';
+  const cutFlowers = state.flowers.filter(f=>!f.isGiftFlower&&!f.isLetter).length;
+  ctx.fillText(`BLOOM ${Math.floor(state.bloomPct)}%  ·  ${cutFlowers} CUT  ·  ${state.giftsSpared} SPARED`,W/2,statY+Math.floor(H*0.024));
+
+  // restart blink
+  if (a>0.85 && Math.floor(state.time*2)%2===0) {
+    pixelFont(Math.max(6,Math.floor(W*0.015)));
+    ctx.fillStyle='rgba(240,171,252,0.75)';ctx.textAlign='center';
+    ctx.fillText('CLICK OR ANY KEY TO PLAY AGAIN',W/2,py+ph-12);
+  }
+
+  ctx.globalAlpha=1;
+}
+
+// ─── MAIN DRAW ────────────────────────────────────────────────────────────────
+
+function draw() {
+  if (state.phase==='start') { drawStart(); return; }
+
+  ctx.save();
+  if (state.shakeAmt>0) {
+    ctx.translate((Math.random()-0.5)*state.shakeAmt*2,(Math.random()-0.5)*state.shakeAmt*2);
+  }
+
+  drawBackground();
+
+  // objects clipped above garden
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,0,W,GARDEN_Y+6);ctx.clip();
+  state.objects.forEach(o=>{ if(o.y<H+60) drawObjectShape(o,o.fading?Math.max(0,o.fadeAlpha):1); });
+  ctx.restore();
+
+  drawGarden();   // soil + flowers on top
+  drawParticles();
+  drawTrail();
+  drawKeyCursor();
+  drawLyrics(isNaN(audio.currentTime)?0:audio.currentTime);
+  drawChromaEffect();   // RGB split on drops — the world cracking open
+  drawHUD();
+  drawCombo();
+  drawHint();
+  drawScanlines();
+
+  if (state.flashAmt>0) {
+    ctx.fillStyle=PAL.flash+state.flashAmt*0.5+')';
+    ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+
+  if (state.phase==='end') drawEnd();
+}
+
+// ─── GAME LOOP ────────────────────────────────────────────────────────────────
+
+function gameLoop(ts) {
+  update(ts);
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>

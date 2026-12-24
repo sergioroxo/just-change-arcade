@@ -1,0 +1,41 @@
+{
+  "note": "Illustrative structural network of how conversion-discourse organizations, platforms, rhetoric, and outcomes interconnect. Open for researcher extension; all entities are documented/public or clearly reconstructed.",
+  "edgeTypes": {
+    "rebrands_as":   { "label": "Rebrands as",      "color": "#ff5d73" },
+    "spun_off_from": { "label": "Spun off from",    "color": "#b98aff" },
+    "amplified_by":  { "label": "Amplified by",     "color": "#5db4ff" },
+    "rebutted_by":   { "label": "Rebutted by",      "color": "#6ee7a8" },
+    "banned_after":  { "label": "Banned after",     "color": "#ffd166" },
+    "used_in":       { "label": "Rhetoric used in", "color": "#ff8a5d" },
+    "influenced":    { "label": "Influenced",       "color": "#8a8aa0" }
+  },
+  "nodes": [
+    { "id": "irc",      "type": "platform",    "label": "IRC / Listservs",        "x": 12, "y": 18 },
+    { "id": "youtube",  "type": "platform",    "label": "YouTube",                "x": 88, "y": 18 },
+    { "id": "facebook", "type": "platform",    "label": "Facebook Groups",        "x": 88, "y": 44 },
+    { "id": "exodus",   "type": "organization","label": "Exodus International",   "x": 50, "y": 34 },
+    { "id": "rhn",      "type": "organization","label": "Restored Hope Network",  "x": 74, "y": 60 },
+    { "id": "jonah",    "type": "organization","label": "JONAH",                  "x": 28, "y": 60 },
+    { "id": "focus",    "type": "organization","label": "Focus on the Family",    "x": 50, "y": 78 },
+    { "id": "prayaway", "type": "artifact",    "label": "Pray Away (doc)",        "x": 50, "y": 52 },
+    { "id": "itgets",   "type": "artifact",    "label": "It Gets Better",         "x": 88, "y": 70 },
+    { "id": "rhet_test","type": "rhetoric",    "label": "Testimonial as Proof",   "x": 8,  "y": 52 },
+    { "id": "rhet_par", "type": "rhetoric",    "label": "Parental Protection",    "x": 8,  "y": 74 },
+    { "id": "trevor",   "type": "outcome",     "label": "Survivors / Trevor",     "x": 20, "y": 90 },
+    { "id": "ban",      "type": "outcome",     "label": "Bans & Rulings",         "x": 50, "y": 94 }
+  ],
+  "edges": [
+    { "from": "irc",      "to": "exodus",   "type": "amplified_by" },
+    { "from": "exodus",   "to": "rhn",      "type": "rebrands_as" },
+    { "from": "exodus",   "to": "jonah",    "type": "spun_off_from" },
+    { "from": "youtube",  "to": "exodus",   "type": "rebrands_as" },
+    { "from": "facebook", "to": "rhn",      "type": "amplified_by" },
+    { "from": "youtube",  "to": "itgets",   "type": "rebutted_by" },
+    { "from": "prayaway", "to": "exodus",   "type": "rebutted_by" },
+    { "from": "jonah",    "to": "ban",      "type": "banned_after" },
+    { "from": "exodus",   "to": "ban",      "type": "banned_after" },
+    { "from": "rhet_test","to": "exodus",   "type": "used_in" },
+    { "from": "rhet_par", "to": "facebook", "type": "used_in" },
+    { "from": "trevor",   "to": "ban",      "type": "influenced" }
+  ]
+}

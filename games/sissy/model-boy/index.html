@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Model Boy Encore • Just Change</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171426;color:#fff0cd;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1150px,94%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:16px 0;margin-bottom:24px;border-bottom:1px solid #554364}button,b,small,footer,summary,.meter{font:700 13px/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:.55px}button{padding:10px 12px;color:inherit;background:#302744;border:1px solid #725f82;border-radius:6px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}button:hover,button:focus-visible{outline:2px solid #ffdb70;color:white}button:active{transform:translateY(2px)}header b,small,a{color:#86e6d6}header b:before{content:'✦ ';color:#ffcb5c}section{display:grid;grid-template-columns: minmax(0,2.38fr) minmax(275px,1fr);gap:3%;align-items:center}
+h1{font:1000 clamp(56px,6.3vw,87px)/.84 system-ui,sans-serif;letter-spacing:-.08em;color:#ffdd7c;text-transform:uppercase;text-shadow:0 4px #d66646,0 8px #783550;margin:19px 0 30px;transform:rotate(-4deg)}h1 span{display:block;color:#ffedc8}
+p{color:#e2d5ea;margin:13px 0}strong{color:#ffdb78}.case{border:3px solid #886486;box-shadow:0 5px #412e54;border-radius:10px;overflow:hidden;background:#251e39}
+canvas{display:block;width:100%;image-rendering:pixelated}.bar{padding:10px 12px;gap:4px}.meter{display:flex;align-items:center;gap:7px}
+.token{display:inline-grid;place-items:center;background:#215fc3;color:white;width:29px;height:29px;border:3px dashed white;border-radius:50%;font:bold 20px/1 monospace}
+.red{background:#b82e48}.bar>b{color:#ffdb78}#cue{padding:12px 15px;min-height:77px;border-top:1px solid #765776;font-size:16px}
+#cue b{display:block;color:#ffdc81;margin-bottom:3px}
+.go{background:#ffcf61;color:#281a30;box-shadow:0 4px #bd6146;border:none;font-size:15px;width:100%;padding:14px}.go:hover,.go:focus-visible{color:#281a30}
+#moves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}#moves button{background:#213b40;border-color:#528578;color:#97f4d9;padding:9px 2px;letter-spacing:0;font-size:12px}
+#moves .blocked{background:#442333;color:#ffadac;border-color:#bb5d6e}#moves .free{color:#ffe393;border-color:#e8bc5c}
+#moves span{font-size:11px;display:block;margin-top:3px}
+[hidden]{display:none!important}#pad{display:grid;grid-template-columns:1fr 1fr 1.6fr 2fr;gap:8px;margin:12px 0 0}
+#pad button{min-height:50px;font-size:15px;padding:8px 3px}#pad button:last-child{background:#66425e}#rules{font-size:15px}.note{font-size:13px;color:#cbbcd5}footer{margin-top:20px;padding:12px 0;font-size:11px;color:#bcabc6}dialog{border:2px solid #af7893;border-radius:8px;background:#28213d;color:inherit;width:min(94%,560px);padding:24px;max-height:90dvh}dialog::backdrop{background:#100c20d9}h2{font-size:29px;line-height:1.04;margin:12px 0}dialog button{margin:8px 0}summary{cursor:pointer;color:#ffc96f}#receipt{border-top:1px dashed #876989;margin-top:14px;padding-top:12px}
+@media(max-width:850px){main{width:min(96%,610px)}header{padding:8px 0;margin-bottom:9px}header b,button,small{font-size:11px;letter-spacing:0}button{padding:8px 7px}section{display:flex;flex-direction:column;align-items:stretch}aside{margin-top:12px}h1{font-size:41px;margin:4px 0 16px;transform:none;text-shadow:0 3px #be5c56}h1 span{display:inline}aside>small,.active h1{display:none}p{font-size:15px;margin:7px 0}.meter,.bar b{font-size:11px;letter-spacing:0}.token{width:24px;height:24px;font-size:15px;border-width:2px}.bar{padding:6px}.meter{gap:4px}#cue{padding:7px 10px;min-height:73px;font-size:14px}#cue b{font-size:11px}#pad{gap:5px;margin-top:7px}#pad button{font-size:13px}#moves{margin-top:10px}#moves button{font-size:11px}#moves span{font-size:10px}footer{margin-top:6px;font-size:9px}footer div{display:flex;gap:4px;white-space:nowrap}#rules{font-size:14px}.note{font-size:12px}dialog{padding:16px}}
+
+#back{width:100%;margin-bottom:13px}
+#moves button:disabled{opacity:.74}
+#cue.penalty{background:#562539}
+#cue.penalty b{color:#ffb1ad}
+@media(max-width:850px){.active #controls{display:none}#receipt{margin-top:7px;padding-top:7px;font-size:14px}#pad button:last-child{font-size:12px}#rules{font-size:14px}.active aside{margin-top:7px}footer{margin-top:0;padding:7px 0}}
+@media(min-width:851px) and (max-height:900px){main{width:min(94%,1060px)}header{margin-bottom:12px;padding:8px 0}#moves{margin-top:9px}#pad{margin-top:6px}#cue{min-height:68px;padding:8px 12px}footer{margin-top:6px;padding:4px 0}.bar{padding:7px 10px}}
+
+#strip{margin-top:8px;display:flex;justify-content:space-between;font:bold 12px monospace;color:#ffdb78}
+#strip button{padding:3px 6px;font-size:11px}
+#moves button{min-height:44px}
+#moves .blocked{background:repeating-linear-gradient(135deg,#402132 0 7px,#4e2a38 7px 14px)}
+#moves .blocked span{color:#ffdc84}
+.choices{display:flex;gap:6px;flex-wrap:wrap}
+.choices button[aria-pressed=true]{color:#252034;background:#ffd276}
+#active #receipt strong{font-size:15px}
+@media(max-width:850px){#receipt p{margin:4px 0}.active aside{margin-top:4px}#strip{font-size:11px}}
+</style>
+<main><header><b>Just Change</b><div><button id=sound>Sound on</button> <button id=pause>Pause</button> <button id=exit>Exit ↗</button></div></header>
+<section><div><div class=case>
+<div class="row bar"><b id=week>Free play</b><div class=meter><span class=token>+</span> Blue <output id=wallet>0</output> &nbsp; <span class="token red">−</span> Red <output id=debits>0</output></div></div>
+<canvas width=400 height=248 aria-label="Pip’s playroom. A stage in the upper right, a clinic door below and platforms between them."></canvas>
+<div id=cue aria-live=polite><b id=objective>Before the programme</b><span id=message>Bea is waiting upstairs. Pip has a doll, a dance move and a friend to perform with.</span></div></div>
+<div id=strip hidden></div><div id=moves hidden></div>
+<div id=pad hidden><button data-key=left aria-label="Walk left">◀</button><button data-key=right aria-label="Walk right">▶</button><button data-key=jump>Jump</button><button id=act data-key=act>Play</button></div>
+</div><aside><small>Encore &nbsp; / &nbsp; Home programme</small><h1>Model <span>Boy</span></h1>
+<div id=intro><p>You’re Pip. You and Bea have a puppet show to put on. The clinic has a different plan for your afternoons.</p>
+<p>Collect stars for your set. Rehearse your show. Then earn chips for helping at home.</p><p><strong>Two doors. Three upgrades. One room.</strong></p><button class=go id=start>▶ Play as Pip</button><p class=note>Fictional story based on a childhood conversion programme. Your rehearsal stays in memory until replay or exit.</p></div>
+<div id=active hidden><small id=heading></small><p id=rules></p><div id=receipt></div><p class=note id=controls>Walk with ← → or A / D. Space jumps. E acts. Use 1, 2, 3 to change equipment. P pauses.</p><button id=back hidden>Return to the playroom</button> <button class=go id=replay hidden>Play again</button></div>
+</aside></section>
+<footer><span>SurvivingSOGICE · Childhood conversion practices</span><div><button id=help>Help</button> <button id=file>Dossier</button></div></footer></main>
+<dialog id=modal><div id=body></div><button id=close>Return</button></dialog>
+<script src=room.js></script><script src=game.js></script></html>

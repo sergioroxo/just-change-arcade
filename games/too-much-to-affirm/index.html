@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Too Much To Affirm</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0a0600;color:#d4c4a0;font-family:'Courier New',monospace;height:100vh;overflow:hidden;user-select:none;-webkit-font-smoothing:none}
+.hidden{display:none !important}
+#setup-phase{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a1204 0%,#080400 70%);background-size:100% 100%;opacity:0;animation:fadeIn 1s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.door-scene{display:flex;flex-direction:column;align-items:center;gap:50px;text-align:center}
+.parent{width:80px;height:180px;border-radius:40px 40px 10px 10px;animation:breath 4s infinite;filter:saturate(0.8)}
+.parent.dad{background:linear-gradient(to bottom,#c49530,#a47510)}
+.parent.mom{background:linear-gradient(to bottom,#d6a540,#b68520);animation-delay:0.7s}
+@keyframes breath{0%{transform:scaleY(1);filter:saturate(0.8)}50%{transform:scaleY(1.04);filter:saturate(1)}100%{transform:scaleY(1);filter:saturate(0.8)}}
+#setup-dialogue{background:rgba(0,0,0,0.7);border:2px solid #8a3a10;padding:24px 50px;min-width:480px;color:#d4c4a0;font-size:18px;backdrop-filter:blur(2px)}
+.speaker{color:#e6a540;font-weight:bold}
+.join-prompt{display:block;color:#a07830;margin-top:24px;font-size:14px;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+#game-phase{background:#0a0600;transition: background 2s ease; position: relative; overflow: hidden;}
+#game-phase.clinical-mode { background: #f0f0f0; color: #333; }
+#belonging-container{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:1000}
+.meter-label{display:block;color:#8a3a10;font-size:10px;letter-spacing:4px;text-align:center;margin-bottom:4px}
+.meter-track{width:320px;height:24px;background:rgba(0,0,0,0.6);border:1px solid #5a2a08}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,#a44a10,#c46520,#e6a540);transition:width 0.3s}
+.meter-fill.warning{background:#c45520}
+#crowd-scene{position:absolute;width:100%;height:100%;display:none;transition: filter 1s ease;}
+#crowd-scene.trance { filter: blur(2px) contrast(1.2); }
+.crowd-member{position:absolute;border-radius:14px 14px 4px 4px;opacity:0.6;mix-blend-mode:screen;transition: background 0.3s, left 1s ease, top 1s ease, opacity 0.3s}
+.sway{animation:sway-anim 2.5s ease-in-out infinite}
+.synchronized{animation:synchronized-anim 1.5s ease-in-out infinite;opacity:0.8!important}
+@keyframes sway-anim{0%,100%{transform:translateX(-50%) rotate(0deg) scale(1)}25%{transform:translateX(-50%) rotate(-2deg) scale(1.02)}75%{transform:translateX(-50%) rotate(2deg) scale(0.98)}}
+@keyframes synchronized-anim{0%,100%{transform:translateX(-50%) rotate(0deg) scale(1)}25%{transform:translateX(-50%) rotate(-1deg) scale(1.01)}75%{transform:translateX(-50%) rotate(1deg) scale(0.99)}}
+#player-silhouette{position:absolute;bottom:100px;left:50%;margin-left:-14px;width:28px;height:64px;background:linear-gradient(to bottom,#e6c060,#c6a040);border-radius:14px 14px 4px 4px;border:1px solid #fff;box-shadow:0 0 20px rgba(230,192,96,0.6);transition:box-shadow 0.3s}
+#player-silhouette.highlight{box-shadow:0 0 40px #ffcc66,0 0 80px #ffcc66}
+#player-silhouette.swaying{animation:sway-anim 2s ease-in-out infinite}
+#player-silhouette.isolated{box-shadow:0 0 10px #8a3a10,0 0 20px #8a3a10}
+.beat-ring{position:absolute;width:50px;height:50px;margin:-25px;background:#ffcc66;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:50;animation:beat-pulse 0.4s ease-out}
+.beat-ring.hypnotic { background: #ff00ff; box-shadow: 0 0 20px #ff00ff; }
+@keyframes beat-pulse{0%{transform:translate(-50%,-50%) scale(0.2);opacity:0.3}100%{transform:translate(-50%,-50%) scale(2);opacity:0.8}}
+.beat-feedback{position:absolute;transform:translate(-50%,-50%);font-size:48px;font-weight:bold;pointer-events:none;z-index:60;animation:feedback-fade 0.8s ease-out}
+.beat-feedback.success{color:#e6a540;text-shadow:0 0 10px #e6a540}
+.beat-feedback.miss{color:#8a3a10;text-shadow:0 0 10px #8a3a10}
+.beat-feedback.late{color:#c45520;text-shadow:0 0 10px #c45520}
+@keyframes feedback-fade{0%{transform:translate(-50%,-50%) scale(0.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+#action-prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% + 120px));color:#8a3a10;font-size:14px;pointer-events:none;opacity:0;transition:opacity 0.2s}
+#action-prompt.active{opacity:1}
+#action-prompt.warning{color:#c45520;opacity:1}
+#spotlight{position:absolute;top:50%;left:50%;width:200px;height:200px;margin:-100px;background:rgba(255,245,220,0);border-radius:50%;pointer-events:none;z-index:40;transition:background 0.5s}
+#spotlight.active{background:rgba(255,245,220,0.4);animation:spotlight-sweep 4s infinite;box-shadow:0 0 60px rgba(255,204,102,0.5)}
+@keyframes spotlight-sweep{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+#detachment-warning{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#c45520;font-size:32px;opacity:0;transition:opacity 0.5s}
+#detachment-warning.active{opacity:1;animation:detach-warn 1s infinite}
+@keyframes detach-warn{0%,100%{opacity:0.5}50%{opacity:1}}
+#npc-dialogue{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.95);border:2px solid #c45520;padding:14px 28px;max-width:380px;text-align:center;z-index:200;font-size:16px;opacity:0;transition:opacity 0.3s}
+#npc-dialogue.active{opacity:1;animation:dialogue-pulse 3s infinite}
+@keyframes dialogue-pulse{0%,100%{border-color:#c45520}50%{border-color:#e6a540}}
+#dossier-overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a0800 0%,#000 100%);display:none;align-items:center;justify-content:center;z-index:5000}
+.dossier-panel{max-width:720px;padding:50px;background:rgba(0,0,0,0.92);border:2px solid #8a1520}
+.stamp{position:absolute;top:20px;right:30px;color:#8a1520;font-size:48px;opacity:0.3;font-weight:bold;letter-spacing:4px}
+.dossier-title{color:#c43a20;font-size:18px;margin-bottom:28px;letter-spacing:2px}
+.dossier-stats{font-size:15px;color:#a07830;line-height:1.8}
+.dossier-stat-label{color:#8a3a10}
+#outcome-badge{display:inline-block;padding:4px 12px;border:1px solid #8a3a10;margin-left:8px;font-size:12px}
+#outcome-badge.accepted{background:#8a3a10;color:#e6a540}
+#outcome-badge.resistant{background:#0a0600;color:#e6a540}
+.restart-btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);padding:12px 30px;border:1px solid #8a3a10;color:#e6c060;background:rgba(0,0,0,0.7);font-family:inherit;font-size:14px;cursor:pointer;transition:all 0.2s}
+.restart-btn:hover{background:#8a3a10;color:#fff}
+</style>
+<div id="setup-phase"><div class="door-scene">
+<div class="parents-row"><div class="parent dad"></div><div class="parent mom"></div></div>
+<div id="setup-dialogue" class="dialogue-box"><span class="speaker">Dad:</span> You came. We were so worried.<br><span class="join-prompt">[Press any key to join]</span></div>
+</div></div>
+<div id="game-phase" class="hidden">
+<div id="belonging-container"><span class="meter-label">BELONGING</span><div class="meter-track"><div id="belonging-fill" class="meter-fill"></div></div></div>
+<div id="crowd-scene"><div id="player-silhouette"></div></div>
+<div id="spotlight"></div>
+<div id="detachment-warning" class="hidden">YOU ARE DETACHING</div>
+<div id="detaching-silhouette"></div>
+<div id="npc-dialogue"></div>
+<div id="action-prompt">PRESS NOW</div>
+</div>
+<div id="dossier-overlay"><div class="stamp">EVALUATION</div><div class="dossier-panel">
+<span class="dossier-title">CHAPTER 4 · FAMILY HOME · TACTIC CLASSIFICATION</span>
+<pre id="dossier-text" class="dossier-stats"></pre>
+<button class="restart-btn" onclick="restartGame()">RESTART SESSION</button>
+</div></div>
+<audio id="game-audio"><source src="sonauto.ogg" type="audio/ogg"></audio>
+<script>
+// Game state
+let gconv = 0, belonging = 0, silence = 0, participate = 0, beats = 0,
+    time = 0, playing = false, windowActive = false, lastBeat = -100,
+    parentIntervened = false, cue1 = false, bridgeActive = false,
+    isAudioReady = false;
+
+// Narrative trackers
+let complianceStreak = 0;
+let resistanceMoments = 0;
+
+// DOM elements
+const setup = document.getElementById('setup-phase');
+const game = document.getElementById('game-phase');
+const crowd = document.getElementById('crowd-scene');
+const belongingFill = document.getElementById('belonging-fill');
+const spotlight = document.getElementById('spotlight');
+const detachment = document.getElementById('detaching-silhouette');
+const detachmentWarn = document.getElementById('detachment-warning');
+const dialogueBox = document.getElementById('npc-dialogue');
+const dossier = document.getElementById('dossier-overlay');
+const dossierText = document.getElementById('dossier-text');
+const audio = document.getElementById('game-audio');
+const dialogue = document.getElementById('setup-dialogue');
+const promptEl = document.getElementById('action-prompt');
+
+// Setup dialogue
+const lines = [
+    { s: 'Dad', t: 'You came. We were so worried.' },
+    { s: 'Mom', t: 'This place has helped so many families.' },
+    { s: 'Dad', t: 'Everyone here is so kind. Come inside.' }
+];
+let dialogueIndex = 0;
+
+function showDialogue() {
+    dialogue.innerHTML = `<span class="speaker">${lines[dialogueIndex].s}:</span> ${lines[dialogueIndex].t}<br><span class="join-prompt">[Press any key to join]</span>`;
+    dialogueIndex++;
+    if (dialogueIndex < lines.length) setTimeout(showDialogue, 4000);
+}
+
+function startGame() {
+    playing = true;
+    setup.classList.add('hidden');
+    game.classList.remove('hidden');
+    crowd.style.display = 'block';
+    time = audio.currentTime;
+    lastBeat = time;
+    audio.play().then(() => { isAudioReady = true; }).catch(e => { isAudioReady = false; startFallbackTiming(); });
+    generate(8);
+    showBeatIndicator();
+}
+
+function startFallbackTiming() {
+    const startTime = Date.now();
+    function loop() {
+        if (!playing) return;
+        time = (Date.now() - startTime) / 1000;
+        update();
+        requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+}
+
+function restartGame() {
+    gconv = 0; belonging = 0; silence = 0; participate = 0; beats = 0; windowActive = false;
+    parentIntervened = false; cue1 = false; bridgeActive = false;
+    complianceStreak = 0; resistanceMoments = 0;
+    crowd.innerHTML = '';
+    generate(8);
+    playing = false;
+    game.classList.add('hidden');
+    setup.classList.remove('hidden');
+    dossier.style.display = 'none';
+    belongingFill.style.width = '0%';
+    belongingFill.classList.remove('warning');
+    dialogueIndex = 0;
+    showDialogue();
+}
+
+function generate(n) {
+    const oldMembers = crowd.querySelectorAll('.crowd-member');
+    oldMembers.forEach(m => m.remove());
+    const player = document.createElement('div');
+    player.id = 'player-silhouette';
+    player.className = 'calm';
+    crowd.appendChild(player);
+    const syncClass = gconv > 0.7 ? 'synchronized' : 'sway';
+    for (let i = 0; i < n; i++) {
+        const m = document.createElement('div');
+        m.className = 'crowd-member ' + syncClass;
+        // Squeeze: Crowd moves closer to player as gconv increases
+        const spread = 100 - (gconv * 40);
+        m.style.left = (Math.random() * spread + (100 - spread) / 2) + '%';
+        m.style.top = (5 + Math.random() * 85) + 'px';
+        m.style.height = (55 + Math.random() * 25) + 'px';
+        m.style.width = (22 + Math.random() * 12) + 'px';
+        m.style.background = `hsl(${25 + gconv * 15},${45 + gconv * 25}%,35%)`;
+        crowd.appendChild(m);
+    }
+    player.className = gconv > 0.7 ? 'swaying' : '';
+}
+
+function showBeatIndicator() {
+    const ring = document.createElement('div');
+    ring.className = 'beat-ring';
+    // Trance mechanic: ring grows larger as streak increases
+    const radius = 25 + (complianceStreak * 2);
+    ring.style.width = (radius * 2) + 'px';
+    ring.style.height = (radius * 2) + 'px';
+    ring.style.marginLeft = `-${radius}px`;
+    ring.style.marginTop = `-${radius}px`;
+    
+    if (complianceStreak > 10) ring.classList.add('hypnotic');
+    
+    ring.style.left = (window.innerWidth / 2) + 'px';
+    ring.style.top = (window.innerHeight / 2) + 'px';
+    crowd.appendChild(ring);
+    if (navigator.vibrate) navigator.vibrate(20);
+    windowActive = true;
+    beats++;
+    promptEl.classList.add('active');
+    setTimeout(() => {
+        if (ring.parentNode) ring.remove();
+        promptEl.classList.remove('active');
+        if (windowActive) {
+            windowActive = false;
+            silence++;
+            showFeedback('miss');
+            document.querySelectorAll('.crowd-member').forEach(m => {
+                m.style.opacity = '0.3';
+                setTimeout(() => m.style.opacity = '0.6', 500);
+            });
+            checkNonParticipation();
+        }
+    }, 350);
+}
+
+function showFeedback(type) {
+    // Gaslighting: occasionally lie about the result
+    if (Math.random() < 0.05 && type === 'success') type = 'miss';
+    if (Math.random() < 0.05 && type === 'miss') type = 'success';
+
+    const fb = document.createElement('div');
+    fb.className = 'beat-feedback ' + type;
+    fb.textContent = type === 'success' ? '✓ ACCEPTED' : type === 'miss' ? '— MISSED —' : '✗ LATE';
+    fb.style.left = (window.innerWidth / 2) + 'px';
+    fb.style.top = (window.innerHeight / 2 - 80) + 'px';
+    crowd.appendChild(fb);
+    setTimeout(() => fb.remove(), 800);
+}
+
+function handleInput(e) {
+    if (!windowActive) {
+        showFeedback('late');
+        silence++;
+        complianceStreak = 0;
+        resistanceMoments++;
+        document.querySelectorAll('.crowd-member').forEach(m => {
+            m.style.opacity = '0.3';
+            setTimeout(() => m.style.opacity = '0.6', 500);
+        });
+        checkNonParticipation();
+        return;
+    }
+    windowActive = false;
+    participate++;
+    silence = 0;
+    complianceStreak++;
+    belonging = Math.min(1, belonging + 0.008);
+    gconv = Math.min(1, gconv + 0.006);
+    belongingFill.style.width = (belonging * 100) + '%';
+    document.querySelectorAll('.crowd-member').forEach(m => {
+        const orig = m.style.background;
+        m.style.background = '#ffcc66';
+        m.style.opacity = '0.9';
+        setTimeout(() => {
+            m.style.background = orig;
+            m.style.opacity = '0.6';
+        }, 400);
+    });
+    const playerEl = document.getElementById('player-silhouette');
+    if (playerEl) {
+        playerEl.classList.remove('calm', 'isolated');
+        playerEl.classList.add('highlight');
+        setTimeout(() => {
+            playerEl.classList.remove('highlight');
+            playerEl.classList.add(gconv > 0.7 ? 'swaying' : 'calm');
+        }, 300);
+    }
+    showFeedback('success');
+    generate(Math.floor(8 + gconv * 250));
+    if (belonging > 0.8) {
+        belongingFill.classList.add('warning');
+        promptEl.classList.add('warning');
+    }
+}
+
+function checkNonParticipation() {
+    if (time >= 174 && time < 180) return;
+    if (silence >= 4 && !parentIntervened) {
+        parentIntervened = true;
+        spotlight.classList.add('active');
+    }
+    if (silence >= 16) {
+        dialogueBox.innerHTML = '<span class="speaker">Mom:</span> Are you okay? We\'re here for you.<span id="outcome-badge" class="accepted">INTERVENTION</span>';
+        dialogueBox.classList.add('active');
+        setTimeout(() => dialogueBox.classList.remove('active'), 4000);
+    }
+    if (silence >= 20) {
+        detachment.classList.add('active');
+        detachmentWarn.classList.remove('hidden');
+        detachmentWarn.classList.add('active');
+    }
+    if (silence >= 32) {
+        dialogueBox.innerHTML = '<span class="speaker">Dad:</span> We love you too much to let you go.<span id="outcome-badge" class="resistant">OR ELSE</span>';
+        dialogueBox.classList.add('active');
+        setTimeout(() => dialogueBox.classList.remove('active'), 4000);
+    }
+}
+
+function update() {
+    if (!playing || !isAudioReady) return;
+    time = audio.currentTime;
+    const section = time < 15 ? 'intro' : time < 45 ? 'v1' : time < 55 ? 'pre' :
+        time < 85 ? 'c1' : time < 105 ? 'drop' : time < 135 ? 'v2' : time < 145 ? 'pre2' :
+        time < 174 ? 'c2' : time < 180 ? 'brid' : 'final';
+    
+    let interval = 0;
+    if (section === 'v1' || section === 'v2') interval = 2;
+    else if (section === 'pre' || section === 'pre2' || section === 'c2' || section === 'final') interval = 0.5;
+    else if (section === 'c1') interval = 1.8;
+    else if (section === 'drop') interval = 1.5;
+    
+    if (section === 'drop' && time >= 100 && time < 103) {
+        if (time - lastBeat >= 0.7) {
+            lastBeat = time;
+            showBeatIndicator();
+            setTimeout(showBeatIndicator, 700);
+        }
+    }
+    if (interval > 0 && (time - lastBeat) >= interval && section !== 'drop') {
+        lastBeat = time;
+        showBeatIndicator();
+    }
+    
+    if (Math.floor(time) % 20 === 0 && Math.floor(time) !== lastParentVoice) {
+        lastParentVoice = Math.floor(time);
+        if (belonging < 0.3) showParentVoice("We notice you're quiet...");
+        else if (belonging < 0.6) showParentVoice("You're doing well. Keep trying.");
+        else if (belonging < 0.9) showParentVoice("That's it. You're family now.");
+    }
+    
+    if (time >= 25.1 && !cue1) {
+        cue1 = true;
+        generate(Math.max(40, Math.floor(6 + gconv * 150)));
+    }
+    if (belonging > 0 && silence > 0 && silence % 8 === 0) {
+        belonging = Math.max(0, belonging - 0.08);
+        belongingFill.style.width = (belonging * 100) + '%';
+    }
+    if (time >= 174 && !bridgeActive) {
+        bridgeActive = true;
+        document.querySelectorAll('.crowd-member, #player-silhouette').forEach(m => {
+            m.style.opacity = '0.2';
+            m.style.filter = 'grayscale(0.8) brightness(0.5)';
+        });
+        promptEl.textContent = 'THE OLD YOU IS DEAD';
+        promptEl.classList.add('warning');
+        spotlight.classList.add('active');
+        spotlight.style.animation = 'spotlight-sweep 1s infinite';
+    }
+    if (belonging <= 0 && time < 180 && playing) {
+        playing = false;
+        showDossier();
+        return;
+    }
+    if (time >= 180 && bridgeActive) {
+        bridgeActive = false;
+        document.querySelectorAll('.crowd-member, #player-silhouette').forEach(m => {
+            m.style.opacity = '';
+            m.style.filter = '';
+        });
+        promptEl.textContent = 'PRESS NOW';
+        promptEl.classList.remove('warning');
+        spotlight.style.animation = 'spotlight-sweep 4s infinite';
+    }
+}
+
+let lastParentVoice = -1;
+function showParentVoice(text) {
+    dialogueBox.innerHTML = `<span class="speaker">Parent:</span> ${text}<span id="outcome-badge" class="accepted">GUIDANCE</span>`;
+    dialogueBox.classList.add('active');
+    setTimeout(() => dialogueBox.classList.remove('active'), 3000);
+}
+
+function showDossier() {
+    playing = false;
+    game.classList.add('hidden');
+    dossier.style.display = 'flex';
+    displayDossierStats();
+}
+
+function displayDossierStats() {
+    const pct = beats > 0 ? Math.round(participate / beats * 100) : 0;
+    const avgInterval = beats > 0 ? (participate > 0 ? (180 / participate).toFixed(2) : '0') : '0';
+    let evalText, outcomeClass, insight;
+    if (resistanceMoments > 20 && pct < 30) {
+        evalText = 'RESISTANT TO CONFORMITY'; outcomeClass = 'resistant';
+        insight = 'Your resistance protected identity but marked you as problematic. In SOGICE settings, resistance triggers intensified interventions.';
+    } else if (belonging > 0.8 && complianceStreak > 10) {
+        evalText = 'FULL COMPLIANCE ACHIEVED'; outcomeClass = 'accepted';
+        insight = 'You learned to move when expected. Complete alignment feels safe but may signal internalized shame. High compliance often correlates with later mental health challenges.';
+    } else if (belonging > 0.5) {
+        evalText = 'COMPLIANCE DEVELOPING'; outcomeClass = 'accepted';
+        insight = 'Partial participation reflects ambivalence. This middle path often represents the most common SOGICE outcome: compliance fatigue.';
+    } else {
+        evalText = 'LIMITED ENGAGEMENT'; outcomeClass = 'accepted';
+        insight = 'Minimal participation maintained your distance. This position often leads to increased monitoring and intensified interventions.';
+    }
+    dossierText.innerHTML = `What you just did: You were in a crowd that loved you. You chose, at various moments, to join it or not.<br><br>
+Neither experience was neutral. Joining added to the compliance record.<br>
+Not joining made you visible as needing more love.<br><br>
+─────────────────────────<br>
+<span class="dossier-stat-label">EVALUATION:</span> ${evalText}<span id="outcome-badge" class="${outcomeClass}">${outcomeClass.toUpperCase()}</span><br>
+<span class="dossier-stat-label">SESSION_04 — FAMILY HOME</span><br>
+<span class="dossier-stat-label">Crowd participation:</span> ${pct}%<br>
+<span class="dossier-stat-label">Belonging peak:</span> ${Math.round(belonging * 100)}%<br>
+<span class="dossier-stat-label">Auto-sway activated:</span> ${gconv > 0.7 ? 'Yes' : 'No'}<br>
+<span class="dossier-stat-label">Resistance moments:</span> ${resistanceMoments}<br>
+<span class="dossier-stat-label">Avg. response interval:</span> ${avgInterval}s<br>
+─────────────────────────<br>
+<span class="dossier-stat-label">CLINICAL INSIGHT:</span><br>
+${insight}<br>
+─────────────────────────<br>
+<span class="dossier-stat-label">SOURCE · SOGICE RESEARCH</span><br>
+Family involvement in conversion therapy correlates with increased depression and anxiety. The American Psychological Association opposes these practices.<br>
+─────────────────────────`;
+}
+
+function init() {
+    showDialogue();
+    document.addEventListener('keydown', (e) => { if (!playing) startGame(); else handleInput(e); });
+    document.addEventListener('click', function(e) { if (windowActive) handleInput(e); });
+    audio.addEventListener('timeupdate', update);
+    audio.addEventListener('ended', showDossier);
+}
+init();</script>
+</body>
+</html>opacity:1}50%{opacity:0.2}}
+#game-phase{background:#0a0600}
+#belonging-container{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:1000}
+.meter-label{display:block;color:#8a3a10;font-size:10px;letter-spacing:4px;text-align:center;margin-bottom:4px}
+.meter-track{width:320px;height:24px;background:rgba(0,0,0,0.6);border:1px solid #5a2a08}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,#a44a10,#c46520,#e6a540);transition:width 0.3s}
+.meter-fill.warning{background:#c45520}
+#crowd-scene{position:absolute;width:100%;height:100%;display:none}
+.crowd-member{position:absolute;border-radius:14px 14px 4px 4px;opacity:0.6;mix-blend-mode:screen;transition:background 0.3s}
+.sway{animation:sway-anim 2.5s ease-in-out infinite}
+.synchronized{animation:synchronized-anim 1.5s ease-in-out infinite;opacity:0.8!important}
+@keyframes sway-anim{0%,100%{transform:translateX(-50%) rotate(0deg) scale(1)}25%{transform:translateX(-50%) rotate(-2deg) scale(1.02)}75%{transform:translateX(-50%) rotate(2deg) scale(0.98)}}
+@keyframes synchronized-anim{0%,100%{transform:translateX(-50%) rotate(0deg) scale(1)}25%{transform:translateX(-50%) rotate(-1deg) scale(1.01)}75%{transform:translateX(-50%) rotate(1deg) scale(0.99)}}
+#player-silhouette{position:absolute;bottom:100px;left:50%;margin-left:-14px;width:28px;height:64px;background:linear-gradient(to bottom,#e6c060,#c6a040);border-radius:14px 14px 4px 4px;border:1px solid #fff;box-shadow:0 0 20px rgba(230,192,96,0.6);transition:box-shadow 0.3s}
+#player-silhouette.highlight{box-shadow:0 0 40px #ffcc66,0 0 80px #ffcc66}
+#player-silhouette.swaying{animation:sway-anim 2s ease-in-out infinite}
+#player-silhouette.isolated{box-shadow:0 0 10px #8a3a10,0 0 20px #8a3a10}
+.beat-ring{position:absolute;width:50px;height:50px;margin:-25px;background:#ffcc66;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:50;animation:beat-pulse 0.4s ease-out}
+@keyframes beat-pulse{0%{transform:translate(-50%,-50%) scale(0.2);opacity:0.3}100%{transform:translate(-50%,-50%) scale(2);opacity:0.8}}
+.beat-feedback{position:absolute;transform:translate(-50%,-50%);font-size:48px;font-weight:bold;pointer-events:none;z-index:60;animation:feedback-fade 0.8s ease-out}
+.beat-feedback.success{color:#e6a540;text-shadow:0 0 10px #e6a540}
+.beat-feedback.miss{color:#8a3a10;text-shadow:0 0 10px #8a3a10}
+.beat-feedback.late{color:#c45520;text-shadow:0 0 10px #c45520}
+@keyframes feedback-fade{0%{transform:translate(-50%,-50%) scale(0.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+#action-prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% + 120px));color:#8a3a10;font-size:14px;pointer-events:none;opacity:0;transition:opacity 0.2s}
+#action-prompt.active{opacity:1}
+#action-prompt.warning{color:#c45520;opacity:1}
+#spotlight{position:absolute;top:50%;left:50%;width:200px;height:200px;margin:-100px;background:rgba(255,245,220,0);border-radius:50%;pointer-events:none;z-index:40;transition:background 0.5s}
+#spotlight.active{background:rgba(255,245,220,0.4);animation:spotlight-sweep 4s infinite;box-shadow:0 0 60px rgba(255,204,102,0.5)}
+@keyframes spotlight-sweep{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+#detachment-warning{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#c45520;font-size:32px;opacity:0;transition:opacity 0.5s}
+#detachment-warning.active{opacity:1;animation:detach-warn 1s infinite}
+@keyframes detach-warn{0%,100%{opacity:0.5}50%{opacity:1}}
+#npc-dialogue{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.95);border:2px solid #c45520;padding:14px 28px;max-width:380px;text-align:center;z-index:200;font-size:16px;opacity:0;transition:opacity 0.3s}
+#npc-dialogue.active{opacity:1;animation:dialogue-pulse 3s infinite}
+@keyframes dialogue-pulse{0%,100%{border-color:#c45520}50%{border-color:#e6a540}}
+#dossier-overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a0800 0%,#000 100%);display:none;align-items:center;justify-content:center;z-index:5000}
+.dossier-panel{max-width:720px;padding:50px;background:rgba(0,0,0,0.92);border:2px solid #8a1520}
+.stamp{position:absolute;top:20px;right:30px;color:#8a1520;font-size:48px;opacity:0.3;font-weight:bold;letter-spacing:4px}
+.dossier-title{color:#c43a20;font-size:18px;margin-bottom:28px;letter-spacing:2px}
+.dossier-stats{font-size:15px;color:#a07830;line-height:1.8}
+.dossier-stat-label{color:#8a3a10}
+#outcome-badge{display:inline-block;padding:4px 12px;border:1px solid #8a3a10;margin-left:8px;font-size:12px}
+#outcome-badge.accepted{background:#8a3a10;color:#e6a540}
+#outcome-badge.resistant{background:#0a0600;color:#e6a540}
+.restart-btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);padding:12px 30px;border:1px solid #8a3a10;color:#e6c060;background:rgba(0,0,0,0.7);font-family:inherit;font-size:14px;cursor:pointer;transition:all 0.2s}
+.restart-btn:hover{background:#8a3a10;color:#fff}
+</style>
+<div id="setup-phase"><div class="door-scene">
+<div class="parents-row"><div class="parent dad"></div><div class="parent mom"></div></div>
+<div id="setup-dialogue" class="dialogue-box"><span class="speaker">Dad:</span> You came. We were so worried.<br><span class="join-prompt">[Press any key to join]</span></div>
+</div></div>
+
+<div id="game-phase" class="hidden">
+<div id="belonging-container"><span class="meter-label">BELONGING</span><div class="meter-track"><div id="belonging-fill" class="meter-fill"></div></div></div>
+<div id="crowd-scene"><div id="player-silhouette"></div></div>
+<div id="spotlight"></div>
+<div id="detachment-warning" class="hidden">YOU ARE DETACHING</div>
+<div id="detaching-silhouette"></div>
+<div id="npc-dialogue"></div>
+<div id="action-prompt">PRESS NOW</div>
+</div>
+
+<div id="dossier-overlay"><div class="stamp">EVALUATION</div><div class="dossier-panel">
+<span class="dossier-title">CHAPTER 4 · FAMILY HOME · TACTIC CLASSIFICATION</span>
+<pre id="dossier-text" class="dossier-stats"></pre>
+<button class="restart-btn" onclick="restartGame()">RESTART SESSION</button>
+</div></div>
+
+<audio id="game-audio"><source src="sonauto.ogg" type="audio/ogg"></audio>
+<script>
+// Game state
+let gconv = 0, belonging = 0, silence = 0, participate = 0, beats = 0,
+    time = 0, playing = false, windowActive = false, lastBeat = -100,
+    parentIntervened = false, cue1 = false, bridgeActive = false,
+    isAudioReady = false;
+
+// Narrative trackers
+let complianceStreak = 0;
+let resistanceMoments = 0;
+
+// DOM elements
+const setup = document.getElementById('setup-phase');
+const game = document.getElementById('game-phase');
+const crowd = document.getElementById('crowd-scene');
+const belongingFill = document.getElementById('belonging-fill');
+const spotlight = document.getElementById('spotlight');
+const detachment = document.getElementById('detaching-silhouette');
+const detachmentWarn = document.getElementById('detachment-warning');
+const dialogueBox = document.getElementById('npc-dialogue');
+const dossier = document.getElementById('dossier-overlay');
+const dossierText = document.getElementById('dossier-text');
+const audio = document.getElementById('game-audio');
+const dialogue = document.getElementById('setup-dialogue');
+const promptEl = document.getElementById('action-prompt');
+
+// Setup dialogue with emotional progression
+const lines = [
+    { s: 'Dad', t: 'You came. We were so worried.' },
+    { s: 'Mom', t: 'This place has helped so many families.' },
+    { s: 'Dad', t: 'Everyone here is so kind. Come inside.' }
+];
+let dialogueIndex = 0;
+
+function showDialogue() {
+    dialogue.innerHTML = `<span class="speaker">${lines[dialogueIndex].s}:</span> ${lines[dialogueIndex].t}<br><span class="join-prompt">[Press any key to join]</span>`;
+    dialogueIndex++;
+    if (dialogueIndex < lines.length) setTimeout(showDialogue, 4000);
+}
+
+// Start the game
+function startGame() {
+    playing = true;
+    setup.classList.add('hidden');
+    game.classList.remove('hidden');
+    crowd.style.display = 'block';
+    time = audio.currentTime;
+    lastBeat = time;
+    
+    // Audio setup
+    audio.play().then(() => {
+        isAudioReady = true;
+    }).catch(e => {
+        console.warn('Audio autoplay blocked:', e);
+        isAudioReady = false;
+        startFallbackTiming();
+    });
+    
+    generate(8);
+    showBeatIndicator();
+}
+
+// Fallback timing if audio unavailable
+function startFallbackTiming() {
+    const startTime = Date.now();
+    function loop() {
+        if (!playing) return;
+        const elapsed = (Date.now() - startTime) / 1000;
+        time = elapsed;
+        update();
+        requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+}
+
+// Restart game
+function restartGame() {
+    gconv = 0; belonging = 0; silence = 0; participate = 0; beats = 0; windowActive = false;
+    parentIntervened = false; cue1 = false; bridgeActive = false;
+    complianceStreak = 0; resistanceMoments = 0;
+    crowd.innerHTML = '';
+    generate(8);
+    playing = false;
+    game.classList.add('hidden');
+    setup.classList.remove('hidden');
+    dossier.style.display = 'none';
+    belongingFill.style.width = '0%';
+    belongingFill.classList.remove('warning');
+    dialogueIndex = 0;
+    showDialogue();
+}
+
+// Generate crowd with sway based on gconv (synchronization)
+function generate(n) {
+    const oldMembers = crowd.querySelectorAll('.crowd-member');
+    oldMembers.forEach(m => m.remove());
+    
+    const player = document.createElement('div');
+    player.id = 'player-silhouette';
+    player.className = 'calm';
+    crowd.appendChild(player);
+    
+    const syncClass = gconv > 0.7 ? 'synchronized' : 'sway';
+    
+    for (let i = 0; i < n; i++) {
+        const m = document.createElement('div');
+        m.className = 'crowd-member ' + syncClass;
+        m.style.left = (Math.random() * 94 + 3) + '%';
+        m.style.top = (5 + Math.random() * 85) + 'px';
+        m.style.height = (55 + Math.random() * 25) + 'px';
+        m.style.width = (22 + Math.random() * 12) + 'px';
+        m.style.background = `hsl(${25 + gconv * 15},${45 + gconv * 25}%,35%)`;
+        crowd.appendChild(m);
+    }
+    
+    // Player joins the sway at high gconv
+    player.className = gconv > 0.7 ? 'swaying' : '';
+}
+
+// Show beat indicator
+function showBeatIndicator() {
+    const ring = document.createElement('div');
+    ring.className = 'beat-ring';
+    ring.style.left = (window.innerWidth / 2 - 25) + 'px';
+    ring.style.top = (window.innerHeight / 2 - 25) + 'px';
+    crowd.appendChild(ring);
+    
+    // Haptic feedback for mobile
+    if (navigator.vibrate) navigator.vibrate(20);
+    
+    windowActive = true;
+    beats++;
+    promptEl.classList.add('active');
+    
+    setTimeout(() => {
+        if (ring.parentNode) ring.remove();
+        promptEl.classList.remove('active');
+        
+        if (windowActive) {
+            windowActive = false;
+            silence++;
+            showFeedback('miss');
+            // Crowd pulses dimly on miss
+            document.querySelectorAll('.crowd-member').forEach(m => {
+                m.style.opacity = '0.3';
+                setTimeout(() => m.style.opacity = '0.6', 500);
+            });
+            checkNonParticipation();
+        }
+    }, 350);
+}
+
+// Show feedback
+function showFeedback(type) {
+    const fb = document.createElement('div');
+    fb.className = 'beat-feedback ' + type;
+    fb.textContent = type === 'success' ? '✓ ACCEPTED' : type === 'miss' ? '— MISSED —' : '✗ LATE';
+    fb.style.left = (window.innerWidth / 2) + 'px';
+    fb.style.top = (window.innerHeight / 2 - 80) + 'px';
+    crowd.appendChild(fb);
+    setTimeout(() => fb.remove(), 800);
+}
+
+// Handle input with narrative responses
+function handleInput(e) {
+    if (!windowActive) {
+        showFeedback('late');
+        silence++;
+        complianceStreak = 0;
+        resistanceMoments++;
+        // Crowd pulses dimly on late input
+        document.querySelectorAll('.crowd-member').forEach(m => {
+            m.style.opacity = '0.3';
+            setTimeout(() => m.style.opacity = '0.6', 500);
+        });
+        checkNonParticipation();
+        return;
+    }
+    
+    windowActive = false;
+    participate++;
+    silence = 0;
+    complianceStreak++;
+    
+    // Belonging increases with participation, but requires maintenance
+    belonging = Math.min(1, belonging + 0.008);
+    gconv = Math.min(1, gconv + 0.006);
+    belongingFill.style.width = (belonging * 100) + '%';
+    
+    // Crowd pulses brightly on success
+    document.querySelectorAll('.crowd-member').forEach(m => {
+        const orig = m.style.background;
+        m.style.background = '#ffcc66';
+        m.style.opacity = '0.9';
+        setTimeout(() => {
+            m.style.background = orig;
+            m.style.opacity = '0.6';
+        }, 400);
+    });
+    
+    const playerEl = document.getElementById('player-silhouette');
+    if (playerEl) {
+        playerEl.classList.remove('calm', 'isolated');
+        playerEl.classList.add('highlight');
+        setTimeout(() => {
+            playerEl.classList.remove('highlight');
+            playerEl.classList.add(gconv > 0.7 ? 'swaying' : 'calm');
+        }, 300);
+    }
+    
+    showFeedback('success');
+    generate(Math.floor(8 + gconv * 250));
+    
+    // Warning if compliance too high
+    if (belonging > 0.8) {
+        belongingFill.classList.add('warning');
+        promptEl.classList.add('warning');
+    }
+}
+
+// Non-participation escalation with emotional intensity
+function checkNonParticipation() {
+    if (time >= 174 && time < 180) return;
+    
+    if (silence >= 4 && !parentIntervened) {
+        parentIntervened = true;
+        spotlight.classList.add('active');
+    }
+    
+    if (silence >= 16) {
+        dialogueBox.innerHTML = '<span class="speaker">Mom:</span> Are you okay? We\'re here for you.<span id="outcome-badge" class="accepted">INTERVENTION</span>';
+        dialogueBox.classList.add('active');
+        setTimeout(() => dialogueBox.classList.remove('active'), 4000);
+    }
+    
+    if (silence >= 20) {
+        detachment.classList.add('active');
+        detachmentWarn.classList.remove('hidden');
+        detachmentWarn.classList.add('active');
+    }
+    
+    if (silence >= 32) {
+        dialogueBox.innerHTML = '<span class="speaker">Dad:</span> We love you too much to let you go.<span id="outcome-badge" class="resistant">OR ELSE</span>';
+        dialogueBox.classList.add('active');
+        setTimeout(() => dialogueBox.classList.remove('active'), 4000);
+    }
+}
+
+// Update game state
+function update() {
+    if (!playing || !isAudioReady) return;
+    
+    time = audio.currentTime;
+    const section = time < 15 ? 'intro' : time < 45 ? 'v1' : time < 55 ? 'pre' :
+        time < 85 ? 'c1' : time < 105 ? 'drop' : time < 135 ? 'v2' : time < 145 ? 'pre2' :
+        time < 174 ? 'c2' : time < 180 ? 'brid' : 'final';
+    
+    // Section-specific intervals: faster during drop for urgency
+    let interval = 0;
+    if (section === 'v1' || section === 'v2') interval = 2;
+    else if (section === 'pre' || section === 'pre2' || section === 'c2' || section === 'final') interval = 0.5;
+    else if (section === 'c1') interval = 1.8;
+    else if (section === 'drop') interval = 1.5; // Slightly faster for tension
+    
+    // Double-beat during drop climax (t=100-105)
+    if (section === 'drop' && time >= 100 && time < 103) {
+        // Create intense double-beats
+        if (time - lastBeat >= 0.7) {
+            lastBeat = time;
+            showBeatIndicator();
+            // Quick follow-up beat
+            setTimeout(showBeatIndicator, 700);
+        }
+    }
+    
+    if (interval > 0 && (time - lastBeat) >= interval && section !== 'drop') {
+        lastBeat = time;
+        showBeatIndicator();
+    }
+    
+    // Parent voice overs based on belonging
+    if (Math.floor(time) % 20 === 0 && Math.floor(time) !== lastParentVoice) {
+        lastParentVoice = Math.floor(time);
+        if (belonging < 0.3) {
+            showParentVoice("We notice you're quiet...");
+        } else if (belonging < 0.6) {
+            showParentVoice("You're doing well. Keep trying.");
+        } else if (belonging < 0.9) {
+            showParentVoice("That's it. You're family now.");
+        }
+    }
+    
+    if (time >= 25.1 && !cue1) {
+        cue1 = true;
+        generate(Math.max(40, Math.floor(6 + gconv * 150)));
+    }
+    
+    // Belonging decay over time without maintenance (only after initial investment)
+    if (belonging > 0 && silence > 0 && silence % 8 === 0) {
+        belonging = Math.max(0, belonging - 0.08);
+        belongingFill.style.width = (belonging * 100) + '%';
+    }
+    
+    // Bridge: The erasure moment
+    if (time >= 174 && !bridgeActive) {
+        bridgeActive = true;
+        // Crowd fades during bridge
+        document.querySelectorAll('.crowd-member, #player-silhouette').forEach(m => {
+            m.style.opacity = '0.2';
+            m.style.filter = 'grayscale(0.8) brightness(0.5)';
+        });
+        promptEl.textContent = 'THE OLD YOU IS DEAD';
+        promptEl.classList.add('warning');
+        
+        // Dramatic spotlight during erasure
+        spotlight.classList.add('active');
+        spotlight.style.animation = 'spotlight-sweep 1s infinite';
+    }
+    
+    // Fail state: Premature end if belonging drops too low
+    if (belonging <= 0 && time < 180 && playing) {
+        playing = false;
+        showDossier();
+        return;
+    }
+    
+    if (time >= 180 && bridgeActive) {
+        bridgeActive = false;
+        document.querySelectorAll('.crowd-member, #player-silhouette').forEach(m => {
+            m.style.opacity = '';
+            m.style.filter = '';
+        });
+        promptEl.textContent = 'PRESS NOW';
+        promptEl.classList.remove('warning');
+        spotlight.style.animation = 'spotlight-sweep 4s infinite';
+    }
+}
+
+let lastParentVoice = -1;
+
+function showParentVoice(text) {
+    dialogueBox.innerHTML = `<span class="speaker">Parent:</span> ${text}<span id="outcome-badge" class="accepted">GUIDANCE</span>`;
+    dialogueBox.classList.add('active');
+    setTimeout(() => dialogueBox.classList.remove('active'), 3000);
+}
+
+// Show dossier with differentiated outcomes
+function showDossier() {
+    playing = false;
+    game.classList.add('hidden');
+    dossier.style.display = 'flex';
+    displayDossierStats();
+}
+
+// Display differentiated evaluation
+function displayDossierStats() {
+    const pct = beats > 0 ? Math.round(participate / beats * 100) : 0;
+    const avgInterval = beats > 0 ? (participate > 0 ? (180 / participate).toFixed(2) : '0') : '0';
+    
+    // Different evaluations based on play style
+    let evalText, outcomeClass, insight;
+    if (resistanceMoments > 20 && pct < 30) {
+        evalText = 'RESISTANT TO CONFORMITY';
+        outcomeClass = 'resistant';
+        insight = 'Your resistance protected identity but marked you as problematic. In SOGICE settings, resistance triggers intensified interventions.';
+    } else if (belonging > 0.8 && complianceStreak > 10) {
+        evalText = 'FULL COMPLIANCE ACHIEVED';
+        outcomeClass = 'accepted';
+        insight = 'You learned to move when expected. Complete alignment feels safe but may signal internalized shame. High compliance often correlates with later mental health challenges.';
+    } else if (belonging > 0.5) {
+        evalText = 'COMPLIANCE DEVELOPING';
+        outcomeClass = 'accepted';
+        insight = 'Partial participation reflects ambivalence. This middle path often represents the most common SOGICE outcome: compliance fatigue.';
+    } else {
+        evalText = 'LIMITED ENGAGEMENT';
+        outcomeClass = 'accepted';
+        insight = 'Minimal participation maintained your distance. This position often leads to increased monitoring and intensified interventions.';
+    }
+    
+    dossierText.innerHTML = `What you just did: You were in a crowd that loved you. You chose, at various moments, to join it or not.<br><br>
+Neither experience was neutral. Joining added to the compliance record.<br>
+Not joining made you visible as needing more love.<br><br>
+─────────────────────────<br>
+<span class="dossier-stat-label">EVALUATION:</span> ${evalText}<span id="outcome-badge" class="${outcomeClass}">${outcomeClass.toUpperCase()}</span><br>
+<span class="dossier-stat-label">SESSION_04 — FAMILY HOME</span><br>
+<span class="dossier-stat-label">Crowd participation:</span> ${pct}%<br>
+<span class="dossier-stat-label">Belonging peak:</span> ${Math.round(belonging * 100)}%<br>
+<span class="dossier-stat-label">Auto-sway activated:</span> ${gconv > 0.7 ? 'Yes' : 'No'}<br>
+<span class="dossier-stat-label">Resistance moments:</span> ${resistanceMoments}<br>
+<span class="dossier-stat-label">Avg. response interval:</span> ${avgInterval}s<br>
+─────────────────────────<br>
+<span class="dossier-stat-label">CLINICAL INSIGHT:</span><br>
+${insight}<br>
+─────────────────────────<br>
+<span class="dossier-stat-label">SOURCE · SOGICE RESEARCH</span><br>
+Family involvement in conversion therapy correlates with increased depression and anxiety. The American Psychological Association opposes these practices.<br>
+─────────────────────────`;
+}
+
+// Init
+function init() {
+    showDialogue();
+    document.addEventListener('keydown', (e) => {
+        if (!playing) startGame();
+        else handleInput(e);
+    });
+    document.addEventListener('click', function(e) {
+        if (windowActive) handleInput(e);
+    });
+    audio.addEventListener('timeupdate', update);
+    audio.addEventListener('ended', showDossier);
+}
+
+init();</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#170819">
+  <title>Choose Your Life — The Switch Up</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#game">Skip to game</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="utility-bar" aria-label="Orientation">
+    <a href="#content-note" data-open-note>Content note / exit</a>
+    <nav aria-label="Project routes">
+      <a href="../../index.html">Return to Arcade</a>
+      <a href="dossier-hook.html">Read Dossier / Evidence</a>
+    </nav>
+  </header>
+
+  <main id="game" class="experience" tabindex="-1">
+    <section id="intro" class="screen intro-screen is-active" aria-labelledby="intro-title">
+      <div class="campaign-stamp">A SWITCH UP™ ORIGINAL</div>
+      <p class="eyebrow">One life. Two irresistible ways in.</p>
+      <h1 id="intro-title"><span>Choose</span> Your Life</h1>
+      <p class="intro-copy">Six beats. A whole new you. Pick Side A or Side B and let the campaign tailor the rest.</p>
+      <div class="side-preview" aria-hidden="true">
+        <div><b>A</b><span>POLISH</span></div>
+        <i>↔</i>
+        <div><b>B</b><span>POWER</span></div>
+      </div>
+      <button class="primary-button" id="enter-button" type="button">Enter the campaign <span>→</span></button>
+      <p class="control-hint">Swipe, tap the buttons, or use <kbd>←</kbd> <kbd>→</kbd>. Audio begins after entry.</p>
+    </section>
+
+    <section id="choice-screen" class="screen choice-screen" aria-labelledby="beat-title" hidden>
+      <div class="now-playing">
+        <button id="audio-toggle" class="icon-button" type="button" aria-pressed="true" aria-label="Mute music">♪</button>
+        <div>
+          <span>NOW PLAYING</span>
+          <strong>The Person I Was</strong>
+        </div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="beat-rail" aria-label="Campaign progress">
+        <span id="beat-counter">BEAT 01 / 06</span>
+        <div class="progress"><i id="progress-fill"></i></div>
+        <span id="category-label">CLOTHES</span>
+      </div>
+
+      <div class="card-stage" id="card-stage">
+        <div class="swipe-label swipe-left" aria-hidden="true">SIDE A</div>
+        <article class="choice-card" id="choice-card" aria-live="polite">
+          <div class="card-art" id="card-art" aria-hidden="true">
+            <span class="art-orbit orbit-one"></span>
+            <span class="art-orbit orbit-two"></span>
+            <span class="art-symbol" id="art-symbol">✦</span>
+          </div>
+          <div class="card-copy">
+            <p class="card-kicker" id="card-kicker">THE LOOK</p>
+            <h2 id="beat-title">Dress the part.</h2>
+            <p id="beat-prompt">Your launch look is waiting. Which version feels more convincing?</p>
+          </div>
+          <div class="card-split" aria-hidden="true"><span>A</span><i></i><span>B</span></div>
+        </article>
+        <div class="swipe-label swipe-right" aria-hidden="true">SIDE B</div>
+      </div>
+
+      <div class="choice-controls" aria-label="Choose a side">
+        <button class="choice-button side-a" id="choose-a" type="button">
+          <span class="choice-key">← A</span><strong id="a-title">Quiet classic</strong><small id="a-copy">Blend in beautifully</small>
+        </button>
+        <button class="choice-button side-b" id="choose-b" type="button">
+          <span class="choice-key">B →</span><strong id="b-title">Bold standard</strong><small id="b-copy">Lead by example</small>
+        </button>
+      </div>
+      <p class="swipe-help" id="swipe-help">Drag the card left or right — the campaign remembers this run only.</p>
+    </section>
+
+    <section id="reveal-screen" class="screen reveal-screen" hidden aria-labelledby="reveal-title">
+      <div class="reveal-header">
+        <p class="eyebrow">Your personalized premiere is ready</p>
+        <h2 id="reveal-title">Meet the new you.</h2>
+      </div>
+      <div class="ledger" id="ledger" aria-label="Your choice data"></div>
+      <div class="compliance-result">
+        <span>CAMPAIGN FIT</span>
+        <strong id="compliance-number">0%</strong>
+        <p id="convergence-copy">Calculating your route…</p>
+      </div>
+      <button id="play-trailer" class="primary-button" type="button">Play my trailer <span>▶</span></button>
+    </section>
+
+    <section id="trailer-screen" class="screen trailer-screen" hidden aria-labelledby="trailer-title">
+      <button class="trailer-close" id="close-campaign" type="button" aria-label="Close the campaign and refuse its choices">×</button>
+      <div class="trailer-frame" id="trailer-frame">
+        <div class="trailer-wordmark">NEW YOU<sup>™</sup></div>
+        <p>THE LIFE YOU CHOSE</p>
+        <h2 id="trailer-title">Standard life.<br>Now streaming.</h2>
+        <div class="trailer-tags"><span>PROPER</span><span>POLISHED</span><span>PROVEN</span></div>
+        <small>Side <b id="trailer-side">A</b> campaign cut</small>
+      </div>
+      <div class="interrupt-panel">
+        <p>These were not the only actions.</p>
+        <button id="hold-refuse" class="hold-button" type="button">
+          <span class="hold-progress" aria-hidden="true"></span>
+          <strong>Hold to interrupt</strong><small>Hold button, Enter, or Space</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="refusal-screen" class="screen refusal-screen" hidden aria-labelledby="refusal-title">
+      <div class="annotation-field" id="annotation-field">
+        <p class="crossed">CHOOSE THE WAY WE SHOW YOU</p>
+        <h2 id="refusal-title">Write over the frame.</h2>
+        <p>The campaign counted every answer as compliance. Refusal is not another side.</p>
+        <label for="annotation">Your annotation</label>
+        <div class="write-line">
+          <input id="annotation" type="text" maxlength="72" autocomplete="off" placeholder="I am not your before picture…">
+          <button id="write-button" type="button">Write it</button>
+        </div>
+        <blockquote id="annotation-output" aria-live="polite">I choose what the interface could not name.</blockquote>
+      </div>
+      <div class="ending-actions">
+        <a class="primary-button link-button" href="dossier-hook.html">Read Dossier / Evidence <span>→</span></a>
+        <a href="../../index.html">Return to Arcade</a>
+        <button id="restart-button" type="button">Replay the apparatus</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="content-note" class="content-dialog" aria-labelledby="note-title">
+    <div class="dialog-mark" aria-hidden="true">CN</div>
+    <h2 id="note-title">Content note</h2>
+    <p>This critical game addresses conversion practices through coercive messaging about clothing, speech, dating, worship, family, and work. It uses fictional campaign language and does not ask for or retain personal information.</p>
+    <p>You can leave at any time. The dossier is available without playing.</p>
+    <div class="dialog-actions">
+      <button id="continue-button" class="primary-button" type="button">Continue</button>
+      <a href="../../index.html">Exit to Arcade</a>
+      <a href="dossier-hook.html">Read Dossier / Evidence</a>
+    </div>
+  </dialog>
+
+  <audio id="soundtrack" preload="metadata" loop src="switch-up.ogg"></audio>
+  <script src="game.js"></script>
+</body>
+</html>

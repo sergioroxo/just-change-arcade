@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>HOPE TV REVIVAL — The Garden Gate</title>
+<style>
+/* ============================================================
+   THE GARDEN GATE — QUEER USE ARCADE  (DDR / televangelist provotype)
+   A critical art game about SOGICE ("conversion therapy").
+   Single-file. Mobile-first. PS2-DDR look, church-TV camp.
+   ============================================================ */
+
+:root{
+  --gold:#ffd23c;
+  --gold2:#ff9b1a;
+  --hot:#ff2fb0;
+  --cyan:#22e0ff;
+  --lime:#aaff3c;
+  --violet:#a05bff;
+  --red:#e01633;
+  --ink:#0a0410;
+  --sterilize:0;
+  --bloom:0;
+  --beat:.46s;
+  --u:1;             /* responsive unit scaler */
+  /* ---- art assets ---- */
+  --arrows:url('assets/arrows_k.png');
+  --helena:url('assets/helena_k.png');
+  --straightwell:url('assets/straightwell_k.png');
+  --bg-revival:url('assets/bg_revival.png');
+  --bg-garden:url('assets/bg_garden.png');
+  --d1:url('assets/dancer_act1_k.png');
+  --d1s:url('assets/dancer_act1_stiff_k.png');
+  --d2:url('assets/dancer_act2_k.png');
+  --dsheet:var(--d1);
+  --hud-gauge-frame:url('assets/hud_gauge_frame_k.png');
+  --hud-gauge-fill:url('assets/hud_gauge_fill_k.png');
+  --hud-score:url('assets/hud_score_plate_k.png');
+  --hud-flag:url('assets/hud_flag_k.png');
+  --hud-pill:url('assets/hud_pill_k.png');
+  --gw:calc(170px*var(--u));
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;
+  font-family:"Trebuchet MS","Arial Black",Arial,sans-serif;color:#fff;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center;
+  height:100vh;height:100dvh;width:100vw}
+
+/* boxy pixel-ish text helper */
+.pix{font-family:"Courier New",monospace;font-weight:900;letter-spacing:.5px;
+  text-transform:uppercase;font-style:italic}
+
+/* ---------- the cabinet / screen ---------- */
+#tv{position:relative;width:100vw;height:100vh;height:100dvh;max-width:500px;
+  background:#05020a;overflow:clip;margin:0 auto;isolation:isolate;
+  border-inline:clamp(2px,.8vw,6px) solid #230c27;
+  box-shadow:0 0 0 1px rgba(255,210,60,.32),0 0 42px rgba(255,47,176,.18)}
+@media(min-aspect-ratio:1/1){ #tv{max-width:460px} }   /* keep tall arcade column on desktop */
+/* reduced-motion / lite fallback: kill the heavy looping effects */
+.lite #bgshift,.lite #rays,.lite #floor,.lite #backdrop,.lite .dancer,.lite .dancer *,
+.lite #marquee .run,.lite #ticker .run,.lite #judgeText,.lite .praisepop,.lite .flower,.lite .shardfly{animation:none!important}
+.lite #bgshift{opacity:.35}
+@media(prefers-reduced-motion:reduce){
+  #bgshift,#rays,#floor,#backdrop,.dancer,.dancer *,#marquee .run,#ticker .run,#judgeText,.praisepop,.flower,.shardfly{animation:none!important}
+}
+#screen{position:absolute;inset:0;overflow:clip;background:#07020c;overscroll-behavior:none}
+/* image backdrop replaces the procedural rays/floor/sun/face */
+#backdrop{position:absolute;inset:0;z-index:0;background-image:var(--bg-revival);
+  background-size:cover;background-position:center bottom;
+  filter:url(#retro) saturate(.9) brightness(.82) contrast(1.06);
+  animation:kenburns 34s ease-in-out infinite alternate}
+#backdrop::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(125% 105% at 50% 36%, transparent 38%, rgba(4,1,8,.6) 100%)}
+.lite #backdrop{filter:saturate(.95) brightness(.85)}
+@keyframes kenburns{from{transform:scale(1.04) translateY(0)}to{transform:scale(1.13) translateY(-2%)}}
+#screen.garden #backdrop{background-image:var(--bg-garden)}
+.lite #backdrop{animation:none}
+/* the art owns these now */
+#rays,#floor,#horizon,#bigface,#bgshift,#garden{display:none!important}
+/* very subtle scanlines only */
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.07) 3px 4px)}
+
+/* drifting colour blobs — keeps the background alive / changing */
+#bgshift{position:absolute;inset:-20%;z-index:0;pointer-events:none;filter:blur(40px);opacity:.55;
+  background:
+    radial-gradient(40vmin 40vmin at 20% 30%, var(--hot), transparent 60%),
+    radial-gradient(46vmin 46vmin at 80% 60%, var(--violet), transparent 60%),
+    radial-gradient(38vmin 38vmin at 55% 85%, var(--cyan), transparent 60%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{
+  0%{transform:translate(-3%,-2%) scale(1)}
+  50%{transform:translate(4%,3%) scale(1.12)}
+  100%{transform:translate(-2%,2%) scale(1.04)}}
+#screen.garden #bgshift{opacity:.4;
+  background:
+    radial-gradient(44vmin 44vmin at 25% 25%, #fff2a8, transparent 60%),
+    radial-gradient(50vmin 50vmin at 78% 55%, #7fe0a0, transparent 60%),
+    radial-gradient(40vmin 40vmin at 50% 90%, #bfe9ff, transparent 60%)}
+
+/* low-poly 3D perspective floor (DDR stage) */
+#floor{position:absolute;left:50%;bottom:8%;width:360%;height:48%;
+  transform:translateX(-50%) perspective(46vmin) rotateX(62deg);transform-origin:bottom center;
+  z-index:3;pointer-events:none;opacity:.95;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(255,47,176,.95) calc(5% - 2px) 5%),
+    repeating-linear-gradient(0deg, transparent 0 44px, rgba(34,224,255,.95) 44px 48px),
+    linear-gradient(to top, rgba(60,10,40,.25) 0%, rgba(10,4,16,0) 55%);
+  background-size:100% 100%,100% 48px,100% 100%;
+  animation:floorscroll 1.0s linear infinite}
+@keyframes floorscroll{to{background-position:0 0,0 48px,0 0}}
+#horizon{position:absolute;left:0;right:0;top:42%;height:30%;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%, rgba(255,210,60,.35), transparent 60%);mix-blend-mode:screen}
+#screen.garden #floor{opacity:.5;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(8.33% - 1px), rgba(255,255,255,.55) calc(8.33% - 1px) 8.33%),
+    repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.45) 58px 60px),
+    linear-gradient(to top, rgba(28,80,48,0), rgba(28,80,48,.7));
+  background-size:100% 100%,100% 60px,100% 100%}
+#screen.garden #horizon{background:radial-gradient(120% 100% at 50% 0%, rgba(255,255,210,.5), transparent 60%)}
+
+/* rotating glory rays behind everything */
+#rays{position:absolute;left:50%;top:34%;width:200vmax;height:200vmax;
+  transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.32;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,210,60,.0) 0deg 9deg, rgba(255,210,60,.22) 9deg 18deg);
+  animation:spin 26s linear infinite;mix-blend-mode:screen}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#screen.garden{background:linear-gradient(to bottom,#6db8ec 0%,#9bd9b6 52%,#2f6b46 100%)}
+#screen.garden #rays{opacity:.5;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,247,200,0) 0deg 9deg, rgba(255,247,200,.45) 9deg 18deg)}
+#screen.garden #garden::after{content:"";position:absolute;left:50%;top:8%;width:38vmin;height:38vmin;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle,#fff6d8,#ffd86b 60%,rgba(255,216,107,0) 72%);
+  opacity:calc(.4 + var(--bloom)*.6);filter:blur(1px)}
+
+/* big ghostly preacher face behind dancer (act I) */
+#bigface{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);
+  z-index:2;font-size:54vmin;opacity:.18;filter:sepia(1) hue-rotate(310deg) saturate(3);
+  pointer-events:none}
+
+/* ---------- top revival banner / marquee ---------- */
+#topbar{position:absolute;top:0;left:0;right:calc(68px*var(--u));z-index:60;
+  background:linear-gradient(180deg,#12030f,rgba(18,3,15,0));padding:4px 0}
+#marquee{white-space:nowrap;overflow:hidden}
+#marquee .run{display:inline-block;animation:march 18s linear infinite;
+  color:var(--gold);font-size:calc(13px*var(--u));font-weight:900;letter-spacing:1px;
+  text-shadow:0 0 8px rgba(255,210,60,.6)}
+@keyframes march{from{transform:translateX(40%)}to{transform:translateX(-100%)}}
+
+/* ---------- DDR HUD ---------- */
+#hud-top{position:absolute;top:calc(22px*var(--u));left:0;right:0;z-index:62;
+  display:flex;justify-content:flex-start;align-items:flex-start;padding:0 calc(10px*var(--u));pointer-events:none}
+/* groove / glory gauge — segmented rainbow like DDR */
+#gauge{display:flex;flex-direction:column;gap:2px}
+#gaugeLabel{font-size:calc(9px*var(--u));color:#fff;letter-spacing:1px}
+#gaugeBar{position:relative;width:var(--gw);aspect-ratio:2508/627;
+  background:var(--hud-gauge-frame) no-repeat center/100% 100%}
+#gaugeFill{position:absolute;inset:0;width:0%;overflow:hidden;transition:width .18s}
+#gaugeFill::before{content:"";position:absolute;top:0;left:0;height:100%;width:var(--gw);
+  background:var(--hud-gauge-fill) no-repeat left center;background-size:var(--gw) 100%}
+/* score, song, and mode share one deliberate status rail */
+#statusRail{position:absolute;left:calc(10px*var(--u));right:calc(10px*var(--u));bottom:calc(120px*var(--u));z-index:62;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:calc(12px*var(--u));padding:calc(4px*var(--u)) calc(6px*var(--u));
+  pointer-events:none;background:linear-gradient(90deg,rgba(6,2,12,.46),rgba(6,2,12,.08),rgba(6,2,12,.46));border-top:1px solid rgba(255,255,255,.18)}
+#scorebox{position:relative;left:auto;bottom:auto;z-index:auto}
+#difflabel{color:var(--cyan);font-size:calc(10px*var(--u));font-weight:900;font-style:italic;
+  text-shadow:1px 1px 0 #000;margin-bottom:2px}
+#livestat{color:#ffe9a8;font-size:calc(9px*var(--u));margin-top:2px;text-shadow:1px 1px 0 #000;letter-spacing:.5px}
+#scorePlate{position:relative;width:calc(168px*var(--u));aspect-ratio:2508/627;
+  background:var(--hud-score) no-repeat center/100% 100%}
+#scoreDigits{position:absolute;left:27%;right:8%;top:30%;bottom:18%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:"Courier New",monospace;font-weight:900;
+  font-size:calc(18px*var(--u));letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,255,255,.45)}
+
+/* song title — right half of the shared status rail */
+#songtitle{position:relative;right:auto;bottom:auto;z-index:auto;text-align:right}
+#songtitle .t{font-size:calc(15px*var(--u));font-weight:900;font-style:italic;display:block;margin-bottom:3px;
+  background:linear-gradient(90deg,var(--hot),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;letter-spacing:-.5px}
+#songtitle .d{display:inline-flex;align-items:center;justify-content:center;
+  width:calc(118px*var(--u));aspect-ratio:440/180;background:var(--hud-pill) no-repeat center/100% 100%;
+  color:#fff;border:none;padding:0 0 2% 0;font-size:calc(8px*var(--u));font-weight:900;font-style:italic;
+  text-shadow:1px 1px 0 #000}
+
+/* ---------- the dancer (low-poly boxy) ---------- */
+#dancer-wrap{position:absolute;left:50%;bottom:calc(120px*var(--u));transform:translateX(-50%);
+  z-index:5;pointer-events:none}
+.dancer{position:relative;width:calc(240px*var(--u));height:calc(240px*var(--u));
+  transform-origin:bottom center;
+  background-image:var(--dsheet);background-repeat:no-repeat;background-size:400% 200%;
+  filter:saturate(calc(1 - var(--sterilize)*.8)) contrast(1.05)
+         drop-shadow(0 calc(6px*var(--u)) 6px rgba(0,0,0,.45));
+  background-position:0% 0%;          /* idle = neutral standing frame */
+  animation:idlebob var(--beat) infinite alternate ease-in-out}
+.dancer>*{display:none!important}     /* hide the old boxy primitives */
+@keyframes idlebob{from{transform:translateY(0)}to{transform:translateY(calc(-5px*var(--u)))}}
+.dancer.act2{animation-duration:calc(var(--beat)*1.7)}   /* garden: slower, softer sway */
+.dancer.stiff{animation:none;background-position:0% 0%!important}  /* high compliance: frozen */
+/* a HIT makes the figure strike that arrow's pose, then it releases back to idle (DDR logic) */
+.dancer.hp0{background-position:0% 100%!important}     /* left  -> pointing-left */
+.dancer.hp1{background-position:33.333% 0%!important}  /* down  -> crouch */
+.dancer.hp2{background-position:66.666% 0%!important}  /* up    -> arms raised */
+.dancer.hp3{background-position:100% 0%!important}     /* right -> arm out */
+@keyframes groove{
+  0%{transform:translateY(0) rotate(-1.5deg)}
+  100%{transform:translateY(calc(-10px*var(--u))) rotate(1.5deg)}
+}
+/* every box = a body part. boxy = small/zero radius */
+.bx{position:absolute;border:calc(2px*var(--u)) solid rgba(0,0,0,.35)}
+.d-hair{left:calc(38px*var(--u));top:calc(-6px*var(--u));width:calc(74px*var(--u));height:calc(40px*var(--u));
+  background:linear-gradient(#ffe23a,#f3b400);clip-path:polygon(0 60%,18% 0,40% 40%,55% 0,75% 45%,100% 5%,100% 100%,0 100%)}
+.d-head{left:calc(46px*var(--u));top:calc(20px*var(--u));width:calc(58px*var(--u));height:calc(56px*var(--u));
+  background:linear-gradient(#ffd9a8,#e9b277);border-radius:3px}
+.d-eye{position:absolute;top:calc(26px*var(--u));width:calc(8px*var(--u));height:calc(4px*var(--u));background:#3a2a18}
+.d-eye.l{left:calc(58px*var(--u))}.d-eye.r{left:calc(82px*var(--u))}
+.d-smile{position:absolute;left:calc(64px*var(--u));top:calc(40px*var(--u));width:calc(22px*var(--u));height:calc(8px*var(--u));
+  border-bottom:calc(3px*var(--u)) solid #b5703c;border-radius:0 0 8px 8px}
+.d-neck{left:calc(64px*var(--u));top:calc(72px*var(--u));width:calc(22px*var(--u));height:calc(14px*var(--u));background:#e9b277}
+.d-torso{left:calc(52px*var(--u));top:calc(84px*var(--u));width:calc(46px*var(--u));height:calc(74px*var(--u));
+  background:linear-gradient(#ffffff,#dfe3ee);border-radius:2px}
+.d-jacket{position:absolute;top:calc(82px*var(--u));width:calc(30px*var(--u));height:calc(86px*var(--u));
+  background:linear-gradient(var(--hot),#c5128a)}
+.d-jacket.l{left:calc(36px*var(--u));transform:skewY(8deg)}
+.d-jacket.r{left:calc(84px*var(--u));transform:skewY(-8deg)}
+.d-belt{left:calc(50px*var(--u));top:calc(156px*var(--u));width:calc(50px*var(--u));height:calc(10px*var(--u));background:#5a3010}
+.d-buckle{left:calc(70px*var(--u));top:calc(157px*var(--u));width:calc(10px*var(--u));height:calc(8px*var(--u));background:var(--gold)}
+.d-leg{position:absolute;top:calc(166px*var(--u));width:calc(24px*var(--u));height:calc(82px*var(--u));
+  background:linear-gradient(#3b6bff,#2247c8);transform-origin:top center}
+.d-leg.l{left:calc(52px*var(--u))}.d-leg.r{left:calc(78px*var(--u))}
+.d-shoe{position:absolute;top:calc(244px*var(--u));width:calc(28px*var(--u));height:calc(14px*var(--u));background:#6a3a1a}
+.d-shoe.l{left:calc(48px*var(--u))}.d-shoe.r{left:calc(76px*var(--u))}
+.d-arm{position:absolute;top:calc(88px*var(--u));width:calc(20px*var(--u));height:calc(70px*var(--u));
+  background:linear-gradient(#ffd9a8,#e9b277);transform-origin:top center;transition:transform .14s}
+.d-arm .sleeve{position:absolute;top:0;left:calc(-3px*var(--u));width:calc(26px*var(--u));height:calc(34px*var(--u));background:var(--hot)}
+.d-arm.l{left:calc(30px*var(--u));transform:rotate(34deg)}
+.d-arm.r{right:calc(30px*var(--u));transform:rotate(-34deg)}
+/* dance arm swing */
+.dancer:not(.stiff) .d-arm.l{animation:armL calc(var(--beat)*2) infinite alternate ease-in-out}
+.dancer:not(.stiff) .d-arm.r{animation:armR calc(var(--beat)*2) infinite alternate ease-in-out}
+.dancer:not(.stiff) .d-leg.l{animation:legL calc(var(--beat)*2) infinite alternate ease-in-out}
+.dancer:not(.stiff) .d-leg.r{animation:legR calc(var(--beat)*2) infinite alternate ease-in-out}
+@keyframes armL{0%{transform:rotate(34deg)}100%{transform:rotate(120deg)}}
+@keyframes armR{0%{transform:rotate(-120deg)}100%{transform:rotate(-34deg)}}
+@keyframes legL{0%{transform:rotate(-6deg)}100%{transform:rotate(8deg)}}
+@keyframes legR{0%{transform:rotate(6deg)}100%{transform:rotate(-8deg)}}
+/* hit pose overrides (brief) */
+.dancer.pose-l .d-arm.l{transform:rotate(150deg)!important}
+.dancer.pose-r .d-arm.r{transform:rotate(-150deg)!important}
+.dancer.pose-u .d-arm.l{transform:rotate(168deg)!important}
+.dancer.pose-u .d-arm.r{transform:rotate(-168deg)!important}
+.dancer.pose-d{transform:translateY(calc(8px*var(--u))) scaleY(.92)!important}
+
+/* sterilization veil grows with compliance (act I) */
+#veil{position:absolute;inset:0;z-index:6;pointer-events:none;transition:background .5s;
+  background:radial-gradient(120% 90% at 50% 40%,
+    rgba(228,222,206,calc(var(--sterilize)*.12)),
+    rgba(196,189,168,calc(var(--sterilize)*.5)) 100%)}
+
+/* garden bloom (act II) */
+#garden{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1s;
+  background:linear-gradient(to bottom,
+    rgba(120,180,255,calc(var(--bloom)*.4)),
+    rgba(255,240,190,calc(var(--bloom)*.5)))}
+.flower{position:absolute;bottom:calc(100px*var(--u));font-size:calc(26px*var(--u));opacity:0;
+  animation:bloomup 1.4s ease-out forwards;z-index:4}
+@keyframes bloomup{0%{opacity:0;transform:translateY(40px) scale(.3)}100%{opacity:.95;transform:translateY(0) scale(1)}}
+
+/* chosen name */
+#chosen{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:8;
+  font-weight:900;font-style:italic;font-size:calc(40px*var(--u));letter-spacing:1px;pointer-events:none;
+  background:linear-gradient(90deg,var(--hot),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 18px rgba(255,47,176,.5);transition:opacity .35s,filter .35s}
+.namefloat{position:absolute;z-index:9;font-weight:900;font-style:italic;font-size:calc(22px*var(--u));
+  color:var(--hot);text-shadow:0 0 12px var(--hot);pointer-events:none;animation:rise 1.7s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(calc(-120px*var(--u)))}}
+
+/* ---------- DDR note field (arrows scroll UP) ---------- */
+#field{position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:100%;max-width:560px;height:100%;z-index:12;display:flex;
+  background:linear-gradient(to bottom, rgba(0,0,0,.42), rgba(0,0,0,.12) 26%, rgba(0,0,0,0) 52%)}
+.lane{position:relative;flex:1;height:100%;cursor:pointer;border:0;padding:0;background:transparent;color:transparent;appearance:none}
+.lane:active .receptor{transform:scale(.9)}
+.lane:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+.receptor{position:absolute;left:50%;top:calc(64px*var(--u));transform:translateX(-50%);
+  width:calc(66px*var(--u));height:calc(66px*var(--u));font-size:0;color:transparent;opacity:.62;
+  background-image:var(--arrows);background-repeat:no-repeat;background-size:400% 200%;
+  transition:transform .06s,opacity .08s,filter .08s}
+.lane[data-lane="0"] .receptor{background-position:0% 0%}
+.lane[data-lane="1"] .receptor{background-position:33.333% 0%}
+.lane[data-lane="2"] .receptor{background-position:66.666% 0%}
+.lane[data-lane="3"] .receptor{background-position:100% 0%}
+.receptor.lit{opacity:1;filter:drop-shadow(0 0 10px #fff);transform:translateX(-50%) scale(1.16)}
+.lane[data-lane="0"] .receptor.lit{background-position:0% 100%}
+.lane[data-lane="1"] .receptor.lit{background-position:33.333% 100%}
+.lane[data-lane="2"] .receptor.lit{background-position:66.666% 100%}
+.lane[data-lane="3"] .receptor.lit{background-position:100% 100%}
+
+.note{position:absolute;left:50%;top:0;transform:translate(-50%,0);
+  width:calc(64px*var(--u));height:calc(64px*var(--u));display:grid;place-items:center;
+  will-change:transform;line-height:1}
+.note::before{content:"";position:absolute;inset:0;background-image:var(--arrows);
+  background-repeat:no-repeat;background-size:400% 200%;
+  filter:drop-shadow(0 calc(2px*var(--u)) 2px rgba(0,0,0,.5))}
+.note.lane0::before{background-position:0% 100%}
+.note.lane1::before{background-position:33.333% 100%}
+.note.lane2::before{background-position:66.666% 100%}
+.note.lane3::before{background-position:100% 100%}
+.note.deadcall::before{filter:drop-shadow(0 0 8px var(--gold)) saturate(1.3)}
+/* very slight cue: the note glows as it enters the hittable window */
+.note.ingreat{filter:drop-shadow(0 0 5px rgba(255,255,255,.4))}
+.note.inperfect{filter:drop-shadow(0 0 9px rgba(255,240,170,.85)) brightness(1.08)}
+/* faint hit-line band marking where Perfect lives */
+#hitzone{position:absolute;left:0;right:0;top:calc(60px*var(--u));height:calc(74px*var(--u));z-index:11;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.05) 42%,rgba(255,236,150,.10) 50%,rgba(255,255,255,.05) 58%,rgba(255,255,255,0) 100%)}
+#hitzone::before,#hitzone::after{content:"";position:absolute;left:6%;right:6%;height:1px;background:rgba(255,255,255,.18)}
+#hitzone::before{top:42%}#hitzone::after{bottom:42%}
+.note.objnote{font-size:calc(32px*var(--u));animation:objpulse .55s ease-in-out infinite alternate}
+.note.objnote::before{opacity:.34}                 /* faint reassurance arrow behind the relic */
+.note .relicglyph{position:relative;z-index:3;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
+@keyframes objpulse{from{filter:none}to{filter:drop-shadow(0 0 12px rgba(255,255,255,.9))}}
+/* torn flag shards (Trans + Progress) flung in during the final drop */
+.shardpiece{display:block;width:84%;height:84%;margin:auto;position:relative;z-index:3;
+  clip-path:polygon(8% 0,38% 10%,55% 0,78% 12%,100% 6%,92% 38%,100% 62%,86% 100%,60% 90%,40% 100%,16% 88%,0 60%,10% 34%,0 12%);
+  box-shadow:0 0 6px rgba(0,0,0,.6)}
+.shardpiece.trans{background:linear-gradient(160deg,#5BCEFA 0 22%,#F5A9B8 22% 40%,#fff 40% 60%,#F5A9B8 60% 78%,#5BCEFA 78% 100%)}
+.shardpiece.progress{background:linear-gradient(180deg,#e40303 0 16.6%,#ff8c00 16.6% 33.3%,#ffed00 33.3% 50%,#008026 50% 66.6%,#004dff 66.6% 83.3%,#750787 83.3% 100%)}
+.shardfly{position:absolute;z-index:33;width:calc(48px*var(--u));height:calc(48px*var(--u));pointer-events:none;
+  animation:shardfly .9s ease-out forwards}
+@keyframes shardfly{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,40px),-70px) rotate(140deg)}}
+.objfx{font-size:calc(56px*var(--u))!important;color:#fff!important;
+  text-shadow:0 0 18px #fff,0 0 30px var(--gold)!important}
+
+/* big judge + combo (DDR center) */
+#judge{position:absolute;left:50%;top:27%;transform:translateX(-50%);z-index:30;text-align:center;pointer-events:none}
+#judgeText{font-size:calc(40px*var(--u));font-weight:900;font-style:italic;opacity:0;color:var(--gold);
+  text-shadow:2px 2px 0 #000,0 0 18px currentColor;
+  min-width:calc(250px*var(--u));height:calc(74px*var(--u));
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 calc(3px*var(--u)) 0 rgba(0,0,0,.5))}
+#judgeText.flash{animation:jflash .5s ease-out}
+@keyframes jflash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1)}}
+#combo{font-size:calc(30px*var(--u));font-weight:900;font-style:italic;color:#fff;margin-top:calc(2px*var(--u));
+  text-shadow:2px 2px 0 var(--red);min-height:calc(34px*var(--u))}
+#combo b{color:var(--gold);font-size:calc(40px*var(--u))}
+
+/* praise popups */
+.praisepop{position:absolute;z-index:32;font-weight:900;font-style:italic;font-size:calc(34px*var(--u));
+  color:var(--gold);text-shadow:2px 2px 0 var(--red),0 0 16px var(--gold);pointer-events:none;
+  animation:praise 1.1s ease-out forwards;white-space:nowrap}
+@keyframes praise{0%{opacity:0;transform:translateY(20px) scale(.5) rotate(-6deg)}
+  25%{opacity:1;transform:scale(1.1) rotate(-6deg)}100%{opacity:0;transform:translateY(-50px) scale(1) rotate(-6deg)}}
+
+/* karaoke caption */
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px*var(--u));z-index:64;
+  text-align:center;font-size:calc(18px*var(--u));font-weight:900;font-style:italic;
+  max-width:min(90%,calc(420px*var(--u)));padding:calc(5px*var(--u)) calc(14px*var(--u));pointer-events:none;
+  line-height:1.15;border-radius:calc(8px*var(--u));
+  background:rgba(8,3,14,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+#caption:empty{display:none}
+#caption .w{color:rgba(255,255,255,.55);transition:color .1s;text-shadow:1px 1px 0 #000}
+#caption .w.on{color:var(--gold);text-shadow:1px 1px 0 #000,0 0 10px var(--gold)}
+.lite #caption{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(8,3,14,.8)}
+
+/* ---------- Helena televangelist lower-third ---------- */
+#preacher{position:absolute;left:0;right:0;bottom:0;z-index:70;display:none}
+#preacher .row{display:flex;align-items:stretch;
+  background:linear-gradient(90deg,#7a0030,#b80a4a);border-top:calc(3px*var(--u)) solid var(--gold)}
+#preacher .pic{width:calc(56px*var(--u));font-size:calc(34px*var(--u));display:grid;place-items:center;
+  background-color:#5a0a26;background-size:cover;background-position:top center;background-repeat:no-repeat;
+  border-right:calc(3px*var(--u)) solid var(--gold)}
+#preacher .txt{flex:1;padding:calc(6px*var(--u)) calc(10px*var(--u));min-width:0}
+#preacher .nm{font-size:calc(11px*var(--u));color:var(--gold);font-weight:900;font-style:italic;letter-spacing:1px}
+#preacher .ln{font-size:calc(14px*var(--u));font-weight:700;line-height:1.15;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* donation ticker */
+#ticker{position:absolute;left:0;right:0;bottom:0;z-index:69;background:#000;border-top:1px solid #333;
+  overflow:hidden;height:calc(20px*var(--u))}
+#ticker .run{white-space:nowrap;display:inline-block;animation:march 22s linear infinite;
+  color:var(--lime);font-size:calc(11px*var(--u));font-weight:900;font-style:italic;line-height:calc(20px*var(--u))}
+
+/* ---------- gameplay control deck ---------- */
+#tapDeck{position:absolute;left:0;right:0;bottom:0;height:calc(104px*var(--u));z-index:76;display:none;
+  grid-template-columns:repeat(4,1fr);gap:calc(4px*var(--u));padding:calc(7px*var(--u));
+  background:linear-gradient(180deg,rgba(8,3,14,.82),rgba(12,3,20,.97));border-top:2px solid rgba(255,210,60,.75)}
+.playing #tapDeck{display:grid}
+.tapBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:2px solid rgba(255,255,255,.72);background:rgba(12,4,20,.8);color:#fff;cursor:pointer;min-width:0;
+  font:900 calc(10px*var(--u))/1 "Courier New",monospace;letter-spacing:.4px;text-transform:uppercase}
+.tapBtn:active,.tapBtn.is-pressed{transform:translateY(2px);filter:brightness(1.35)}
+.tapBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tapIcon{width:calc(42px*var(--u));height:calc(42px*var(--u));display:block;background-image:var(--arrows);background-repeat:no-repeat;background-size:400% 200%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.tapBtn[data-tap="0"] .tapIcon{background-position:0% 100%}.tapBtn[data-tap="1"] .tapIcon{background-position:33.333% 100%}
+.tapBtn[data-tap="2"] .tapIcon{background-position:66.666% 100%}.tapBtn[data-tap="3"] .tapIcon{background-position:100% 100%}
+.tapHint{font-size:calc(8px*var(--u));color:#d8c7dd}.tapBtn[data-tap="0"]{border-color:#ff6fc6}.tapBtn[data-tap="1"]{border-color:#59eaff}.tapBtn[data-tap="2"]{border-color:#c3ff68}.tapBtn[data-tap="3"]{border-color:#ffe06b}
+#pauseBtn{position:absolute;top:calc(6px*var(--u));right:calc(8px*var(--u));z-index:75;display:none;
+  border:2px solid var(--gold);background:#180818;color:var(--gold);padding:calc(7px*var(--u)) calc(8px*var(--u));
+  font:900 calc(9px*var(--u))/1 "Courier New",monospace;letter-spacing:1px;cursor:pointer}
+.playing #pauseBtn{display:block}#pauseBtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.playing #preacher{bottom:calc(104px*var(--u));min-height:calc(46px*var(--u))}
+.playing #ticker{display:none}.playing #caption{bottom:calc(166px*var(--u));max-width:min(92%,calc(430px*var(--u)))}
+.playing #statusRail{bottom:calc(246px*var(--u))}
+.playing #dancer-wrap{bottom:calc(216px*var(--u))}.playing .dancer{width:calc(210px*var(--u));height:calc(210px*var(--u))}
+.playing #judge{top:25%}.playing #livestat{display:none}
+
+/* ---------- panels (boxy arcade) ---------- */
+.panel{position:absolute;inset:0;z-index:90;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  overflow:hidden;background:linear-gradient(160deg,rgba(7,2,12,.85),rgba(10,3,16,.93));
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lite .panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(160deg,rgba(7,2,12,.93),rgba(10,3,16,.97))}
+.panel.show{display:flex}
+/* a thin lo-poly title flourish strip behind the boot/title headline */
+#boot .title,#path .title{filter:drop-shadow(0 calc(3px*var(--u)) 0 rgba(0,0,0,.5))}
+.kick{font-size:calc(11px*var(--u));letter-spacing:3px;color:var(--gold);font-weight:900;font-style:italic;margin-bottom:8px}
+.title{font-size:calc(40px*var(--u));font-weight:900;font-style:italic;line-height:.95;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--hot),var(--gold),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;transform:skewX(-4deg)}
+.subt{margin-top:12px;max-width:440px;font-size:calc(13px*var(--u));line-height:1.45;color:#f0e8f2}
+.btn{margin-top:20px;background:linear-gradient(var(--gold),var(--gold2));color:#3a1500;border:calc(3px*var(--u)) solid #fff;
+  padding:14px 26px;font-size:calc(16px*var(--u));font-weight:900;font-style:italic;cursor:pointer;
+  text-transform:uppercase;box-shadow:0 calc(5px*var(--u)) 0 #7a3500;transform:skewX(-5deg)}
+.btn:active{transform:skewX(-5deg) translateY(4px);box-shadow:0 1px 0 #7a3500}
+.btn.alt{background:linear-gradient(var(--hot),#c5128a);color:#fff;box-shadow:0 calc(5px*var(--u)) 0 #6a0640}
+.btn.ghost{background:#160a18;color:var(--gold);box-shadow:none;border-color:var(--gold);font-size:calc(12px*var(--u));padding:9px 16px}
+.field{margin-top:18px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.field label{font-size:calc(10px*var(--u));letter-spacing:2px;color:#cbb}
+.field input{background:#0c0610;border:calc(3px*var(--u)) solid var(--gold);color:#fff;font-size:calc(22px*var(--u));
+  padding:8px 14px;text-align:center;width:calc(240px*var(--u));font-weight:900;font-style:italic}
+.content-note{max-width:360px;margin-top:12px;padding:9px 11px;border:1px solid rgba(255,210,60,.5);background:rgba(9,3,15,.68);
+  color:#e9dce9;font-size:calc(10px*var(--u));line-height:1.45;text-align:left}
+.content-note b{color:var(--gold)}
+.boot-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.boot-actions .btn{margin:0;flex:1 1 calc(50% - 8px)}
+
+.doc{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,#7a0030,#b80a4a);
+  border:calc(3px*var(--u)) solid var(--gold);padding:14px;max-width:460px;text-align:left}
+.doc .face{width:calc(78px*var(--u));height:calc(92px*var(--u));flex:0 0 auto;display:grid;place-items:center;
+  font-size:calc(40px*var(--u));background-color:#5a0a26;background-size:cover;background-position:top center;
+  background-repeat:no-repeat;border:calc(3px*var(--u)) solid #fff}
+.pf-helena{background-image:var(--helena);color:transparent}
+.pf-straightwell{background-image:var(--straightwell);color:transparent}
+.doc .nm{font-weight:900;font-style:italic;font-size:calc(15px*var(--u))}
+.doc .ti{font-size:calc(10px*var(--u));letter-spacing:1px;color:var(--gold);font-weight:900;margin-bottom:5px}
+.doc .ln{font-size:calc(13px*var(--u));line-height:1.35;color:#ffeef4}
+
+/* dossier / final sheets */
+/* dossier / final panels: sheet scrolls inside the frame, button always visible below */
+#dossier.panel,#final.panel{justify-content:flex-start;gap:calc(12px*var(--u));padding:calc(16px*var(--u)) 12px calc(18px*var(--u))}
+.sheet{background:#f1ead8;color:#1a1610;width:min(560px,96%);
+  flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(18px*var(--u));text-align:left;font-family:"Courier New",monospace;border:calc(3px*var(--u)) solid #1a1610;
+  box-shadow:0 0 0 calc(3px*var(--u)) var(--gold);scrollbar-width:thin}
+#dossier .btn,#final .btn{margin:0;flex:0 0 auto}
+#dossierSheet h2{margin:calc(8px*var(--u)) 0 calc(6px*var(--u));font-size:calc(20px*var(--u))}
+.report-identity{font-size:calc(10px*var(--u));color:#6b6450;border-top:1px solid #b3a988;border-bottom:1px solid #b3a988;padding:calc(7px*var(--u)) 0}
+.report-note{margin:calc(12px*var(--u)) 0;padding:calc(10px*var(--u));border-left:calc(4px*var(--u)) solid var(--red);background:#f8f1dc;font-size:calc(12px*var(--u));line-height:1.45}
+.report-note b{display:block;color:var(--red);font-size:calc(10px*var(--u));letter-spacing:1px;margin-bottom:3px}
+.report-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(6px*var(--u));margin:calc(10px*var(--u)) 0}
+.metric{border:1px dotted #b3a988;padding:calc(7px*var(--u));font-size:calc(10px*var(--u));line-height:1.2}
+.metric b{display:block;font-size:calc(16px*var(--u));margin-top:2px}
+.sheet h2{font-size:calc(17px*var(--u));margin-bottom:5px;line-height:1.2}
+.sheet p{font-size:calc(13.5px*var(--u))!important;line-height:1.6!important}
+.sheet .stamp{display:inline-block;border:calc(2px*var(--u)) solid var(--red);color:var(--red);
+  padding:3px 9px;font-weight:900;transform:rotate(-3deg);font-size:calc(11px*var(--u));letter-spacing:2px;margin-bottom:12px}
+.sheet .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #b3a988;padding:6px 0;font-size:calc(12.5px*var(--u))}
+.sheet .verdict{margin-top:14px;background:#1a1610;color:#f1ead8;padding:14px;font-size:calc(13px*var(--u));line-height:1.6}
+.sheet .decode{margin-top:14px;font-size:calc(12.5px*var(--u));line-height:1.65}
+.sheet b.r{color:var(--red)}
+/* little scroll hint — only when the sheet actually overflows */
+.sheet.scrollable::after{content:"▾ scroll for more ▾";display:block;text-align:center;color:#9a8f70;
+  font-size:calc(10px*var(--u));padding-top:10px;letter-spacing:2px}
+
+/* ===== GARDEN LANDING — distinct softer styling (Act II) ===== */
+#screen.garden #ticker{display:none}                       /* donation furniture recedes */
+#screen.garden #marquee .run{color:#eafff0;text-shadow:0 0 8px rgba(255,255,255,.5);
+  animation-duration:36s;font-weight:700}
+#screen.garden #bigface{display:none}
+#screen.garden #difflabel{color:#eafff0}
+#screen.garden #scoreDigits{color:#eafff0;text-shadow:0 0 6px rgba(255,255,255,.4)}
+#screen.garden #songName{background:linear-gradient(90deg,#fff,#bfe9ff,#9be8b6);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#screen.garden #songMode{filter:hue-rotate(115deg) saturate(1.1)}
+#screen.garden #chosen{background:linear-gradient(90deg,#ffffff,#d7f5e2);
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(255,255,255,.6)}
+#screen.garden #preacher .row{background:linear-gradient(90deg,#2f6b46,#4f9b6e);border-top-color:#eafff0}
+#screen.garden #preacher .pic{background:linear-gradient(#eafff0,#bfe9c9);border-right-color:#eafff0}
+#screen.garden #preacher .nm{color:#eafff0}
+#screen.garden .receptor{color:rgba(255,255,255,.4)}
+#screen.garden .receptor.lit{color:#fff;filter:drop-shadow(0 0 10px #fff)}
+#screen.garden #combo b{color:#eafff0}
+#screen.garden #marquee{opacity:.7}
+
+body:not(.debug-mode) #dbgBtn,body:not(.debug-mode) #debug{display:none!important}
+#dbgBtn{position:absolute;left:6px;bottom:6px;z-index:120;width:calc(34px*var(--u));height:calc(34px*var(--u));
+  border:2px solid #2a2;background:rgba(0,0,0,.55);color:#7f7;font-size:calc(16px*var(--u));
+  border-radius:6px;cursor:pointer;line-height:1}
+#debug{z-index:110}
+#debug .btn.ghost{font-size:calc(11px*var(--u));padding:10px 6px}
+#flash{position:absolute;inset:0;z-index:95;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.calm #flash{display:none!important}
+.calm .praisepop{animation-duration:1.4s}
+.calm #rays{opacity:.15!important}
+.hidden{display:none!important}
+
+@media(max-height:680px){
+  .playing #tapDeck{height:calc(88px*var(--u))}.playing #preacher{bottom:calc(88px*var(--u))}
+  .playing #caption{bottom:calc(146px*var(--u))}.playing #statusRail{bottom:calc(204px*var(--u))}
+  .playing #dancer-wrap{bottom:calc(184px*var(--u))}.tapIcon{width:calc(34px*var(--u));height:calc(34px*var(--u))}
+}
+</style>
+</head>
+<body>
+<div id="tv">
+  <div id="screen">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="retro" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0 .2 .4 .53 .67 .8 1"/>
+        <feFuncG type="discrete" tableValues="0 .2 .4 .53 .67 .8 1"/>
+        <feFuncB type="discrete" tableValues="0 .2 .4 .53 .67 .8 1"/>
+      </feComponentTransfer></filter></svg>
+    <div id="backdrop"></div>
+    <div id="bgshift"></div>
+    <div id="rays"></div>
+    <div id="bigface">🙏</div>
+    <div id="floor"></div>
+    <div id="horizon"></div>
+
+    <!-- stage visuals -->
+    <div id="garden"></div>
+    <div id="dancer-wrap"><div class="dancer" id="dancer">
+      <div class="bx d-hair"></div>
+      <div class="bx d-head"></div>
+      <div class="d-eye l"></div><div class="d-eye r"></div><div class="d-smile"></div>
+      <div class="bx d-neck"></div>
+      <div class="bx d-jacket l"></div><div class="bx d-jacket r"></div>
+      <div class="bx d-torso"></div>
+      <div class="bx d-belt"></div><div class="bx d-buckle"></div>
+      <div class="bx d-leg l"></div><div class="bx d-leg r"></div>
+      <div class="bx d-shoe l"></div><div class="bx d-shoe r"></div>
+      <div class="bx d-arm l"><div class="sleeve"></div></div>
+      <div class="bx d-arm r"><div class="sleeve"></div></div>
+    </div></div>
+    <div id="chosen"></div>
+    <div id="veil"></div>
+
+    <div id="hitzone"></div>
+    <!-- DDR note field -->
+    <div id="field" aria-label="Rhythm lanes">
+      <button class="lane" data-lane="0" type="button" aria-label="Hit left lane. Keyboard: D or Left Arrow" aria-keyshortcuts="D ArrowLeft"><span class="receptor" aria-hidden="true"></span></button>
+      <button class="lane" data-lane="1" type="button" aria-label="Hit down lane. Keyboard: F or Down Arrow" aria-keyshortcuts="F ArrowDown"><span class="receptor" aria-hidden="true"></span></button>
+      <button class="lane" data-lane="2" type="button" aria-label="Hit up lane. Keyboard: J or Up Arrow" aria-keyshortcuts="J ArrowUp"><span class="receptor" aria-hidden="true"></span></button>
+      <button class="lane" data-lane="3" type="button" aria-label="Hit right lane. Keyboard: K or Right Arrow" aria-keyshortcuts="K ArrowRight"><span class="receptor" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- top revival marquee -->
+    <div id="topbar"><div id="marquee"><span class="run">✝ HOPE TV LIVE REVIVAL ✝ DR. HELENA: “JUST FOLLOW THE ARROWS” ✝ “EVERY HIT BRINGS YOU CLOSER TO HOME” ✝ THE WELCOME CENTRE PRESENTS: COME HOME ✝&nbsp;&nbsp;&nbsp;</span></div></div>
+
+    <!-- HUD -->
+    <div id="hud-top">
+      <div id="gauge">
+        <div id="gaugeLabel" class="pix">GLORY</div>
+        <div id="gaugeBar"><div id="gaugeFill"></div></div>
+      </div>
+    </div>
+    <div id="statusRail">
+      <div id="scorebox"><div id="difflabel" class="pix">REPENTANCE · BEGINNER</div><div id="scorePlate"><span id="scoreDigits">00000000</span></div><div id="livestat" class="pix"></div></div>
+      <div id="songtitle"><div class="t" id="songName">CLAY &amp; SOUL</div><div class="d" id="songMode">ACT I · ALTAR CALL</div></div>
+    </div>
+
+    <!-- center feedback -->
+    <div id="judge"><div id="judgeText" aria-live="assertive"></div><div id="combo"></div></div>
+    <div id="caption" aria-live="polite"></div>
+
+    <!-- preacher lower third + ticker -->
+    <div id="ticker"><div class="run">✝ SOW YOUR SEED — TEXT "HOME" TO 139 ✝ CALL NOW 1‑800‑RETURN ✝ YOUR GIFT OF $139 PLANTS A MIRACLE ✝ SHE WAS LOST, NOW SHE IS FOUND ✝ DON'T DELAY, OBEY ✝&nbsp;&nbsp;&nbsp;</div></div>
+    <div id="preacher" aria-live="polite"><div class="row">
+      <div class="pic" id="preacherPic">👩‍⚕️</div>
+      <div class="txt"><div class="nm" id="preacherName">DR. HELENA HUSH‑IT‑DOWN</div>
+      <div class="ln" id="preacherLine"></div></div>
+    </div></div>
+
+    <div id="tapDeck" aria-label="Tap controls">
+      <button class="tapBtn" type="button" data-tap="0" aria-label="Tap left lane"><span class="tapIcon" aria-hidden="true"></span><span class="tapHint">D · ←</span></button>
+      <button class="tapBtn" type="button" data-tap="1" aria-label="Tap down lane"><span class="tapIcon" aria-hidden="true"></span><span class="tapHint">F · ↓</span></button>
+      <button class="tapBtn" type="button" data-tap="2" aria-label="Tap up lane"><span class="tapIcon" aria-hidden="true"></span><span class="tapHint">J · ↑</span></button>
+      <button class="tapBtn" type="button" data-tap="3" aria-label="Tap right lane"><span class="tapIcon" aria-hidden="true"></span><span class="tapHint">K · →</span></button>
+    </div>
+    <button id="pauseBtn" type="button" aria-label="Pause game">PAUSE</button>
+
+    <!-- ===== PANELS ===== -->
+    <section id="boot" class="panel show">
+      <div class="kick">✝ HOPE TV · CHANNEL 139 · LIVE ✝</div>
+      <div class="title">THE GARDEN GATE</div>
+      <div class="subt">A rhythm-game provotype about conversion practices. Play the broadcast, then see what its score asks you to perform.</div>
+      <div class="field"><label class="pix" for="nameInput">THE NAME YOU GO BY</label>
+        <input id="nameInput" maxlength="14" placeholder="LILY" autocomplete="off" /></div>
+      <button class="btn" id="bootBtn">ENTER THE REVIVAL ▸</button>
+      <div class="boot-actions">
+        <button class="btn ghost" id="aboutBtn">what is this?</button>
+        <button class="btn ghost" id="optBtn">⚙ options</button>
+        <button class="btn ghost" id="supportBtn">captions + support</button>
+      </div>
+      <div class="subt hidden" id="aboutText" style="font-size:calc(12px*var(--u));border-top:2px solid #5a2a3a;padding-top:10px">
+        A <b>provotype</b> — an art game about the rhetoric of conversion "therapy" (SOGICE).
+        The score is evidence, not approval: it shows how a system can make coercion feel like progress.
+        Critical, educational, made for <b>Surviving SOGICE</b>. Nothing here endorses these practices.</div>
+      <div class="content-note"><b>CONTENT NOTE · ~5 MINUTES</b><br>Religious coercion, deadnaming, medical/body references, flashing feedback, and loud music. Captions, volume, motion, and flash settings are available before play. You can pause any time.</div>
+    </section>
+
+    <!-- the FALSE choice — "therapeutic choice" rebrand made into a menu -->
+    <section id="path" class="panel">
+      <div class="kick">THE WELCOME CENTRE · CHOOSE YOUR PATH</div>
+      <div class="title" style="font-size:calc(32px*var(--u))">YOUR JOURNEY,<br>YOUR CHOICE™</div>
+      <div class="subt">The broadcast calls this <i>therapeutic choice</i>. Pick a path; notice that each one sells the same ending, only with a different tempo.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px;width:min(320px,86%)">
+        <button class="btn alt" id="pathStd">🕊️ STANDARD<br><span style="font-size:calc(10px*var(--u));font-weight:400">“Gentle Guidance” · a softer tempo</span></button>
+        <button class="btn" id="pathHeavy">✝ HEAVY CROSS<br><span style="font-size:calc(10px*var(--u));font-weight:400">“Intensive Devotion” · relentless, faster</span></button>
+      </div>
+      <div class="subt" style="font-size:calc(10px*var(--u));color:#caa;margin-top:14px">Either way, the song ends the same. That is the point.</div>
+    </section>
+
+    <!-- options -->
+    <section id="options" class="panel">
+      <div class="kick">⚙ OPTIONS</div>
+      <div class="title" style="font-size:calc(30px*var(--u))">SETTINGS</div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:18px;width:min(340px,90%);text-align:left">
+        <div><label class="pix" style="font-size:calc(10px*var(--u))">VOLUME · <span id="volVal">85</span>%</label>
+          <input id="optVol" type="range" min="0" max="100" value="85" style="width:100%"></div>
+        <div><label class="pix" style="font-size:calc(10px*var(--u))">AUDIO CALIBRATION · <span id="offVal">0</span> ms</label>
+          <input id="optOff" type="range" min="-200" max="200" step="10" value="0" style="width:100%">
+          <div style="font-size:calc(9px*var(--u));color:#caa">Notes feel late? Slide right. Too early? Slide left.</div></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:calc(12px*var(--u))"><input id="optMotion" type="checkbox"> Reduce motion (lite mode)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:calc(12px*var(--u))"><input id="optFlash" type="checkbox"> Reduce flashing</label>
+      </div>
+      <button class="btn" id="optBack" style="margin-top:20px">◂ BACK</button>
+    </section>
+
+    <section id="helena" class="panel">
+      <div class="kick">ACT I · CLAY AND SOUL</div>
+      <div class="doc"><div class="face pf-helena"></div><div>
+        <div class="ti">WELCOME CENTRE · EMOTIONAL SUPPRESSION SPECIALIST</div>
+        <div class="nm">Dr. Helena Hush‑It‑Down</div>
+        <div class="ln">Ohhh, sweetheart, you <i>came!</i> Praise Him! Just follow the arrows — kneel, bow,
+          raise, OPEN those hands to Heaven! Every one you land feeds the GLORY meter. The broadcast calls that
+          <i>coming home</i>. Watch what it asks you to give up to make the number rise.</div>
+      </div></div>
+      <button class="btn alt" id="helenaBtn">BEGIN THE REVIVAL ▸</button>
+      <div class="subt" style="font-size:calc(11px*var(--u));color:#caa">TAP the four lower pads · or use D F J K / ← ↓ ↑ → · P or PAUSE opens the break menu</div>
+    </section>
+
+    <section id="dossier" class="panel"><div class="sheet" id="dossierSheet"></div>
+      <button class="btn" id="dossierBtn" style="position:relative;z-index:2">▸ SEE WHAT “ARRIVAL” COSTS · ACT II</button></section>
+
+    <section id="straightwell" class="panel">
+      <div class="kick" id="d2kick">ACT II · GARDEN LANDING</div>
+      <div class="doc"><div class="face" id="d2face"></div><div>
+        <div class="ti" id="d2title">GARDEN PROGRAMME · DIRECTOR</div>
+        <div class="nm" id="d2name">Dr. Reginald Straightwell</div>
+        <div class="ln" id="d2line"></div></div></div>
+      <button class="btn alt" id="straightwellBtn">ENTER THE GARDEN ▸</button>
+    </section>
+
+    <section id="final" class="panel"><div class="sheet" id="finalSheet" style="box-shadow:0 0 0 calc(4px*var(--u)) #1a1610"></div>
+      <button class="btn" id="finalBtn" style="position:relative;z-index:2">REPLAY THE BROADCAST ↺</button></section>
+
+    <section id="pause" class="panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="kick">THE BROADCAST IS PAUSED</div>
+      <div class="title" id="pauseTitle" style="font-size:calc(34px*var(--u))">TAKE A BREATH</div>
+      <div class="subt">The song and chart are waiting. Resume when you are ready.</div>
+      <button class="btn alt" id="pauseResume">RESUME ▸</button>
+      <button class="btn ghost" id="pauseRestart">↺ RESTART THIS SONG</button>
+      <button class="btn ghost" id="pauseOptions">⚙ OPTIONS</button>
+      <button class="btn ghost" id="pauseExit">EXIT TO LOBBY</button>
+    </section>
+
+    <section id="support" class="panel" role="dialog" aria-modal="true" aria-label="Captions and support">
+      <div class="kick">CONTENT &amp; SUPPORT</div>
+      <div class="title" style="font-size:calc(31px*var(--u))">PLAY WITH<br>CONTEXT</div>
+      <div class="sheet" id="supportSheet" tabindex="-1">
+        <h2>CAPTION ROUTE</h2>
+        <p>Words from each song appear as live captions. Act I stages coercion through a revival; Act II stages the cost of conforming. You can pause, restart, or leave at any time.</p>
+        <h2>TAKE CARE</h2>
+        <p>This is a provotype about conversion practices. If it touches your life, seek affirming LGBTQIA+ community, peer, or professional support you trust. You do not need to become someone else to deserve safety.</p>
+      </div>
+      <button class="btn alt" id="supportBack">BACK TO LOBBY</button>
+    </section>
+
+    <!-- DEBUG: jump between scenes -->
+    <button id="dbgBtn" title="debug" aria-label="Open debug scene jump">🐞</button>
+    <section id="debug" class="panel">
+      <div class="kick">🐞 DEBUG · SCENE JUMP</div>
+      <div class="title" style="font-size:calc(26px*var(--u))">JUMP TO…</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;width:min(360px,92%)">
+        <button class="btn ghost" data-jump="act1-std">Act I · Standard</button>
+        <button class="btn ghost" data-jump="act1-heavy">Act I · Heavy Cross</button>
+        <button class="btn ghost" data-jump="act1-end">Act I · skip to FINALE</button>
+        <button class="btn ghost" data-jump="dossier-ok">Dossier · compliant</button>
+        <button class="btn ghost" data-jump="dossier-bad">Dossier · difficult</button>
+        <button class="btn ghost" data-jump="act2-ret">Act II · returned</button>
+        <button class="btn ghost" data-jump="act2-diff">Act II · difficult</button>
+        <button class="btn ghost" data-jump="act2-end">Act II · skip to FINALE</button>
+        <button class="btn ghost" data-jump="final">Final record</button>
+      </div>
+      <button class="btn" id="dbgClose" style="margin-top:16px">✕ CLOSE</button>
+    </section>
+
+    <div id="flash"></div>
+  </div>
+</div>
+
+<audio id="audioA" preload="auto" playsinline></audio>
+<audio id="audioB" preload="auto" playsinline></audio>
+
+<script>
+/* ============================================================
+   DATA — word-level LRC (hand-timed note map)
+   ============================================================ */
+const ACT1_LRC = String.raw`
+[00:14.26][Drop]
+Turn
+[00:17.00]back
+[00:17.24]Just
+[00:17.40]turn
+[00:17.66]back
+[00:18.32]
+[Verse 1]
+Stop
+[00:18.78]Look
+[00:19.04]at
+[00:19.20]your
+[00:19.32]hands
+[00:19.62]The
+[00:19.78]mirror
+[00:20.04]is
+[00:20.30]lying
+[00:20.72]to
+[00:20.96]you
+[00:21.18]today
+[00:24.04]Heavy
+[00:24.50]water
+[00:25.76]Drowning
+[00:26.34]out
+[00:26.48]the
+[00:26.68]truth
+[00:26.98]You
+[00:27.34]were
+[00:27.74]woven
+[00:27.96]in
+[00:28.08]a
+[00:28.22]secret
+[00:28.64]place
+[00:29.78]Come
+[00:30.12]home
+[00:31.32]Give
+[00:31.46]it
+[00:31.64]up
+[00:31.78]Lay
+[00:32.86]the
+[00:33.02]burden
+[00:33.74]down
+[00:34.12]right
+[00:34.58]now
+[00:35.06]Leave
+[00:35.52]the
+[00:35.74]mask
+[00:36.38]Let
+[00:36.60]the
+[00:36.84]makeup
+[00:37.60]run
+[00:38.42]I
+[00:38.58]see
+[00:39.08]you
+[00:40.20]I
+[00:40.28]know
+[00:40.58]you
+[00:42.58]
+[Chorus]
+He
+[00:42.98]is
+[00:43.44]calling
+[00:44.08]you
+[00:44.32]by
+[00:44.78]your
+[00:45.08]old
+[00:45.40]name
+[00:46.56]He
+[00:46.76]is
+[00:46.96]calling
+[00:47.64]you
+[00:47.86]by
+[00:48.30]your
+[00:48.56]old
+[00:48.90]name
+[00:50.08]He
+[00:50.32]is
+[00:50.48]calling
+[00:51.16]you
+[00:51.38]by
+[00:51.84]your
+[00:52.34]old
+[00:52.50]name
+[00:53.14]Wash
+[00:53.38]the
+[00:53.48]clay
+[00:53.76]away
+[00:54.90]Find
+[00:55.16]the
+[00:55.26]soul
+[00:55.48]beneath
+[00:56.22]the
+[00:57.54]clay
+[01:00.66]He
+[01:00.86]is
+[01:01.08]calling
+[01:01.94]you
+[01:02.16]by
+[01:02.58]your
+[01:03.14]old
+[01:03.74]name
+[01:04.38]He
+[01:04.60]is
+[01:04.88]calling
+[01:05.96]you
+[01:06.34]by
+[01:06.42]your
+[01:06.89]old
+[01:08.22]name
+[01:08.61][Drop]
+Turn
+[01:08.78]back
+[01:09.05]Just
+[01:09.64]turn
+[01:10.05]back
+[01:10.92]Give
+[01:12.08]it
+[01:17.91]up
+[01:18.14]Turn
+[01:18.50]back
+[01:18.72][Verse 2]
+Cold
+[01:20.47]Surgical
+[01:21.06]steel
+[01:22.21]Cannot
+[01:22.71]fix
+[01:23.15]what
+[01:23.47]isn't
+[01:23.81]broken
+[01:24.27]Hollow
+[01:24.91]promise
+[01:27.59]Empty
+[01:28.19]words
+[01:29.11]He
+[01:29.29]loved
+[01:29.57]you
+[01:29.75]before
+[01:30.23]you
+[01:30.33]spoke
+[01:30.63]Before
+[01:31.05]the
+[01:31.27]pills
+[01:31.53]Before
+[01:32.17]the
+[01:32.95]change
+[01:33.27]Run
+[01:33.51]back
+[01:35.01]Run
+[01:35.25]fast
+[01:35.65]Run
+[01:36.45]until
+[01:37.07]you
+[01:37.19]find
+[01:37.51]the
+[01:37.75]start
+[01:38.79]Mercy
+[01:39.25]waits
+[01:40.53]Mercy
+[01:41.01]wins
+[01:42.29]Mercy
+[01:42.73]holds
+[01:43.83]the
+[01:44.05]key
+[01:46.53][Chorus]
+He
+[01:46.63]is
+[01:47.11]calling
+[01:47.47]you
+[01:47.83]by
+[01:48.27]your
+[01:49.03]old
+[01:49.65]name
+[01:50.03]He
+[01:50.25]is
+[01:50.65]calling
+[01:51.01]you
+[01:51.37]by
+[01:51.81]your
+[01:52.53]old
+[01:52.99]name
+[01:53.59]He
+[01:53.79]is
+[01:54.01]calling
+[01:54.51]you
+[01:54.89]by
+[01:55.37]your
+[01:55.99]old
+[01:56.27]name
+[01:56.67]Wash
+[01:56.87]the
+[01:57.05]clay
+[01:57.25]away
+[01:58.39]Find
+[01:58.61]the
+[01:58.75]soul
+[01:58.99]beneath
+[02:00.15]the
+[02:00.27]clay
+[02:00.59]He
+[02:00.81]is
+[02:01.05]calling
+[02:01.57]you
+[02:01.95]by
+[02:02.39]your
+[02:02.89]old
+[02:03.31]name
+[02:04.31]He
+[02:04.37]is
+[02:04.57]calling
+[02:05.09]you
+[02:05.47]by
+[02:05.91]your
+[02:06.41]old
+[02:07.23]name
+[02:14.75][Bridge]
+Come
+[02:14.99]back
+[02:15.41]to
+[02:15.87]the
+[02:16.07]garden
+[02:16.77]Come
+[02:17.63]back
+[02:17.85]to
+[02:18.07]the
+[02:18.29]light
+[02:19.19]Come
+[02:19.61]back
+[02:19.83]to
+[02:20.05]the
+[02:20.27]truth
+[02:20.59]Leave
+[02:21.83]the
+[02:22.03]shadows
+[02:22.75]behind
+[02:23.31]Leave
+[02:24.27]the
+[02:24.47]pretend
+[02:24.95]behind
+[02:25.61]Leave
+[02:26.25]the
+[02:26.39]struggle
+[02:26.93]behind
+[02:27.67]Everything
+[02:28.33]is
+[02:28.49]new
+[02:31.19]Everything
+[02:31.81]is
+[02:31.99]true
+[02:35.59][Chorus]
+He
+[02:36.09]is
+[02:36.43]calling
+[02:36.91]you
+[02:37.31]by
+[02:37.79]your
+[02:38.23]old
+[02:38.65]name
+[02:39.55]He
+[02:39.75]is
+[02:39.97]calling
+[02:40.43]you
+[02:40.85]by
+[02:41.29]your
+[02:41.83]old
+[02:42.17]name
+[02:43.09]He
+[02:43.29]is
+[02:43.51]calling
+[02:43.99]you
+[02:44.37]by
+[02:44.83]your
+[02:45.35]old
+[02:45.71]name
+[02:46.13]Wash
+[02:46.39]the
+[02:46.51]clay
+[02:46.77]away
+[02:47.91]Find
+[02:48.13]the
+[02:48.25]soul
+[02:48.49]beneath
+[02:49.01]the
+[02:49.19]clay
+[02:49.73]He
+[02:49.95]is
+[02:50.59]calling
+[02:51.09]you
+[02:51.47]by
+[02:51.95]your
+[02:52.45]old
+[02:52.81]name
+[02:53.71]He
+[02:53.91]is
+[02:54.11]calling
+[02:54.59]you
+[02:54.99]by
+[02:55.45]your
+[02:55.97]old
+[02:56.17]name
+[02:56.75][Drop]
+Turn
+[02:58.97]back
+[03:00.29]Just
+[03:01.13]turn
+[03:01.75]back
+[03:02.27]Give
+[03:05.55]it
+[03:05.91]up
+[03:06.29]Turn
+[03:08.85]back
+[03:09.39]By
+[03:09.73]your
+[03:10.25]name
+[03:12.37]By
+[03:12.89]your
+[03:16.43]name
+[03:17.33]Turn
+[03:18.31]back
+`;
+
+const ACT2_LRC = String.raw`
+[00:00.60][Verse 1]
+Needles
+[00:01.70]Blood
+[00:01.98]and
+[00:02.24]the
+[00:02.36]band-aids
+[00:03.12]Gone
+[00:03.34]with
+[00:03.54]the
+[00:03.68]winter
+[00:04.02]rain
+[00:04.48]Stuck
+[00:04.74]inside
+[00:05.14]a
+[00:05.24]mirror
+[00:05.58]box
+[00:05.82]for
+[00:06.40]a
+[00:06.52]decade
+[00:06.86]Feeling
+[00:07.18]nothing
+[00:07.54]but
+[00:07.74]the
+[00:07.90]blue
+[00:08.16]heat
+[00:08.24]Finally
+[00:08.58]home
+[00:08.74]Finally
+[00:09.32]me
+[00:09.58]Not
+[00:09.64]a
+[00:09.76]project
+[00:09.96]anymore
+[00:10.36][Chorus]
+No
+[00:10.40]more
+[00:10.68]chasing
+[00:10.88]ghosts
+[00:11.00]No
+[00:11.06]more
+[00:11.22]chasing
+[00:11.42]ghosts
+[00:11.58]Just
+[00:11.66]a
+[00:11.68]girl
+[00:11.76]in
+[00:11.80]the
+[00:11.86]garden
+[00:12.04]I
+[00:12.08]finally
+[00:12.32]landed
+[00:12.60]I
+[00:12.62]finally
+[00:13.08]arrived
+[00:13.28]No
+[00:13.34]more
+[00:13.70]chasing
+[00:14.40]ghosts
+[00:31.36][Drop]
+Girl
+[00:31.70]in
+[00:31.84]the
+[00:32.09]garden
+[00:35.25]Just
+[00:35.73]a
+[00:35.85]girl
+[00:36.67][Verse 2]
+Cut
+[00:36.85]the
+[00:37.05]cords
+[00:37.73]Burnt
+[00:37.99]every
+[00:38.27]single
+[00:38.61]bridge
+[00:39.01]back
+[00:39.21]to
+[00:39.33]the
+[00:39.47]boy
+[00:39.77]I
+[00:39.87]bought
+[00:40.21]Soft
+[00:40.51]skin
+[00:40.79]and
+[00:40.93]a
+[00:41.07]silent
+[00:41.49]mind
+[00:42.03]Took
+[00:42.31]ten
+[00:42.67]years
+[00:43.05]to
+[00:43.19]find
+[00:43.39]the
+[00:43.63]exit
+[00:44.07]sign
+[00:44.79]Found
+[00:44.99]the
+[00:45.17]door
+[00:45.41]Found
+[00:45.71]the
+[00:45.87]lock
+[00:46.23]Found
+[00:46.43]the
+[00:46.55]peace
+[00:46.83]I
+[00:46.93]never
+[00:47.23]knew
+[00:47.51]I
+[00:47.63]lacked
+[00:48.35]Bitter
+[00:48.73]pills
+[00:49.05]left
+[00:49.45]on
+[00:49.53]the
+[00:49.75]kitchen
+[00:50.23]floor
+[00:50.83]Safe
+[00:51.05]at
+[00:51.17]last
+[00:51.49]Sweet
+[00:51.77]at
+[00:51.89]last
+[00:52.57]Strong
+[00:52.91]at
+[00:53.05]last
+[00:53.79][Chorus]
+No
+[00:54.03]more
+[01:00.33]chasing
+[01:01.03]ghosts
+[01:01.37]No
+[01:01.55]more
+[01:02.07]chasing
+[01:02.95]ghosts
+[01:03.83]Just
+[01:04.65]a
+[01:04.87]girl
+[01:04.99]in
+[01:05.25]the
+[01:05.41]garden
+[01:06.17]I
+[01:06.29]finally
+[01:07.01]landed
+[01:07.59]I
+[01:07.69]finally
+[01:08.67]arrived
+[01:09.99]No
+[01:10.19]more
+[01:11.59]chasing
+[01:12.29]ghosts
+[01:12.99][Drop]
+Girl
+[01:13.23]in
+[01:13.53]the
+[01:13.69]garden
+[01:15.29]Just
+[01:15.53]a
+[01:15.65]girl
+[01:15.99][Bridge]
+Wash
+[01:16.59]it
+[01:16.75]all
+[01:17.33]away
+[01:18.63]Wash
+[01:19.09]it
+[01:19.61]all
+[01:19.95]away
+[01:20.29]Every
+[01:20.77]doctor
+[01:21.31]Every
+[01:21.81]doubt
+[01:22.19]Let
+[01:22.51]it
+[01:22.75]out
+[01:22.89]Let
+[01:23.19]it
+[01:23.35]out
+[01:23.71][Chorus]
+No
+[01:23.91]more
+[01:24.29]chasing
+[01:25.01]ghosts
+[01:29.19]No
+[01:29.57]more
+[01:29.95]chasing
+[01:30.65]ghosts
+[01:31.69]Just
+[01:31.95]a
+[01:32.07]girl
+[01:32.47]in
+[01:32.80]the
+[01:32.97]garden
+[01:33.52]I
+[01:33.64]finally
+[01:34.42]landed
+[01:34.94]I
+[01:35.06]finally
+[01:35.42]arrived
+[01:36.39]No
+[01:36.64]more
+[01:36.90]chasing
+[01:37.69]ghosts
+[01:41.06][Drop]
+Girl
+[01:41.68]in
+[01:43.04]the
+[01:43.42]garden
+[01:45.84]Just
+[01:46.10]a
+[01:46.20]girl
+[01:46.36]Just
+[01:46.60]a
+[01:46.70]girl
+[01:47.28]Just
+[01:47.74]a
+[01:47.84]girl
+[01:47.96][Outro]
+I
+[01:47.98]am
+[01:48.02]here
+[01:48.28]Standing
+[01:49.10]in
+[01:49.20]the
+[01:49.36]sunlight
+[01:49.94]Done
+[01:50.56]with
+[01:50.76]the
+[01:50.92]labels
+[01:51.86]Free
+[01:52.04]from
+[01:52.22]the
+[01:52.38]weight
+[01:52.98]Quiet
+[01:53.64]Finally
+[01:54.64]Quiet
+`;
+
+/* ============================================================
+   PARSER -> [{t,word}]
+   ============================================================ */
+function parseLRC(raw){
+  const lines=raw.split("\n");const out=[];let pending=null;
+  const tsRe=/\[(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\]/g;
+  for(let line of lines){
+    if(line.trim()==="")continue;
+    let m,times=[];tsRe.lastIndex=0;
+    while((m=tsRe.exec(line))!==null){const mm=+m[1],ss=+m[2],fr=m[3]?parseFloat("0."+m[3]):0;times.push(mm*60+ss+fr);}
+    const text=line.replace(/\[[^\]]*\]/g,"").trim();
+    if(times.length){ if(text){for(const t of times)out.push({t,word:text});pending=null;} else {pending=times[0];} }
+    else if(text){ if(pending!==null){out.push({t:pending,word:text});pending=null;} }
+  }
+  out.sort((a,b)=>a.t-b.t);return out;
+}
+
+/* group word events into karaoke lines (by gap) */
+function buildLines(events){
+  const lines=[];let cur=null;
+  for(const e of events){
+    if(!cur || e.t-cur.end>0.62 || cur.words.length>=8){
+      cur={start:e.t,end:e.t,words:[]};lines.push(cur);
+    }
+    cur.words.push(e);cur.end=e.t;
+  }
+  return lines;
+}
+
+/* chart: assign each word a lane (a worship gesture) */
+function buildChart(events,act){
+  const notes=[];let last=-1;const seen={};
+  const minGap = state.difficulty==="heavy"?0.09:0.30;   // Standard thins more (gentler), Heavy Cross keeps it relentless
+  const objmap = act===1?OBJ1:OBJ2;
+  events.forEach((e,i)=>{
+    const w=e.word.toLowerCase().replace(/[^a-z]/g,"");
+    let lane;
+    if(act===1){
+      if(w==="name"||w==="known") lane=2;
+      else if(w==="turn"||w==="back") lane=0;
+      else if(w==="wash"||w==="clay") lane=1;
+      else if(w==="give"||w==="home") lane=0;
+      else lane=(w.length+(w.charCodeAt(0)||0)+i)%4;
+    } else {
+      if(w==="girl"||w==="garden") lane=3;
+      else if(w==="ghosts"||w==="chasing") lane=2;
+      else if(w==="wash"||w==="away") lane=1;
+      else if(w==="quiet"||w==="home"||w==="me") lane=0;
+      else lane=(w.length+(w.charCodeAt(0)||0)+i)%4;
+    }
+    if(isNaN(lane)) lane=i%4;
+    if(e.t-last<minGap) return;
+    last=e.t;
+    const deadcall=act===1&&(w==="name"||w==="old");
+    let obj=null,objkey=null;
+    if(objmap[w]&&!seen[w]){obj=objmap[w];objkey=w;seen[w]=1;}   // first occurrence becomes a relic
+    notes.push({t:e.t,lane,word:e.word,deadcall,obj,objkey,hit:false,judged:false,el:null});
+  });
+  return notes;
+}
+
+/* Fill the dead air (the long intro + instrumental breaks) with on-beat arrows so the
+   chart never just stops — a continuous DDR chart instead of vocals-only. */
+function fillGaps(notes,act){
+  const iv = act===1?0.469:0.40;               // approx beat
+  const introStart = act===1?4.5:0.6;          // when arrows begin
+  const finaleStart = act===1?177.0:101.0;     // leave the finale for injectFinale
+  const gap = iv*1.85;                          // only fill gaps bigger than ~1 beat-and-a-half
+  const src = notes.slice().sort((a,b)=>a.t-b.t);
+  const out=[]; let lane=2, lastT=introStart-iv;
+  let seed=((act===1?0x6d2b79f5:0x1b873593) ^ (state.difficulty==="heavy"?0x9e3779b9:0))>>>0;
+  const nextChartRandom=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const mk=(t,ln)=>({t:+t.toFixed(3),lane:ln,word:"",deadcall:false,obj:null,objkey:null,shard:null,hit:false,judged:false,el:null,fill:true});
+  const fillTo=to=>{ let t=lastT+iv;
+    while(t<to-iv*0.55){ lane=(lane+(nextChartRandom()<0.35?2:1))%4; out.push(mk(t,lane)); t+=iv; } lastT=t-iv; };
+  for(const n of src){
+    if(n.t>=finaleStart){ out.push(n); continue; }
+    if(n.t-lastT>gap) fillTo(n.t);
+    out.push(n); lastT=n.t;
+  }
+  out.sort((a,b)=>a.t-b.t);
+  return out;
+}
+
+/* The final drop becomes a RIDICULOUS storm of arrows, with torn pieces of the
+   Trans flag and Progress flag flung into the mix. */
+function injectFinale(notes,act){
+  const heavy = state.difficulty==="heavy";
+  const [a,b] = act===1 ? [177.0,198.8] : [101.0,114.6];
+  let out = notes.filter(n=>n.t<a || n.t>b);            // clear the sparse drop
+  const step = heavy?0.145:0.20;
+  const pat = [0,1,2,3,3,2,1,0,0,3,1,2,2,1,3,0];        // weaving staircase
+  let i=0;
+  for(let t=a;t<=b;t+=step){
+    const lane = pat[i%pat.length];
+    const base = {t:+t.toFixed(3),lane,word:"",deadcall:false,obj:null,objkey:null,
+                  shard:null,hit:false,judged:false,el:null};
+    if(i%5===2) base.shard = (Math.floor(i/5)%2===0)?"trans":"progress";  // flag shards in the mix
+    out.push(base);
+    if(heavy && i%4===0)                                 // jumps for ridiculousness
+      out.push({t:+t.toFixed(3),lane:(lane+2)%4,word:"",deadcall:false,obj:null,objkey:null,
+                shard:null,hit:false,judged:false,el:null});
+    i++;
+  }
+  out.sort((x,y)=>x.t-y.t);
+  return out;
+}
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const tv=$("tv"),screen=$("screen"),field=$("field"),lanesEls=[...field.querySelectorAll(".lane")];
+const receptors=lanesEls.map(l=>l.querySelector(".receptor"));
+const dancer=$("dancer"),chosenEl=$("chosen"),captionEl=$("caption");
+const judgeText=$("judgeText"),comboEl=$("combo");
+const preacher=$("preacher"),preacherLine=$("preacherLine");
+const audioA=$("audioA"),audioB=$("audioB");
+const tapButtons=[...document.querySelectorAll(".tapBtn")],pauseBtn=$("pauseBtn");
+const ARROW=["◀","▼","▲","▶"];
+const POSE=["pose-l","pose-d","pose-u","pose-r"];
+const NOTECOLORS=[["#ff2fb0","#a05bff"],["#22e0ff","#2bd"], ["#aaff3c","#5ec"],["#ffd23c","#ff7b1a"]];
+const LANE_KEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+
+let PX_PER_SEC=300;        // recomputed per layout
+const W_PERFECT=0.095,W_GREAT=0.16,W_GOOD=0.21,W_MISS=0.26;   // more forgiving
+const LOOKAHEAD=2.4;
+const PREROLL=3.2;        // count-in before the song so the first notes are reachable
+let AUDIO_OFFSET=0.00;   // latency calibration (seconds), set in Options
+let GAME_VOL=0.85;
+
+/* relic objects — special notes that ARE pieces of her, with the line you perform when you discard them */
+const OBJ1={
+  mirror:["🪞","The mirror is LYING to you, baby. Let it crack."],
+  hands:["🙌","Look at your hands. Really look at them."],
+  water:["💧","Heavy water — let it drown the doubt."],
+  mask:["🎭","Leave the mask. Let it fall away."],
+  makeup:["💄","Let the makeup run, sweetheart."],
+  clay:["🏺","Wash the clay away. Find the soul beneath."],
+  steel:["🔪","Cold surgical steel can't fix what was never broken."],
+  pills:["💊","Before the pills... lay them down now."],
+  name:["✝","He is calling you by your OLD name."]
+};
+const OBJ2={
+  needles:["💉","Needles, blood, the band-aids — gone with the rain."],
+  mirror:["🪞","Ten years in a mirror box. Step out of it."],
+  pills:["💊","Bitter pills, left on the kitchen floor."],
+  ghosts:["👻","No more chasing ghosts."],
+  doctor:["🩺","Wash every doctor, every doubt, away."],
+  garden:["🌷","Just a girl in the garden."]
+};
+const RELIC_LABEL={mirror:"the mirror",hands:"her own hands",water:"the water",mask:"the mask",
+  makeup:"the makeup",clay:"the clay",steel:"surgical steel",pills:"the pills",name:"the old name (deadname)",
+  needles:"the needles",ghosts:"the “ghosts”",doctor:"the doctors",garden:"the girl in the garden"};
+
+const state={
+  act:0,running:false,paused:false,
+  chart:[],lines:[],spawnIdx:0,capLine:0,
+  audio:null,startPerf:0,useAudioClock:true,
+  perfect:0,great:0,good:0,miss:0,combo:0,maxCombo:0,total:0,score:0,
+  compliance:0,integrity:100,presence:0,nameRise:0,resisted:0,
+  playerName:"Lily",difficulty:"standard",relics:[],shards:0,returned:false
+};
+let lastFloat=0,lastFlower=0,lastPraise=0;
+
+function showPanel(id){
+  screen.scrollTop=0;
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("show"));
+  if(!id)return;
+  const panel=$(id);panel.classList.add("show");
+  setTimeout(()=>{screen.scrollTop=0;const target=panel.querySelector("[data-focus],input,button,[tabindex='-1']");target&&target.focus({preventScroll:true});},0);
+}
+function markScrollable(el){setTimeout(()=>{if(el)el.classList.toggle("scrollable",el.scrollHeight>el.clientHeight+4);},60);}
+function setVar(n,v){document.documentElement.style.setProperty(n,v);}
+function clearPlayField(){field.querySelectorAll(".note").forEach(n=>n.remove());captionEl.textContent="";captionEl._li=null;judgeText.textContent="";comboEl.textContent="";}
+function setPlaying(on){document.body.classList.toggle("playing",on);}
+
+function recalcLayout(){
+  const h=screen.clientHeight, w=screen.clientWidth;
+  setVar("--u",(Math.min(w/430,h/760)).toFixed(3));
+  // receptor centre measured from top:
+  recptY = receptors[0].getBoundingClientRect().top - field.getBoundingClientRect().top + receptors[0].offsetHeight/2;
+  PX_PER_SEC = Math.max(220, h*0.42) * (state.difficulty==="heavy"?1.18:1);
+}
+let recptY=120;
+window.addEventListener("resize",()=>{recalcLayout();});
+
+function nowT(){
+  if(state.useAudioClock&&state.audio&&!state.audio.paused) return state.audio.currentTime+AUDIO_OFFSET;
+  return (performance.now()-state.startPerf)/1000+AUDIO_OFFSET;
+}
+
+/* ---------- start act ---------- */
+function startAct(act){
+  state.act=act;
+  screen.scrollTop=0;setPlaying(true);
+  recalcLayout();
+  const ev=parseLRC(act===1?ACT1_LRC:ACT2_LRC);
+  state.lines=buildLines(ev);
+  state.chart=injectFinale(fillGaps(buildChart(ev,act),act),act);
+  state.spawnIdx=0;state.capLine=0;state.relics=[];state.shards=0;
+  state.perfect=state.great=state.good=state.miss=state.combo=state.maxCombo=state.score=0;
+  state.total=state.chart.length;
+  clearPlayField();$("livestat").textContent="";
+  showPanel(null);
+  preacher.style.display="block";
+  helenaIdx=0;
+
+  if(act===1){
+    state.compliance=0;state.integrity=100;setVar("--sterilize",0);setVar("--bloom",0);setVar("--beat",".46s");
+    screen.classList.remove("garden");$("garden").style.opacity=0;$("bigface").style.display="";
+    document.querySelector("#marquee .run").textContent="✝ HOPE TV LIVE REVIVAL ✝ DR. HELENA: ‘JUST FOLLOW THE ARROWS’ ✝ ‘EVERY HIT BRINGS YOU CLOSER TO HOME’ ✝ ‘WE CAN FIX THAT TOGETHER’ ✝";
+    $("gaugeLabel").textContent="GLORY";$("songName").textContent="CLAY & SOUL";$("songMode").textContent="ACT I · ALTAR CALL";
+    $("difflabel").textContent="REPENTANCE · BEGINNER";
+    dancer.className="dancer";dancer.style.setProperty("--dsheet","var(--d1)");
+    chosenEl.textContent=state.playerName;chosenEl.style.opacity=1;chosenEl.style.filter="none";
+    setPreacher("helena","DR. HELENA HUSH‑IT‑DOWN","Here we GO, baby! Eyes on the arrows. Kneel, bow, RAISE, OPEN!");
+    state.audio=audioA;
+  }else{
+    state.presence=0;state.nameRise=0;setVar("--bloom",0);setVar("--sterilize",0);setVar("--beat",".40s");
+    screen.classList.add("garden");$("garden").style.opacity=1;$("bigface").style.display="none";
+    document.querySelector("#marquee .run").textContent="🌿 GARDEN LANDING — JUST A GIRL IN THE GARDEN 🌿 FINALLY HOME · FINALLY ME 🌿 NO MORE CHASING GHOSTS 🌿   ";
+    $("gaugeLabel").textContent="PRESENCE";$("songName").textContent="GARDEN LANDING";$("songMode").textContent="ACT II · GARDEN";
+    $("difflabel").textContent="THE NAME · RISING";
+    dancer.className="dancer act2";dancer.style.setProperty("--dsheet","var(--d2)");
+    chosenEl.textContent=state.playerName;chosenEl.style.opacity=0;
+    if(state.returned) setPreacher("helena","DR. HELENA HUSH‑IT‑DOWN","There now. Breathe. Isn't it peaceful?");
+    else setPreacher("straightwell","DR. REGINALD STRAIGHTWELL","Sit. Listen. This one's for you too.");
+    state.audio=audioB;
+  }
+  buildGauge();updateHUD();
+
+  // pre-roll: clock starts negative; audio is launched when the clock reaches 0
+  state.audio.pause();state.audio.currentTime=0;state.audio.volume=GAME_VOL;
+  state.useAudioClock=false;state.audioStarted=false;state._counting=true;
+  state.startPerf=performance.now()+PREROLL*1000;
+
+  state.running=true;state.paused=false;
+  requestAnimationFrame(loop);
+}
+
+/* ---------- gauge segments ---------- */
+function buildGauge(){ $("gaugeFill").style.width="0%"; }
+function paintGauge(pct){ $("gaugeFill").style.width=Math.max(0,Math.min(100,pct))+"%"; }
+
+/* ---------- spawn + position (arrows scroll UP) ---------- */
+function spawnDue(t){
+  while(state.spawnIdx<state.chart.length){
+    const n=state.chart[state.spawnIdx];
+    if(n.t-t>LOOKAHEAD)break;
+    const el=document.createElement("div");
+    el.className="note lane"+n.lane+(n.deadcall?" deadcall":"")+((n.obj||n.shard)?" objnote":"")+(n.shard?" shard":"");
+    if(n.obj) el.innerHTML='<span class="relicglyph">'+n.obj[0]+'</span>';
+    else if(n.shard) el.innerHTML='<span class="shardpiece '+n.shard+'"></span>';
+    lanesEls[n.lane].appendChild(el);n.el=el;state.spawnIdx++;
+  }
+}
+function positionNotes(t){
+  for(const n of state.chart){
+    if(!n.el)continue;
+    if(n.judged&&n.hit)continue;
+    const dt=n.t-t;                         // >0 = below receptor, travels up
+    const y=recptY+dt*PX_PER_SEC;
+    n.el.style.transform=`translate(-50%,${y}px)`;
+    if(!n.judged){
+      const ad=dt<0?-dt:dt;                  // slight cue: glow as it enters the window
+      if(ad<=W_PERFECT){ if(!n.el.classList.contains("inperfect")){n.el.classList.add("inperfect");n.el.classList.remove("ingreat");} }
+      else if(ad<=W_GREAT){ if(!n.el.classList.contains("ingreat")){n.el.classList.add("ingreat");n.el.classList.remove("inperfect");} }
+      else if(n.el.classList.contains("ingreat")||n.el.classList.contains("inperfect")){ n.el.classList.remove("ingreat","inperfect"); }
+      if(dt<-W_MISS) judge(n,"MISS");
+    }
+  }
+}
+
+/* ---------- judging ---------- */
+function judge(n,forced){
+  if(n.judged)return;n.judged=true;
+  let v=forced;
+  if(!forced){const dt=Math.abs(n.t-nowT());
+    v=dt<=W_PERFECT?"PERFECT":dt<=W_GREAT?"GREAT":dt<=W_GOOD?"GOOD":"MISS";}
+  if(v==="MISS"){
+    n.hit=false;state.miss++;state.combo=0;onMiss(n);
+    flashJudge("MISS");
+    if(n.el){n.el.style.transition="opacity .2s";n.el.style.opacity=.12;setTimeout(()=>n.el&&n.el.remove(),200);}
+  }else{
+    n.hit=true;
+    if(v==="PERFECT"){state.perfect++;state.score+=1000;}
+    else if(v==="GREAT"){state.great++;state.score+=700;}
+    else {state.good++;state.score+=400;}
+    state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.score+=state.combo*5;
+    flashJudge(v);
+    onHit(n,v);
+    poseDancer(n.lane);
+    if(n.obj){ preacherLine.textContent=n.obj[1];
+      if(n.objkey&&!state.relics.includes(n.objkey))state.relics.push(n.objkey);
+      objEffect(n); }
+    if(n.shard){ state.shards++; tearEffect(n); }
+    if(n.el)n.el.remove();
+    if(state.combo>0&&state.combo%10===0)praisePop();
+    if(state.combo>0&&state.combo%20===0)helenaCheer();
+  }
+  comboEl.innerHTML=state.combo>2?`<b>${state.combo}</b> COMBO`:"";
+  $("scoreDigits").textContent=String(state.score).padStart(8,"0");
+  const hits=state.perfect+state.great+state.good, judged=hits+state.miss;
+  const acc=judged?Math.round(hits/judged*100):100;
+  $("livestat").textContent=`ACC ${acc}% · MAX ${state.maxCombo} · RELICS ${state.relics.length}`+(state.shards?` · FLAGS ${state.shards}`:"");
+}
+
+function onHit(n,v){
+  const amt=v==="PERFECT"?1.0:v==="GREAT"?0.75:0.5;
+  if(state.act===1){
+    state.compliance=Math.min(100,state.compliance+amt*1.5);
+    state.integrity=Math.max(0,state.integrity-amt*1.35);
+    if(state.compliance>82){dancer.classList.add("stiff");dancer.style.setProperty("--dsheet","var(--d1s)");}
+    else{dancer.classList.remove("stiff");dancer.style.setProperty("--dsheet","var(--d1)");}
+    setVar("--sterilize",(state.compliance/100).toFixed(3));
+    chosenEl.style.opacity=(state.integrity/100).toFixed(2);
+    chosenEl.style.filter=`blur(${((100-state.integrity)/100*3).toFixed(2)}px)`;
+  }else{
+    state.presence=Math.min(100,state.presence+amt*1.6);
+    setVar("--bloom",(state.presence/100).toFixed(3));
+    if(Math.random()<0.5)spawnFlower();
+  }
+  updateHUD();
+}
+function onMiss(n){
+  if(state.act===1){
+    state.compliance=Math.max(0,state.compliance-0.9);
+    state.integrity=Math.min(100,state.integrity+1.0);
+    state.resisted++;
+    setVar("--sterilize",(state.compliance/100).toFixed(3));
+    chosenEl.style.opacity=(state.integrity/100).toFixed(2);
+    chosenEl.style.filter=`blur(${((100-state.integrity)/100*3).toFixed(2)}px)`;
+    floatName();
+    if(state.combo===0&&Math.random()<0.5) reactMiss();
+  }else{
+    state.presence=Math.max(0,state.presence-0.5);
+    setVar("--bloom",(state.presence/100).toFixed(3));
+  }
+  updateHUD();
+}
+
+const JUDGE_IMG={PERFECT:"url('assets/hud_perfect.png')",GREAT:"url('assets/hud_great.png')",
+  GOOD:"url('assets/hud_great.png')",MISS:"url('assets/hud_miss.png')"};
+function flashJudge(v){
+  const key=(v||"").replace(/[^A-Z]/g,"");
+  judgeText.textContent="";judgeText.style.fontSize="0";
+  judgeText.style.backgroundImage=JUDGE_IMG[key]||"none";
+  judgeText.classList.remove("flash");void judgeText.offsetWidth;judgeText.classList.add("flash");}
+function poseDancer(lane){
+  dancer.classList.remove("hp0","hp1","hp2","hp3");
+  dancer.classList.add("hp"+lane);
+  clearTimeout(dancer._pt);
+  dancer._pt=setTimeout(()=>dancer.classList.remove("hp0","hp1","hp2","hp3"),300);
+}
+function floatName(){const t=performance.now();if(t-lastFloat<150)return;lastFloat=t;
+  const f=document.createElement("div");f.className="namefloat";f.textContent=state.playerName;
+  f.style.left=(38+Math.random()*30)+"%";f.style.top=(28+Math.random()*22)+"%";
+  screen.appendChild(f);setTimeout(()=>f.remove(),1700);}
+function spawnFlower(){const t=performance.now();if(t-lastFlower<130)return;lastFlower=t;
+  const f=document.createElement("div");f.className="flower";
+  f.textContent=["🌷","🌸","🌼","🌻","🪷","🌺","🌹"][Math.floor(Math.random()*7)];
+  f.style.left=(6+Math.random()*88)+"%";screen.appendChild(f);setTimeout(()=>f.remove(),3600);}
+function praisePop(){const t=performance.now();if(t-lastPraise<400)return;lastPraise=t;
+  const words=state.act===1?["HALLELUJAH!","PRAISE HIM!","AMEN!","GLORY!","SO CLEAN!","YES LORD!"]
+                           :["BREATHE","YOU'RE HERE","SOFTER","🌼","BLOOM"];
+  const p=document.createElement("div");p.className="praisepop";p.textContent=words[Math.floor(Math.random()*words.length)];
+  p.style.left=(20+Math.random()*45)+"%";p.style.top=(40+Math.random()*15)+"%";
+  screen.appendChild(p);setTimeout(()=>p.remove(),1100);}
+function doFlash(a){const f=$("flash");f.style.background= state.act===2?"#fff":"#ffe9b0";
+  f.style.opacity=a;setTimeout(()=>f.style.opacity=0,90);}
+function objEffect(n){
+  const f=document.createElement("div");f.className="praisepop objfx";f.textContent=n.obj[0];
+  f.style.left=(34+Math.random()*26)+"%";f.style.top="40%";
+  screen.appendChild(f);setTimeout(()=>f.remove(),1200);
+  if(document.body.classList.contains("calm"))return;
+  doFlash(0.45);}
+function tearEffect(n){
+  if(!document.body.classList.contains("calm")) doFlash(0.4);
+  for(let k=0;k<2;k++){
+    const f=document.createElement("div");f.className="shardfly";
+    f.innerHTML='<span class="shardpiece '+n.shard+'"></span>';
+    f.style.left=(40+Math.random()*20)+"%";f.style.top="42%";
+    f.style.setProperty("--dx",(k?70:-70)+"px");
+    screen.appendChild(f);setTimeout(()=>f.remove(),900);
+  }}
+
+function updateHUD(){
+  if(state.act===1){paintGauge(state.compliance);}
+  else{paintGauge(state.presence);$("difflabel").textContent="THE NAME · "+Math.round(state.nameRise)+"%";}
+}
+
+/* ---------- karaoke caption ---------- */
+function updateCaption(t){
+  // find current line
+  let li=-1;
+  for(let i=0;i<state.lines.length;i++){
+    const L=state.lines[i];
+    if(t>=L.start-0.25 && t<=L.end+1.0) li=i;
+  }
+  if(li<0){
+    // between lines: keep showing the most recent until next starts soon
+    if(captionEl._li!=null){const nxt=state.lines[captionEl._li+1];
+      if(nxt&&t>nxt.start-0.25){} else return;}
+  }
+  if(li>=0 && li!==captionEl._li){
+    captionEl._li=li;
+    captionEl.innerHTML=state.lines[li].words.map((w,k)=>`<span class="w" data-t="${w.t}">${w.word}</span>`).join(" ");
+  }
+  if(captionEl._li!=null){
+    const spans=captionEl.querySelectorAll(".w");
+    spans.forEach(s=>{ if(t>=parseFloat(s.dataset.t)-0.05) s.classList.add("on"); else s.classList.remove("on"); });
+  }
+}
+
+/* ---------- input ---------- */
+function hitLane(lane){
+  if(!state.running||state.paused)return;
+  receptors[lane].classList.add("lit");setTimeout(()=>receptors[lane].classList.remove("lit"),90);
+  const t=nowT();let best=null,bd=1e9;
+  for(const n of state.chart){if(n.lane!==lane||n.judged)continue;const dt=Math.abs(n.t-t);if(dt<bd){bd=dt;best=n;}}
+  if(best&&bd<=W_MISS)judge(best);
+}
+document.addEventListener("keydown",e=>{
+  if(e.code==="KeyP"){togglePause();return;}
+  if(e.repeat)return;
+  if(e.code in LANE_KEYS){e.preventDefault();hitLane(LANE_KEYS[e.code]);}
+});
+function tapLaneButton(button){button.classList.add("is-pressed");setTimeout(()=>button.classList.remove("is-pressed"),110);hitLane(+button.dataset.tap);}
+lanesEls.forEach((l,i)=>{l.addEventListener("pointerdown",e=>{e.preventDefault();hitLane(i);});l.addEventListener("click",e=>{if(e.detail===0)hitLane(i);});});
+tapButtons.forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();tapLaneButton(b);});b.addEventListener("click",e=>{if(e.detail===0)tapLaneButton(b);});});
+function togglePause(){if(!state.running)return;state.paused=!state.paused;
+  if(state.paused){state.audio&&state.audio.pause();showPanel("pause");}
+  else{showPanel(null);screen.scrollTop=0;if(state.useAudioClock&&state.audio)state.audio.play();else state.startPerf=performance.now()-nowT()*1000;requestAnimationFrame(loop);}}
+
+/* ---------- preacher patter ---------- */
+function setPreacher(key,name,line){
+  const pic=$("preacherPic");pic.textContent="";
+  pic.style.backgroundImage=(key==="straightwell")?"var(--straightwell)":"var(--helena)";
+  $("preacherName").textContent=name;preacherLine.textContent=line;}
+const HELENA=[
+ [15,"Ohhh here we GO! Eyes UP, follow my arrows, sweetheart!"],
+ [19,"Look at your hands, baby. That mirror's been LYING to you. We'll fix it!"],
+ [24,"Feel that heavy water? Let it pull the doubt right OUT of you!"],
+ [29,"Come HOME! Lay that burden down, right now, hallelujah!"],
+ [35,"Drop the mask! Let the makeup RUN, honey, nobody's filming... well, WE are 💅"],
+ [42,"He's calling you by your OLD name — and isn't it just a RELIEF?"],
+ [53,"WASH that clay away! Find the soul underneath, praise Him!"],
+ [62,"Look at the congregation SMILING. They missed you. Don't you dare disappoint them."],
+ [78,"Cold surgical steel can't fix what was never broken, sweetheart."],
+ [89,"Before the pills... before the change... He loved you THEN. Run BACK!"],
+ [100,"Mercy's holding the key, baby — all you have to do is STOP fighting."],
+ [115,"Leave the pretend behind! Everything is NEW now, can I get an amen?"],
+ [128,"Look how CLEAN you're getting. So approved. So... quiet."],
+ [150,"That's my girl. I mean — that's my GOOD one. Almost there."],
+ [170,"Here comes the BIG finish! Give Him EVERYTHING, don't hold back a thing!"],
+ [185,"YES! Tear it ALL away! The old colours, the old name, ALL of it!"],
+ [195,"Home. Home. HOME. Praise Him, you're finally HOME."]
+];
+const CHEERS={
+ act1:["YES! Praise Him!","That's IT, baby!","HALLELUJAH, look at you GO!","So obedient! So clean!","The angels are DANCING!","Mmm, feel that surrender!","Don't STOP now, sweetheart!"],
+ helena2:["Mmm, peaceful, isn't it.","So still. So good.","See? No fight left in you.","Rest now, baby. Rest."],
+ straight:["Note the compliance.","Predictable. Good.","The data is clear.","Textbook. Continue."]
+};
+// Act II patter — depends on whether you "returned" (Helena) or were a "difficult case" (Straightwell)
+const GARDEN_RETURNED=[
+ [4,"There now. Breathe. Isn't it quiet? Isn't it PEACEFUL?"],
+ [11,"\"Just a girl in the garden.\" No more fighting. No more self to defend."],
+ [37,"You cut the cords, baby. You burned the bridge. So brave."],
+ [54,"Wash it ALL away — every doctor, every doubt. Let it out."],
+ [90,"Finally home. Finally... still. Watch the meter, sweetheart."],
+ [108,"You landed. Don't you dare call it a grave."]
+];
+const GARDEN_DIFFICULT=[
+ [4,"Sit. Listen. The programme has a song for you too."],
+ [11,"They call this arrival. Notice how little you had to do."],
+ [37,"\"The boy I bought.\" Her words, not yours. Keep watching THE NAME."],
+ [54,"\"Wash it all away.\" The same verb. Now aimed at her own history."],
+ [90,"However you played, the meter climbs. That was always the design."],
+ [108,"Rest, difficult case. The landing was decided before you sat down."]
+];
+let helenaIdx=0;
+function pushPreacher(t){
+  const arr = state.act===1?HELENA:(state.returned?GARDEN_RETURNED:GARDEN_DIFFICULT);
+  while(helenaIdx<arr.length&&arr[helenaIdx][0]<=t){preacherLine.textContent=arr[helenaIdx][1];helenaIdx++;}
+}
+function helenaCheer(){
+  let pool;
+  if(state.act===1)pool=CHEERS.act1;
+  else pool=state.returned?CHEERS.helena2:CHEERS.straight;
+  preacherLine.textContent=pool[Math.floor(Math.random()*pool.length)];
+}
+function reactMiss(){
+  const r=["The flesh resists! Don't pull away, baby!","Stay with me now — eyes on the arrows!","Don't backslide on me!","The enemy is fighting — PUSH THROUGH!"];
+  preacherLine.textContent=r[Math.floor(Math.random()*r.length)];
+}
+
+/* ---------- loop ---------- */
+function loop(){
+  if(!state.running||state.paused)return;
+  const t=nowT();
+
+  // launch the song exactly when the count-in hits zero
+  if(!state.audioStarted && t>=0){
+    state.audioStarted=true;state.audio.currentTime=0;
+    const p=state.audio.play();
+    if(p&&p.then)p.then(()=>{state.useAudioClock=true;}).catch(()=>{});
+  }
+  // count-in
+  if(t<0){
+    spawnDue(t);positionNotes(t);
+    judgeText.style.backgroundImage="none";judgeText.style.fontSize="";
+    judgeText.style.opacity=1;judgeText.style.color="var(--gold)";
+    judgeText.textContent=Math.ceil(-t);
+    comboEl.textContent="GET READY";
+    requestAnimationFrame(loop);return;
+  }
+  if(state._counting){state._counting=false;judgeText.textContent="";comboEl.textContent="";
+    judgeText.style.opacity="";judgeText.style.backgroundImage="none";judgeText.style.fontSize="";}
+
+  spawnDue(t);positionNotes(t);updateCaption(t);pushPreacher(t);
+
+  if(state.act===2){
+    const dur=state.audio&&state.audio.duration?state.audio.duration:115;
+    state.nameRise=Math.min(100,(t/Math.max(60,dur))*100);
+    chosenEl.style.opacity=(state.nameRise/100*0.95).toFixed(2);
+    chosenEl.style.filter=`blur(${(2-state.nameRise/100*2).toFixed(2)}px)`;
+    updateHUD();
+  }
+
+  // play the FULL song — end only when audio truly ends
+  const dur=state.audio&&state.audio.duration?state.audio.duration:(state.act===1?203:116);
+  const ended=(state.audio&&state.audio.ended)||t>=dur-0.05;
+  if(ended){endAct();return;}
+  requestAnimationFrame(loop);
+}
+function endAct(){
+  state.running=false;state.audio&&state.audio.pause();
+  setPlaying(false);clearPlayField();screen.scrollTop=0;preacher.style.display="none";
+  if(state.act===1)showDossier();else showFinal();
+}
+
+/* ---------- dossier ---------- */
+function accuracy(){const h=state.perfect+state.great+state.good;return state.total?Math.round(h/state.total*100):0;}
+function esc(s){return(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function showDossier(){
+  const acc=accuracy(),complied=state.compliance>=55,washed=100-Math.round(state.integrity);
+  $("dossierSheet").innerHTML=`
+   <div class="stamp">${complied?"CASE: COMPLIANT":"CASE: DIFFICULT"}</div>
+   <h2>WELCOME CENTRE — SESSION RECORD</h2>
+   <div class="report-identity">Subject registered as "${esc(state.playerName)}" · Ref. CLAY‑SOUL · Dr. H. Hush‑It‑Down</div>
+   <div class="report-note"><b>READ THIS FIRST</b>${complied
+     ?`The broadcast calls this a strong result. It measured how efficiently you fed the GLORY meter and dimmed the name.`
+     :`The broadcast calls this a difficult result. It measured missed arrows as failure, even when you stopped giving it what it wanted.`}</div>
+   <div class="report-metrics">
+     <div class="metric">Perfect / good hits<b>${state.perfect+state.great+state.good}</b></div>
+     <div class="metric">Missed arrows<b>${state.miss}</b></div>
+     <div class="metric">Worship accuracy<b>${acc}%</b></div>
+     <div class="metric">Final score<b>${state.score}</b></div>
+     <div class="metric">Compliance readout<b>${Math.round(state.compliance)}%</b></div>
+     <div class="metric">Name erasure<b>${washed}%</b></div>
+   </div>
+   <div class="verdict">${complied
+     ?`You performed return beautifully. Notice what "winning" required: every Perfect drove GLORY up and the NAME down. You did not defeat anything — you <b class="r">suppressed the name most efficiently</b>, and the machine recorded it as success.`
+     :`You let arrows pass. The interface read that as failure — but each miss let the name <b class="r">rise on its own</b>. You didn't win by resisting; you simply <b class="r">stopped performing</b>. The name was never yours to lose.`}</div>
+   <div class="row"><span>Path you chose</span><b>${state.difficulty==="heavy"?"HEAVY CROSS":"STANDARD"}</b></div>
+   ${state.relics.length?`<div class="decode" style="margin-top:10px"><b class="r">Relics you discarded with your own hands:</b><br>${state.relics.map(k=>"• "+(RELIC_LABEL[k]||k)).join("<br>")}<br><span style="color:#6b6450">Each tap threw away a part of her you were told to bury.</span></div>`:""}
+   ${state.shards?`<div class="decode" style="margin-top:8px"><b class="r">Flag fragments shredded in the final drop:</b> ${state.shards} (Trans + Progress).<br><span style="color:#6b6450">The storm rewarded you for tearing them apart, one beat at a time.</span></div>`:""}
+   <div class="decode"><b class="r">WHAT YOU JUST PERFORMED — decoded:</b><br>
+   • You picked a <b class="r">"path"</b> — Standard or Heavy Cross. It changed the tempo, never the outcome. That is the <b class="r">"therapeutic choice"</b> rebrand: a menu with one destination.<br>
+   • "calling you by your <b class="r">old name</b>" — deadnaming reframed as divine love (Psalm 139).<br>
+   • "<b class="r">Wash</b> the clay away" — potter/clay; self-erasure sold as purity (Isaiah/Jeremiah).<br>
+   • "<b class="r">Turn back</b> / Give it up" — Prodigal Son; surrender sold as relief (Luke 15).<br>
+   • "Everything is <b class="r">new</b>" — 2 Cor 5:17; the old self must die for the new.<br>
+   • The reward system <b class="r">lied</b> — it called suppression "accuracy."</div>`;
+  showPanel("dossier");markScrollable($("dossierSheet"));
+}
+function setupActTwo(){
+  const complied=state.compliance>=55;
+  state.returned=complied;
+  if(complied){
+    $("d2kick").textContent="📺 AFTER THE BREAK · A TESTIMONY";
+    $("d2face").className="face pf-helena";$("d2title").textContent="HOPE TV · THE RETURN SPECIAL";
+    $("d2name").textContent="Dr. Helena Hush‑It‑Down";
+    $("d2line").innerHTML=`OH she did it, folks — give her a HAND! 👏 Our newest testimony, washed CLEAN and walking through the Garden Gate! Let the music warm the room. Your timing can make the garden bloom — and don't you fret about that little flicker behind your eyes. <i>That name on the meter?</i> Decorative. Purely decorative. <b>Sing along now.</b> 🌸`;
+  }else{
+    $("d2kick").textContent="📋 CASE REVIEW · REFERRAL";
+    $("d2face").className="face pf-straightwell";$("d2title").textContent="THE STRAIGHTWELL INSTITUTE";
+    $("d2name").textContent="Dr. Reginald Straightwell";
+    $("d2line").innerHTML=`Helena couldn't close you, so you're <i>my</i> file now. A "difficult case." Don't flatter yourself — resistance is just slower data. Your timing can still bring colour and breath back into view. Sit. Watch the meter. <b>Observe what rises regardless.</b>`;
+  }
+  showPanel("straightwell");
+}
+function showFinal(){
+  const presence=Math.round(state.presence);
+  $("finalSheet").innerHTML=`
+   <div class="stamp" style="border-color:#1a1610;color:#1a1610">FINAL RECORD — GARDEN LANDING</div>
+   <h2>"Just a girl in the garden."</h2>
+   <p style="font-size:calc(12px*var(--u));line-height:1.55;margin:8px 0">Your timing changed what the room could hold: presence reached <b>${presence}%</b>, and the garden answered with more colour and bloom. But <b>THE NAME</b> still rose to <b>${Math.round(state.nameRise)}%</b> no matter how you played. That is the trap: the machine calls a compliance ending "arrival" while it keeps its own measure of you.</p>
+   <p style="font-size:calc(12px*var(--u));line-height:1.55;margin:8px 0">The argument: conversion practice runs on <b>COERCION + PROMISED PEACE = a closed loop</b>. Act I is the coercion that sounds like love. Act II is the peace that is actually a grave. Neither "winning" nor "resisting" inside the machine was ever an exit — because <b>"${esc(state.playerName)}" was never a project to complete.</b></p>
+   <div class="verdict" style="background:#1a1610">The self you named was never a project to complete. Recognition can rise on its own.<br><span style="color:#ffd23c">The only exit is the one the interface never offered as an option.</span></div>
+   <p style="font-size:calc(10px*var(--u));color:#6b6450;margin-top:10px">Surviving SOGICE · educational provotype. If this resonates with your experience, you deserve affirming support — not "change." Conversion practices are condemned by major medical bodies worldwide. Captions remain available throughout play.</p>`;
+  setVar("--bloom",1);$("garden").style.opacity=1;screen.classList.add("garden");
+  showPanel("final");markScrollable($("finalSheet"));
+}
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+audioA.src=encodeURI("The Garden Gate - Clay and Soul - Sonauto.mp3");
+audioB.src=encodeURI("The Garden Gate - Garden Landing - Sonauto.mp3");
+
+$("aboutBtn").onclick=()=>$("aboutText").classList.toggle("hidden");
+$("supportBtn").onclick=()=>{showPanel("support");markScrollable($("supportSheet"));};
+$("supportBack").onclick=()=>showPanel("boot");
+$("bootBtn").onclick=()=>{const v=$("nameInput").value.trim();state.playerName=v?v.slice(0,14):"Lily";
+  audioA.play().then(()=>{audioA.pause();audioA.currentTime=0;}).catch(()=>{});
+  audioB.play().then(()=>{audioB.pause();audioB.currentTime=0;}).catch(()=>{});
+  showPanel("path");};
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("bootBtn").click();});
+$("pathStd").onclick=()=>{state.difficulty="standard";showPanel("helena");};
+$("pathHeavy").onclick=()=>{state.difficulty="heavy";showPanel("helena");};
+$("helenaBtn").onclick=()=>startAct(1);
+
+// ---- options ----
+let _optReturn="boot";
+function openOptions(from){_optReturn=from||"boot";showPanel("options");}
+$("optBtn").onclick=()=>openOptions("boot");
+$("optBack").onclick=()=>showPanel(_optReturn);
+function applyOpts(){
+  GAME_VOL=(+$("optVol").value)/100; audioA.volume=GAME_VOL; audioB.volume=GAME_VOL;
+  $("volVal").textContent=Math.round(GAME_VOL*100);
+  AUDIO_OFFSET=(+$("optOff").value)/1000; $("offVal").textContent=$("optOff").value;
+  document.body.classList.toggle("lite",$("optMotion").checked);
+  document.body.classList.toggle("calm",$("optFlash").checked);
+  try{localStorage.setItem("gg_opts",JSON.stringify({v:$("optVol").value,o:$("optOff").value,m:$("optMotion").checked,f:$("optFlash").checked}));}catch(e){}
+}
+["optVol","optOff","optMotion","optFlash"].forEach(id=>$(id).addEventListener("input",applyOpts));
+(function loadOpts(){try{const s=JSON.parse(localStorage.getItem("gg_opts"));if(s){
+  $("optVol").value=s.v;$("optOff").value=s.o;$("optMotion").checked=!!s.m;$("optFlash").checked=!!s.f;}}catch(e){}
+  applyOpts();})();
+$("dossierBtn").onclick=()=>setupActTwo();
+$("straightwellBtn").onclick=()=>startAct(2);
+$("finalBtn").onclick=()=>location.reload();
+pauseBtn.onclick=()=>togglePause();
+$("pauseResume").onclick=()=>togglePause();
+$("pauseRestart").onclick=()=>{const act=state.act;state.audio&&state.audio.pause();startAct(act);};
+$("pauseOptions").onclick=()=>openOptions("pause");
+$("pauseExit").onclick=()=>{state.running=false;state.paused=false;state.audio&&state.audio.pause();setPlaying(false);clearPlayField();preacher.style.display="none";screen.classList.remove("garden");screen.scrollTop=0;showPanel("boot");};
+// ---- debug scene jump ----
+if(new URLSearchParams(location.search).has("debug"))document.body.classList.add("debug-mode");
+function unlockAudio(){[audioA,audioB].forEach(a=>{try{const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;}).catch(()=>{});}catch(e){}});}
+function seekTo(sec){
+  state._counting=false;state.audioStarted=true;
+  field.querySelectorAll(".note").forEach(n=>n.remove());
+  state.chart.forEach(n=>{n.el=null;n.judged=n.t<sec-0.05;n.hit=false;});
+  state.spawnIdx=0;judgeText.textContent="";comboEl.textContent="";
+  state.startPerf=performance.now()-sec*1000;
+  if(state.audio){try{state.audio.currentTime=Math.min(sec,(state.audio.duration||sec));
+    const p=state.audio.play();if(p&&p.then)p.then(()=>{state.useAudioClock=true;}).catch(()=>{state.useAudioClock=false;});}catch(e){}}
+}
+function fakeStats(ok){
+  state.total=220;state.perfect=ok?160:42;state.great=ok?32:28;state.good=10;state.miss=ok?18:118;
+  state.score=ok?198450:43120;state.maxCombo=ok?128:16;
+  state.compliance=ok?82:24;state.integrity=ok?14:82;state.nameRise=ok?64:64;
+  state.relics=["mirror","mask","makeup","pills"];state.shards=ok?14:5;
+}
+$("dbgBtn").onclick=()=>{state.paused=true;state.running=false;if(state.audio)state.audio.pause();showPanel("debug");};
+$("dbgClose").onclick=()=>showPanel(null);
+document.querySelectorAll("#debug [data-jump]").forEach(b=>b.onclick=()=>{
+  const j=b.dataset.jump;unlockAudio();showPanel(null);
+  if(j==="act1-std"){state.difficulty="standard";startAct(1);}
+  else if(j==="act1-heavy"){state.difficulty="heavy";startAct(1);}
+  else if(j==="act1-end"){startAct(1);setTimeout(()=>seekTo(176.5),80);}
+  else if(j==="dossier-ok"){state.difficulty="standard";fakeStats(true);preacher.style.display="none";showDossier();}
+  else if(j==="dossier-bad"){state.difficulty="heavy";fakeStats(false);preacher.style.display="none";showDossier();}
+  else if(j==="act2-ret"){state.returned=true;startAct(2);}
+  else if(j==="act2-diff"){state.returned=false;startAct(2);}
+  else if(j==="act2-end"){state.returned=true;startAct(2);setTimeout(()=>seekTo(100.5),80);}
+  else if(j==="final"){fakeStats(true);preacher.style.display="none";showFinal();}
+});
+
+// ---- mobile / low-end fallback ----
+const IS_TOUCH = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+const LOW_END = (navigator.deviceMemory && navigator.deviceMemory<=4) ||
+                (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=4);
+const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(LOW_END || REDUCED) document.body.classList.add("lite");
+if(IS_TOUCH){ document.querySelectorAll(".subt").forEach(()=>{}); }
+
+// audio safety net: if the song fails to start after the count-in, keep the timer clock running
+function audioWatchdog(){
+  setTimeout(()=>{
+    if(state.running && state.audioStarted && state.audio && (state.audio.paused || state.audio.currentTime<0.05)){
+      state.useAudioClock=false;   // timer keeps perfect time; just play silently
+    }
+  },(PREROLL+1.2)*1000);
+}
+const _startAct=startAct;
+startAct=function(a){_startAct(a);audioWatchdog();};
+
+window.addEventListener("load",()=>{recalcLayout();if(!IS_TOUCH)$("nameInput").focus();});
+window.addEventListener("orientationchange",()=>setTimeout(recalcLayout,300));
+recalcLayout();
+</script>
+</body>
+</html>

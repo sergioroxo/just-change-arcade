@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hetero Royale • The House Always Prays</title>
+<link rel=stylesheet href="casino.css">
+
+</head>
+<body>
+<header><strong>✦ JUST CHANGE</strong><nav><button id=sound>Sound on</button><button id=pause hidden>Pause</button><button id=book>Dossier</button><button id=exit>Exit ↗</button></nav></header>
+<main id=lobby>
+<div class=poster><div id="showcase"></div><div class=sparkles></div>
+<div class=invitation><div class=script>The House Always Prays™</div>
+<button class=gold id=start>Open the casino</button>
+</div></div>
+<div class=warning><p>You run a conversion ministry with a gaming licence. <em>Make $10,000. Convert one soul.</em></p>
+<small>Satire of conversion practices • Fictional adults and currency • No real bets</small></div>
+</main>
+<main id=game hidden>
+<div class=score>
+<div><small>House net</small><span id=money>$0</span><meter id=progress min=0 max=10000 value=0></meter></div>
+<div><small>Converted</small><span id=cured>0</span></div>
+<div class=hub><span id=brand>Hetero Royale</span><small id=phase>Restoration ministry</small></div>
+<div id=bankbox><small>Pride Bank</small><span id=bank>—</span></div>
+<div><small id=clocklabel>Shift left</small><span id=timer></span></div>
+</div>
+<div class=rail>
+<div id=felt>
+<svg id=links viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden=true></svg>
+<div id=sealLeft></div><div id=sealRight></div><div id=seals></div><div id=seats></div>
+<div id=shrine><div class=halo></div><div class=rim></div><div class=cross>✝</div><small id=gate>Commission</small><b id=mult>×1</b></div>
+<div id=network></div>
+<div id=fx></div>
+</div></div>
+<div id=call role=status><strong id=order></strong><div id=tip></div></div>
+<div id=rack>
+<button class=deal data-chip="b"><i class="chip b">+</i><span>Approve<small>B · Blue</small></span></button>
+<button class=deal data-chip="p" hidden><i class="chip p">♥</i><span>Pride Pay<small>P · Violet</small></span></button>
+<button class=deal data-chip="r"><i class="chip r">−</i><span>Correct<small>R · Red</small></span></button>
+<button id=pass>Decline</button>
+</div>
+<div class=comment><div class=face></div><div><b id=speaker>Pastor Cash</b><div id=quote></div></div><button id=help>Rules</button></div>
+</main>
+<main id=closing hidden><div class=poster><div id="finale"></div><div class=sparkles></div><div class=invitation><div class=script>The House Has Changed.</div><button class=gold id=results>Annual report</button></div></div><div id=finalstats></div></main>
+<dialog id=modal aria-labelledby=heading><div class=inside><button id=escape aria-label="Exit game">Exit ↗</button><div id=ribbon></div><h2 id=heading></h2><div id=copy></div><div id=buttons></div></div></dialog>
+<canvas id=glitter aria-hidden=true></canvas>
+<script src="draw.js"></script><script src="casino.js"></script>
+</body></html>

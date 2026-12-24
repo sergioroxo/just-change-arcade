@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOOM — Game Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --violet: #a855f7;
+  --pink: #ec4899;
+  --pale: #f0abfc;
+  --bg: #080012;
+  --bg2: #0f0020;
+  --border: rgba(168,85,247,0.4);
+  --text: #c084fc;
+  --dim: rgba(192,132,252,0.55);
+  --green: #4ade80;
+  --gold: #fbbf24;
+  --cold: #6b7280;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { background: var(--bg); color: var(--text); font-family: 'Share Tech Mono', monospace; font-size: 14px; line-height: 1.7; }
+body { max-width: 720px; margin: 0 auto; padding: 32px 24px 80px; }
+
+/* scanlines */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 3px);
+}
+
+h1.game-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(28px, 8vw, 56px);
+  color: #f0abfc;
+  text-shadow: 0 0 30px #a855f7, 0 0 60px #7c3aed;
+  text-align: center;
+  letter-spacing: 0.08em;
+  padding: 40px 0 8px;
+}
+
+.subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 2vw, 11px);
+  color: var(--violet);
+  text-align: center;
+  letter-spacing: 0.15em;
+  padding-bottom: 6px;
+}
+
+.tagline {
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+  padding-bottom: 40px;
+  letter-spacing: 0.08em;
+}
+
+hr.divider {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 32px 0;
+}
+
+hr.thick {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 40px 0;
+  box-shadow: 0 0 8px var(--violet);
+}
+
+.section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 1.8vw, 10px);
+  color: var(--violet);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-left: 3px solid var(--violet);
+  padding-left: 10px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+p { margin-bottom: 14px; color: var(--text); }
+p.em { color: #d8b4fe; font-style: italic; }
+p.quote {
+  border-left: 3px solid var(--pink);
+  padding: 12px 16px;
+  background: rgba(168,85,247,0.07);
+  color: #e9d5ff;
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.card {
+  border: 1px solid var(--border);
+  background: rgba(168,85,247,0.04);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  position: relative;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px; bottom: -1px;
+  box-shadow: 0 0 14px rgba(168,85,247,0.12) inset;
+  pointer-events: none;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:500px){ .two-col { grid-template-columns: 1fr; } }
+
+.object-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(168,85,247,0.12);
+}
+.object-row:last-child { border-bottom: none; }
+.obj-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border: 1px solid var(--cold);
+  color: var(--cold);
+  background: rgba(55,65,81,0.4);
+}
+.obj-icon.gift {
+  border-color: var(--pale);
+  color: var(--pale);
+  background: rgba(168,85,247,0.12);
+  text-shadow: 0 0 8px var(--pale);
+}
+.obj-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px; color: #9ca3af;
+  display: block; margin-bottom: 3px;
+}
+.obj-name.gift-name { color: var(--pale); }
+.obj-desc { font-size: 11px; color: var(--dim); }
+
+.lyric-block { margin: 6px 0; }
+.lyric-section-header {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: rgba(168,85,247,0.5);
+  letter-spacing: 0.2em;
+  margin: 18px 0 6px;
+}
+.lyric-line { font-size: 12px; color: #c084fc; padding: 2px 0; }
+.lyric-line.chorus { color: #f0abfc; font-size: 13px; }
+.lyric-line.drop {
+  color: #e879f9; font-size: 15px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px; letter-spacing: 0.15em;
+  text-shadow: 0 0 10px #e879f9;
+}
+.lyric-line.bridge { color: #a5b4fc; }
+
+.controls-grid {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 8px 20px; align-items: center;
+}
+.key {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px; color: #e879f9;
+  background: rgba(232,121,249,0.1);
+  border: 1px solid rgba(232,121,249,0.4);
+  padding: 5px 8px; display: inline-block;
+  white-space: nowrap;
+}
+.ctrl-desc { font-size: 11px; color: var(--dim); }
+
+.timeline {
+  position: relative; padding-left: 24px;
+}
+.timeline::before {
+  content:''; position:absolute; left:6px; top:8px; bottom:8px;
+  width:1px; background: var(--border);
+}
+.tl-item { position:relative; margin-bottom:16px; }
+.tl-item::before {
+  content:''; position:absolute; left:-20px; top:6px;
+  width:7px; height:7px; border-radius:50%;
+  background: var(--violet);
+  box-shadow: 0 0 6px var(--violet);
+}
+.tl-time {
+  font-family:'Press Start 2P',monospace; font-size:7px;
+  color:var(--violet); display:block; margin-bottom:3px;
+}
+.tl-name { font-size:12px; color:#d8b4fe; display:block; margin-bottom:2px; }
+.tl-desc { font-size:11px; color:var(--dim); }
+
+.meter-demo {
+  height: 12px; border: 1px solid var(--violet);
+  position: relative; margin: 12px 0;
+  background: rgba(10,0,20,0.8);
+}
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(to right, #a855f7, #d946ef, #ec4899);
+  box-shadow: 0 0 8px #ec4899;
+}
+
+.tag {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px; letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border: 1px solid; margin: 3px 3px 3px 0;
+}
+.tag.cut { color: #6b7280; border-color: #4b5563; background: rgba(55,65,81,0.3); }
+.tag.spare { color: var(--pale); border-color: rgba(240,171,252,0.4); background: rgba(168,85,247,0.08); }
+.tag.bloom { color: var(--pink); border-color: rgba(236,72,153,0.4); background: rgba(236,72,153,0.06); }
+
+.flower-row {
+  display: flex; gap: 10px; align-items: center;
+  margin: 12px 0;
+}
+.flower-px {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px;
+}
+
+.back-link {
+  display: inline-block;
+  font-family:'Press Start 2P',monospace;
+  font-size: 8px; color: var(--violet);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  padding: 10px 16px; margin-top: 48px;
+  transition: box-shadow 0.2s;
+}
+.back-link:hover { box-shadow: 0 0 14px var(--violet); color: var(--pale); }
+
+footer {
+  margin-top: 60px;
+  border-top: 1px dashed var(--border);
+  padding-top: 20px;
+  color: var(--dim);
+  font-size: 10px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<h1 class="game-title">BLOOM</h1>
+<p class="subtitle">WIRING AND WALLS</p>
+<p class="tagline">JUST CHANGE — The Garden Gate — Liberation Bonus Set</p>
+
+<hr class="thick">
+
+<!-- ── THESIS ── -->
+<span class="section-label">01 — What This Is</span>
+
+<p>Bloom is the positive inversion of the persuasive games.</p>
+
+<p>In Clay and Soul, the player performs obedience to suppress the self. In Bloom, the player cuts away what was constraining the self, and every cut produces growth.</p>
+
+<p class="quote">
+  The mechanic should feel instantly legible:<br><br>
+  Fruit Ninja swipe slicing<br>
+  + idle-garden bloom payoff<br>
+  = cut constraints → grow flowers
+</p>
+
+<p>The reward tells the truth. Cutting is not destruction-as-loss. The player cuts away what was cutting them.</p>
+
+<hr class="divider">
+
+<!-- ── CORE LOOP ── -->
+<span class="section-label">02 — 10-Second Core Loop</span>
+
+<div class="card">
+  <ol style="padding-left:18px; color:var(--text);">
+    <li style="margin-bottom:8px">A constraint object arcs upward from the bottom of the screen.</li>
+    <li style="margin-bottom:8px">The player swipes across it.</li>
+    <li style="margin-bottom:8px">It splits with a sharp snip.</li>
+    <li style="margin-bottom:8px">A seed drops into the garden band below.</li>
+    <li style="margin-bottom:8px">A flower sprouts, grows, and pulses to the beat.</li>
+    <li>Combo slices create bloom chains.</li>
+  </ol>
+</div>
+
+<p>There is no fail state. The BLOOM meter only ever rises. This is the truth the game is built to tell.</p>
+
+<hr class="divider">
+
+<!-- ── OBJECTS ── -->
+<span class="section-label">03 — Objects</span>
+
+<p style="margin-bottom:20px">
+  <span class="tag cut">CUT THESE</span>
+  <span class="tag spare">SPARE THESE</span>
+</p>
+
+<div class="two-col">
+
+<div>
+<p style="font-family:'Press Start 2P',monospace;font-size:7px;color:#6b7280;letter-spacing:0.15em;margin-bottom:12px;">CONSTRAINTS — CUT</p>
+
+<div class="object-row">
+  <div class="obj-icon">📋</div>
+  <div><span class="obj-name">BINDER</span><span class="obj-desc">Grey ring binder — the paperwork of a life you didn't choose</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">🧥</div>
+  <div><span class="obj-name">SWEATER</span><span class="obj-desc">Scissored-up sweaters — the first line of the song</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">🔒</div>
+  <div><span class="obj-name">LOCK</span><span class="obj-desc">A padlock — what they put on doors that should open</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">📄</div>
+  <div><span class="obj-name">RULE CARD</span><span class="obj-desc">A page of rules you never agreed to</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">🔵</div>
+  <div><span class="obj-name">NORMAL STAMP</span><span class="obj-desc">"NORMAL" — the word used to make you smaller</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">🏷</div>
+  <div><span class="obj-name">FIX TAG</span><span class="obj-desc">"FIX" — the diagnosis that was never needed</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">📏</div>
+  <div><span class="obj-name">MEASURING TAPE</span><span class="obj-desc">How they measured whether you were enough</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">⛓</div>
+  <div><span class="obj-name">TETHER</span><span class="obj-desc">What pulled taut when you tried to move</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">〰</div>
+  <div><span class="obj-name">GREY WIRE</span><span class="obj-desc">They can't cut my wiring now</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon">✗</div>
+  <div><span class="obj-name">CORRECTION LABEL</span><span class="obj-desc">The mark that said you were wrong as you were</span></div>
+</div>
+
+</div>
+
+<div>
+<p style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--pale);letter-spacing:0.15em;margin-bottom:12px;">GIFTS — SPARE</p>
+
+<div class="object-row">
+  <div class="obj-icon gift">♡</div>
+  <div><span class="obj-name gift-name">AFFIRMING NOTE</span><span class="obj-desc">A small warm note. It already told you the truth.</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon gift">🤝</div>
+  <div><span class="obj-name gift-name">REACHING HAND</span><span class="obj-desc">Someone who reached out, not to pull you back.</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon gift">🌸</div>
+  <div><span class="obj-name gift-name">SHARED FLOWER</span><span class="obj-desc">Given freely. Already in bloom.</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon gift">✨</div>
+  <div><span class="obj-name gift-name">SELF-MADE GARMENT</span><span class="obj-desc">The sweater you cut and sewed back into something yours.</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon gift">💡</div>
+  <div><span class="obj-name gift-name">SMALL LIGHT</span><span class="obj-desc">The one that stayed on when the rest went dark.</span></div>
+</div>
+<div class="object-row">
+  <div class="obj-icon gift">✦</div>
+  <div><span class="obj-name gift-name">CHOSEN-NAME LETTER</span><span class="obj-desc">Written to the name you actually have.</span></div>
+</div>
+
+<p style="margin-top:16px;font-size:11px;color:var(--dim)">
+  If you cut a gift by mistake, it fades quietly — no penalty, no shame. The game remains generous.
+</p>
+
+</div>
+</div>
+
+<hr class="divider">
+
+<!-- ── CONTROLS ── -->
+<span class="section-label">04 — How to Play</span>
+
+<div class="card">
+<p style="margin-bottom:16px;font-size:12px;color:#d8b4fe">Objects arc upward from the garden. Slice them with a swipe before they fall back down.</p>
+
+<div class="controls-grid">
+  <span class="key">MOUSE DRAG</span><span class="ctrl-desc">Draw a slice trail — any object the line crosses is cut</span>
+  <span class="key">TOUCH SWIPE</span><span class="ctrl-desc">Same as mouse — works on mobile</span>
+  <span class="key">WASD / ARROWS</span><span class="ctrl-desc">Move the glowing scissor cursor around the field</span>
+  <span class="key">SPACE (hold)</span><span class="ctrl-desc">Cut while moving — leaves a slice trail</span>
+  <span class="key">SHIFT</span><span class="ctrl-desc">Faster cursor movement</span>
+  <span class="key">ENTER</span><span class="ctrl-desc">Radial snip — instantly slices everything nearby</span>
+</div>
+
+<p style="margin-top:16px;font-size:11px;color:var(--dim)">Keyboard slicing uses the same trail-intersection logic as mouse and touch. It should feel like cutting through the air, not a menu.</p>
+</div>
+
+<hr class="divider">
+
+<!-- ── SONG STRUCTURE ── -->
+<span class="section-label">05 — Song Structure</span>
+
+<p style="margin-bottom:20px">The game covers the full song (2:27). Section density changes with the music — the garden payoff grows with it.</p>
+
+<div class="timeline">
+  <div class="tl-item"><span class="tl-time">0:02</span><span class="tl-name">Verse 1</span><span class="tl-desc">Sparse tosses. Tutorial rhythm. Sweaters, binders, locks.</span></div>
+  <div class="tl-item"><span class="tl-time">0:23</span><span class="tl-name">Chorus 1 — Watch me bloom</span><span class="tl-desc">Density increases. First combo opportunities. Garden starts to fill.</span></div>
+  <div class="tl-item"><span class="tl-time">0:42</span><span class="tl-name">Drop 1 — B-B-Bloom</span><span class="tl-desc">All existing buds burst open. Screen flash. Palette shifts violet. BLOOM floor sets to 50%.</span></div>
+  <div class="tl-item"><span class="tl-time">0:46</span><span class="tl-name">Verse 2</span><span class="tl-desc">Stifled stares, cold hands. More constraints, medium density.</span></div>
+  <div class="tl-item"><span class="tl-time">1:10</span><span class="tl-name">Chorus 2</span><span class="tl-desc">Second dense wave. Garden fills further.</span></div>
+  <div class="tl-item"><span class="tl-time">1:25</span><span class="tl-name">Drop 2 — B-B-Bloom</span><span class="tl-desc">Second burst. BLOOM floor raises to 80%.</span></div>
+  <div class="tl-item"><span class="tl-time">1:30</span><span class="tl-name">Bridge</span><span class="tl-desc">Sparse, contemplative. Gifts appear more often. "Actually I'm here / real / whole."</span></div>
+  <div class="tl-item"><span class="tl-time">1:53</span><span class="tl-name">Final Chorus</span><span class="tl-desc">Dense final wave. Full garden payoff building.</span></div>
+  <div class="tl-item" style="margin-bottom:0"><span class="tl-time">2:12</span><span class="tl-name">Final Drop — Climax</span><span class="tl-desc">All flowers burst. BLOOM = 100%. Background overgrown with vines. Closing card appears.</span></div>
+</div>
+
+<hr class="divider">
+
+<!-- ── BLOOM METER ── -->
+<span class="section-label">06 — The BLOOM Meter</span>
+
+<div class="card">
+  <p style="margin-bottom:12px">A truthful progress bar. It only ever rises.</p>
+  <div class="meter-demo"><div class="meter-fill" style="width:68%"></div></div>
+  <div class="controls-grid" style="margin-top:12px">
+    <span class="tag bloom">+1 BLOOM</span><span class="ctrl-desc">Each constraint cut</span>
+    <span class="tag bloom">+COMBO</span><span class="ctrl-desc">3+ consecutive cuts → CUT FREE · 6+ → BLOOM CHAIN</span>
+    <span class="tag spare">GIFT SPARED</span><span class="ctrl-desc">Warm glow, heart particle — no bloom change</span>
+    <span class="tag cut">GIFT CUT</span><span class="ctrl-desc">Gentle fade — no penalty, no shame</span>
+  </div>
+</div>
+
+<p>As bloom rises, the garden message reveals letter-by-letter:</p>
+<p style="font-family:'Press Start 2P',monospace;font-size:10px;color:#e879f9;text-shadow:0 0 12px #a855f7;text-align:center;padding:16px 0;letter-spacing:0.12em">
+  W A T C H &nbsp; M E &nbsp; B L O O M
+</p>
+
+<hr class="divider">
+
+<!-- ── LYRICS ── -->
+<span class="section-label">07 — Lyrics</span>
+<p style="margin-bottom:16px">Wiring and Walls / B-B-BLOOM — displayed in-game synced to audio</p>
+
+<div class="card lyric-block">
+
+<p class="lyric-section-header">[ VERSE 1 ]</p>
+<p class="lyric-line">Scissored up the sweaters</p>
+<p class="lyric-line">Tossed the binders in the blue bin</p>
+<p class="lyric-line">Breath comes easier</p>
+<p class="lyric-line">Heavy doors finally swinging wide</p>
+<p class="lyric-line">Pink clouds floating</p>
+<p class="lyric-line">They can't cut my wiring now</p>
+
+<p class="lyric-section-header">[ CHORUS ]</p>
+<p class="lyric-line chorus">Watch me bloom</p>
+<p class="lyric-line chorus">Watch me bloom</p>
+<p class="lyric-line chorus">Watch me bloom</p>
+<p class="lyric-line chorus">The glue is dry</p>
+<p class="lyric-line chorus">The skin is right</p>
+<p class="lyric-line chorus">I found the key</p>
+<p class="lyric-line chorus">I found the room</p>
+<p class="lyric-line chorus">Watch me bloom</p>
+
+<p class="lyric-section-header">[ DROP ]</p>
+<p class="lyric-line drop">B-B-Bloom</p>
+<p class="lyric-line drop">B-B-Bloom</p>
+
+<p class="lyric-section-header">[ VERSE 2 ]</p>
+<p class="lyric-line">Stifled stares from the sidewalk</p>
+<p class="lyric-line">Walking faster through the humid heat</p>
+<p class="lyric-line">Cold hands on the throttle</p>
+<p class="lyric-line">Bitter biting words from the dining table</p>
+<p class="lyric-line">Nothing stings anymore</p>
+<p class="lyric-line">Nothing pulls the tether taut</p>
+<p class="lyric-line">I live loud</p>
+<p class="lyric-line">I live large</p>
+<p class="lyric-line">I live light</p>
+
+<p class="lyric-section-header">[ CHORUS ]</p>
+<p class="lyric-line chorus">Watch me bloom · The glue is dry · The skin is right · I found the key · I found the room · Watch me bloom</p>
+
+<p class="lyric-section-header">[ DROP ]</p>
+<p class="lyric-line drop">B-B-Bloom &nbsp; B-B-Bloom</p>
+
+<p class="lyric-section-header">[ BRIDGE ]</p>
+<p class="lyric-line bridge">Maybe they knew</p>
+<p class="lyric-line bridge">Maybe they feared</p>
+<p class="lyric-line bridge">Maybe they'll fade</p>
+<p class="lyric-line bridge">Burn the manual they gave me</p>
+<p class="lyric-line bridge">Smoke rising in the cul-de-sac</p>
+<p class="lyric-line bridge">Vibrant violet velvet on the tongue</p>
+<p class="lyric-line bridge">Actually I'm here</p>
+<p class="lyric-line bridge">Actually I'm real</p>
+<p class="lyric-line bridge">Actually I'm whole</p>
+
+<p class="lyric-section-header">[ FINAL CHORUS + DROP ]</p>
+<p class="lyric-line chorus">Watch me bloom · The glue is dry · The skin is right · Watch me bloom</p>
+<p class="lyric-line drop" style="font-size:14px;margin-top:8px">B-B-Bloom &nbsp; B-B-Bloom &nbsp; Bloom &nbsp; Bloom</p>
+
+</div>
+
+<hr class="divider">
+
+<!-- ── CLOSING STATEMENT ── -->
+<span class="section-label">08 — Closing Statement</span>
+
+<p class="quote" style="font-size:14px;line-height:1.9">
+  The other game told you to leave the struggle behind by leaving yourself behind.<br><br>
+  Here, the only thing you cut away is what was cutting you.<br><br>
+  This is what grows when the wire is no longer a cage.
+</p>
+
+<hr class="divider">
+
+<!-- ── TECHNICAL ── -->
+<span class="section-label">09 — Technical</span>
+
+<div class="card">
+  <div class="controls-grid">
+    <span style="color:var(--violet);font-size:11px">Engine</span><span class="ctrl-desc">Vanilla HTML5 Canvas — no framework, no build step</span>
+    <span style="color:var(--violet);font-size:11px">Files</span><span class="ctrl-desc">index.html + bloom.mp3</span>
+    <span style="color:var(--violet);font-size:11px">Font</span><span class="ctrl-desc">Press Start 2P (Google Fonts CDN)</span>
+    <span style="color:var(--violet);font-size:11px">Audio</span><span class="ctrl-desc">HTML Audio API — section-synced via currentTime</span>
+    <span style="color:var(--violet);font-size:11px">Lyrics</span><span class="ctrl-desc">LRC timestamps embedded as JS constants</span>
+    <span style="color:var(--violet);font-size:11px">Deploy</span><span class="ctrl-desc">GitHub Pages — push root, enable Pages in Settings</span>
+    <span style="color:var(--violet);font-size:11px">Controls</span><span class="ctrl-desc">Mouse drag / touch swipe / WASD+Space / Enter radial snip</span>
+    <span style="color:var(--violet);font-size:11px">No fail state</span><span class="ctrl-desc">BLOOM meter only rises. The game remains generous.</span>
+  </div>
+</div>
+
+<a class="back-link" href="index.html">← PLAY BLOOM</a>
+
+<footer>
+  BLOOM · JUST CHANGE · THE GARDEN GATE · LIBERATION BONUS SET<br>
+  Wiring and Walls / B-B-BLOOM · 2:27
+</footer>
+
+</body>
+</html>

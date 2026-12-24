@@ -1,0 +1,12 @@
+{
+  "sources": [
+    { "id": "src-exodus", "type": "event", "citation": "Exodus International, the largest ex-gay organization in the U.S., disbanded in 2013 and its president publicly apologized for the harm caused by conversion efforts (Associated Press, 2013).", "url": "https://en.wikipedia.org/wiki/Exodus_International" },
+    { "id": "src-jonah", "type": "legal", "citation": "In 2015 a New Jersey appellate court affirmed that the ex-gay organization JONAH was liable under consumer-fraud law for selling conversion therapy (Ferguson v. JONAH).", "url": "https://en.wikipedia.org/wiki/Jewish_Organizations_for_Refugees" },
+    { "id": "src-prayaway", "type": "film", "citation": "Pray Away (2021, dir. Kristine Stolakis, Netflix) documents survivors of and defectors from the ex-gay movement.", "url": "https://www.netflix.com/title/81097408" },
+    { "id": "src-un", "type": "report", "citation": "The UN Independent Expert on protection against violence and discrimination based on sexual orientation and gender identity has documented conversion practices as a human-rights concern.", "url": "https://www.ohchr.org/en/issues/sexualorientation" },
+    { "id": "src-trevor", "type": "report", "citation": "The Trevor Project, 'Conversion Therapy and LGBTQ Youth' research brief, summarizes evidence linking conversion efforts to elevated suicide risk and harm.", "url": "https://www.thetrevorproject.org/resources/topic/conversion-therapy/" },
+    { "id": "src-williams", "type": "report", "citation": "The Williams Institute publishes estimates of LGBTQ people in the U.S. who have been subjected to conversion efforts.", "url": "https://williamsinstitute.law.ucla.edu/" },
+    { "id": "src-youtube", "type": "report", "citation": "Platforms including YouTube restricted conversion-therapy advertising in the early 2020s; researchers have documented how recommendation feeds can amplify related content (see The Trevor Project research brief). General background: https://en.wikipedia.org/wiki/Conversion_therapy", "url": "https://en.wikipedia.org/wiki/Conversion_therapy" },
+    { "id": "src-ai", "type": "report", "citation": "Researchers and newsrooms have documented cases of general-purpose chatbots providing conversion-therapy-style advice; major platforms restrict such outputs, but failures recur. Background: https://en.wikipedia.org/wiki/Conversion_therapy", "url": "https://en.wikipedia.org/wiki/Conversion_therapy" }
+  ]
+}

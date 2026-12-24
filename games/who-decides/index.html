@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Decides? · Just Change</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1e5;color:#182e31;font:16px/1.45 system-ui}main{width:min(1150px,94%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:2px solid;padding:15px 0}small,button,b,footer{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.5px}button{background:transparent;color:inherit;border:1px solid;padding:10px 12px;border-radius:4px;cursor:pointer}button:enabled:hover,button:focus-visible,.prime{background:#193a39;color:#fff4d8}button:disabled{opacity:.52;cursor:default}h1{font:normal clamp(48px,7vw,92px)/1 Georgia;margin:25px 0 12px;letter-spacing:-.06em}i,small{color:#ac4026}h2{font:normal 29px/1.1 Georgia;margin:12px 0}section{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;align-items:start;margin-top:22px}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#1a4142;border:7px solid #1a4142;border-radius:9px;padding:8px;box-shadow:0 6px #102e2e}
+.card{position:relative;background:#fffcf0;padding:8px 3px 12px;min-height:141px;text-align:center;border-radius:5px;border-bottom:5px solid #cbbbb0;transition:.24s transform;transform-origin:bottom;overflow:hidden}
+.card svg{display:block;width:75px;margin:auto}.card em{position:absolute;top:3px;left:6px;color:#886353;font:12px monospace}.card span{display:block;font:13px/1.45 system-ui}
+.card.out{background:#285052;border-color:#153335;color:#afc6b8;transform:scaleY(.91)}.out>*{visibility:hidden}.out:after{content:'×';font:42px Georgia;position:absolute;inset:30% 0}
+.card.hit{background:#ffe17a;border-color:#b77622}aside{background:#fffaf0;border:1px solid #ccbeaa;border-radius:6px;padding:19px}#questions{display:grid;gap:6px}#questions button{text-align:left;font:15px system-ui;letter-spacing:0;text-transform:none;padding:9px}#answer{margin:12px 0;background:#f2e7cf;padding:12px;border-left:4px solid #c3542f}#answer:empty{display:none}#history{font-size:14px}p{margin:10px 0}footer{margin:22px 0;flex-wrap:wrap}dialog{border:2px solid;background:#fffcf2;color:inherit;max-width:min(94%,560px);padding:24px}dialog::backdrop{background:#152c31cc}a{color:inherit}#status{font-size:14px}summary{cursor:pointer}#guide{max-width:76ch}#close{float:right}
+@media(max-width:800px){section{display:flex;flex-direction:column;gap:16px;margin-top:12px}aside,#grid{width:100%}#grid{gap:4px;padding:3px;border-width:3px}.card{min-height:90px;padding:2px 1px 5px}.card span,.card b{font-size:10px;letter-spacing:0}.card svg{width:43px}.card em{font-size:9px;left:2px}.card b{display:block}.out:after{font-size:22px}h1{margin-top:12px}header{padding:9px 0}button{padding:8px;font-size:11px}body{font-size:14px}aside{padding:12px}#questions{grid-template-columns:1fr 1fr}#questions button{font-size:13px}h2{font-size:23px}#guide{margin:5px 0}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+<main><header><b>Just Change</b><div><button id=info>Dossier</button> <button id=exit>Exit ↗</button></div></header>
+<h1>Who <i>Decides?</i></h1>
+<p id=guide>A clinic says a boy has been “corrected”. Twelve files could explain what happened. Ask yes-or-no questions to isolate the rule in five questions or fewer.</p>
+<section><div id=grid></div><aside><div class=row><small>Case file</small><b id=status></b></div><h2 id=title></h2><p id=task></p><div id=answer role=status></div><div id=questions></div><div id=history></div></aside></section>
+<footer><span>Fictional cases · Childhood conversion practices</span><button id=reset>Deal another case</button></footer></main>
+<dialog id=modal><button id=close>Close</button><small>Research file</small><h2>Whose rule?</h2><div id=log></div>
+<p>The 1972 UCLA report describes adults directing attention towards some play and withdrawing it from other play. It also describes household poker chips. Researchers classified a boy’s play and gestures by their expectations of gender.</p>
+<p>The game recombines these tactics into twelve invented files. The two offices, instructions, records and outcomes are fictional. The badges stand for policies. No person’s identity is a puzzle answer.</p>
+<p>Reading the file tells us who had power to reward or penalise an action. What would it take to learn whether the child felt supported?</p>
+<p><a href="../../../Sissy/archive/ED070968.pdf#page=23" target="_blank">1972 study, clinic</a> · <a href="../../../Sissy/archive/ED070968.pdf#page=35" target="_blank">Home system</a> · <a href="SOURCES.md" target="_blank">Sources</a></p><small>AI-assisted design and code · Silent prototype</small></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const activities=['Doll play','Hand gesture','Play with girls']
+const verbs=['play with a doll','wave with a flourish','join the girls next door']
+const files=Array.from({length:12},(_,i)=>({id:i,t:i%3,m:Math.floor(i/3)%2,a:Math.floor(i/6)}))
+const names=f=>[activities[f.t],f.m?'Look away':'Red chip',f.a?'Home order':'Clinic order']
+const questions=[
+ ['Does he stop doing it while watched?',f=>true,'All twelve reports claim that. They say nothing about what he wants.'],
+ ['Does the rule single out a toy?',f=>f.t===0],
+ ['Is a movement being graded?',f=>f.t===1],
+ ['Does it matter who he plays with?',f=>f.t===2],
+ ['Does the adult use a counter?',f=>f.m===0],
+ ['Does the adult withdraw attention?',f=>f.m===1],
+ ['Can observing him tell us who ordered it?',f=>false,'The same behaviour can follow instructions from either office.']]
+let active,secret,history,phase,paid,revealed
+function icon(f){
+ const color=['#ce542e','#157d79','#745c9a'][f.t]
+ return '<svg viewBox="0 0 76 67" aria-hidden="true"><path fill="'+(f.a?'#f3d9a1':'#c6e1d7')+'" d="'+(f.a?'M7 25L38 4L69 25V62H7Z':'M6 6H70V62H6Z')+'"/><g stroke="'+color+'" stroke-width="4" fill="none" stroke-linecap="round">'+['<circle cx="37" cy="21" r="9"/><path d="M37 30V46M24 33L50 33M30 54L37 46L44 54"/>','<path d="M21 37L15 26Q15 20 21 24L28 30L23 14Q23 8 28 11L35 25V10Q39 5 41 11V25L45 14Q51 10 51 18L50 32Q53 24 57 29L53 42Q48 56 33 51Z"/>','<circle cx="26" cy="25" r="10"/><circle cx="49" cy="25" r="10"/><path d="M13 49Q26 26 38 49Q50 26 62 49"/>'][f.t]+'</g><g stroke="#fff9df" stroke-width="2" fill="#b63131">'+(f.m?'<rect x="49" y="46" width="24" height="19" rx="4" fill="#203936"/><path d="M52 56Q61 63 70 56"/>':'<circle cx="61" cy="55" r="11"/><path d="M55 55H67"/>')+'</g></svg>'
+}
+function deal(){
+ let old=secret;do secret=files[Math.floor(Math.random()*12)];while(secret===old)
+ active=files.slice();history=[];phase=0;paid=0;revealed=false;$('answer').textContent=''
+ $('grid').innerHTML=files.map(f=>'<div class=card id=c'+f.id+'><em>'+String(f.id+1).padStart(2,'0')+'</em>'+icon(f)+'<b>'+names(f)[0]+'</b><span>'+names(f).slice(1).join('<br>')+'</span></div>').join('')
+ render()
+}
+function button(label,fn,main=false){
+ let b=document.createElement('button');b.textContent=label;b.onclick=fn
+ if(main)b.className='prime';$('questions').append(b)
+}
+function ask(i){
+ const [q,test,extra]=questions[i],yes=test(secret),n=active.length
+ history.push({q,yes});active=active.filter(f=>test(f)===yes)
+ $('answer').textContent=(yes?'Yes. ':'No. ')+(extra||((n-active.length)+' files closed.'))
+ render()
+}
+function render(){
+ for(let f of files){let el=$('c'+f.id);el.className='card'+(!active.includes(f)?' out':active.length===1?' hit':'');el.setAttribute('aria-hidden',String(!active.includes(f)))}
+ $('status').textContent=active.length+' open · '+history.length+' queries'
+ $('questions').replaceChildren()
+ $('history').innerHTML=history.length?'<details><summary>Questions asked</summary>'+history.map(h=>'<p>'+h.q+' <b>'+(h.yes?'Yes':'No')+'</b></p>').join('')+'</details>':''
+ if(active.length>2){
+ $('title').textContent='Question the report'
+ $('task').textContent='Each file names an activity, an adult’s response and who ordered it.'
+ questions.forEach(([q],i)=>{if(!history.some(h=>h.q===q)&&(!i||i===6||new Set(active.map(questions[i][1])).size>1))button(q,()=>ask(i))})
+ }else if(active.length===2){
+ $('title').textContent='Two files. One observation.'
+ $('task').textContent='The boy’s actions look identical in both reports. Where will you look next?'
+ if(!revealed)button('Observe the boy again',()=>ask(0))
+ if(!revealed)button('Read the signed instruction',()=>{history.push({q:'Did the clinic issue the order?',yes:!secret.a});revealed=true;$('answer').textContent='Signed by the '+(secret.a?'household':'clinic')+'. Select the matching file.';render()},true)
+ for(const f of active)button('File '+(f.id+1)+' · '+names(f)[2],()=>{
+ if(f!==secret){$('answer').textContent='That signature does not match. Both files describe the same behaviour.';return}
+ active=[secret];$('answer').textContent=revealed?'The signed order matches.':'Your guess matched. The signature was the only distinguishing evidence.';render()
+ })
+ }else if(!phase){
+ $('title').textContent='File '+(secret.id+1)+' · '+names(secret)[2]
+ $('task').textContent='The boy wants to '+verbs[secret.t]+'. Try his choice with the order in force.'
+ button('Let him '+verbs[secret.t],()=>{phase=1;paid=1;$('answer').textContent=secret.m?'The adult turns away. The entry reads “attention withdrawn”.':'The adult adds a red chip. One blue chip is deducted.';render()},true)
+ }else if(phase===1){
+ $('title').textContent='Run the same afternoon again'
+ $('task').textContent='Change one condition. His invitation stays the same.'
+ button('Keep the order and record his silence',()=>{history.push({q:'Was the action recorded again?',yes:false});$('answer').textContent='The office marks success. The invitation is still open. Does the entry tell us what he wants?';render()})
+ button('Withdraw the order and repeat his choice',()=>{phase=2;$('answer').textContent='He can '+verbs[secret.t]+'. No penalty. The adult stays with him.';render()},true)
+ }else{
+ $('title').textContent='Order withdrawn'
+ $('task').textContent='You identified the source of the penalty. Which observation gave you evidence that his identity changed?'
+ button('Review the evidence',()=>$('info').click())
+ button('Deal another case',deal,true)
+ }
+}
+$('info').onclick=()=>{$('log').textContent=history.length+' questions · '+active.length+' files open · '+paid+' penalty recorded · '+(phase===2?'order withdrawn':'order in force');$('modal').showModal()}
+$('close').onclick=()=>$('modal').close();$('reset').onclick=deal;$('exit').onclick=()=>location.replace('about:blank');deal()
+</script></html>

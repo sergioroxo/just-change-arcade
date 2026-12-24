@@ -1,0 +1,39 @@
+{
+  "eras": [
+    {
+      "id": 1,
+      "name": "The Bulletin Board",
+      "years": "1990s-2003",
+      "environment": "IRC channels, GeoCities/Angelfire sites, Usenet, ex-gay listservs",
+      "goal": "How text-only communities built identity, belonging, and 'accountability'"
+    },
+    {
+      "id": 2,
+      "name": "The Ministry Web",
+      "years": "2003-2012",
+      "environment": "Organizational websites, ex-gay DVDs and documents, early blogs",
+      "goal": "Institutional branding, testimonial funnels, and the 'ex-gay' documentary form"
+    },
+    {
+      "id": 3,
+      "name": "The Recommendation Era",
+      "years": "2012-2019",
+      "environment": "YouTube testimonies, Facebook groups, podcasts",
+      "goal": "Algorithmic amplification and the recommendation rabbit-hole"
+    },
+    {
+      "id": 4,
+      "name": "The Engagement Wars",
+      "years": "2019-2023",
+      "environment": "Substacks, TikTok, 'parental rights' orgs, targeted ads",
+      "goal": "Microtargeting, the 'protective parent' frame, and anti-trans media machinery"
+    },
+    {
+      "id": 5,
+      "name": "The Mirror",
+      "years": "2023-now",
+      "environment": "AI chatbots, 'therapy' bots, synthetic testimonials",
+      "goal": "How generative AI can reproduce and personalize conversion rhetoric at scale"
+    }
+  ]
+}

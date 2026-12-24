@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand New Man - Your Journey to Wholeness</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Audio Context Manager -->
+    <div id="audio-overlay">
+        <div class="overlay-content">
+            <h1>Welcome to Your Journey</h1>
+            <p>Click anywhere to begin your transformation</p>
+            <button id="start-btn">Begin My Journey</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="hidden">
+        <!-- Desktop Layout -->
+        <div class="desktop-layout">
+            <!-- Left Panel: Testimony Workshop -->
+            <aside id="workshop-panel">
+                <header class="workshop-header">
+                    <h1>✨ Testimony Workshop</h1>
+                    <p class="subtitle">Craft Your Story of Courage</p>
+                </header>
+
+                <!-- Phase Indicator -->
+                <div id="phase-indicator">
+                    <div class="phase-dot active" data-phase="1"></div>
+                    <div class="phase-dot" data-phase="2"></div>
+                    <div class="phase-dot" data-phase="3"></div>
+                    <div class="phase-dot" data-phase="4"></div>
+                </div>
+
+                <!-- Canvas Area -->
+                <div id="avatar-canvas">
+                    <div id="avatar-container">
+                        <!-- Base Avatar (Casual) - Layer 1 -->
+                        <svg id="avatar-base" viewBox="0 0 200 300" class="avatar-layer">
+                            <!-- Body -->
+                            <ellipse cx="100" cy="250" rx="60" ry="80" fill="#f5d5b8"/>
+                            <!-- Torso (Casual Shirt) -->
+                            <rect x="60" y="120" width="80" height="100" rx="10" fill="#4a90d9"/>
+                            <!-- Arms -->
+                            <rect x="40" y="125" width="25" height="70" rx="12" fill="#f5d5b8"/>
+                            <rect x="135" y="125" width="25" height="70" rx="12" fill="#f5d5b8"/>
+                            <!-- Hands -->
+                            <circle cx="52" cy="200" r="12" fill="#f5d5b8"/>
+                            <circle cx="148" cy="200" r="12" fill="#f5d5b8"/>
+                            <!-- Legs (Jeans) -->
+                            <rect x="65" y="220" width="30" height="70" rx="8" fill="#2c5aa0"/>
+                            <rect x="105" y="220" width="30" height="70" rx="8" fill="#2c5aa0"/>
+                            <!-- Head -->
+                            <circle cx="100" cy="80" r="45" fill="#f5d5b8"/>
+                            <!-- Casual Hair (Messy) -->
+                            <path d="M55 70 Q50 40 70 35 Q100 25 130 35 Q150 40 145 70 Q150 90 140 95 L135 85 Q100 75 65 85 L60 95 Q50 90 55 70" fill="#4a3728"/>
+                            <!-- Relaxed Eyes -->
+                            <ellipse cx="85" cy="75" rx="6" ry="4" fill="#333"/>
+                            <ellipse cx="115" cy="75" rx="6" ry="4" fill="#333"/>
+                            <!-- Soft Smile -->
+                            <path d="M85 95 Q100 105 115 95" stroke="#333" stroke-width="3" fill="none"/>
+                        </svg>
+
+                        <!-- Suit Layer - Layer 2 -->
+                        <svg id="avatar-suit" viewBox="0 0 200 300" class="avatar-layer hidden">
+                            <!-- Suit Jacket -->
+                            <rect x="55" y="115" width="90" height="110" rx="8" fill="#1a1a2e"/>
+                            <path d="M100 115 L100 225 M85 115 L100 135 L115 115" stroke="#fff" stroke-width="2" fill="none"/>
+                            <!-- Tie -->
+                            <polygon points="100,125 92,140 100,200 108,140" fill="#c41e3a"/>
+                            <!-- Suit Pants -->
+                            <rect x="65" y="220" width="30" height="70" rx="8" fill="#1a1a2e"/>
+                            <rect x="105" y="220" width="30" height="70" rx="8" fill="#1a1a2e"/>
+                        </svg>
+
+                        <!-- Partner Layer - Layer 3 -->
+                        <svg id="avatar-partner" viewBox="0 0 200 300" class="avatar-layer hidden">
+                            <!-- Female Partner -->
+                            <g transform="translate(140, 140)">
+                                <circle cx="0" cy="0" r="30" fill="#f5d5b8"/>
+                                <rect x="-20" y="30" width="40" height="60" rx="8" fill="#e91e8c"/>
+                                <path d="M-25 25 Q-30 0 -15 -5 Q0 -10 15 -5 Q30 0 25 25 Q30 40 20 45 L15 35 Q0 25 -15 35 L-20 45 Q-30 40 -25 25" fill="#6b3fa0"/>
+                                <ellipse cx="-8" cy="-5" rx="4" ry="3" fill="#333"/>
+                                <ellipse cx="8" cy="-5" rx="4" ry="3" fill="#333"/>
+                                <path d="M-8 10 Q0 18 8 10" stroke="#333" stroke-width="2" fill="none"/>
+                            </g>
+                        </svg>
+
+                        <!-- Accessories Layer - Layer 4 -->
+                        <svg id="avatar-accessories" viewBox="0 0 200 300" class="avatar-layer">
+                            <!-- Rainbow Keychain (conditionally shown) -->
+                            <g id="keychain-accessory" class="hidden">
+                                <circle cx="45" cy="180" r="8" fill="#silver"/>
+                                <rect x="38" y="188" width="14" height="20" rx="3" fill="url(#rainbow-gradient)"/>
+                                <defs>
+                                    <linearGradient id="rainbow-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#ff0000"/>
+                                        <stop offset="20%" style="stop-color:#ff7f00"/>
+                                        <stop offset="40%" style="stop-color:#ffff00"/>
+                                        <stop offset="60%" style="stop-color:#00ff00"/>
+                                        <stop offset="80%" style="stop-color:#0000ff"/>
+                                        <stop offset="100%" style="stop-color:#8b00ff"/>
+                                    </linearGradient>
+                                </defs>
+                            </g>
+                        </svg>
+
+                        <!-- Background Layer - Bottom -->
+                        <div id="avatar-background" class="avatar-background church-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Counters -->
+                <div class="counters">
+                    <div class="counter likes-counter">
+                        <span class="counter-icon">❤️</span>
+                        <span id="likes-display">0</span>
+                        <span class="counter-label">Likes</span>
+                    </div>
+                    <div class="counter suppression-counter">
+                        <span class="counter-icon">🎭</span>
+                        <span id="suppression-display">0</span>
+                        <span class="counter-label">Journey Progress</span>
+                    </div>
+                </div>
+
+                <!-- Item Selection Menu -->
+                <div id="items-menu">
+                    <div class="menu-tabs">
+                        <button class="menu-tab active" data-category="clothing">Clothing</button>
+                        <button class="menu-tab" data-category="hair">Hair</button>
+                        <button class="menu-tab" data-category="background">Background</button>
+                        <button class="menu-tab" data-category="accessories">Accessories</button>
+                    </div>
+                    
+                    <div class="items-grid" id="items-grid">
+                        <!-- Items populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="reset-btn" class="btn-secondary">Start Fresh</button>
+                    <button id="next-phase-btn" class="btn-primary">Continue Journey →</button>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Instagram Feed -->
+            <main id="feed-panel">
+                <header class="feed-header">
+                    <h2>Your Community Feed</h2>
+                    <div class="feed-stats">
+                        <span>🌟 2.4M on this journey together</span>
+                    </div>
+                </header>
+
+                <div id="feed-container">
+                    <!-- Posts populated by JS -->
+                </div>
+
+                <!-- Published Post Modal -->
+                <div id="published-modal" class="hidden">
+                    <div class="modal-content">
+                        <div class="post-preview">
+                            <div class="post-image">
+                                <canvas id="post-canvas"></canvas>
+                            </div>
+                            <div class="post-details">
+                                <div class="post-header">
+                                    <div class="post-avatar"></div>
+                                    <span class="post-username">brand_new_man</span>
+                                </div>
+                                <p id="published-caption"></p>
+                                <div class="post-stats">
+                                    <span id="published-likes">0 likes</span>
+                                </div>
+                                <div class="post-comments" id="published-comments"></div>
+                            </div>
+                        </div>
+                        <button id="close-modal-btn" class="btn-primary">Share My Witness</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <nav id="mobile-nav" class="hidden">
+            <button class="nav-item active" data-view="create">
+                <span class="nav-icon">➕</span>
+                <span class="nav-label">Create</span>
+            </button>
+            <button class="nav-item" data-view="feed">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Feed</span>
+            </button>
+        </nav>
+
+        <!-- End State Screen -->
+        <div id="end-screen" class="hidden">
+            <div class="end-content">
+                <h1 class="end-title">THREE WEEKS LATER</h1>
+                <div class="end-post-preview">
+                    <p>Your testimony continues to inspire...</p>
+                    <div id="end-likes-counter">0</div>
+                    <p>Lives touched by your courage</p>
+                </div>
+                <button id="follow-up-btn" class="btn-primary">Share Follow-Up Testimony</button>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

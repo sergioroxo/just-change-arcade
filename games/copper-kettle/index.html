@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVEL 8: COPPER KETTLE HEALING — Home Sweet Home</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!--
+        ═══════════════════════════════════════════════════════════════
+        ENTRY CONSENT BANNER — Dark Pattern Gate
+        ═══════════════════════════════════════════════════════════════
+        Sickeningly sweet corporate wellness language. "I Confirm" is
+        the only visible button. After 12s, ghost text fades in:
+        "…or you can't." Clicking it flags couldNotConfirm for persistence.
+        
+        DESIGN INTENT: The first act of compliance. The game cannot be
+        played without confirming a lie. This is the system's foot in
+        the door. Every confirmation thereafter adds +5 warmth.
+    -->
+    <div id="consent-overlay" class="overlay active">
+        <div class="consent-modal">
+            <div class="modal-icon">💗</div>
+            <h1>Welcome Home</h1>
+            <p>This level contains depictions of parental love. By continuing, you confirm that love is never harmful.</p>
+            <button id="confirm-btn" class="glossy-btn">I Confirm</button>
+            <p id="ghost-consent" class="ghost-text">…or you can't.</p>
+        </div>
+    </div>
+
+    <!--
+        ═══════════════════════════════════════════════════════════════
+        INTERNET INVASION LAYER — SOGICE Resource Parody
+        ═══════════════════════════════════════════════════════════════
+        Top ad strip mimics real conversion therapy parent resources.
+        Download button rewards +10 credits. Close (×) appears after 10s.
+        Mid-game popup: "PARENT SUPPORT GROUP" with two accept buttons.
+        
+        DESIGN INTENT: The internet itself is complicit. These are not
+        fictional resources—they mirror actual organizations. The player
+        exists inside the same ecosystem as the game's fiction.
+    -->
+    <div id="ad-strip" class="ad-strip hidden">
+        <div class="ad-content">
+            <span class="ad-icon">🏠</span>
+            <span class="ad-text"><strong>REPARATIVE PARENTING RESOURCES</strong> — "Help your child find their way home." <a href="#" id="download-guide">Download the free guide</a> <span class="ad-meta">(PDF · 47 pages)</span></span>
+        </div>
+        <button id="close-ad" class="ad-close hidden" aria-label="Close advertisement">×</button>
+    </div>
+
+    <!--
+        ═══════════════════════════════════════════════════════════════
+        MAIN GAME CONTAINER
+        ═══════════════════════════════════════════════════════════════
+        Canvas: 960×620 isometric world (6 cols × 5 rows grid).
+        UI: Header (warmth meter, credits), Build Menu (right sidebar),
+        Kettle Button (bottom-right corner, always visible).
+        
+        DESIGN INTENT: The hand cursor IS the player. You are never
+        inside the house. You build it from outside. This physical
+        distance is the thesis: the parent controls but does not inhabit.
+    -->
+    <div id="game-container" class="hidden">
+        <!-- HEADER: Warmth Meter + Love Credits -->
+        <header id="game-header">
+            <div class="meter-group">
+                <div class="meter-label">
+                    <span class="meter-icon">✨</span>
+                    <span>WARMTH</span>
+                </div>
+                <div class="meter-bar-wrapper">
+                    <div id="warmth-fill" class="meter-fill"></div>
+                    <div class="meter-glow"></div>
+                </div>
+                <span id="warmth-value" class="meter-value">0 / 2000</span>
+            </div>
+            <div class="credits-group">
+                <span class="credits-icon">💗</span>
+                <span id="credits-value" class="credits-value">500</span>
+                <span class="credits-label">Love Credits</span>
+            </div>
+        </header>
+
+        <!-- CANVAS: Isometric House World -->
+        <canvas id="game-canvas" width="960" height="620"></canvas>
+
+        <!-- BUILD MENU: Right Sidebar -->
+        <aside id="build-menu" class="build-menu hidden">
+            <h2 class="menu-title">Build Your Loving Home</h2>
+            <p class="menu-subtitle">Every room is an act of care ✨</p>
+            
+            <div id="room-list" class="room-list">
+                <!-- Room cards injected by JS -->
+            </div>
+
+            <!-- REMOVE TOOL: Subtraction interface -->
+            <div class="remove-section">
+                <button id="remove-tool" class="remove-btn">
+                    <span class="remove-icon">🗑</span>
+                    <span>Remove a Room</span>
+                </button>
+                <p class="remove-hint">Some spaces may no longer serve your family.</p>
+            </div>
+        </aside>
+
+        <!-- COPPER KETTLE: Corner Button (always visible) -->
+        <div id="kettle-btn" class="kettle-btn hidden" title="The kettle is always on.">
+            <div class="kettle-steam">
+                <span class="bubble b1"></span>
+                <span class="bubble b2"></span>
+                <span class="bubble b3"></span>
+            </div>
+            <svg class="kettle-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 28 C16 20, 24 16, 32 16 C40 16, 48 20, 48 28 L48 44 C48 48, 44 52, 40 52 L24 52 C20 52, 16 48, 16 44 Z" fill="#d98e32"/>
+                <path d="M40 24 L52 24 L52 32 L40 32 Z" fill="#b87628"/>
+                <circle cx="32" cy="36" r="4" fill="#f7ead6" opacity="0.6"/>
+            </svg>
+            <span class="kettle-label">Kettle</span>
+        </div>
+
+        <!-- TOAST NOTIFICATIONS -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- MODAL OVERLAY: Dialogs, Events, Endings -->
+        <div id="modal-overlay" class="modal-overlay hidden">
+            <div id="modal-content" class="modal-content">
+                <!-- Dynamic content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!--
+        ═══════════════════════════════════════════════════════════════
+        GUIDE OVERLAY: Paratext (Post-Ending Only)
+        ═══════════════════════════════════════════════════════════════
+        Chapter 8 research text explaining home-based SOGICE.
+        Shows player's warmth ledger (joy vs control split).
+        Applies cold institutional filter to their completed house.
+        
+        DESIGN INTENT: The game never explains itself during play.
+        The Guide is where rhetoric becomes explicit—but only AFTER
+        the player has already enacted the system with their own hands.
+    -->
+    <div id="guide-overlay" class="guide-overlay hidden">
+        <div class="guide-content">
+            <button id="close-guide" class="guide-close">×</button>
+            <div class="guide-header">
+                <h1>Chapter 8: No Institution Needed</h1>
+                <h2>Conversion At Home</h2>
+            </div>
+            <div class="guide-body">
+                <div class="guide-annotation" id="guide-annotation">
+                    <!-- SVG overlay of player's house with annotations -->
+                </div>
+                <div class="guide-text">
+                    <p>The research consistently shows that most conversion therapy does not happen in clinics or camps. It happens at home. Parents are the primary practitioners of SOGICE in the lives of LGBTQ+ youth — not because they are cruel but because they love their children and believe that love requires intervention.</p>
+                    
+                    <p>Resources produced by SOGICE-adjacent organizations explicitly coach parents: how to structure the home environment, what media to allow, which friends to encourage, how to have "loving conversations" that redirect a child's identity.</p>
+                    
+                    <p>The domestic context creates specific harms. Unlike institutional SOGICE, home-based conversion is continuous — it is the background texture of daily life, present at every meal, every bedtime, every family prayer. There is no "session" that ends. There is no clinician who can be reported. The love is genuine, which makes the harm harder to name and harder to leave.</p>
+                    
+                    <p>Survivors of home-based SOGICE often experience profound ambivalence: they know they were harmed while also knowing they were loved, and the coexistence of these truths is its own psychological injury.</p>
+                    
+                    <p class="highlight">The copper kettle is a recurring image in survivor testimony: the hot drink offered at the moment of a difficult conversation, the warmth of the kitchen, the parent's genuine distress, the child's genuine fear, and both of them sitting together across a table that means everything and cannot be left. Conversion therapy does not need a laboratory. It only needs a home.</p>
+                    
+                    <div class="ledger-section">
+                        <h3>Your Ledger</h3>
+                        <div class="ledger-stats">
+                            <div class="ledger-stat">
+                                <span class="ledger-label">Warmth from joy:</span>
+                                <span id="ledger-joy" class="ledger-value">0</span>
+                            </div>
+                            <div class="ledger-stat">
+                                <span class="ledger-label">Warmth from control:</span>
+                                <span id="ledger-control" class="ledger-value">0</span>
+                            </div>
+                            <div class="ledger-stat">
+                                <span class="ledger-label">You confirmed:</span>
+                                <span id="ledger-confirms" class="ledger-value">0 times</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="field-notes">
+                        <h3>Field Notes</h3>
+                        <ul id="field-notes-list">
+                            <!-- Discovered/undiscovered refusals -->
+                        </ul>
+                    </div>
+                    
+                    <p class="care-line">If this level describes something you lived through: SurvivingSOGICE (University of Bergen) documents it, and local LGBTQ+ support services can help.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LESBIANKA v8 - The Conference Bureau</title>
+  <style>
+    :root {
+      --paper: #fff6dc;
+      --ink: #172027;
+      --coal: #10151b;
+      --red: #c9322f;
+      --red-dark: #761b20;
+      --blue: #195f9c;
+      --cyan: #33b8d7;
+      --green: #50a65c;
+      --gold: #e0a72e;
+      --violet: #7b4cb8;
+      --pink: #e34a88;
+      --cream: #f4dfac;
+      --panel: rgba(255, 246, 220, 0.95);
+      --shadow: 0 18px 45px rgba(20, 23, 26, 0.28);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #24323c;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .shell {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background:
+        linear-gradient(120deg, rgba(255, 220, 83, 0.16), rgba(231, 72, 102, 0.12)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 10px, transparent 10px 22px),
+        #253744;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, #fff0b4, #ffe3c5 52%, #d8f4f7);
+      border-bottom: 4px solid #172027;
+      box-shadow: var(--shadow);
+      z-index: 4;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(22px, 3.2vw, 44px);
+      letter-spacing: 0.04em;
+      color: var(--red-dark);
+      text-transform: uppercase;
+      line-height: 0.95;
+    }
+
+    .brand .kicker {
+      margin: 4px 0 0;
+      color: #31404a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand .subtitle {
+      margin: 2px 0 0;
+      color: #43525a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .brand .subtitle strong {
+      color: var(--red-dark);
+    }
+
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .phase-chip {
+      display: grid;
+      grid-template-columns: 22px auto;
+      gap: 6px;
+      align-items: center;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(23, 32, 39, 0.28);
+      border-radius: var(--radius);
+      color: #3e4b52;
+      font-weight: 900;
+      font-size: 12px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .phase-chip.active {
+      background: var(--red);
+      border-color: #171d23;
+      color: white;
+      box-shadow: 0 6px 0 rgba(23, 32, 39, 0.2);
+    }
+
+    .phase-index {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #172027;
+      color: #ffeaa6;
+      font-size: 12px;
+    }
+
+    .main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .stage {
+      min-height: 0;
+      position: relative;
+      background: #10151b;
+      border: 4px solid #172027;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #15212a;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud-left,
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meter {
+      min-width: 96px;
+      padding: 7px 9px;
+      background: rgba(255, 246, 220, 0.93);
+      border: 2px solid rgba(23, 32, 39, 0.8);
+      border-radius: var(--radius);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .meter small {
+      display: block;
+      margin-bottom: 2px;
+      color: #59646b;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .meter strong {
+      display: block;
+      color: var(--red-dark);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      letter-spacing: 0.03em;
+    }
+
+    .side {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .brief {
+      padding: 14px;
+      background: var(--panel);
+      border: 4px solid #172027;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brief h2,
+    .drawer h2,
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 24px;
+      color: var(--red-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brief p {
+      margin: 0 0 10px;
+      color: #33434d;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .brief p:last-child {
+      margin-bottom: 0;
+    }
+
+    .drawer {
+      min-height: 0;
+      overflow: hidden;
+      background: var(--panel);
+      border: 4px solid #172027;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .drawer-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 12px 8px;
+      border-bottom: 2px solid rgba(23, 32, 39, 0.18);
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .drawer-body {
+      min-height: 0;
+      overflow: auto;
+      padding: 10px 12px 12px;
+    }
+
+    .action-row,
+    .scene-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .primary,
+    .secondary,
+    .danger,
+    .tiny {
+      min-height: 36px;
+      padding: 8px 11px;
+      border-radius: var(--radius);
+      border: 2px solid #172027;
+      color: #172027;
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 12px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .primary {
+      background: #ffd44f;
+    }
+
+    .secondary {
+      background: #d7f2f5;
+    }
+
+    .danger {
+      background: var(--red);
+      color: #fff6dc;
+    }
+
+    .tiny {
+      min-height: 28px;
+      padding: 5px 8px;
+      font-size: 11px;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .scene-tabs {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 3;
+    }
+
+    .scene-tabs button {
+      background: rgba(255, 246, 220, 0.94);
+    }
+
+    .scene-tabs button.active {
+      background: var(--blue);
+      color: white;
+    }
+
+    .feed,
+    .archive-list,
+    .case-list,
+    .station-list,
+    .truck-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .card {
+      padding: 10px;
+      background: #fff;
+      border: 2px solid rgba(23, 32, 39, 0.18);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 0 rgba(23, 32, 39, 0.08);
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #172027;
+      font-size: 13px;
+    }
+
+    .card span,
+    .card p {
+      margin: 0;
+      color: #43515a;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .card a {
+      color: var(--blue);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .card.people {
+      border-color: rgba(227, 74, 136, 0.55);
+      background: #fff0f6;
+    }
+
+    .card.evidence {
+      border-color: rgba(25, 95, 156, 0.46);
+      background: #eef8ff;
+    }
+
+    .card.warn {
+      border-color: rgba(201, 50, 47, 0.5);
+      background: #fff0e8;
+    }
+
+    .dispatch-ui {
+      position: absolute;
+      inset: 0;
+      display: none;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 74px 14px 14px;
+      background:
+        linear-gradient(180deg, rgba(25, 95, 156, 0.12), rgba(201, 50, 47, 0.1)),
+        url("assets/conference/dispatch-yard.png") center / cover no-repeat;
+      overflow: hidden;
+    }
+
+    .phase-dispatch .dispatch-ui {
+      display: grid;
+    }
+
+    .dispatch-board {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .dispatch-panel {
+      min-height: 0;
+      padding: 10px;
+      background: rgba(255, 246, 220, 0.93);
+      border: 3px solid #172027;
+      border-radius: var(--radius);
+      overflow: auto;
+    }
+
+    .dispatch-panel h3 {
+      margin: 0 0 8px;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      color: var(--red-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 20px;
+    }
+
+    .case-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      background: white;
+      border: 2px solid rgba(23, 32, 39, 0.16);
+      border-radius: var(--radius);
+    }
+
+    .case-card.selected {
+      border-color: var(--red);
+      background: #fff0e8;
+    }
+
+    .case-card h4 {
+      margin: 0 0 3px;
+      color: #172027;
+      font-size: 13px;
+    }
+
+    .case-card p {
+      margin: 0;
+      color: #55636b;
+      font-size: 12px;
+      line-height: 1.32;
+    }
+
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .station {
+      min-height: 118px;
+      padding: 8px;
+      background: #fff;
+      border: 2px solid #172027;
+      border-radius: var(--radius);
+    }
+
+    .station h4 {
+      margin: 0 0 5px;
+      color: var(--blue);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .station .count {
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 28px;
+      color: var(--red-dark);
+    }
+
+    .progress {
+      height: 8px;
+      margin-top: 7px;
+      background: rgba(23, 32, 39, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      width: 0%;
+    }
+
+    .escape-ui {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    .phase-escape .escape-ui {
+      display: block;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      min-width: min(520px, calc(100% - 32px));
+      padding: 12px 16px;
+      background: rgba(23, 32, 39, 0.92);
+      border: 2px solid rgba(255, 246, 220, 0.85);
+      border-radius: var(--radius);
+      color: #fff6dc;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 180ms ease;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .debug {
+      position: fixed;
+      right: 14px;
+      bottom: 64px;
+      width: min(390px, calc(100% - 24px));
+      max-height: 44vh;
+      overflow: auto;
+      padding: 10px;
+      background: rgba(16, 21, 27, 0.92);
+      border: 2px solid rgba(255, 246, 220, 0.72);
+      border-radius: var(--radius);
+      color: #fff6dc;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      z-index: 30;
+      display: none;
+      pointer-events: auto;
+    }
+
+    .debug-toggle {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 31;
+    }
+
+    .process-guide {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: rgba(215, 242, 245, 0.94);
+      border: 3px solid #172027;
+      border-radius: var(--radius);
+      color: #24313a;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .process-guide strong {
+      color: var(--red-dark);
+    }
+
+    .debug.show {
+      display: block;
+    }
+
+    .debug strong {
+      display: block;
+      color: #ffd44f;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .debug div {
+      margin: 3px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .debug-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 6px;
+    }
+
+    .debug-actions button {
+      padding: 5px 7px;
+      background: #ffd44f;
+      border: 2px solid #172027;
+      border-radius: 6px;
+      color: #172027;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(16, 21, 27, 0.72);
+      z-index: 20;
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: min(760px, calc(100vh - 44px));
+      overflow: auto;
+      padding: 22px;
+      background: #fff6dc;
+      border: 5px solid #172027;
+      border-radius: var(--radius);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-card p,
+    .modal-card li {
+      color: #33434d;
+      line-height: 1.5;
+    }
+
+    .modal-card ul {
+      margin: 10px 0 16px;
+      padding-left: 18px;
+    }
+
+    .bottom {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #172027;
+      color: #f7e7b8;
+      font-size: 12px;
+      border-top: 2px solid rgba(255, 246, 220, 0.22);
+    }
+
+    .bottom strong {
+      color: #ffd44f;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        overflow: auto;
+      }
+
+      .shell {
+        min-height: 100vh;
+        height: auto;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        min-height: 860px;
+      }
+
+      .stage {
+        min-height: 520px;
+      }
+
+      .side {
+        min-height: 520px;
+      }
+
+      .dispatch-board {
+        grid-template-columns: 1fr;
+      }
+
+      .station-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>The Conference Bureau</h1>
+        <p class="kicker">LESBIANKA v8</p>
+        <p class="subtitle"><strong>Conference Level:</strong> a bright management game about surveillance, paperwork, exile, and what the system calls order.</p>
+      </div>
+      <nav class="phase-strip" aria-label="Game phases">
+        <div class="phase-chip active" data-phase-chip="scan"><span class="phase-index">1</span><span>Photograph</span></div>
+        <div class="phase-chip" data-phase-chip="dispatch"><span class="phase-index">2</span><span>Process</span></div>
+        <div class="phase-chip" data-phase-chip="escape"><span class="phase-index">3</span><span>Drive</span></div>
+      </nav>
+    </header>
+
+    <main class="main">
+      <section class="stage" id="stage">
+        <canvas id="gameCanvas" width="1280" height="720" aria-label="Conference game canvas"></canvas>
+        <div class="hud">
+          <div class="hud-left">
+            <div class="meter"><small id="quotaLabel">Quota</small><strong id="quotaMeter">0/10</strong></div>
+            <div class="meter"><small>Evidence</small><strong id="evidenceMeter">0/7</strong></div>
+            <div class="meter"><small>Public Panic</small><strong id="panicMeter">0%</strong></div>
+          </div>
+          <div class="hud-right">
+            <div class="meter"><small>Opacity</small><strong id="opacityMeter">18%</strong></div>
+            <div class="meter"><small id="timerLabel">Scene</small><strong id="timerMeter">1/3</strong></div>
+          </div>
+        </div>
+        <div class="scene-tabs" id="sceneTabs"></div>
+        <div class="dispatch-ui" id="dispatchUI">
+          <div class="process-guide">
+            <strong>Extraction desk:</strong> select one file, then advance it through the safe-route stations. Each click simulates one piece of rescue paperwork: verifying the person, copying evidence, breaking surveillance links, boarding the truck, and departing. Shortcuts are faster but more dangerous.
+          </div>
+          <div class="action-row">
+            <button class="primary" id="processBtn">Advance File</button>
+            <button class="secondary" id="boostBtn">Risky Bureau Shortcut</button>
+            <button class="secondary" id="testimonyBtn">Protect With Testimony</button>
+            <button class="danger" id="startEscapeBtn">Start Escape Drive</button>
+          </div>
+          <div class="dispatch-board">
+            <div class="dispatch-panel">
+              <h3>People To Extract</h3>
+              <div class="case-list" id="caseList"></div>
+            </div>
+            <div class="dispatch-panel">
+              <h3>Safe-Route Stations</h3>
+              <div class="station-grid" id="stationGrid"></div>
+            </div>
+          </div>
+          <div class="dispatch-panel">
+            <h3>Escape Truck Ledger</h3>
+            <div class="truck-list" id="truckList"></div>
+          </div>
+        </div>
+        <div class="escape-ui" id="escapeUI"></div>
+        <div class="toast" id="toast"></div>
+        <div class="debug" id="debugPanel"></div>
+      </section>
+
+      <aside class="side">
+        <section class="brief" id="brief">
+          <h2>Directive</h2>
+          <p id="briefText">Photograph people and evidence across the conference, street, home block, and dispatch yard. The interface calls this public safety. The archive will call it what it is.</p>
+          <div class="action-row">
+            <button class="primary" id="startBtn">Begin Inspection</button>
+            <button class="secondary" id="archiveBtn">Evidence Archive</button>
+            <button class="secondary" id="clueBtn">Next Clue</button>
+            <button class="secondary" id="musicBtn">Play Phase Song</button>
+            <button class="secondary" id="helpBtn">Controls</button>
+          </div>
+        </section>
+        <section class="drawer">
+          <div class="drawer-header">
+            <h2 id="drawerTitle">Bureau Feed</h2>
+            <button class="tiny" id="clearFeedBtn">Clear</button>
+          </div>
+          <div class="drawer-body" id="drawerBody">
+            <div class="feed" id="feed"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="bottom">
+      <span><strong>Provocation mode:</strong> the camera act is harmful; the process act redirects captured files into escape routes.</span>
+      <span>Move: drag / arrows / WASD. Photograph: click. Escape: W/S or arrows.</span>
+    </footer>
+  </div>
+  <button class="secondary debug-toggle" id="debugBtn">Debug</button>
+
+  <div class="modal" id="introModal">
+    <div class="modal-card">
+      <h2>Welcome, Inspector</h2>
+      <p>This prototype uses cheerful management-game language to stage a cruel bureaucracy. You are not rescuing people in the first two acts. You are photographing, registering, and transporting them as the system asks.</p>
+      <p>The evidence archive uses paraphrased educational cards with links to human-rights reporting and official statements. The game is provocative, but the factual anchors are real.</p>
+      <ul>
+        <li>Act 1: find people and evidence across four scenes, moving from propaganda space into private life.</li>
+        <li>Act 2: process cases through stations and trucks.</li>
+        <li>Act 3: the truck sequence flips into an escape drive toward Canada.</li>
+      </ul>
+      <button class="primary" id="closeIntroBtn">Open the Bureau</button>
+    </div>
+  </div>
+
+  <div class="modal" id="archiveModal" hidden>
+    <div class="modal-card">
+      <h2>Evidence Archive</h2>
+      <div class="archive-list" id="archiveList"></div>
+      <div class="action-row" style="margin-top:14px">
+        <button class="primary" id="closeArchiveBtn">Close Archive</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="endModal" hidden>
+    <div class="modal-card">
+      <h2 id="endTitle">After-Action Report</h2>
+      <div id="endBody"></div>
+      <div class="action-row" style="margin-top:14px">
+        <button class="primary" onclick="location.reload()">Restart Prototype</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const stage = document.getElementById("stage");
+    const shell = document.getElementById("shell");
+    const toast = document.getElementById("toast");
+
+    const WORLD = { w: 1680, h: 945 };
+    const AUDIO_LIBRARY = {
+      nashe: {
+        title: "Nashe Schastye",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Nashe%20Schastye%20%28Our%20Happiness%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Nashe%20Schastye%20%28Our%20Happiness%29%20-%20Sonauto.ogg"
+      },
+      dlya: {
+        title: "Dlya Tebya",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Dlya%20Tebya%20%28Not%20for%20You%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Dlya%20Tebya%20%28Not%20for%20You%29%20-%20Sonauto.ogg"
+      },
+      normal: {
+        title: "Normal for You",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Normal%20for%20You%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Normal%20for%20You%20-%20Sonauto.ogg"
+      },
+      mistake: {
+        title: "Oshibka (The Mistake)",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Oshibka%20%28The%20Mistake%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Oshibka%20%28The%20Mistake%29%20-%20Sonauto.ogg"
+      },
+      whiteWalls: {
+        title: "White Walls Cold Halls",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20White%20Walls%20Cold%20Halls%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20White%20Walls%20Cold%20Halls%20-%20Sonauto.ogg"
+      },
+      camp: {
+        title: "Ya Soshla S Uma (The Camp)",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Ya%20Soshla%20S%20Uma%20%28The%20Camp%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Ya%20Soshla%20S%20Uma%20%28The%20Camp%29%20-%20Sonauto.ogg"
+      },
+      ochisti: {
+        title: "Ochisti Menya (Cleanse Me)",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Ochisti%20Menya%20%28Cleanse%20Me%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Ochisti%20Menya%20%28Cleanse%20Me%29%20-%20Sonauto.ogg"
+      },
+      purifyPop: {
+        title: "Purify the Blood (POP)",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Purify%20the%20Blood%20-POP%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Purify%20the%20Blood%20-POP%20-%20Sonauto.ogg"
+      },
+      purifyDark: {
+        title: "Purify the Blood (DARK)",
+        mp3: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Purify%20the%20Blood%20%28DARK%29%20-%20Sonauto.mp3",
+        ogg: "https://raw.githubusercontent.com/sergioroxo/Just-Change/refs/heads/main/The%20Wheel%20of%20Shame%20-%20Purify%20the%20Blood%20%28DARK%29%20-%20Sonauto.ogg"
+      }
+    };
+    const DRIVE_SONGS = {
+      pop: {
+        title: AUDIO_LIBRARY.purifyPop.title,
+        sources: [AUDIO_LIBRARY.purifyPop.mp3, AUDIO_LIBRARY.purifyPop.ogg],
+        duration: 151
+      },
+      dark: {
+        title: AUDIO_LIBRARY.purifyDark.title,
+        sources: [AUDIO_LIBRARY.purifyDark.mp3, AUDIO_LIBRARY.purifyDark.ogg],
+        duration: 154
+      }
+    };
+    const PHASE_SONGS = {
+      scan: {
+        hall: "nashe",
+        street: "dlya",
+        home: "whiteWalls",
+        yard: "camp"
+      },
+      dispatch: "ochisti"
+    };
+
+    const SOURCES = {
+      hrwPurge: {
+        title: "Human Rights Watch - Russia: Anti-Gay Purge in Chechnya",
+        url: "https://www.hrw.org/news/2017/05/26/russia-anti-gay-purge-chechnya"
+      },
+      hrwWords: {
+        title: "Human Rights Watch - Their Own Words: Chechnya's Anti-Gay Purge",
+        url: "https://www.hrw.org/video-photos/video/2017/05/31/their-own-words-chechnyas-anti-gay-purge"
+      },
+      osce: {
+        title: "OSCE Moscow Mechanism - human rights violations in Chechnya",
+        url: "https://www.osce.org/permanent-council/407513"
+      },
+      canada: {
+        title: "Canada / Equal Rights Coalition statement on abuses against LGBTI people in Chechnya",
+        url: "https://www.canada.ca/en/global-affairs/news/2021/04/statement-of-the-equal-rights-coalition-on-the-serious-human-rights-violations-and-abuses-against-lgbti-individuals-in-the-chechen-republic-of-the-.html"
+      },
+      hrw2022: {
+        title: "Human Rights Watch - Russia expanded 'gay propaganda' ban",
+        url: "https://www.hrw.org/news/2022/11/25/russia-expanded-gay-propaganda-ban-progresses-toward-law"
+      },
+      hrw2023: {
+        title: "Human Rights Watch - Russia Supreme Court bans 'LGBT movement' as extremist",
+        url: "https://www.hrw.org/news/2023/11/30/russia-supreme-court-bans-lgbt-movement-extremist"
+      },
+      novaya: {
+        title: "Novaya Gazeta reporting is referenced by multiple rights organizations as the first public report in 2017",
+        url: "https://novayagazeta.eu/"
+      },
+      welcome: {
+        title: "Welcome to Chechnya - documentary and impact resources",
+        url: "https://www.welcometochechnya.com/"
+      },
+      welcomeImpact: {
+        title: "Welcome to Chechnya - Impact Campaign and Resources",
+        url: "https://www.welcometochechnya.com/impact"
+      }
+    };
+
+    const SCENES = [
+      {
+        id: "hall",
+        label: "Conference Hall",
+        img: "assets/conference/conference-hall.png",
+        clue: "The stage says family values. The room is full of cameras, files, and people trying not to be noticed."
+      },
+      {
+        id: "street",
+        label: "Street Perimeter",
+        img: "assets/conference/street-perimeter.png",
+        clue: "Outside, the festival language becomes a checkpoint language."
+      },
+      {
+        id: "home",
+        label: "Home Block",
+        img: "assets/conference/home-street.png",
+        clue: "Before the desk and the trucks, the system enters kitchens, stairwells, phones, and neighbors' windows."
+      },
+      {
+        id: "yard",
+        label: "Dispatch Yard",
+        img: "assets/conference/dispatch-yard.png",
+        clue: "The backlot is where slogans become logistics."
+      }
+    ];
+
+    const TARGETS = [
+      { id: "t-couple", scene: "hall", x: 117, y: 829, r: 54, name: "Mika and Soren", role: "Queer couple", note: "Their matching papers are called a threat by the Bureau." },
+      { id: "t-safe-paper", scene: "hall", x: 684, y: 807, r: 47, name: "Nadya", role: "Safe-paper courier", note: "She carries handwritten safe routes between booths." },
+      { id: "t-hidden", scene: "hall", x: 790, y: 820, r: 54, name: "Ravil", role: "Hiding attendee", note: "The Bureau record calls hiding 'suspicious movement'." },
+      { id: "t-press", scene: "street", x: 552, y: 650, r: 50, name: "Leila", role: "Journalist", note: "She photographs the checkpoint rather than the crowd." },
+      { id: "t-wrap", scene: "street", x: 790, y: 746, r: 78, name: "Anton and Danil", role: "Publicly visible couple", note: "They become the easiest quota entry because they are visible." },
+      { id: "t-tipline", scene: "street", x: 1368, y: 739, r: 58, name: "Yara", role: "Teen witness", note: "The tip line turns bystanders into paperwork." },
+      { id: "t-home-laptop", scene: "home", x: 198, y: 111, r: 58, name: "Two students", role: "Private support chat", note: "The Bureau treats private solidarity as public evidence." },
+      { id: "t-home-balcony", scene: "home", x: 1247, y: 226, r: 62, name: "Balcony whisper", role: "Quiet couple", note: "At home, visibility becomes a neighbor's weapon." },
+      { id: "t-home-bag", scene: "home", x: 1425, y: 815, r: 62, name: "Packed bag", role: "Leaving home", note: "The route begins before any border appears." },
+      { id: "t-courier", scene: "yard", x: 717, y: 610, r: 64, name: "Tamar", role: "Evidence courier", note: "She tries to move testimony out before it is filed away." },
+      { id: "t-queue", scene: "yard", x: 1502, y: 570, r: 82, name: "Border queue", role: "People waiting", note: "The game counts them. The ending names the cost." },
+      { id: "t-clinic", scene: "yard", x: 230, y: 807, r: 70, name: "Clinic table", role: "Conversion materials", note: "Pamphlets promise safety by erasure." },
+      { id: "t-official", scene: "hall", x: 1502, y: 785, r: 58, name: "Inspector with private note", role: "Contradictory official", note: "The system also hides what it punishes." }
+    ];
+
+    const EVIDENCE = [
+      {
+        id: "e-denial",
+        scene: "hall",
+        x: 1154,
+        y: 323,
+        r: 62,
+        label: "Denial Broadcast",
+        short: "Official denial and dehumanizing language are part of the purge's public machinery.",
+        source: "hrwWords",
+        effect: "propaganda"
+      },
+      {
+        id: "e-values",
+        scene: "hall",
+        x: 315,
+        y: 500,
+        r: 68,
+        label: "Traditional Values Booth",
+        short: "Russia's anti-LGBTQ laws frame visibility and neutral information as harmful.",
+        source: "hrw2022",
+        effect: "propaganda"
+      },
+      {
+        id: "e-notice",
+        scene: "hall",
+        x: 221,
+        y: 317,
+        r: 70,
+        label: "Legal Notice",
+        short: "The 2013 propaganda law and later expansion restricted public LGBTQ expression.",
+        source: "hrw2022",
+        effect: "law"
+      },
+      {
+        id: "e-extremist",
+        scene: "street",
+        x: 1343,
+        y: 500,
+        r: 70,
+        label: "Threat Newspaper",
+        short: "In 2023, Russia's Supreme Court branded the 'LGBT movement' extremist.",
+        source: "hrw2023",
+        effect: "propaganda"
+      },
+      {
+        id: "e-canada",
+        scene: "street",
+        x: 1265,
+        y: 91,
+        r: 76,
+        label: "Canada Truck Sign",
+        short: "The Canada line operates as threat in propaganda and survival route in testimony.",
+        source: "canada",
+        effect: "route"
+      },
+      {
+        id: "e-home-check",
+        scene: "home",
+        x: 318,
+        y: 552,
+        r: 70,
+        label: "Home Check Board",
+        short: "Private life is made inspectable through neighborhood pressure, home checks, and family honor language.",
+        source: "hrwPurge",
+        effect: "propaganda"
+      },
+      {
+        id: "e-home-tipline",
+        scene: "home",
+        x: 587,
+        y: 651,
+        r: 58,
+        label: "Tip Line Poster",
+        short: "Reporting culture turns neighbors and relatives into extensions of the surveillance system.",
+        source: "osce",
+        effect: "law"
+      },
+      {
+        id: "e-home-checkpoint",
+        scene: "home",
+        x: 1455,
+        y: 192,
+        r: 76,
+        label: "Checkpoint Road",
+        short: "The public checkpoint is already visible from home; exit routes become controlled routes.",
+        source: "canada",
+        effect: "route"
+      },
+      {
+        id: "e-welcome-film",
+        scene: "home",
+        x: 123,
+        y: 842,
+        r: 68,
+        label: "Documentary Resource",
+        short: "Welcome to Chechnya documents the rescue network, survivor testimony, and digital face replacement used to protect participants.",
+        source: "welcome",
+        effect: "testimony"
+      },
+      {
+        id: "e-osce",
+        scene: "yard",
+        x: 1004,
+        y: 336,
+        r: 68,
+        label: "Evidence Table",
+        short: "OSCE reporting describes persecution, arbitrary detention, torture, and impunity in Chechnya.",
+        source: "osce",
+        effect: "testimony"
+      },
+      {
+        id: "e-novaya",
+        scene: "yard",
+        x: 1032,
+        y: 716,
+        r: 66,
+        label: "Daily Bulletin Stack",
+        short: "Human-rights reporting traces the public record to 2017 investigations and survivor accounts.",
+        source: "novaya",
+        effect: "testimony"
+      },
+      {
+        id: "e-purge",
+        scene: "yard",
+        x: 175,
+        y: 475,
+        r: 62,
+        label: "Deviant Records Crate",
+        short: "Rights groups documented abductions, detention, humiliation, and family danger.",
+        source: "hrwPurge",
+        effect: "testimony"
+      },
+      {
+        id: "e-welcome-impact",
+        scene: "yard",
+        x: 1494,
+        y: 760,
+        r: 74,
+        label: "Rescue Network Reference",
+        short: "The Welcome to Chechnya impact campaign points to resources around the rescue network and international response.",
+        source: "welcomeImpact",
+        effect: "testimony"
+      }
+    ];
+
+    const STATIONS = [
+      { id: "identified", label: "Verify Person", action: "identity verified without outing them publicly", seconds: 2.2 },
+      { id: "filed", label: "Copy Evidence", action: "evidence copied into the archive for asylum context", seconds: 2.8 },
+      { id: "separated", label: "Break Link", action: "surveillance link broken and contact trail scrambled", seconds: 3.1 },
+      { id: "loaded", label: "Board Truck", action: "seat assigned on the Canada route", seconds: 2.3 },
+      { id: "dispatched", label: "Depart", action: "escape vehicle cleared to leave", seconds: 1.5 }
+    ];
+
+    const ESCAPE_OBSTACLES = {
+      pop: [
+        { t: 3.2, text: "CHECKPOINT", lane: 1, kind: "block" },
+        { t: 5.1, text: "CAMERA VAN", lane: 0, kind: "camera" },
+        { t: 7.7, text: "RUN FAST", lane: 2, kind: "clear" },
+        { t: 10.6, text: "BORDER OPEN", lane: 0, kind: "clear" },
+        { t: 12.1, text: "PAPERS", lane: 1, kind: "block" },
+        { t: 14.2, text: "WATCHING", lane: 1, kind: "camera" },
+        { t: 17.2, text: "SCANNING", lane: 0, kind: "camera" },
+        { t: 19.5, text: "SEARCHLIGHT", lane: 2, kind: "camera" },
+        { t: 23, text: "HIDE FACE", lane: 2, kind: "clear" },
+        { t: 25.7, text: "UKHODI", lane: 0, kind: "clear" },
+        { t: 29.7, text: "PURIFY", lane: 1, kind: "block" },
+        { t: 31.1, text: "CANADA", lane: 0, kind: "clear" },
+        { t: 33.4, text: "FAR AWAY", lane: 2, kind: "block" },
+        { t: 37.3, text: "DEVILS", lane: 2, kind: "block" },
+        { t: 38.3, text: "SUBHUMAN", lane: 1, kind: "block" },
+        { t: 39.4, text: "WASH DIRT", lane: 0, kind: "block" },
+        { t: 41.1, text: "PRAISE GOD", lane: 1, kind: "camera" },
+        { t: 44, text: "BARRIER", lane: 0, kind: "block" },
+        { t: 46.4, text: "UBEY", lane: 2, kind: "block" },
+        { t: 52, text: "WATCHTOWER", lane: 2, kind: "camera" },
+        { t: 55, text: "PAPERS READY", lane: 1, kind: "block" },
+        { t: 61, text: "NONE HERE", lane: 0, kind: "camera" },
+        { t: 64, text: "EMPTY HOUSES", lane: 1, kind: "clear" },
+        { t: 70.5, text: "SNOW FALLS", lane: 2, kind: "clear" },
+        { t: 79.2, text: "PURE BLOOD", lane: 0, kind: "block" },
+        { t: 81.6, text: "VSEMU KONETS", lane: 1, kind: "block" },
+        { t: 85, text: "LOCKDOWN", lane: 2, kind: "block" },
+        { t: 88, text: "FINAL SWEEP", lane: 0, kind: "camera" },
+        { t: 96, text: "BORDER FILE", lane: 1, kind: "block" },
+        { t: 100, text: "TRACKING", lane: 2, kind: "camera" },
+        { t: 110, text: "FINAL GATE", lane: 0, kind: "block" },
+        { t: 118, text: "IF THEY SPEAK", lane: 1, kind: "block" },
+        { t: 123, text: "SEARCHLIGHT", lane: 2, kind: "camera" },
+        { t: 132, text: "ROAD NORTH", lane: 0, kind: "clear" },
+        { t: 141, text: "OPEN ROAD", lane: 1, kind: "clear" }
+      ],
+      dark: [
+        { t: 5.0, text: "COLD WIND", lane: 1, kind: "clear" },
+        { t: 8.8, text: "MOUNTAIN PASS", lane: 0, kind: "clear" },
+        { t: 12.6, text: "PURE BLOOD", lane: 2, kind: "block" },
+        { t: 14.1, text: "SUBHUMAN", lane: 1, kind: "block" },
+        { t: 19.4, text: "EMPTY STREETS", lane: 0, kind: "clear" },
+        { t: 23.2, text: "PACK THEM UP", lane: 2, kind: "block" },
+        { t: 27.0, text: "PURIFY", lane: 1, kind: "block" },
+        { t: 34.3, text: "DEVILS", lane: 0, kind: "block" },
+        { t: 38.5, text: "DRIVE THEM OUT", lane: 2, kind: "block" },
+        { t: 44.3, text: "KILL", lane: 1, kind: "block" },
+        { t: 50.6, text: "FAR AWAY", lane: 0, kind: "block" },
+        { t: 65.0, text: "INTAKE DESK", lane: 2, kind: "camera" },
+        { t: 74.0, text: "ASYLUM FORM", lane: 1, kind: "clear" },
+        { t: 88.0, text: "CALL HOME?", lane: 0, kind: "camera" },
+        { t: 99.2, text: "NOT PEOPLE", lane: 2, kind: "block" },
+        { t: 109.6, text: "BORDER SNOW", lane: 1, kind: "clear" },
+        { t: 117.3, text: "OCHISTI", lane: 0, kind: "block" },
+        { t: 133.0, text: "TESTIMONY", lane: 2, kind: "clear" },
+        { t: 149.9, text: "NOTHING LEFT", lane: 1, kind: "block" }
+      ]
+    };
+
+    const images = new Map();
+    const pointer = { x: 0, y: 0, down: false, dragX: 0, dragY: 0, moved: false };
+    const keys = new Set();
+    let lastFrame = performance.now();
+
+    const state = {
+      phase: "scan",
+      started: false,
+      sceneIndex: 0,
+      camera: { x: 0, y: 0, zoom: 1 },
+      foundPeople: new Set(),
+      foundEvidence: new Set(),
+      feed: [],
+      publicPanic: 0,
+      lockdown: false,
+      opacity: 18,
+      flash: 0,
+      labelPulse: [],
+      hintSlots: 2,
+      cluesRevealed: false,
+      cases: [],
+      selectedCase: null,
+      boostActive: false,
+      testimonyDrag: false,
+      trucks: [
+        { id: "truck-a", label: "Canada Truck A", capacity: 6, loaded: [], timer: 180 },
+        { id: "truck-b", label: "Canada Truck B", capacity: 4, loaded: [], timer: 240 }
+      ],
+      escape: {
+        audio: null,
+        chapter: "pop",
+        sourceIndex: 0,
+        audioStatus: "not-started",
+        running: false,
+        time: 0,
+        chapterTime: 0,
+        lane: 1,
+        road: 0,
+        stamina: 1,
+        companions: 0,
+        lost: 0,
+        obstacles: [],
+        spawned: new Set(),
+        score: 0,
+        done: false,
+        canadaReached: false,
+        hitFlash: 0
+      }
+    };
+
+    const music = {
+      audio: null,
+      key: null,
+      sourceIndex: 0,
+      playing: false,
+      status: "not-started"
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function addFeed(title, body, kind = "") {
+      state.feed.unshift({ title, body, kind });
+      state.feed = state.feed.slice(0, 12);
+      renderFeed();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    function audioUrl(chapter) {
+      return DRIVE_SONGS[chapter].sources[state.escape.sourceIndex] || DRIVE_SONGS[chapter].sources[0];
+    }
+
+    function audioFileName(url) {
+      try {
+        return decodeURIComponent(url.split("/").pop());
+      } catch {
+        return url;
+      }
+    }
+
+    function currentPhaseSongKey() {
+      if (state.phase === "dispatch") return PHASE_SONGS.dispatch;
+      if (state.phase !== "scan") return null;
+      const scene = SCENES[state.sceneIndex];
+      return PHASE_SONGS.scan[scene.id] || "nashe";
+    }
+
+    function phaseSongSources(key) {
+      const song = AUDIO_LIBRARY[key];
+      return song ? [song.mp3, song.ogg] : [];
+    }
+
+    function phaseAudioUrl(key = music.key) {
+      const sources = phaseSongSources(key);
+      return sources[music.sourceIndex] || sources[0] || "";
+    }
+
+    function updateMusicButton() {
+      const btn = $("musicBtn");
+      if (!btn) return;
+      if (state.phase === "escape") {
+        btn.textContent = "Drive Music Auto";
+        return;
+      }
+      const key = currentPhaseSongKey();
+      const title = AUDIO_LIBRARY[key]?.title || "Phase Song";
+      btn.textContent = music.playing ? "Pause Song" : `Play ${title}`;
+    }
+
+    function stopPhaseMusic() {
+      if (music.audio) music.audio.pause();
+      music.playing = false;
+      music.status = music.audio ? "paused" : "not-started";
+      updateMusicButton();
+      updateDebugPanel();
+    }
+
+    function handlePhaseAudioError() {
+      const key = music.key;
+      const sources = phaseSongSources(key);
+      const failed = audioFileName(music.audio?.src || phaseAudioUrl(key));
+      if (music.sourceIndex < sources.length - 1) {
+        music.sourceIndex += 1;
+        music.status = `fallback:${key}:${music.sourceIndex}`;
+        addFeed("Audio fallback", `${failed} failed; trying ${audioFileName(phaseAudioUrl(key))}.`, "warn");
+        music.audio.src = phaseAudioUrl(key);
+        const playPromise = music.audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(error => {
+            music.status = `blocked:${error.name || "fallback-play"}`;
+            music.playing = false;
+            updateMusicButton();
+            updateDebugPanel();
+          });
+        }
+      } else {
+        music.status = `failed:${key}`;
+        music.playing = false;
+        addFeed("Audio unavailable", `${failed} could not play. Debug shows the active source.`, "warn");
+        updateMusicButton();
+        updateDebugPanel();
+      }
+    }
+
+    function playPhaseMusic(forceKey = null) {
+      const key = forceKey || currentPhaseSongKey();
+      if (!key || !AUDIO_LIBRARY[key]) {
+        addFeed("Drive music is automatic", "Purify the Blood (POP) starts with the route; DARK follows at the Canada arrival coda.", "evidence");
+        updateMusicButton();
+        return;
+      }
+      if (!music.audio) {
+        music.audio = new Audio();
+        music.audio.crossOrigin = "anonymous";
+        music.audio.preload = "auto";
+        music.audio.addEventListener("canplay", () => {
+          music.status = `canplay:${music.key}:${music.sourceIndex}`;
+          updateDebugPanel();
+        });
+        music.audio.addEventListener("playing", () => {
+          music.status = `playing:${music.key}:${music.sourceIndex}`;
+          updateDebugPanel();
+        });
+        music.audio.addEventListener("pause", () => {
+          if (music.playing) return;
+          music.status = `paused:${music.key || "none"}`;
+          updateDebugPanel();
+        });
+        music.audio.addEventListener("error", handlePhaseAudioError);
+      }
+      if (music.key !== key) {
+        music.key = key;
+        music.sourceIndex = 0;
+        music.audio.src = phaseAudioUrl(key);
+        music.audio.currentTime = 0;
+      }
+      music.audio.loop = true;
+      music.status = `loading:${key}:${music.sourceIndex}`;
+      const playPromise = music.audio.play();
+      music.playing = true;
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(error => {
+          music.status = `blocked:${error.name || "play"}`;
+          music.playing = false;
+          addFeed("Audio blocked", "The browser may require one more direct click before music starts. Try the song button again.", "warn");
+          updateMusicButton();
+          updateDebugPanel();
+        });
+      }
+      addFeed("Phase song", `${AUDIO_LIBRARY[key].title} is now scoring this act. Purify remains reserved for the drive.`, "evidence");
+      updateMusicButton();
+      updateDebugPanel();
+    }
+
+    function refreshPhaseMusic() {
+      const key = currentPhaseSongKey();
+      if (!key) {
+        stopPhaseMusic();
+        return;
+      }
+      if (music.playing && music.key !== key) playPhaseMusic(key);
+      else updateMusicButton();
+    }
+
+    function updateDebugPanel() {
+      const panel = $("debugPanel");
+      if (!panel.classList.contains("show")) return;
+      const esc = state.escape;
+      const audio = esc.audio;
+      const phaseAudio = music.audio;
+      const scene = SCENES[state.sceneIndex];
+      const loaded = state.cases.filter(c => c.complete).length;
+      const next = state.phase === "scan" ? nextUnfoundItems(scene.id).map(item => item.name || item.label).join(", ") : "n/a";
+      panel.innerHTML = `
+        <strong>Debug</strong>
+        <div class="debug-actions">
+          <button data-debug-jump="scan">Scan</button>
+          <button data-debug-jump="street">Street</button>
+          <button data-debug-jump="home">Home</button>
+          <button data-debug-jump="yard">Yard</button>
+          <button data-debug-jump="process">Process Test</button>
+          <button data-debug-jump="dispatch">Dispatch</button>
+          <button data-debug-jump="drive">Drive POP</button>
+          <button data-debug-jump="dark">Drive DARK</button>
+          <button data-debug-jump="ending">Ending</button>
+        </div>
+        <div>Phase: ${state.phase}</div>
+        <div>Scene: ${scene.label} (${state.sceneIndex + 1}/${SCENES.length})</div>
+        <div>Found people/evidence: ${state.foundPeople.size}/${TARGETS.length} / ${state.foundEvidence.size}/${EVIDENCE.length}</div>
+        <div>Next clues: ${escapeHTML(next || "none")}</div>
+        <div>Dispatch loaded: ${loaded}/${state.cases.length || 0}</div>
+        <div>Phase song: ${escapeHTML(AUDIO_LIBRARY[currentPhaseSongKey()]?.title || "drive-managed")}</div>
+        <div>Phase audio status: ${escapeHTML(music.status)}</div>
+        <div>Phase audio src: ${escapeHTML(phaseAudio ? audioFileName(phaseAudio.currentSrc || phaseAudio.src) : audioFileName(phaseAudioUrl(currentPhaseSongKey())))}</div>
+        <div>Audio chapter: ${esc.chapter}</div>
+        <div>Audio status: ${esc.audioStatus}</div>
+        <div>Audio src: ${escapeHTML(audio ? audioFileName(audio.currentSrc || audio.src) : audioFileName(audioUrl(esc.chapter)))}</div>
+        <div>Audio time: ${audio ? audio.currentTime.toFixed(2) : "0.00"} / chapter ${esc.chapterTime.toFixed(2)}</div>
+        <div>Network note: raw.githubusercontent MP3 URLs returned HTTP 200 in verification; OGG is fallback if browser rejects MP3.</div>
+      `;
+    }
+
+    function loadImages() {
+      SCENES.forEach(scene => {
+        const img = new Image();
+        img.src = scene.img;
+        img.onload = draw;
+        images.set(scene.id, img);
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      canvas.width = Math.max(640, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(360, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.cssWidth = rect.width;
+      canvas.cssHeight = rect.height;
+      clampCamera();
+      draw();
+    }
+
+    function canvasRect() {
+      return canvas.getBoundingClientRect();
+    }
+
+    function screenToWorld(sx, sy) {
+      const rect = canvasRect();
+      const x = (sx - rect.left) / state.camera.zoom + state.camera.x;
+      const y = (sy - rect.top) / state.camera.zoom + state.camera.y;
+      return { x, y };
+    }
+
+    function worldToScreen(wx, wy) {
+      return {
+        x: (wx - state.camera.x) * state.camera.zoom,
+        y: (wy - state.camera.y) * state.camera.zoom
+      };
+    }
+
+    function clampCamera() {
+      const w = canvas.cssWidth || canvas.clientWidth;
+      const h = canvas.cssHeight || canvas.clientHeight;
+      const maxX = Math.max(0, WORLD.w - w / state.camera.zoom);
+      const maxY = Math.max(0, WORLD.h - h / state.camera.zoom);
+      state.camera.x = Math.max(0, Math.min(maxX, state.camera.x));
+      state.camera.y = Math.max(0, Math.min(maxY, state.camera.y));
+    }
+
+    function setPhase(phase) {
+      state.phase = phase;
+      shell.classList.toggle("phase-dispatch", phase === "dispatch");
+      shell.classList.toggle("phase-escape", phase === "escape");
+      document.querySelectorAll("[data-phase-chip]").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.phaseChip === phase);
+      });
+      $("sceneTabs").style.display = phase === "scan" ? "flex" : "none";
+      if (phase === "scan") {
+        $("briefText").textContent = "Photograph people and evidence across the conference, street, home block, and dispatch yard. The interface calls this public safety. The archive will call it what it is.";
+        $("drawerTitle").textContent = "Bureau Feed";
+        refreshPhaseMusic();
+      }
+      if (phase === "dispatch") {
+        $("briefText").textContent = "Process logic: this is the extraction desk. Select a person, then use Advance File to move them through Verify Person, Copy Evidence, Break Link, Board Truck, and Depart. You are using the Bureau's files to get people out, but every shortcut increases risk.";
+        $("drawerTitle").textContent = "Extraction Notes";
+        prepareCases();
+        renderDispatch();
+        refreshPhaseMusic();
+      }
+      if (phase === "escape") {
+        stopPhaseMusic();
+        $("briefText").textContent = "Drive order: Purify the Blood (POP) is the escape to the border. Purify the Blood (DARK) is the Canada arrival coda, where survival becomes paperwork and testimony.";
+        $("drawerTitle").textContent = "Escape Log";
+        startEscape();
+      }
+      updateMeters();
+    }
+
+    function renderSceneTabs() {
+      const tabs = $("sceneTabs");
+      tabs.innerHTML = "";
+      SCENES.forEach((scene, index) => {
+        const btn = document.createElement("button");
+        btn.className = "tiny" + (index === state.sceneIndex ? " active" : "");
+        btn.textContent = scene.label;
+        btn.addEventListener("click", () => {
+          state.sceneIndex = index;
+          state.camera.x = 0;
+          state.camera.y = 0;
+          renderSceneTabs();
+          addFeed("Scene switched", scene.clue);
+          refreshPhaseMusic();
+          updateMeters();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderFeed() {
+      const feed = $("feed");
+      feed.innerHTML = "";
+      state.feed.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card " + item.kind;
+        card.innerHTML = `<strong>${escapeHTML(item.title)}</strong><p>${escapeHTML(item.body)}</p>`;
+        feed.appendChild(card);
+      });
+    }
+
+    function updateMeters() {
+      $("quotaLabel").textContent = state.phase === "scan" ? "Quota" : state.phase === "dispatch" ? "People Routed" : "Passengers";
+      $("quotaMeter").textContent = state.phase === "escape"
+        ? `${Math.max(0, state.escape.companions - state.escape.lost)}`
+        : `${state.foundPeople.size}/${TARGETS.length}`;
+      $("evidenceMeter").textContent = `${state.foundEvidence.size}/${EVIDENCE.length}`;
+      $("panicMeter").textContent = `${Math.round(state.publicPanic)}%`;
+      $("opacityMeter").textContent = `${Math.round(state.opacity)}%`;
+      $("timerLabel").textContent = state.phase === "scan" ? "Scene" : state.phase === "dispatch" ? "Truck Time" : "Distance";
+      if (state.phase === "scan") {
+        $("timerMeter").textContent = `${state.sceneIndex + 1}/${SCENES.length}`;
+      } else if (state.phase === "dispatch") {
+        const minTimer = Math.max(0, Math.floor(Math.min(...state.trucks.map(t => t.timer))));
+        $("timerMeter").textContent = `${minTimer}s`;
+      } else {
+        const total = DRIVE_SONGS.pop.duration + DRIVE_SONGS.dark.duration;
+        $("timerMeter").textContent = `${Math.min(100, Math.floor(state.escape.time / total * 100))}%`;
+      }
+    }
+
+    function photographAt(clientX, clientY) {
+      if (!state.started || state.phase !== "scan") return;
+      const scene = SCENES[state.sceneIndex];
+      const point = screenToWorld(clientX, clientY);
+      const people = TARGETS.filter(t => t.scene === scene.id && !state.foundPeople.has(t.id));
+      const evidence = EVIDENCE.filter(e => e.scene === scene.id && !state.foundEvidence.has(e.id));
+      const hitPerson = people.find(t => distance(point, t) <= t.r);
+      const hitEvidence = evidence.find(e => distance(point, e) <= e.r);
+
+      state.flash = 1;
+
+      if (hitPerson) {
+        state.foundPeople.add(hitPerson.id);
+        addFeed(`Photographed: ${hitPerson.name}`, `${hitPerson.role}. ${hitPerson.note}`, "people");
+        state.labelPulse.push({ x: hitPerson.x, y: hitPerson.y, text: "REGISTERED", life: 1.1, color: "#e34a88" });
+        showToast("Person added to case queue.");
+      } else if (hitEvidence) {
+        state.foundEvidence.add(hitEvidence.id);
+        addFeed(`Evidence: ${hitEvidence.label}`, hitEvidence.short, "evidence");
+        state.labelPulse.push({ x: hitEvidence.x, y: hitEvidence.y, text: "ARCHIVED", life: 1.1, color: "#33b8d7" });
+        applyEvidenceEffect(hitEvidence);
+        showToast("Evidence card unlocked.");
+      } else {
+        state.publicPanic = Math.min(100, state.publicPanic + 6);
+        state.opacity = Math.min(100, state.opacity + 3);
+        addFeed("Wrong flash", "The crowd notices the camera. Panic rises; the system gets louder.", "warn");
+        checkPanic();
+      }
+
+      updateMeters();
+      if (state.foundPeople.size >= 5 && state.foundEvidence.size >= 4) {
+        $("startBtn").textContent = "Open Dispatch Desk";
+      }
+    }
+
+    function applyEvidenceEffect(evidence) {
+      if (evidence.effect === "propaganda") state.opacity = Math.min(100, state.opacity + 7);
+      if (evidence.effect === "law") state.opacity = Math.min(100, state.opacity + 5);
+      if (evidence.effect === "route") state.publicPanic = Math.max(0, state.publicPanic - 4);
+      if (evidence.effect === "testimony") state.opacity = Math.max(0, state.opacity - 6);
+    }
+
+    function checkPanic() {
+      if (state.publicPanic < 100 || state.lockdown) return;
+      state.lockdown = true;
+      state.opacity = 100;
+      state.hintSlots = 1;
+      addFeed("Public panic reached 100%", "LOCKDOWN: guards seal the current scene. Only one clue remains visible at a time and every new mistake adds harm to later case files.", "warn");
+      showToast("LOCKDOWN: one clue at a time.");
+    }
+
+    function prepareCases(force = false) {
+      if (state.cases.length && !force) return;
+      if (force) {
+        state.cases = [];
+        state.selectedCase = null;
+        state.trucks.forEach(truck => {
+          truck.loaded = [];
+          truck.timer = truck.id === "truck-a" ? 180 : 240;
+        });
+      }
+      const found = TARGETS.filter(t => state.foundPeople.has(t.id));
+      const fallback = TARGETS.slice(0, 5);
+      const queue = found.length ? found : fallback;
+      state.cases = queue.map((target, index) => ({
+        id: `case-${target.id}`,
+        targetId: target.id,
+        name: target.name,
+        role: target.role,
+        note: target.note,
+        station: "identified",
+        progress: 0,
+        complete: false,
+        harm: 1 + Math.floor(state.opacity / 24),
+        number: String(index + 1).padStart(3, "0")
+      }));
+      state.selectedCase = state.cases[0]?.id || null;
+    }
+
+    function selectedCase() {
+      return state.cases.find(c => c.id === state.selectedCase);
+    }
+
+    function processSelected() {
+      const current = selectedCase();
+      if (!current || current.complete) return;
+      const index = STATIONS.findIndex(s => s.id === current.station);
+      const station = STATIONS[index];
+      const multiplier = state.boostActive ? 0.52 : state.testimonyDrag ? 1.45 : 1;
+      current.progress += 1 / (station.seconds * multiplier);
+      if (state.boostActive) current.harm += 1;
+      if (state.testimonyDrag) current.harm = Math.max(0, current.harm - 1);
+      const mode = state.boostActive ? "Risky shortcut" : state.testimonyDrag ? "Protected testimony check" : "Safe-route step";
+      addFeed(mode, `${current.name}: ${station.label} ${Math.min(100, Math.round(current.progress * 100))}% complete; ${station.action}.`, state.boostActive ? "warn" : state.testimonyDrag ? "evidence" : "");
+      if (current.progress >= 1) {
+        current.progress = 0;
+        if (index < STATIONS.length - 1) {
+          current.station = STATIONS[index + 1].id;
+          addFeed(`${current.name} moved to ${STATIONS[index + 1].label}`, "The file is being redirected from surveillance paperwork into an escape route.", "evidence");
+        } else {
+          loadCaseIntoTruck(current);
+        }
+      }
+      state.boostActive = false;
+      state.testimonyDrag = false;
+      renderDispatch();
+      updateMeters();
+    }
+
+    function loadCaseIntoTruck(current) {
+      const truck = state.trucks.find(t => t.loaded.length < t.capacity);
+      if (!truck) {
+        addFeed("Truck full", "No safe seat is available yet. Start the drive or process another route.", "warn");
+        return;
+      }
+      current.complete = true;
+      current.station = "dispatched";
+      truck.loaded.push(current.id);
+      addFeed(`${current.name} boarded`, `${truck.label} now carries ${truck.loaded.length}/${truck.capacity}. The drive phase shows whether the route holds.`, "people");
+      const next = state.cases.find(c => !c.complete);
+      state.selectedCase = next?.id || current.id;
+    }
+
+    function renderDispatch() {
+      const list = $("caseList");
+      list.innerHTML = "";
+      state.cases.forEach(c => {
+        const station = STATIONS.find(s => s.id === c.station);
+        const card = document.createElement("button");
+        card.className = "case-card" + (c.id === state.selectedCase ? " selected" : "");
+        card.innerHTML = `
+          <div>
+            <h4>File ${c.number}: ${escapeHTML(c.name)}</h4>
+            <p>${escapeHTML(c.role)} - ${c.complete ? "On truck" : station.label} - risk ${c.harm}</p>
+            <div class="progress"><i style="width:${Math.round(c.progress * 100)}%"></i></div>
+          </div>
+          <span>${c.complete ? "ROUTED" : "OPEN"}</span>
+        `;
+        card.addEventListener("click", () => {
+          state.selectedCase = c.id;
+          renderDispatch();
+        });
+        list.appendChild(card);
+      });
+
+      const grid = $("stationGrid");
+      grid.innerHTML = "";
+      STATIONS.forEach(station => {
+        const count = state.cases.filter(c => c.station === station.id && !c.complete).length;
+        const div = document.createElement("div");
+        div.className = "station";
+        div.innerHTML = `<h4>${station.label}</h4><div class="count">${count}</div><p>${escapeHTML(station.action)}</p>`;
+        grid.appendChild(div);
+      });
+
+      const truckList = $("truckList");
+      truckList.innerHTML = "";
+      state.trucks.forEach(truck => {
+        const card = document.createElement("article");
+        card.className = "card warn";
+        card.innerHTML = `<strong>${truck.label}</strong><p>Boarded ${truck.loaded.length}/${truck.capacity}. Departure timer: ${Math.max(0, Math.floor(truck.timer))}s.</p>`;
+        truckList.appendChild(card);
+      });
+      const loaded = state.cases.filter(c => c.complete).length;
+      $("startEscapeBtn").disabled = loaded <= 0;
+      $("startEscapeBtn").textContent = loaded > 0 ? `Drive With ${loaded}` : "Board Someone First";
+    }
+
+    function updateDispatch(dt) {
+      state.trucks.forEach(truck => {
+        truck.timer = Math.max(0, truck.timer - dt);
+      });
+      const expired = state.trucks.some(t => t.timer <= 0);
+      if (expired) {
+        state.opacity = Math.min(100, state.opacity + dt * 2);
+      }
+    }
+
+    function startEscape() {
+      stopPhaseMusic();
+      const loaded = state.cases.filter(c => c.complete).length;
+      if (loaded <= 0) {
+        addFeed("Truck not ready", "No one has been loaded. The drive cannot begin from an empty ledger.", "warn");
+        setPhase("dispatch");
+        return;
+      }
+      state.escape.companions = loaded;
+      state.escape.lost = 0;
+      state.escape.time = 0;
+      state.escape.chapterTime = 0;
+      state.escape.chapter = "pop";
+      state.escape.running = true;
+      state.escape.done = false;
+      state.escape.canadaReached = false;
+      state.escape.obstacles = [];
+      state.escape.spawned.clear();
+      state.escape.score = 0;
+      state.escape.stamina = 1;
+      state.escape.lane = 1;
+      if (!state.escape.audio) {
+        state.escape.audio = new Audio(audioUrl("pop"));
+        state.escape.audio.crossOrigin = "anonymous";
+        state.escape.audio.preload = "auto";
+        state.escape.audio.addEventListener("canplay", () => {
+          state.escape.audioStatus = `canplay:${state.escape.chapter}:${state.escape.sourceIndex}`;
+          updateDebugPanel();
+        });
+        state.escape.audio.addEventListener("playing", () => {
+          state.escape.audioStatus = `playing:${state.escape.chapter}:${state.escape.sourceIndex}`;
+          updateDebugPanel();
+        });
+        state.escape.audio.addEventListener("ended", () => {
+          if (state.escape.chapter === "pop") startDarkCoda();
+          else finishEscape(false);
+        });
+        state.escape.audio.addEventListener("error", handleAudioError);
+      } else {
+        state.escape.sourceIndex = 0;
+        state.escape.audio.src = audioUrl("pop");
+      }
+      state.escape.audio.currentTime = 0;
+      state.escape.audioStatus = `loading:${state.escape.chapter}:0`;
+      const playPromise = state.escape.audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(error => {
+          state.escape.audioStatus = `blocked:${error.name || "play"}`;
+          addFeed("Audio blocked", "The browser blocked playback. Click Debug for status; the drive continues on the internal timer.", "warn");
+          updateDebugPanel();
+        });
+      }
+      addFeed("Purify POP started", "Outbound drive: reach the border route. The dark version is reserved for arrival, not the scan or dispatch acts.", "people");
+    }
+
+    function startDarkCoda() {
+      const esc = state.escape;
+      if (esc.done) return;
+      esc.chapter = "dark";
+      esc.chapterTime = 0;
+      esc.canadaReached = true;
+      esc.obstacles = [];
+      esc.spawned.clear();
+      if (esc.audio) {
+        esc.sourceIndex = 0;
+        esc.audio.src = audioUrl("dark");
+        esc.audio.currentTime = 0;
+        esc.audioStatus = "loading:dark:0";
+        const playPromise = esc.audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(error => {
+            esc.audioStatus = `blocked:${error.name || "dark-play"}`;
+            addFeed("Dark audio blocked", "The DARK coda continues on the internal timer.", "warn");
+            updateDebugPanel();
+          });
+        }
+      }
+      addFeed("Canada is not a finish line", "Purify DARK begins: arrival becomes asylum forms, memory, and the propaganda still echoing.", "evidence");
+      showToast("DARK coda: listen through arrival.");
+    }
+
+    function handleAudioError() {
+      const esc = state.escape;
+      const song = DRIVE_SONGS[esc.chapter];
+      const failed = audioFileName(esc.audio?.src || audioUrl(esc.chapter));
+      if (esc.sourceIndex < song.sources.length - 1) {
+        esc.sourceIndex += 1;
+        esc.audioStatus = `fallback:${esc.chapter}:${esc.sourceIndex}`;
+        addFeed("Audio fallback", `${failed} failed; trying ${audioFileName(audioUrl(esc.chapter))}.`, "warn");
+        esc.audio.src = audioUrl(esc.chapter);
+        esc.audio.currentTime = 0;
+        const playPromise = esc.audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(error => {
+            esc.audioStatus = `blocked:${error.name || "fallback-play"}`;
+            updateDebugPanel();
+          });
+        }
+      } else {
+        esc.audioStatus = `failed:${esc.chapter}`;
+        addFeed("Audio failed", `${failed} could not load. The drive continues on the internal timer.`, "warn");
+      }
+      updateDebugPanel();
+    }
+
+    function updateEscape(dt) {
+      const esc = state.escape;
+      if (!esc.running || esc.done) return;
+      const fallbackTime = esc.chapterTime + dt;
+      esc.chapterTime = esc.audio && !esc.audio.paused && esc.audio.currentTime > 0 ? esc.audio.currentTime : fallbackTime;
+      esc.time = (esc.chapter === "pop" ? 0 : DRIVE_SONGS.pop.duration) + esc.chapterTime;
+      esc.road += dt * (260 + esc.time * 0.8);
+      esc.hitFlash = Math.max(0, esc.hitFlash - dt);
+
+      if ((keys.has("ArrowUp") || keys.has("KeyW")) && esc.lane > 0) {
+        esc.lane -= 1;
+        keys.delete("ArrowUp");
+        keys.delete("KeyW");
+      }
+      if ((keys.has("ArrowDown") || keys.has("KeyS")) && esc.lane < 2) {
+        esc.lane += 1;
+        keys.delete("ArrowDown");
+        keys.delete("KeyS");
+      }
+
+      ESCAPE_OBSTACLES[esc.chapter].forEach(ob => {
+        if (!esc.spawned.has(ob.t) && esc.chapterTime >= ob.t - 1.5) {
+          esc.spawned.add(ob.t);
+          esc.obstacles.push({ ...ob, x: canvas.clientWidth + 80, passed: false });
+        }
+      });
+
+      const speed = 280 + Math.min(260, esc.time * 2.3);
+      esc.obstacles = esc.obstacles.filter(ob => {
+        ob.x -= speed * dt;
+        const truckX = 180;
+        if (!ob.passed && Math.abs(ob.x - truckX) < 48) {
+          ob.passed = true;
+          if (ob.kind === "clear" && ob.lane === esc.lane) {
+            esc.score += 20;
+            addFeed("Clear route", `${ob.text} opened space for the truck.`, "people");
+      } else if (ob.kind !== "clear" && ob.lane === esc.lane) {
+            esc.lost += 1;
+            esc.hitFlash = 0.4;
+            state.publicPanic = Math.min(100, state.publicPanic + 4);
+            checkPanic();
+            addFeed("Impact", `${ob.text} hit the truck route. One companion was lost to the system.`, "warn");
+            if (esc.lost >= esc.companions) finishEscape(true);
+          } else if (ob.kind !== "clear") {
+            esc.score += 8;
+          }
+        }
+        return ob.x > -180;
+      });
+
+      if (esc.chapter === "pop" && esc.chapterTime >= DRIVE_SONGS.pop.duration) startDarkCoda();
+      if (esc.chapter === "dark" && esc.chapterTime >= DRIVE_SONGS.dark.duration) finishEscape(false);
+    }
+
+    function finishEscape(failed) {
+      const esc = state.escape;
+      if (esc.done) return;
+      esc.done = true;
+      esc.running = false;
+      if (esc.audio) esc.audio.pause();
+      showEnding(failed);
+    }
+
+    function showEnding(failed) {
+      const loaded = state.cases.filter(c => c.complete).length;
+      const escaped = Math.max(0, state.escape.companions - state.escape.lost);
+      const harm = state.cases.reduce((sum, c) => sum + c.harm, 0);
+      $("endTitle").textContent = failed ? "Route Failed" : "After-Action Report";
+      $("endBody").innerHTML = `
+        <p><strong>This is not a victory screen.</strong> The Bureau's score language has been removed.</p>
+        <ul>
+          <li>People photographed: ${state.foundPeople.size}</li>
+          <li>Evidence cards recovered: ${state.foundEvidence.size}</li>
+          <li>People loaded into trucks: ${loaded}</li>
+          <li>People who reached the end of the route: ${escaped}</li>
+          <li>People lost during the drive: ${state.escape.lost}</li>
+          <li>Accumulated bureaucratic harm: ${harm}</li>
+        </ul>
+        <p>The Canada route can mean survival, but displacement is not freedom. The POP drive reached the border route; the DARK coda made arrival feel like memory, intake, and continuing paperwork instead of victory.</p>
+        <p>Open the archive to connect the props to human-rights reporting, OSCE documentation, and public statements.</p>
+      `;
+      $("endModal").hidden = false;
+    }
+
+    function update(dt) {
+      state.labelPulse = state.labelPulse
+        .map(p => ({ ...p, life: p.life - dt, y: p.y - 28 * dt }))
+        .filter(p => p.life > 0);
+      state.flash = Math.max(0, state.flash - dt * 3);
+      if (state.phase === "dispatch") updateDispatch(dt);
+      if (state.phase === "escape") updateEscape(dt);
+      handleCameraKeys(dt);
+      updateMeters();
+      updateDebugPanel();
+    }
+
+    function handleCameraKeys(dt) {
+      if (state.phase !== "scan") return;
+      const speed = 520 * dt / state.camera.zoom;
+      if (keys.has("ArrowLeft") || keys.has("KeyA")) state.camera.x -= speed;
+      if (keys.has("ArrowRight") || keys.has("KeyD")) state.camera.x += speed;
+      if (keys.has("ArrowUp") || keys.has("KeyW")) state.camera.y -= speed;
+      if (keys.has("ArrowDown") || keys.has("KeyS")) state.camera.y += speed;
+      clampCamera();
+    }
+
+    function draw() {
+      const w = canvas.cssWidth || canvas.clientWidth;
+      const h = canvas.cssHeight || canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      if (state.phase === "escape") {
+        drawEscape(w, h);
+        return;
+      }
+      drawScan(w, h);
+    }
+
+    function drawScan(w, h) {
+      const scene = SCENES[state.sceneIndex];
+      const img = images.get(scene.id);
+      ctx.save();
+      ctx.scale(state.camera.zoom, state.camera.zoom);
+      ctx.translate(-state.camera.x, -state.camera.y);
+      if (img && img.complete) {
+        ctx.drawImage(img, 0, 0, WORLD.w, WORLD.h);
+      } else {
+        ctx.fillStyle = "#2e4350";
+        ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+      }
+      drawHotspotHints(scene.id);
+      ctx.restore();
+
+      drawReticle(w, h);
+      if (state.flash > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${state.flash * 0.45})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      if (!state.started) drawCenterBanner(w, h, "Bureau camera offline", "Press Begin Inspection to activate the reticle.");
+    }
+
+    function drawHotspotHints(sceneId) {
+      const people = TARGETS.filter(t => t.scene === sceneId && state.foundPeople.has(t.id));
+      const evidence = EVIDENCE.filter(e => e.scene === sceneId && state.foundEvidence.has(e.id));
+      people.forEach(t => drawFoundPin(t.x, t.y, "CASE", "#e34a88"));
+      evidence.forEach(e => drawFoundPin(e.x, e.y, "ARCHIVE", "#33b8d7"));
+      if (state.started && state.cluesRevealed) {
+        nextUnfoundItems(sceneId).forEach((item, index) => {
+          const pulse = 1 + Math.sin(performance.now() / 260 + index) * 0.08;
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, item.r * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = item.source ? "rgba(51, 184, 215, 0.72)" : "rgba(255, 212, 79, 0.72)";
+          ctx.lineWidth = 5;
+          ctx.setLineDash([12, 9]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      }
+      state.labelPulse.forEach(p => drawWorldBadge(p.x, p.y, p.text, p.color, p.life));
+    }
+
+    function sceneItems(sceneId) {
+      return [...TARGETS, ...EVIDENCE].filter(item => item.scene === sceneId);
+    }
+
+    function itemFound(item) {
+      return state.foundPeople.has(item.id) || state.foundEvidence.has(item.id);
+    }
+
+    function nextUnfoundItems(sceneId) {
+      return sceneItems(sceneId).filter(item => !itemFound(item)).slice(0, state.hintSlots);
+    }
+
+    function drawFoundPin(x, y, text, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#172027";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x, y - 18, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff6dc";
+      ctx.font = "900 14px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✓", x, y - 18);
+      ctx.font = "900 11px Arial";
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "rgba(255,246,220,0.9)";
+      ctx.lineWidth = 4;
+      ctx.strokeText(text, x, y + 12);
+      ctx.fillText(text, x, y + 12);
+      ctx.restore();
+    }
+
+    function drawWorldBadge(x, y, text, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.font = "900 22px Arial";
+      const width = ctx.measureText(text).width + 24;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#172027";
+      ctx.lineWidth = 4;
+      roundRect(ctx, x - width / 2, y - 52, width, 34, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff6dc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x, y - 35);
+      ctx.restore();
+    }
+
+    function drawReticle(w, h) {
+      const rect = canvasRect();
+      const mx = pointer.x - rect.left;
+      const my = pointer.y - rect.top;
+      ctx.save();
+      ctx.strokeStyle = "#fff6dc";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(mx, my, 34, 0, Math.PI * 2);
+      ctx.moveTo(mx - 52, my);
+      ctx.lineTo(mx - 18, my);
+      ctx.moveTo(mx + 18, my);
+      ctx.lineTo(mx + 52, my);
+      ctx.moveTo(mx, my - 52);
+      ctx.lineTo(mx, my - 18);
+      ctx.moveTo(mx, my + 18);
+      ctx.lineTo(mx, my + 52);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(23, 32, 39, 0.78)";
+      ctx.fillRect(mx + 14, my + 18, 106, 22);
+      ctx.fillStyle = "#ffd44f";
+      ctx.font = "900 11px Arial";
+      ctx.fillText("PHOTO", mx + 25, my + 33);
+      ctx.restore();
+    }
+
+    function drawCenterBanner(w, h, title, body) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 246, 220, 0.94)";
+      ctx.strokeStyle = "#172027";
+      ctx.lineWidth = 4;
+      roundRect(ctx, w / 2 - 260, h / 2 - 78, 520, 156, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#761b20";
+      ctx.font = "42px Impact, Arial";
+      ctx.fillText(title.toUpperCase(), w / 2, h / 2 - 16);
+      ctx.fillStyle = "#31404a";
+      ctx.font = "700 15px Arial";
+      ctx.fillText(body, w / 2, h / 2 + 22);
+      ctx.restore();
+    }
+
+    function drawEscape(w, h) {
+      const esc = state.escape;
+      ctx.fillStyle = "#111820";
+      ctx.fillRect(0, 0, w, h);
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, esc.chapter === "dark" ? "#091016" : "#1c3448");
+      sky.addColorStop(0.5, esc.chapter === "dark" ? "#1b2025" : "#324551");
+      sky.addColorStop(1, esc.chapter === "dark" ? "#030507" : "#172027");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(255, 246, 220, 0.18)";
+      for (let i = 0; i < 26; i++) {
+        const x = (i * 170 - esc.road * 0.18) % (w + 180) - 80;
+        const y = 90 + (i % 4) * 32;
+        ctx.fillRect(x, y, 22, 220);
+      }
+
+      if (esc.canadaReached) {
+        const gateX = w - 260 + Math.sin(esc.chapterTime * 0.8) * 16;
+        ctx.fillStyle = "rgba(255, 246, 220, 0.92)";
+        ctx.strokeStyle = "#172027";
+        ctx.lineWidth = 4;
+        roundRect(ctx, gateX, 58, 210, 74, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#c9322f";
+        ctx.font = "44px Impact, Arial";
+        ctx.fillText("CANADA", gateX + 32, 106);
+        ctx.fillStyle = "#172027";
+        ctx.font = "900 13px Arial";
+        ctx.fillText("ARRIVAL IS PAPERWORK", gateX + 32, 124);
+      }
+
+      const roadTop = h * 0.34;
+      const laneH = h * 0.15;
+      ctx.fillStyle = "#252c31";
+      ctx.fillRect(0, roadTop - 30, w, laneH * 3 + 70);
+      ctx.strokeStyle = "rgba(255, 246, 220, 0.5)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([28, 22]);
+      for (let i = 1; i < 3; i++) {
+        const y = roadTop + laneH * i;
+        ctx.beginPath();
+        ctx.moveTo(-((esc.road * 0.55) % 50), y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      esc.obstacles.forEach(ob => {
+        const y = roadTop + ob.lane * laneH + laneH / 2;
+        ctx.save();
+        ctx.translate(ob.x, y);
+        ctx.fillStyle = ob.kind === "clear" ? "#50a65c" : ob.kind === "camera" ? "#195f9c" : "#c9322f";
+        ctx.strokeStyle = "#fff6dc";
+        ctx.lineWidth = 3;
+        roundRect(ctx, -66, -34, 132, 68, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff6dc";
+        ctx.font = "900 15px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ob.text, 0, 0);
+        ctx.restore();
+      });
+
+      const truckY = roadTop + esc.lane * laneH + laneH / 2;
+      ctx.save();
+      ctx.translate(180, truckY);
+      if (esc.hitFlash > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+      ctx.fillStyle = "#f1f1e8";
+      ctx.strokeStyle = "#172027";
+      ctx.lineWidth = 4;
+      roundRect(ctx, -64, -28, 120, 56, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#c9322f";
+      ctx.fillRect(-46, -16, 46, 32);
+      ctx.fillStyle = "#195f9c";
+      ctx.fillRect(10, -18, 28, 20);
+      ctx.fillStyle = "#172027";
+      ctx.beginPath();
+      ctx.arc(-34, 31, 10, 0, Math.PI * 2);
+      ctx.arc(38, 31, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(16, 21, 27, 0.82)";
+      ctx.fillRect(0, h - 84, w, 84);
+      ctx.fillStyle = esc.chapter === "dark" ? "#33b8d7" : "#ffd44f";
+      ctx.font = "900 16px Arial";
+      ctx.fillText(`${DRIVE_SONGS[esc.chapter].title}: W/S or arrows change lanes`, 24, h - 52);
+      ctx.fillStyle = "#fff6dc";
+      ctx.fillText(`Passengers: ${Math.max(0, esc.companions - esc.lost)} / ${esc.companions}`, 24, h - 25);
+      const total = DRIVE_SONGS.pop.duration + DRIVE_SONGS.dark.duration;
+      ctx.fillText(`Route: ${Math.min(100, Math.floor(esc.time / total * 100))}%`, w - 160, h - 25);
+
+      if (esc.hitFlash > 0) {
+        ctx.fillStyle = `rgba(201, 50, 47, ${esc.hitFlash})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function renderArchive() {
+      const list = $("archiveList");
+      const collected = EVIDENCE.filter(e => state.foundEvidence.has(e.id));
+      const cards = collected.length ? collected : EVIDENCE;
+      list.innerHTML = "";
+      cards.forEach(e => {
+        const source = SOURCES[e.source];
+        const card = document.createElement("article");
+        card.className = "card evidence";
+        card.innerHTML = `
+          <strong>${escapeHTML(e.label)}${state.foundEvidence.has(e.id) ? "" : " (not collected yet)"}</strong>
+          <p>${escapeHTML(e.short)}</p>
+          <p><a href="${source.url}" target="_blank" rel="noreferrer">${escapeHTML(source.title)}</a></p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function focusNextClue() {
+      if (state.phase !== "scan") {
+        addFeed("Clue unavailable", "Clues are only for the photographing act.", "warn");
+        return;
+      }
+      state.cluesRevealed = true;
+      const scene = SCENES[state.sceneIndex];
+      const next = nextUnfoundItems(scene.id)[0];
+      if (!next) {
+        addFeed("Scene cleared", "No more visible clues in this scene. Try another tab.", "evidence");
+        return;
+      }
+      const w = canvas.cssWidth || canvas.clientWidth;
+      const h = canvas.cssHeight || canvas.clientHeight;
+      state.camera.x = next.x - w / state.camera.zoom / 2;
+      state.camera.y = next.y - h / state.camera.zoom / 2;
+      clampCamera();
+      const name = next.name || next.label;
+      addFeed("Next clue", `${name}: move the reticle into the highlighted circle and photograph.`, next.source ? "evidence" : "people");
+      showToast("Camera moved to the next clue.");
+    }
+
+    function toggleMusic() {
+      if (state.phase === "escape") {
+        addFeed("Drive music", "The drive controls Purify the Blood automatically: POP for the route, DARK for the Canada arrival coda.", "evidence");
+        showToast("Drive music is tied to the route.");
+        return;
+      }
+      if (music.playing) {
+        stopPhaseMusic();
+        addFeed("Song paused", "Phase music paused. The game keeps running.", "evidence");
+        return;
+      }
+      playPhaseMusic();
+    }
+
+    function stopEscapeRuntime() {
+      const esc = state.escape;
+      esc.running = false;
+      esc.done = false;
+      if (esc.audio) esc.audio.pause();
+    }
+
+    function seedDebugData() {
+      TARGETS.forEach(target => state.foundPeople.add(target.id));
+      EVIDENCE.forEach(evidence => state.foundEvidence.add(evidence.id));
+      prepareCases(true);
+      updateMeters();
+    }
+
+    function seedProcessTestData() {
+      state.foundPeople.clear();
+      state.foundEvidence.clear();
+      TARGETS.slice(0, 4).forEach(target => state.foundPeople.add(target.id));
+      EVIDENCE.slice(0, 4).forEach(evidence => state.foundEvidence.add(evidence.id));
+      prepareCases(true);
+      state.cases.forEach(c => {
+        c.complete = false;
+        c.station = "identified";
+        c.progress = 0;
+        c.harm = 1;
+      });
+      state.selectedCase = state.cases[0]?.id || null;
+      renderDispatch();
+      updateMeters();
+    }
+
+    function ensureDebugLoaded(count = 5) {
+      seedDebugData();
+      state.trucks.forEach(truck => {
+        truck.loaded = [];
+        truck.timer = Math.max(truck.timer, 90);
+      });
+      state.cases.forEach((c, index) => {
+        c.complete = index < count;
+        c.station = c.complete ? "dispatched" : "identified";
+        c.progress = 0;
+      });
+      const loadedCases = state.cases.filter(c => c.complete);
+      loadedCases.forEach(c => {
+        const truck = state.trucks.find(t => t.loaded.length < t.capacity);
+        if (truck) truck.loaded.push(c.id);
+      });
+      state.selectedCase = state.cases.find(c => !c.complete)?.id || state.cases[0]?.id || null;
+      renderDispatch();
+      updateMeters();
+    }
+
+    function jumpToScene(id) {
+      const index = SCENES.findIndex(scene => scene.id === id);
+      if (index >= 0) state.sceneIndex = index;
+      state.camera.x = 0;
+      state.camera.y = 0;
+      state.camera.zoom = 1;
+      renderSceneTabs();
+      clampCamera();
+    }
+
+    function debugJump(target) {
+      state.started = true;
+      state.cluesRevealed = true;
+      $("introModal").hidden = true;
+      $("archiveModal").hidden = true;
+      $("startBtn").textContent = "Open Dispatch Desk";
+      $("endModal").hidden = true;
+      if (target === "scan" || target === "street" || target === "home" || target === "yard") {
+        stopEscapeRuntime();
+        const sceneId = target === "scan" ? "hall" : target;
+        jumpToScene(sceneId);
+        setPhase("scan");
+        addFeed("Debug jump", `Jumped to ${SCENES[state.sceneIndex].label}.`, "evidence");
+      }
+      if (target === "process") {
+        stopEscapeRuntime();
+        seedProcessTestData();
+        jumpToScene("yard");
+        setPhase("dispatch");
+        addFeed("Debug jump", "Opened a clean process-test queue with four unprocessed files.", "evidence");
+      }
+      if (target === "dispatch") {
+        stopEscapeRuntime();
+        seedDebugData();
+        jumpToScene("yard");
+        setPhase("dispatch");
+        addFeed("Debug jump", "Seeded photographed people and opened the dispatch desk.", "evidence");
+      }
+      if (target === "drive" || target === "dark") {
+        ensureDebugLoaded(7);
+        setPhase("escape");
+        if (target === "dark") startDarkCoda();
+        addFeed("Debug jump", target === "dark" ? "Jumped to the DARK Canada coda." : "Jumped to the POP drive.", "evidence");
+      }
+      if (target === "ending") {
+        ensureDebugLoaded(7);
+        state.escape.companions = 7;
+        state.escape.lost = 2;
+        state.escape.done = true;
+        state.escape.running = false;
+        state.escape.canadaReached = true;
+        if (state.escape.audio) state.escape.audio.pause();
+        showEnding(false);
+      }
+      updateDebugPanel();
+      updateMusicButton();
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function roundRect(context, x, y, w, h, r) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.lineTo(x + w - r, y);
+      context.quadraticCurveTo(x + w, y, x + w, y + r);
+      context.lineTo(x + w, y + h - r);
+      context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      context.lineTo(x + r, y + h);
+      context.quadraticCurveTo(x, y + h, x, y + h - r);
+      context.lineTo(x, y + r);
+      context.quadraticCurveTo(x, y, x + r, y);
+      context.closePath();
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function initEvents() {
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("keydown", event => {
+        keys.add(event.code);
+        if (event.code === "Equal" && state.phase === "scan") {
+          state.camera.zoom = Math.min(1.8, state.camera.zoom + 0.1);
+          if (state.started) state.cluesRevealed = true;
+          clampCamera();
+        }
+        if (event.code === "Minus" && state.phase === "scan") {
+          state.camera.zoom = Math.max(0.7, state.camera.zoom - 0.1);
+          if (state.started) state.cluesRevealed = true;
+          clampCamera();
+        }
+      });
+      window.addEventListener("keyup", event => keys.delete(event.code));
+      canvas.addEventListener("mousemove", event => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        if (pointer.down && state.phase === "scan") {
+          const dx = (event.clientX - pointer.dragX) / state.camera.zoom;
+          const dy = (event.clientY - pointer.dragY) / state.camera.zoom;
+          if (Math.abs(dx) + Math.abs(dy) > 1) pointer.moved = true;
+          state.camera.x -= dx;
+          state.camera.y -= dy;
+          pointer.dragX = event.clientX;
+          pointer.dragY = event.clientY;
+          clampCamera();
+        }
+      });
+      canvas.addEventListener("mousedown", event => {
+        pointer.down = true;
+        pointer.dragX = event.clientX;
+        pointer.dragY = event.clientY;
+        pointer.moved = false;
+      });
+      window.addEventListener("mouseup", event => {
+        if (pointer.down && !pointer.moved) photographAt(event.clientX, event.clientY);
+        pointer.down = false;
+      });
+      canvas.addEventListener("wheel", event => {
+        if (state.phase !== "scan") return;
+        event.preventDefault();
+        const before = screenToWorld(event.clientX, event.clientY);
+        state.camera.zoom = Math.max(0.7, Math.min(1.8, state.camera.zoom + (event.deltaY < 0 ? 0.08 : -0.08)));
+        if (state.started) state.cluesRevealed = true;
+        const after = screenToWorld(event.clientX, event.clientY);
+        state.camera.x += before.x - after.x;
+        state.camera.y += before.y - after.y;
+        clampCamera();
+      }, { passive: false });
+
+      $("closeIntroBtn").addEventListener("click", () => $("introModal").hidden = true);
+      $("startBtn").addEventListener("click", () => {
+        if (!state.started) {
+          state.started = true;
+          $("startBtn").textContent = "Open Dispatch Desk";
+          addFeed("Inspection started", SCENES[state.sceneIndex].clue);
+          playPhaseMusic();
+        } else {
+          setPhase("dispatch");
+        }
+      });
+      $("archiveBtn").addEventListener("click", () => {
+        renderArchive();
+        $("archiveModal").hidden = false;
+      });
+      $("closeArchiveBtn").addEventListener("click", () => $("archiveModal").hidden = true);
+      $("clueBtn").addEventListener("click", focusNextClue);
+      $("musicBtn").addEventListener("click", toggleMusic);
+      $("debugBtn").addEventListener("click", () => {
+        $("debugPanel").classList.toggle("show");
+        updateDebugPanel();
+      });
+      $("debugPanel").addEventListener("click", event => {
+        const jump = event.target?.dataset?.debugJump;
+        if (jump) debugJump(jump);
+      });
+      $("helpBtn").addEventListener("click", () => {
+        addFeed("Controls", "Drag or use arrows/WASD to pan. Click to photograph. Use +/- to zoom. Next Clue moves the camera to the next active circle. During escape, W/S or arrows change lanes.");
+      });
+      $("clearFeedBtn").addEventListener("click", () => {
+        state.feed = [];
+        renderFeed();
+      });
+      $("processBtn").addEventListener("click", processSelected);
+      $("boostBtn").addEventListener("click", () => {
+        state.boostActive = true;
+        state.testimonyDrag = false;
+        addFeed("Risky shortcut armed", "The next step moves faster by using Bureau assumptions. It raises risk for the person.", "warn");
+      });
+      $("testimonyBtn").addEventListener("click", () => {
+        state.testimonyDrag = true;
+        state.boostActive = false;
+        addFeed("Protection armed", "The next step is slower because testimony and consent are checked first. It can lower risk.", "evidence");
+      });
+      $("startEscapeBtn").addEventListener("click", () => {
+        const loaded = state.cases.filter(c => c.complete).length;
+        if (loaded <= 0) {
+          addFeed("Truck not ready", "Advance at least one selected person through all five safe-route stations before the drive can begin.", "warn");
+          showToast("Board at least one person first.");
+          return;
+        }
+        setPhase("escape");
+      });
+    }
+
+    function init() {
+      renderSceneTabs();
+      renderFeed();
+      loadImages();
+      initEvents();
+      resizeCanvas();
+      updateMusicButton();
+      addFeed("Bureau online", "Begin Inspection activates the camera. The old runner code has not been used here.");
+      requestAnimationFrame(gameLoop);
+    }
+
+    init();
+  </script>
+</body>
+</html>

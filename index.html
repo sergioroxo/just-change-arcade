@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Just Change · Playtest Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fbf7ff,#140c1f);
+  --ink:light-dark(#1d1029,#f4ecff);
+  --muted:light-dark(#5e4d70,#b9a8cc);
+  --card:light-dark(#ffffff,#21152f);
+  --line:light-dark(#e4d8f0,#3a2a4d);
+  --pink:#ff2e88; --yellow:#ffd21f; --violet:#7b3cff;
+  --live:light-dark(#0a7d4f,#4ee0a1);
+  --copy:light-dark(#1f5fd6,#7fb0ff);
+  --issues:light-dark(#b25a00,#ffb054);
+  --build:light-dark(#8a3fb8,#d79bff);
+  --held:light-dark(#9b1c4d,#ff7aa8);
+  --missing:light-dark(#6b6b6b,#9a9a9a);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:40px 0 18px;border-bottom:4px solid var(--pink)}
+h1{font-family:Bungee,Rubik,sans-serif;font-weight:400;font-size:clamp(30px,6vw,56px);line-height:1;margin:0 0 10px;letter-spacing:.5px}
+h1 span{color:var(--pink)}
+.lede{max-width:70ch;color:var(--muted);margin:0 0 18px}
+.figs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
+.fig b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.fig small{color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px Rubik,sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+input[type=search]{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:15px Rubik,sans-serif}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+nav.jump a{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+section.shelf{padding:34px 0 8px}
+.shelf h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,3.4vw,28px);margin:0;line-height:1.1}
+.shelf .when{display:inline-block;background:var(--yellow);color:#1d1029;font-weight:700;font-size:13px;border-radius:6px;padding:2px 8px;margin:0 0 8px}
+.shelf p.why{color:var(--muted);max-width:75ch;margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--st)}
+.card h3{margin:0;font-size:18px;line-height:1.2}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--st)}
+.note{font-size:14px;margin:0}
+.tools{font-size:13px;margin:0}
+.tools b{font-weight:500;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.btn{display:inline-block;text-decoration:none;font:700 14px Rubik,sans-serif;border-radius:8px;padding:7px 12px;border:2px solid var(--ink)}
+.btn.play{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.alt{background:transparent;font-weight:500;padding:5px 10px;font-size:13px;border-width:1px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+details.src{font-size:12px;color:var(--muted)}
+details.src summary{cursor:pointer}
+details.src code{word-break:break-all}
+.id{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}
+.marker{margin:34px 0 0;border:3px dashed var(--pink);border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.marker b{font-family:Bungee,sans-serif;font-weight:400;font-size:20px;color:var(--pink)}
+.marker p{margin:0;max-width:80ch}
+.empty{color:var(--muted);font-style:italic}
+footer{margin:50px 0 0;padding:24px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer li{margin:4px 0}
+/* gate */
+#gate{position:fixed;inset:0;z-index:50;background:rgba(10,4,18,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden]{display:none}
+#gate .box{background:var(--card);color:var(--ink);max-width:560px;border-radius:16px;padding:26px;border-top:6px solid var(--pink)}
+#gate h2{font-family:Bungee,sans-serif;font-weight:400;margin:0 0 10px;font-size:24px}
+#gate p{margin:0 0 12px}
+#gate button{font:700 16px Rubik,sans-serif;background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+@media (max-width:560px){.controls{position:static}.fig{min-width:0;flex:1 1 40%}}
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
+  <div class="box">
+    <h2 id="gate-h">Content notice</h2>
+    <p>This arcade collects research prototypes from <b>Just Change</b>, part of the SurvivingSOGICE doctoral project. The games satirise and critique conversion practices (SOGICE).</p>
+    <p>They show homophobic and transphobic rhetoric, religious coercion, references to documented abuse and the language of "ex-gay" programmes, often voiced by the games' fictional institutions.</p>
+    <p>This is a playtest build for checking and validating the work. Labels are honest: some games are unfinished or broken.</p>
+    <button id="enter" type="button">I understand, enter</button>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <h1>JUST CHANGE <span>playtest arcade</span></h1>
+    <p class="lede">Every playable game and prototype from the Just Change strand of SurvivingSOGICE, shelved in the order it was made. It runs from Turn For Me in March 2026, through the Bergen Pride edition and the Bodø talk, to the counter-arcade that followed the White House arcade in September. Status labels describe the build, not its quality. Record your verdicts and reviews in the <a href="https://claude.ai/artifact/8JnWmroLgMAvGgQ2CQQWDS" target="_blank" rel="noopener">project atlas</a>; each card names its atlas card under “Source and atlas card”.</p>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+
+<div class="controls wrap" id="controls" role="toolbar" aria-label="Filter games">
+  <input type="search" id="q" placeholder="Search title, tool or note…" aria-label="Search games">
+</div>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+  <p><b>How to read this page</b></p>
+  <ul>
+    <li><b>Live</b>: the game's own GitHub Pages site, which is its current home. <b>Copy here</b>: a playable copy kept in this arcade, made 24 Dec 2026 from the source folder named on the card. <b>Known issues</b>: a copy that is playable but has a flagged problem. <b>Needs build</b>: source only. <b>Held back</b>: not included until decided. <b>Page missing</b>: the expected Pages URL returns 404.</li>
+    <li>Dates come from git history, file dates and conversation exports. Where a date is a file date or still uncertain, the card says so.</li>
+    <li>Several games stream music from the public <code>Just-Change</code> audio repository, which must stay public for them to play with sound.</li>
+    <li>Built from local folders. The source folders were not changed; copies only. See README.md for what was left out of each copy.</li>
+  </ul>
+</footer>
+
+<script>
+const JCS='https://sergioroxo.github.io/Just-Change-Star/';
+const GH='https://sergioroxo.github.io/';
+const STATUS={
+  live:{label:'Live',c:'var(--live)'},
+  copy:{label:'Copy here',c:'var(--copy)'},
+  issues:{label:'Known issues',c:'var(--issues)'},
+  build:{label:'Needs build',c:'var(--build)'},
+  held:{label:'Held back',c:'var(--held)'},
+  missing:{label:'Page missing',c:'var(--missing)'}
+};
+const SHELVES=[
+  {id:'origins',when:'Mar – Apr 2026',t:'Origins: Turn For Me and the first arcade',why:'Turn For Me (song from 2024) opened the project. Within weeks it became a campaign of satirical "conversion" minigames, and Codex turned out ten campaign versions in 72 minutes on 19 March.'},
+  {id:'bergen',when:'May – Jun 2026',t:'Bergen Pride edition and the Bodø talk',why:'The conference edition went live on 26 May 2026, the same day as the Northern Star Symposium talk in Bodø. Fruit Pie Fury moved to a different genre, built on a real person and a real event.'},
+  {id:'summer',when:'Jul – Aug 2026',t:'Arcade expansion and single-model trials',why:'More levels with their own songs. In August came the first "one model, one game" trials, where each model got the same brief.'},
+  {id:'marker'},
+  {id:'september',when:'Sep 2026',t:'After arcade.gov: model relays',why:'Once a government was shipping propaganda games, the risk raised in Bodø (that AI makes such games cheap) became real. The September builds pass one brief between several models and compare variants.'},
+  {id:'counter',when:'Nov – Dec 2026',t:'The counter-arcade',why:'Arena rounds, Lemmings-style satires, tower defence, rhythm games, and the anger-work collections (Sissy, Who Decides?), leading to Transformation Park and Where To?. WebSOGICE is a separate contribution and is not part of this arcade.'},
+  {id:'tools',when:'Ongoing',t:'Music and tools',why:'The jukebox and the makers behind the songs and rhythm levels.'}
+];
+// id, title, shelf, dates, tools, status, play (url), alt [[label,url]], src, note
+const G=[
+ // origins
+ {id:'turn-for-me',t:'Turn For Me',s:'origins',d:'22 Mar – 19 Sep 2026 · song 2024',tools:'Copilot, Codex, Claude Code',st:'copy',play:'games/turn-for-me/',src:'Whispering/Codex/Turn For Me/Vscode/turn-for-me copilottry.html',n:'Where it started; a main project in its own right.'},
+ {id:'next-change-level-1',t:'Next Change · Level 1',s:'origins',d:'13 Mar 2026',tools:'to confirm',st:'missing',play:GH+'Next-Change-Level-1/',src:'GitHub: Next-Change-Level-1',n:'The repo has Pages switched on but the URL returns 404.'},
+ {id:'next-change-clay',t:'Next Change · Clay and Soul',s:'origins',d:'14 Mar 2026',tools:'to confirm',st:'live',play:GH+'Next-Change-Clay-And-Soul/',src:'GitHub: Next-Change-Clay-And-Soul'},
+ {id:'clay-and-soul',t:'Clay and Soul',s:'origins',d:'18 Mar – 20 Sep 2026',tools:'to confirm',st:'live',play:GH+'Clay-And-Soul/',alt:[['May build (copy)','games/clay-and-soul-2026-05/']],src:'GitHub: Clay-And-Soul · Whispering/Clay And Soul/clay-and-soul.html',n:'The live site and the May copy differ; check both.'},
+ {id:'first-prototype',t:'First prototype (no audio)',s:'origins',d:'18 – 19 Mar 2026',tools:'claude.ai',st:'copy',play:'games/first-prototype/',src:'Whispering/just-change-no-audio__8_.html'},
+ {id:'european-reformation',t:'European Reformation',s:'origins',d:'Mar 2026 (song 15 Mar) · page date to confirm',tools:'to confirm',st:'copy',play:'games/european-reformation/'},
+ {id:'zap',t:'ZAP!',s:'origins',d:'19 Mar 2026 · conference edition 26 May – 2 Jun',tools:'Codex; Claude Sonnet 4.6 for the conference edition',st:'live',play:JCS+'games/zap.html',src:'GitHub: Just-Change-Star/games/zap.html',n:'Launch set and article anchor. Still needs auto-play and a mobile recheck.'},
+ {id:'cost-of-amen',t:'The Cost of Amen',s:'origins',d:'29 Mar 2026 · conference edition 26 May – 2 Jun',tools:'Codex; Claude Sonnet 4.6 for the conference edition',st:'live',play:JCS+'games/cost-of-amen.html',src:'GitHub: Just-Change-Star/games/cost-of-amen.html',n:'Launch set. Still needs auto-play and a mobile recheck.'},
+ {id:'who-wants',t:'Who Wants to Be Converted?',s:'origins',d:'7 Apr 2026 · conference edition 26 May – 2 Jun',tools:'Codex; Claude Sonnet 4.6 for the conference edition',st:'live',play:JCS+'games/who-wants-to-be-converted.html',src:'GitHub: Just-Change-Star/games/who-wants-to-be-converted.html',n:'Launch set and article anchor. Still needs auto-play and a mobile recheck.'},
+ {id:'lesbianka',t:'Lesbianka (v8, Conference Bureau)',s:'origins',d:'19 Mar – 4 May 2026',tools:'Claude Code, Codex, Arena',st:'copy',play:'games/lesbianka/',src:'Whispering/…/Lesbianka v8 Conference + assets/conference',n:'You marked this Archive in the atlas; kept here for the record.'},
+ {id:'overworld',t:'Overworld',s:'origins',d:'5 Apr 2026',tools:'to confirm',st:'issues',play:GH+'Overworld_JustChange/',src:'GitHub: Overworld_JustChange',n:'Links to 11 games that are no longer there. Basis for the GBA-style overworld layer of the new site.'},
+ {id:'holy-water',t:'Holy Water',s:'origins',d:'26 Apr – 5 May 2026',tools:'Claude, Claude Design',st:'copy',play:'games/holy-water/',src:'Whispering/…/HolyWaterSideScrollerV2.html + PiPeS/assets',n:'Needs a revamp in style and logic.'},
+ {id:'too-much',t:'Too Much To Affirm',s:'origins',d:'29 Apr – 22 Jun 2026',tools:'Claude, ChatGPT',st:'copy',play:'games/too-much-to-affirm/',n:'To include after checking.'},
+ // bergen
+ {id:'tap-tap-change',t:'Tap Tap Change',s:'bergen',d:'3 May – 20 Jun 2026',tools:'Perplexity, Claude Code, Arena, ChatGPT',st:'copy',play:'games/tap-tap-change/',src:'Whispering/taptapchange-game + Test Songs',n:'In this copy the level songs point to a local songs/ folder.'},
+ {id:'fruit-pie-fury',t:'Fruit Pie Fury',s:'bergen',d:'14 – 26 May 2026',tools:'Claude Code, Sonauto, HyperFrames',st:'live',play:GH+'fruit-pie/',src:'~/Code/Anita (GitHub: fruit-pie)',n:'A different genre: built on a real person and a real event (the 14 Oct 1977 pie). The 644 MB build is linked, not copied.'},
+ {id:'just-change-star',t:'Just Change ★ (conference edition)',s:'bergen',d:'26 May – 3 Dec 2026',tools:'Claude Sonnet 4.6 (commit trailers)',st:'live',play:JCS,src:'GitHub: Just-Change-Star',n:'The live hub for ZAP!, Cost of Amen, Who Wants and Please Exit. Created on the day of the Bodø talk.'},
+ {id:'the-assessment',t:'The Assessment (Father Wound Protocol)',s:'bergen',d:'24 – 30 May 2026',tools:'Sonauto (music); code tools to confirm',st:'copy',play:'games/the-assessment/',src:'Whispering/Slip Ideas/Level 14B',n:'Built from specific documents, like Sissy. In this copy the book scans are replaced by a citation, a paraphrase and a drawing.'},
+ {id:'the-repair',t:'The Repair',s:'bergen',d:'24 May – 3 Aug 2026',tools:'Sonauto (music); code tools to confirm',st:'copy',play:'games/the-repair/',src:'Whispering/…/Level 19 Redo'},
+ {id:'garden-gate',t:'The Garden Gate (Hope TV Revival)',s:'bergen',d:'3 Jun – 11 Aug 2026',tools:'Claude Code, Codex, ChatGPT Images',st:'copy',play:'games/garden-gate/',src:'Whispering/Trans_Comehome_Claude'},
+ {id:'bloom',t:'Bloom: Wiring and Walls',s:'bergen',d:'3 Jun – 11 Jul 2026',tools:'Claude Opus 4.8, Claude Code, Codex',st:'copy',play:'games/bloom/',n:'To include after checking.'},
+ {id:'update-available',t:'YOUR UPDATE HAS FAILED',s:'bergen',d:'12 Jun – 22 Dec 2026',tools:'Claude Opus 5.5 / 5 / 4.8, Fable 5, Sonnet 5.5 / 4.6, Codex',st:'live',play:GH+'update-available/',src:'~/update-available (+7 worktrees, 2,271 commits)',n:'A thesis strand of its own. Its games act as prototypes the article should cite.'},
+ // summer
+ {id:'lambie-law',t:'Lambie Law: Streak Keeper',s:'summer',d:'1 – 10 Jul 2026',tools:'Claude Code, Treblo',st:'copy',play:'games/lambie-law/',src:'Whispering/Lambie!/dist',n:'You noted: "Don\'t remember this one."'},
+ {id:'switch-up',t:'The Switch Up (Choose Your Life)',s:'summer',d:'11 Jul 2026',tools:'Codex (gpt-5.6)',st:'copy',play:'games/switch-up/',src:'Whispering/choose-your-life'},
+ {id:'fixers-lake',t:'The Fixer\'s Lake',s:'summer',d:'11 Jul 2026',tools:'Codex (gpt-5.6)',st:'copy',play:'games/fixers-lake/'},
+ {id:'qwen-webxr',t:'Qwen 3.8 · WebXR',s:'summer',d:'12 – 13 Aug 2026',tools:'Qwen 3.8',st:'live',play:GH+'Qwen3.8WebXR/',src:'GitHub: Qwen3.8WebXR'},
+ {id:'qwen-webxr-game',t:'Qwen 3.8 · WebXR game',s:'summer',d:'12 – 13 Aug 2026',tools:'Qwen 3.8',st:'live',play:GH+'Qwen3.8WebXRGame/',src:'GitHub: Qwen3.8WebXRGame'},
+ {id:'grok-sogice',t:'Grok 4.5 · SOGICE game',s:'summer',d:'12 – 13 Aug 2026',tools:'Grok 4.5',st:'live',play:GH+'Grok4.5_SOGICE_Game/',src:'GitHub: Grok4.5_SOGICE_Game'},
+ {id:'gemini-sogice',t:'Gemini 3.6 Flash · SOGICE game',s:'summer',d:'12 – 13 Aug 2026',tools:'Gemini 3.6 Flash',st:'live',play:GH+'Gemini3.6_Flash_SOGICE/',src:'GitHub: Gemini3.6_Flash_SOGICE'},
+ {id:'fragments',t:'Fragments of SOGICE (model test bench)',s:'summer',d:'Aug 2026',tools:'Arena (several models)',st:'build',src:'~/Fragments_SOGICE · GitHub: Fragments_of_SOGICE (no Pages)'},
+ {id:'seedbed',t:'SEEDBED: Testimony Funnel',s:'summer',d:'22 – 23 Aug 2026',tools:'to confirm',st:'copy',play:'games/seedbed/',src:'~/Free_SOGICE',n:'Occupant, the second piece in that folder, is not included yet.'},
+ {id:'untuned',t:'The Diptych: Un-Morph Me + UnTuned',s:'summer',d:'23 Aug 2026',tools:'Arena',st:'build',src:'~/UnTuned',n:'Source only. Needs a build before it can be played here.'},
+ {id:'not-gonna',t:'Not Gonna Get Us',s:'summer',d:'28 Aug – 19 Sep 2026',tools:'Qwen',st:'live',play:GH+'NotGonnaGetUs/',src:'GitHub: NotGonnaGetUs',n:'Needs a lot of work.'},
+ {id:'sogice-atlas',t:'SOGICE Atlas (knowledge graph)',s:'summer',d:'29 Aug – 7 Sep 2026',tools:'Qwen',st:'copy',play:'games/sogice-atlas/',src:'Whispering/z_qwen/… v6 dist'},
+ // september
+ {id:'copper-kettle',t:'Level 8 · Copper Kettle Healing',s:'september',d:'13 Sep 2026',tools:'Qwen 3.8',st:'copy',play:'games/copper-kettle/',alt:[['Verify variant','games/copper-kettle-verify/']],src:'Whispering/z_qwen/Copper Kettle v3 · "Qwen 3.8 Verify"',n:'Two variants of the same brief to compare.'},
+ {id:'brand-new-man',t:'Brand New Man',s:'september',d:'13 Sep 2026',tools:'Qwen 3.8',st:'copy',play:'games/brand-new-man/',alt:[['v2 variant','games/brand-new-man-v2/']],src:'Whispering/z_qwen/Brand New Man V3 · v2',n:'V3 is the default; v2 kept for comparison.'},
+ {id:'converto',t:'CONVERTO',s:'september',d:'18 – 21 Sep 2026',tools:'Qwen',st:'copy',play:'games/converto/',src:'Whispering/z_qwen/Converto/V1'},
+ {id:'narrow-path',t:'Narrow Path (Garden Gate: Breaking Free)',s:'september',d:'18 – 21 Sep 2026',tools:'Qwen (v10)',st:'copy',play:'games/narrow-path/',src:'Whispering/z_qwen/… v10',n:'Your note: keep a chronology of every model and agent that worked on each build.'},
+ {id:'lambs-dig',t:'Lamb\'s Dig',s:'september',d:'22 Sep 2026',tools:'Grok 4.7 → GPT 5.6 Sol → Mimo 2.6 → muse-spark → Kimi K3',st:'copy',play:'games/lambs-dig/',src:'Arena export V5 (Kimi K3), built here',n:'A five-model relay. Belongs in the article with the YOUR UPDATE HAS FAILED prototypes.'},
+ // counter
+ {id:'reclaim',t:'RECLAIM',s:'counter',d:'12 Nov 2026',tools:'glm-5.3-flash (Arena, round 2)',st:'copy',play:'games/reclaim/',src:'Arena export "Rhythmic Words" round 2, built here'},
+ {id:'pride-patrol',t:'Scout\'s House: Pride Patrol',s:'counter',d:'12 Nov 2026',tools:'gemini-3.8-flash-high (Arena, round 4 of 6)',st:'copy',play:'games/pride-patrol/',src:'Arena export round 4, built here'},
+ {id:'containment-protocol',t:'Containment Protocol',s:'counter',d:'12 Nov 2026',tools:'claude-sonnet-5.5-high (Arena, round 3 of 4)',st:'copy',play:'games/containment-protocol/',src:'Arena export round 3, built here'},
+ {id:'restoration-springs',t:'Restoration Springs (isometric)',s:'counter',d:'file date 15 Nov 2026 · to confirm',tools:'to confirm',st:'copy',play:'games/restoration-springs-isometric/',src:'Whispering/New Restructuring Ideas/Just-Change-Main'},
+ {id:'pride-always-wins',t:'Pride Always Wins',s:'counter',d:'23 Nov 2026',tools:'Arena',st:'copy',play:'games/pride-always-wins/',src:'Arena export "Lemmings (1)", built here',n:'One of two Lemmings-style variants.'},
+ {id:'still-here',t:'Still Here: an Arcade Field File',s:'counter',d:'23 Nov 2026',tools:'Arena',st:'copy',play:'games/still-here/',src:'Arena export "Lemmings", built here',n:'The other Lemmings-style variant.'},
+ {id:'journey-to-wholeness',t:'Journey to Wholeness (3D)',s:'counter',d:'29 – 30 Nov 2026',tools:'to confirm',st:'copy',play:'games/journey-to-wholeness/',src:'Whispering/Edutainment/Journey-to-Wholeness-3D.html'},
+ {id:'hold-for-applause',t:'Hold for Applause',s:'counter',d:'29 – 30 Nov 2026',tools:'to confirm',st:'copy',play:'games/hold-for-applause/'},
+ {id:'protect-from-them',t:'Protect From Them (1993 tower defence)',s:'counter',d:'2 Dec 2026',tools:'Mistral large 4 (Arena, vs fable.5.1.max and ergo 1.0)',st:'copy',play:'games/protect-from-them/',src:'Arena export round 2, built here',n:'Partial build of the "Special Rights" concept.'},
+ {id:'please-exit',t:'Please Exit Through the Queue',s:'counter',d:'2 – 5 Dec 2026',tools:'Copilot / Designer, Arena (gpt-6.1-sol-max, glm-5.3)',st:'live',play:JCS+'games/please-exit-through-the-queue/',src:'GitHub: Just-Change-Star/games/please-exit-through-the-queue',n:'Still being developed; grew into Transformation Park.'},
+ {id:'sissy',t:'Sissy (collection)',s:'counter',d:'4 – 18 Dec 2026',tools:'Codex',st:'issues',play:'games/sissy/',alt:[['Model Boy','games/sissy/model-boy/'],['Correction','games/sissy/correction/'],['Punch Through','games/sissy/punch-through/'],['Double Take','games/sissy/double-take/'],['Borrowed Light','games/sissy/borrowed-light/'],['Hetero Royale','games/sissy/hetero-royale/'],['Hetero Royale (export)','games/hetero-royale/']],src:'~/Sissy · ~/Hetero-Royale',n:'Built from documented cases (Rekers, Lovaas). The source pages from the study folders were left out, so one link in Hetero Royale goes nowhere.'},
+ {id:'transformation-park',t:'Transformation Park',s:'counter',d:'8 – 24 Dec 2026',tools:'Claude Code (Opus 5.5)',st:'live',play:GH+'transformation-park/',src:'~/Transformation Park/game (75 commits)',n:'Built from the concept bank.'},
+ {id:'where-to',t:'Where To?',s:'counter',d:'16 Dec 2026 –',tools:'Claude Code, Codex review',st:'live',play:GH+'where-to/',src:'~/Crazy Taxi/game',n:'The live build is from 18 Dec; there are 28 uncommitted changes locally. The repo says "not for public showing".'},
+ {id:'who-decides',t:'Who Decides?',s:'counter',d:'17 – 18 Dec 2026',tools:'Codex',st:'copy',play:'games/who-decides/',src:'~/Guess Who?/archive/2026-12-17-who-decides'},
+ {id:'tend',t:'Tend',s:'counter',d:'Dec 2026',tools:'Codex',st:'live',play:GH+'tend-sogice-webrowser/',src:'~/Tend · GitHub: tend-sogice-webrowser'},
+ // tools
+ {id:'sogicefy',t:'SOGICEfy jukebox',s:'tools',d:'2026',tools:'Sonauto, Suno, Treblo',st:'live',play:JCS+'SOGICEfy/',src:'GitHub: Just-Change-Star/SOGICEfy'},
+ {id:'taptap-maker',t:'TapTapChange Maker',s:'tools',d:'2026',tools:'to confirm',st:'live',play:GH+'TapTapChange_Maker/',src:'GitHub: TapTapChange_Maker'},
+ {id:'lyricforge',t:'LyricForge',s:'tools',d:'2026',tools:'to confirm',st:'live',play:GH+'LyricForge/',src:'GitHub: LyricForge'}
+];
+
+// atlas card ids, where they differ from the arcade ids
+const AT={'the-assessment':'assessment','the-repair':'repair','tap-tap-change':'tap-tap','taptap-maker':'tap-tap','pride-always-wins':'pride-wins','still-here':'pride-wins','containment-protocol':'containment','protect-from-them':'protect','journey-to-wholeness':'wholeness','hold-for-applause':'applause','sogice-atlas':'atlas','restoration-springs':'overworld','next-change-level-1':'next-change','next-change-clay':'next-change','update-available':'yuhf','qwen-webxr':'webxr-trials','qwen-webxr-game':'webxr-trials','grok-sogice':'webxr-trials','gemini-sogice':'webxr-trials','just-change-star':'','lyricforge':''};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let filter='all', query='';
+
+// gate
+const gate=$('#gate');
+if(sessionStorage.getItem('jc-gate')==='1') gate.hidden=true;
+else $('#enter').focus();
+$('#enter').addEventListener('click',()=>{sessionStorage.setItem('jc-gate','1');gate.hidden=true;});
+
+// figures
+const count=k=>G.filter(g=>g.st===k).length;
+const playable=G.filter(g=>g.play&&g.st!=='missing').length;
+$('#figs').innerHTML=[[G.length,'entries'],[playable,'playable now'],[count('live'),'live sites'],[count('copy')+count('issues'),'copies here'],[count('build')+count('held')+count('missing'),'not playable yet']]
+  .map(([n,l])=>`<div class="fig"><b>${n}</b><small>${l}</small></div>`).join('');
+
+// filter chips
+const ctr=$('#controls');
+[['all','All',null],...Object.entries(STATUS).map(([k,v])=>[k,v.label,v.c])].forEach(([k,l,c])=>{
+  const b=document.createElement('button');
+  b.className='chip';b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed',k==='all');
+  b.innerHTML=(c?`<i style="background:${c}"></i>`:'')+esc(l);
+  b.addEventListener('click',()=>{filter=k;ctr.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));render();});
+  ctr.insertBefore(b,$('#q'));
+});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render();});
+
+function card(g){
+  const S=STATUS[g.st];
+  const hay=[g.t,g.tools,g.n,g.d,g.src,g.id].join(' ').toLowerCase();
+  if(filter!=='all'&&g.st!==filter) return '';
+  if(query&&!hay.includes(query)) return '';
+  const ext=g.play&&/^https?:/.test(g.play);
+  const play=g.play
+    ? `<a class="btn play" href="${esc(g.play)}" target="_blank" rel="noopener">${g.st==='missing'?'Try link':'Play'}${ext?' ↗':''}</a>`
+    : `<span class="btn play" aria-disabled="true">Not playable yet</span>`;
+  const alts=(g.alt||[]).map(([l,u])=>`<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
+  return `<article class="card" style="--st:${S.c}">
+    <div class="st">${esc(S.label)}</div>
+    <h3>${esc(g.t)}</h3>
+    <div class="meta"><span>${esc(g.d)}</span></div>
+    <p class="tools"><b>Made with:</b> ${esc(g.tools)}</p>
+    ${g.n?`<p class="note">${esc(g.n)}</p>`:''}
+    <div class="btns">${play}${alts}</div>
+    <details class="src"><summary>Source and atlas card</summary><span class="id">atlas card: ${esc(g.id in AT?(AT[g.id]||'none'):g.id)}</span>${g.src?`<br><code>${esc(g.src)}</code>`:''}</details>
+  </article>`;
+}
+
+function render(){
+  const out=SHELVES.map(sh=>{
+    if(sh.id==='marker') return `<div class="marker" id="arcade-gov"><b>3 Sep 2026 · arcade.gov</b><p>The White House launches an arcade of six political games (Flappy Bill, Rio Run, Supply Line, Trump Savings Tycoon, Escape From Socialism and Red Scare: Midnight Run, whose artwork is dated October). From this point the landscape of these games changes.</p></div>`;
+    const cards=G.filter(g=>g.s===sh.id).map(card).join('');
+    return `<section class="shelf" id="${sh.id}"><span class="when">${esc(sh.when)}</span><h2>${esc(sh.t)}</h2><p class="why">${esc(sh.why)}</p><div class="grid">${cards||'<p class="empty">Nothing on this shelf matches.</p>'}</div></section>`;
+  }).join('');
+  $('#main').innerHTML=`<nav class="jump" aria-label="Shelves">${SHELVES.filter(s=>s.t).map(s=>`<a href="#${s.id}">${esc(s.when)}</a>`).join('')}<a href="#arcade-gov">arcade.gov</a></nav>`+out;
+}
+render();
+</script>
+</body>
+</html>

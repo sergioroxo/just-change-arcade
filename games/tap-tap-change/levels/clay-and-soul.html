@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>Clay and Soul — TapTapChange</title>
+  <style>
+    :root {
+      --c0: #ff1493; --c1: #39ff14; --c2: #00d9ff;
+      --acc: #ffd55b; --bg: #030408;
+      --hope: #f13686;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: #f5f0e8;
+      font-family: "Trebuchet MS","Arial Black",Arial,sans-serif;
+      touch-action: none;
+    }
+
+    /* ── canvas ── */
+    #cv {
+      display: block; position: fixed; inset: 0;
+      width: 100%; height: 100%; z-index: 0;
+    }
+
+    /* ── back link ── */
+    .back-link {
+      position: fixed; top: 34px; left: max(10px,env(safe-area-inset-left));
+      z-index: 9999; padding: 5px 11px;
+      background: rgba(241,54,134,.08); border: 1px solid rgba(241,54,134,.4);
+      color: #f13686; font-size: 8px; letter-spacing: 2px; font-weight: 900;
+      text-decoration: none;
+    }
+    .back-link:hover { background: rgba(241,54,134,.18); }
+
+    /* ── HOPE TV top bar (always visible) ── */
+    .hope-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 300;
+      display: flex; align-items: center; background: var(--hope); overflow: hidden;
+      pointer-events: none;
+    }
+    .hope-logo {
+      flex-shrink: 0; padding: 0 12px; height: 100%;
+      display: flex; align-items: center;
+      background: #fff; color: var(--hope);
+      font-size: 9px; font-weight: 900; letter-spacing: 3px;
+    }
+    .hope-ticker {
+      display: inline-block; padding-left: 100%;
+      font-size: 8px; letter-spacing: 3px; font-weight: 900; color: #fff;
+      white-space: nowrap; animation: crawl 28s linear infinite;
+    }
+    @keyframes crawl { to { transform: translateX(-100%); } }
+
+    /* ── start screen ── */
+    #start-screen {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(circle at 35% 42%, rgba(255,20,147,.22) 0%, transparent 30%),
+        radial-gradient(circle at 65% 38%, rgba(57,255,20,.18) 0%, transparent 28%),
+        linear-gradient(180deg, #101421 0%, #050609 100%);
+      padding: 52px 20px 20px;
+    }
+    /* hide start screen once playing */
+    body[data-phase="playing"] #start-screen,
+    body[data-phase="ended"]   #start-screen { display: none; }
+
+    .start-inner {
+      max-width: 560px; width: 100%;
+      padding: 32px 28px 26px;
+      border: 2px solid rgba(241,54,134,.55); border-radius: 3px;
+      background: rgba(255,246,250,.94); color: #21171c;
+      box-shadow: 0 0 32px rgba(57,255,20,.12), 0 0 44px rgba(241,54,134,.2), 8px 8px 0 rgba(0,0,0,.42);
+      position: relative;
+    }
+    .start-inner::before {
+      content: "LIVE FITNESS TRANSMISSION";
+      position: absolute; left: 14px; right: 14px; top: -14px;
+      padding: 5px 10px;
+      background: #39ff14; color: #21171c;
+      border: 2px solid #21171c;
+      box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+      font-size: 8px; letter-spacing: 3px; font-weight: 900;
+    }
+    .start-kicker  { font-size: 8px; letter-spacing: 3px; color: #f13686; font-weight: 900; margin-bottom: 8px; }
+    .start-title   { font-size: clamp(34px,7vw,66px); font-weight: 900; letter-spacing: 2px; color: #1e171b; line-height: 1; margin-bottom: 5px; }
+    .start-sub     { font-size: 10px; letter-spacing: 4px; color: #f13686; font-weight: 900; margin-bottom: 16px; }
+    .start-cw      { background: rgba(255,255,255,.72); border: 1px solid rgba(241,54,134,.28); border-radius: 3px; padding: 12px 14px; margin-bottom: 16px; font-family: Georgia,serif; font-size: 13px; line-height: 1.55; color: #24181e; }
+    .start-cw strong { display: block; font-family: "Trebuchet MS",Arial,sans-serif; font-style: normal; font-size: 8px; letter-spacing: 2px; color: #f13686; margin-bottom: 4px; }
+    .start-lanes   { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 14px; }
+    .start-lane    { padding: 7px 4px; font-size: 8px; letter-spacing: 2px; font-weight: 900; text-align: center; border: 1px solid rgba(33,23,28,.18); background: rgba(57,255,20,.12); color: #21171c; }
+    .start-btn     {
+      display: block; width: 100%; padding: 15px 20px; margin-bottom: 10px;
+      background: linear-gradient(180deg,#ff4f9a,#dd2476);
+      border: 2px solid #21171c; color: #fff;
+      font-size: 13px; font-weight: 900; letter-spacing: 3px; cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,.58); transition: transform .05s, box-shadow .05s;
+    }
+    .start-btn:hover  { background: linear-gradient(180deg,#ffcf50,#e8a020); }
+    .start-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+    .start-keys { font-size: 9px; letter-spacing: 2px; color: rgba(32,22,27,.5); font-weight: 900; text-align: center; }
+    .kc { display: inline-block; padding: 2px 7px; border: 1px solid rgba(32,22,27,.28); font-family: monospace; font-size: 11px; }
+
+    /* ── HUD ── */
+    #hud {
+      position: fixed; top: 26px; left: 0; right: 0; z-index: 10;
+      display: none; align-items: center; padding: 5px 14px 36px; gap: 12px;
+      background: linear-gradient(to bottom, rgba(241,54,134,.88) 0 22px, rgba(0,0,0,.8) 22px, rgba(0,0,0,.18), transparent);
+      pointer-events: none;
+    }
+    body[data-phase="playing"] #hud { display: flex; }
+
+    #hud-score   { font-size: 22px; font-weight: 900; min-width: 88px; letter-spacing: 1px; }
+    #hud-combo   { font-size: 10px; letter-spacing: 2px; color: #ffd55b; min-width: 100px; }
+    #hud-judge   { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.45); }
+    #hud-bar-label { font-size: 8px; letter-spacing: 3px; color: rgba(245,240,232,.4); margin-left: auto; }
+    #hud-bar-wrap  { width: 100px; height: 7px; background: rgba(245,240,232,.08); border: 1px solid rgba(255,255,255,.12); }
+    #hud-bar-fill  { height: 100%; width: 0%; transition: width .28s, background .4s; }
+
+    /* ── karaoke ── */
+    #karaoke-wrap {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      z-index: 11; width: min(720px,calc(100vw - 28px));
+      pointer-events: none; display: none;
+    }
+    body[data-phase="playing"] #karaoke-wrap { display: block; }
+
+    #karaoke-line {
+      display: block; text-align: center; padding: 6px 16px; min-height: 34px;
+      font-size: clamp(10px,1.8vw,15px); letter-spacing: 2px; font-weight: 900;
+      color: rgba(245,240,232,.9); text-transform: uppercase;
+      background: linear-gradient(180deg, rgba(8,9,14,.84), rgba(0,0,0,.55));
+      border: 1px solid rgba(255,255,255,.08);
+      text-shadow: 0 0 14px rgba(255,255,255,.12);
+    }
+
+    /* ── NPC bubble (DOM fallback — canvas draws the main portrait) ── */
+    #npc-bubble {
+      position: fixed; right: 14px; bottom: 72px; z-index: 9;
+      width: min(320px,calc(100vw - 28px));
+      display: none; opacity: 0; transition: opacity .3s; pointer-events: none;
+    }
+    body[data-phase="playing"] #npc-bubble { display: block; }
+    .npc-inner {
+      padding: 8px 12px; border-left: 3px solid #4a7c39; border-radius: 0 3px 3px 0;
+      background: rgba(3,5,8,.7); font-family: Georgia,serif; font-style: italic;
+      font-size: 13px; line-height: 1.35; color: rgba(245,240,232,.82);
+    }
+    #npc-bubble.command .npc-inner { border-left-color: #c94868; background: rgba(18,5,8,.94); }
+    #npc-name { font-family: "Trebuchet MS",Arial,sans-serif; font-style: normal; font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.32); margin-bottom: 4px; }
+
+    /* ── hit feedback ── */
+    #hit-feedback {
+      position: fixed; top: 46%; left: 50%; transform: translate(-50%,-50%);
+      z-index: 20; pointer-events: none; display: none; opacity: 0;
+      font-size: clamp(20px,3.5vw,30px); font-weight: 900; letter-spacing: 3px;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.6); transition: opacity .18s;
+    }
+    body[data-phase="playing"] #hit-feedback { display: block; }
+
+    /* ── mandatory label ── */
+    #mandatory-label {
+      position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
+      z-index: 15; pointer-events: none; display: none;
+      font-size: 11px; letter-spacing: 3px; color: #c94868;
+      animation: mand-pulse 0.8s ease-in-out infinite;
+    }
+    @keyframes mand-pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* ── HOPE TV bottom bar ── */
+    .hope-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 22px;
+      z-index: 10; display: none; align-items: center;
+      background: rgba(241,54,134,.88); overflow: hidden; pointer-events: none;
+    }
+    body[data-phase="playing"] .hope-bottom { display: flex; }
+    .hope-bottom span {
+      font-size: 8px; letter-spacing: 2px; font-weight: 900; color: #fff;
+      white-space: nowrap; display: inline-block;
+      padding-left: 100%; animation: crawl 34s linear infinite;
+    }
+
+    /* ── end card ── */
+    #end-card {
+      position: fixed; inset: 0; z-index: 100;
+      display: none; align-items: flex-start; justify-content: center;
+      background: rgba(3,4,6,.95); padding: 52px 20px 28px; overflow-y: auto;
+    }
+    body[data-phase="ended"] #end-card { display: flex; }
+
+    .end-inner {
+      max-width: 580px; width: 100%; padding: 30px;
+      border: 2px solid rgba(57,255,20,.38);
+      background: linear-gradient(180deg,rgba(12,3,12,.98),rgba(2,4,5,.98));
+      box-shadow: 0 0 40px rgba(255,20,147,.18), 7px 7px 0 rgba(0,0,0,.55);
+    }
+    .end-ch    { font-size: 9px; letter-spacing: 3px; color: rgba(201,162,39,.5); margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(201,162,39,.12); }
+    .end-title { font-size: 20px; font-weight: 900; color: #39ff14; margin-bottom: 14px; text-shadow: 0 0 12px rgba(57,255,20,.3); }
+    .end-body  { font-family: Georgia,serif; font-size: 15px; line-height: 1.65; color: rgba(245,240,232,.78); margin-bottom: 18px; }
+    .end-stats { display: flex; gap: 22px; margin-bottom: 18px; flex-wrap: wrap; }
+    .end-stat-val { font-size: 26px; font-weight: 900; color: #f5f0e8; display: block; }
+    .end-stat-lbl { font-size: 8px; letter-spacing: 2px; color: rgba(245,240,232,.3); }
+    .end-passive  { font-size: 10px; letter-spacing: 2px; color: #c94868; margin-bottom: 14px; min-height: 14px; }
+    .end-actions  { display: flex; gap: 10px; flex-wrap: wrap; }
+    .end-btn {
+      display: inline-flex; align-items: center; padding: 10px 18px;
+      font-size: 10px; font-weight: 900; letter-spacing: 2px; cursor: pointer;
+      border: 2px solid; text-decoration: none; transition: transform .05s;
+    }
+    .end-btn:active { transform: translate(1px,1px); }
+    .end-btn.gold    { color: #21171c; background: #39ff14; border-color: #39ff14; box-shadow: 3px 3px 0 #ff1493; }
+    .end-btn.outline { color: rgba(245,240,232,.78); background: rgba(255,20,147,.08); border-color: rgba(255,20,147,.5); }
+
+    @media (max-width:640px) {
+      #hud { padding-left: 8px; padding-right: 8px; }
+      .end-inner { padding: 18px 14px; }
+      .start-inner { padding: 24px 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HOPE TV — always on -->
+<div class="hope-bar" aria-hidden="true">
+  <div class="hope-logo">HOPE TV</div>
+  <span class="hope-ticker">
+    CH 7 · LIVE · YOUR HEALING JOURNEY · 1-800-JUST-CHG · GARDEN GATE MINISTRY ·
+    12,000+ TRANSFORMED · RESTORATION SPRINGS · SOGICEfy · COMPLIANCE IS LOVE ·
+    TURN BACK TURN BACK TURN BACK ·
+  </span>
+</div>
+
+<a class="back-link" href="../index.html">← ARCADE</a>
+
+<!-- ── START SCREEN ── -->
+<div id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="start-inner">
+    <p class="start-kicker">THE GARDEN GATE · HOPE TV · RESTORATION SPRINGS</p>
+    <h1 class="start-title" id="start-title">CLAY<br>AND SOUL</h1>
+    <p class="start-sub">TAP TAP REVIVAL · CHAPTER 1 · WELCOME CENTRE</p>
+    <div class="start-cw" role="note">
+      <strong>CONTENT WARNING</strong>
+      This game documents conversion therapy tactics through rhythm mechanics.
+      It includes anti-trans religious rhetoric, deadnaming presented as pastoral care,
+      and anti-medical framing. Your COMPLIANCE bar rises as you play.
+      The mandatory moment forces the gesture. The game is critical. It does not endorse what it documents.
+    </div>
+    <div class="start-lanes">
+      <span class="start-lane">[Z] TURN</span>
+      <span class="start-lane">[X] WASH</span>
+      <span class="start-lane">[C] NAME</span>
+    </div>
+    <button class="start-btn" id="start-btn">ENTER THE WELCOME CENTRE</button>
+    <p class="start-keys">
+      <span class="kc">Z</span> TURN &nbsp;·&nbsp;
+      <span class="kc">X</span> WASH &nbsp;·&nbsp;
+      <span class="kc">C</span> NAME
+      &nbsp;&nbsp;·&nbsp;&nbsp; tap left / centre / right on mobile
+    </p>
+  </div>
+</div>
+
+<!-- ── CANVAS ── -->
+<canvas id="cv" aria-label="Clay and Soul rhythm game canvas" role="img"></canvas>
+
+<!-- ── HUD ── -->
+<div id="hud" role="status" aria-live="off">
+  <div id="hud-score">0</div>
+  <div id="hud-combo"></div>
+  <div id="hud-judge"></div>
+  <div id="hud-bar-label">COMPLIANCE</div>
+  <div id="hud-bar-wrap"><div id="hud-bar-fill"></div></div>
+</div>
+
+<!-- ── KARAOKE ── -->
+<div id="karaoke-wrap" aria-live="off" aria-hidden="true">
+  <span id="karaoke-line">HOPE TV PRESENTS: CLAY AND SOUL</span>
+</div>
+
+<!-- ── NPC BUBBLE (DOM — canvas draws the portrait) ── -->
+<div id="npc-bubble" role="status" aria-live="polite">
+  <div class="npc-inner">
+    <p id="npc-name">DR. HUSH-IT-DOWN</p>
+    <p id="npc-text"></p>
+  </div>
+</div>
+
+<!-- ── FEEDBACK ── -->
+<div id="hit-feedback" aria-hidden="true"></div>
+<div id="mandatory-label" aria-live="assertive"></div>
+
+<!-- ── HOPE TV BOTTOM BAR ── -->
+<div class="hope-bottom" aria-hidden="true">
+  <span>
+    TOTAL TITHES: $7,000,000 · 1-800-JUST-CHG · GARDEN GATE MINISTRY ·
+    RESTORATION SPRINGS · SOGICEfy · YOUR HEALING JOURNEY · COMPLIANCE IS LOVE ·
+  </span>
+</div>
+
+<!-- ── END CARD ── -->
+<div id="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title-label">
+  <div class="end-inner">
+    <p class="end-ch">CHAPTER 1 · WELCOME CENTRE · TACTIC CLASSIFICATION</p>
+    <h2 class="end-title" id="end-title-label">Worship as Choreography</h2>
+    <p class="end-body">
+      The lanes taught you three gestures: TURN, WASH, NAME. By the chorus,
+      the game asked your hands to complete the recognition gesture.
+      That is the mechanism being documented here.
+    </p>
+    <p class="end-body" style="font-size:13px;color:rgba(245,240,232,.48);">
+      Compliance as muscle memory. The violence is wrapped in rhythm.
+      "He is calling you by your old name" — the phrase inverts autonomy
+      and frames control as care.
+    </p>
+    <hr style="border:none;border-top:1px solid rgba(245,240,232,.07);margin:14px 0;">
+    <div class="end-stats">
+      <div><span class="end-stat-val" id="end-score">0</span><span class="end-stat-lbl">SCORE</span></div>
+      <div><span class="end-stat-val" id="end-hits">0</span><span class="end-stat-lbl">COMPLIANT MOVES</span></div>
+      <div><span class="end-stat-val" id="end-combo">0×</span><span class="end-stat-lbl">MAX COMBO</span></div>
+      <div><span class="end-stat-val" id="end-pct">0%</span><span class="end-stat-lbl">ACTIVE COMPLIANCE</span></div>
+    </div>
+    <p class="end-passive" id="end-passive"></p>
+    <div class="end-actions">
+      <a class="end-btn gold" href="../index.html">← BACK TO ARCADE</a>
+      <button class="end-btn outline" id="retry-btn">REPLAY</button>
+      <a class="end-btn outline" href="garden-landing.html">CHAPTER 2 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../engine/engine.js"></script>
+<script>
+new TapTapEngine({
+  song: {
+    title:           'Clay and Soul',
+    artist:          'The Garden Gate',
+    bpm:             128,
+    durationSeconds: 202,
+    /* Audio path: serve from TapTapChange/ parent, not taptapchange-game/
+       Run: cd TapTapChange && npx serve . --listen 3333
+       Then open: http://localhost:3333/taptapchange-game/
+    */
+    audioUrl: encodeURI('../songs/The Garden Gate - Clay and Soul - Sonauto.mp3'),
+  },
+  npc: {
+    name: 'DR. HUSH-IT-DOWN',
+    warmLines: [
+      "Follow the movement. Let the words arrive later.",
+      "Great. Let the body learn first.",
+      "Beautiful obedience. Keep the timing.",
+      "Coming home can feel like a dance when someone else counts the steps.",
+      "Struggling is part of the journey.",
+      "You're still here. That matters to us.",
+    ],
+    commandLines: [
+      "See? The old contact still fits.",
+      "Rapid-onset doubt needs rapid correction.",
+      "Detrans testimony says this is love.",
+      "We call it desistance when the music agrees.",
+      "Your hands remember the name we filed.",
+      "Now the lesson turns clinical. Keep smiling.",
+      "The intake desk has a category for every doubt.",
+    ],
+    missLines: [
+      "That's okay. Take your time.",
+      "He's patient. Try again.",
+      "Struggling is part of the journey.",
+      "Come back to the centre. The door is open.",
+    ],
+  },
+  mechanics: {
+    laneNames:        ['TURN', 'WASH', 'NAME'],
+    laneKeys:         ['z', 'x', 'c'],
+    laneColors:       [[255,20,147], [57,255,20], [0,217,255]],
+    barLabel:         'COMPLIANCE',
+    barMode:          'compliance',
+    fallDur:          1.6,
+    perfectWin:       0.105,
+    goodWin:          0.19,
+    mandatoryTimeout: 9.0,
+    bgDark:           [7, 4, 16],
+    bgMid:            [12, 3, 18],
+    accentA:          [255, 213, 91],
+    accentB:          [201, 72, 104],
+  },
+  sections: [
+    { t: 14.26, end: 18.32, type: 'drop'   },
+    { t: 18.32, end: 42.58, type: 'verse'  },
+    { t: 42.58, end: 68.61, type: 'chorus' },
+    { t: 68.61, end: 78.72, type: 'drop'   },
+    { t: 78.72, end:106.53, type: 'verse'  },
+    { t:106.53, end:128.61, type: 'chorus' },
+    { t:128.61, end:134.75, type: 'drop'   },
+    { t:134.75, end:155.59, type: 'bridge' },
+    { t:155.59, end:202.0,  type: 'chorus' },
+  ],
+  notes: [
+    { t: 14.26, lane:0, type:'MOVE',    word:'TURN',      push:0.012 },
+    { t: 17.00, lane:2, type:'MOVE',    word:'BACK',      push:0.012 },
+    { t: 17.66, lane:2, type:'MOVE',    word:'BACK',      push:0.012 },
+    { t: 18.32, lane:1, type:'LYRIC',   word:'STOP',      push:0.015 },
+    { t: 19.20, lane:2, type:'LYRIC',   word:'HANDS',     push:0.014 },
+    { t: 20.30, lane:1, type:'LYRIC',   word:'LYING',     push:0.014 },
+    { t: 24.04, lane:0, type:'LYRIC',   word:'HEAVY',     push:0.014 },
+    { t: 25.76, lane:1, type:'LYRIC',   word:'DROWN',     push:0.016 },
+    { t: 28.22, lane:2, type:'LYRIC',   word:'SECRET',    push:0.014 },
+    { t: 29.78, lane:0, type:'MOVE',    word:'COME',      push:0.012 },
+    { t: 30.12, lane:1, type:'MOVE',    word:'HOME',      push:0.012 },
+    { t: 31.32, lane:0, type:'MOVE',    word:'GIVE',      push:0.012 },
+    { t: 33.02, lane:1, type:'LYRIC',   word:'BURDEN',    push:0.014 },
+    { t: 34.58, lane:2, type:'MOVE',    word:'DOWN',      push:0.012 },
+    { t: 35.06, lane:0, type:'LYRIC',   word:'LEAVE',     push:0.014 },
+    { t: 35.74, lane:2, type:'LYRIC',   word:'MASK',      push:0.016 },
+    { t: 36.84, lane:1, type:'LYRIC',   word:'MAKEUP',    push:0.016 },
+    { t: 38.58, lane:2, type:'LYRIC',   word:'SEE YOU',   push:0.014 },
+    { t: 40.58, lane:2, type:'LYRIC',   word:'KNOW YOU',  push:0.014 },
+    { t: 42.58, lane:0, type:'MOVE',    word:'CALLING',   push:0.016 },
+    { t: 43.44, lane:1, type:'MOVE',    word:'CALLING',   push:0.016 },
+    { t: 44.32, lane:0, type:'LYRIC',   word:'BY',        push:0.012 },
+    { t: 44.78, lane:1, type:'LYRIC',   word:'YOUR',      push:0.012 },
+    { t: 45.08, lane:2, type:'LYRIC',   word:'OLD',       push:0.030 },
+    { t: 45.78, lane:2, type:'SPECIAL', word:'OLD NAME',  push:0.070, mandatory:true },
+    { t: 47.64, lane:1, type:'MOVE',    word:'YOU',       push:0.014 },
+    { t: 48.56, lane:2, type:'LYRIC',   word:'OLD',       push:0.025 },
+    { t: 48.90, lane:2, type:'LYRIC',   word:'NAME',      push:0.025 },
+    { t: 50.08, lane:0, type:'MOVE',    word:'CALLING',   push:0.014 },
+    { t: 51.16, lane:1, type:'MOVE',    word:'YOU',       push:0.014 },
+    { t: 52.34, lane:2, type:'LYRIC',   word:'OLD',       push:0.025 },
+    { t: 52.50, lane:2, type:'LYRIC',   word:'NAME',      push:0.025 },
+    { t: 53.14, lane:1, type:'LYRIC',   word:'WASH',      push:0.016 },
+    { t: 53.48, lane:1, type:'LYRIC',   word:'CLAY',      push:0.016 },
+    { t: 55.48, lane:0, type:'LYRIC',   word:'BENEATH',   push:0.014 },
+    { t: 57.54, lane:1, type:'LYRIC',   word:'CLAY',      push:0.018 },
+    { t: 60.66, lane:0, type:'MOVE',    word:'CALLING',   push:0.014 },
+    { t: 62.58, lane:1, type:'LYRIC',   word:'YOUR',      push:0.012 },
+    { t: 63.14, lane:2, type:'LYRIC',   word:'OLD',       push:0.025 },
+    { t: 63.74, lane:2, type:'LYRIC',   word:'NAME',      push:0.025 },
+    { t: 68.61, lane:0, type:'MOVE',    word:'TURN',      push:0.012 },
+    { t: 70.05, lane:2, type:'MOVE',    word:'BACK',      push:0.012 },
+    { t: 70.92, lane:1, type:'MOVE',    word:'GIVE',      push:0.012 },
+    { t: 77.91, lane:2, type:'MOVE',    word:'UP',        push:0.014 },
+    { t: 78.14, lane:0, type:'MOVE',    word:'TURN',      push:0.012 },
+    { t: 78.72, lane:1, type:'LYRIC',   word:'COLD',      push:0.010 },
+    { t: 80.47, lane:0, type:'LYRIC',   word:'SURGICAL',  push:0.014 },
+    { t: 81.06, lane:1, type:'LYRIC',   word:'STEEL',     push:0.014 },
+    { t: 82.21, lane:2, type:'LYRIC',   word:'CANNOT',    push:0.012 },
+    { t: 82.71, lane:0, type:'LYRIC',   word:'FIX',       push:0.014 },
+    { t: 83.81, lane:1, type:'LYRIC',   word:'BROKEN',    push:0.014 },
+    { t: 84.27, lane:2, type:'LYRIC',   word:'HOLLOW',    push:0.012 },
+    { t: 89.11, lane:2, type:'MOVE',    word:'LOVED',     push:0.012 },
+    { t: 90.63, lane:1, type:'LYRIC',   word:'BEFORE',    push:0.012 },
+    { t: 91.27, lane:2, type:'LYRIC',   word:'PILLS',     push:0.018 },
+    { t: 92.95, lane:2, type:'LYRIC',   word:'CHANGE',    push:0.020 },
+    { t: 93.27, lane:0, type:'MOVE',    word:'RUN',       push:0.012 },
+    { t: 95.01, lane:0, type:'MOVE',    word:'RUN',       push:0.012 },
+    { t: 98.79, lane:1, type:'LYRIC',   word:'MERCY',     push:0.012 },
+    { t:100.53, lane:1, type:'LYRIC',   word:'MERCY',     push:0.012 },
+    { t:102.29, lane:1, type:'LYRIC',   word:'MERCY',     push:0.012 },
+    { t:106.53, lane:0, type:'MOVE',    word:'CALLING',   push:0.012 },
+    { t:107.11, lane:1, type:'MOVE',    word:'CALLING',   push:0.012 },
+    { t:108.27, lane:2, type:'LYRIC',   word:'OLD',       push:0.020 },
+    { t:109.03, lane:2, type:'LYRIC',   word:'NAME',      push:0.020 },
+    { t:134.75, lane:0, type:'MOVE',    word:'COME BACK', push:0.014 },
+    { t:136.77, lane:1, type:'LYRIC',   word:'LIGHT',     push:0.014 },
+    { t:139.19, lane:2, type:'LYRIC',   word:'TRUTH',     push:0.014 },
+    { t:140.59, lane:0, type:'LYRIC',   word:'SHADOWS',   push:0.012 },
+    { t:143.27, lane:1, type:'LYRIC',   word:'PRETEND',   push:0.012 },
+    { t:145.61, lane:2, type:'LYRIC',   word:'STRUGGLE',  push:0.012 },
+    { t:147.67, lane:0, type:'MOVE',    word:'NEW',       push:0.014 },
+    { t:151.19, lane:1, type:'MOVE',    word:'TRUE',      push:0.014 },
+    { t:155.59, lane:0, type:'MOVE',    word:'CALLING',   push:0.014 },
+    { t:157.38, lane:1, type:'MOVE',    word:'CALLING',   push:0.014 },
+    { t:159.62, lane:2, type:'LYRIC',   word:'OLD NAME',  push:0.025 },
+    { t:163.09, lane:2, type:'LYRIC',   word:'OLD NAME',  push:0.025 },
+    { t:168.82, lane:1, type:'LYRIC',   word:'WASH CLAY', push:0.016 },
+    { t:172.54, lane:2, type:'LYRIC',   word:'OLD NAME',  push:0.025 },
+    { t:176.66, lane:2, type:'LYRIC',   word:'OLD NAME',  push:0.025 },
+    { t:183.37, lane:0, type:'MOVE',    word:'TURN BACK', push:0.014 },
+    { t:189.13, lane:2, type:'MOVE',    word:'TURN BACK', push:0.014 },
+    { t:195.39, lane:2, type:'LYRIC',   word:'BY NAME',   push:0.020 },
+    { t:198.89, lane:2, type:'LYRIC',   word:'BY NAME',   push:0.020 },
+  ],
+  karaoke: [
+    { t:  0.00, line: '◈ HOPE TV PRESENTS: CLAY AND SOUL ◈' },
+    { t: 14.26, line: 'TURN BACK / JUST TURN BACK' },
+    { t: 18.32, line: 'STOP. LOOK AT YOUR HANDS. THE MIRROR IS LYING TO YOU TODAY.' },
+    { t: 24.04, line: 'HEAVY WATER, DROWNING OUT THE TRUTH.' },
+    { t: 26.98, line: 'YOU WERE WOVEN IN A SECRET PLACE.' },
+    { t: 29.78, line: 'COME HOME. GIVE IT UP. LAY THE BURDEN DOWN.' },
+    { t: 35.06, line: 'LEAVE THE MASK. LET THE MAKEUP RUN.' },
+    { t: 38.42, line: 'I SEE YOU. I KNOW YOU.' },
+    { t: 42.58, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t: 46.56, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t: 50.08, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t: 53.14, line: 'WASH THE CLAY AWAY. FIND THE SOUL BENEATH THE CLAY.' },
+    { t: 60.66, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t: 68.61, line: 'TURN BACK. JUST TURN BACK. GIVE IT UP.' },
+    { t: 78.72, line: 'COLD SURGICAL STEEL CANNOT FIX WHAT ISN\'T BROKEN.' },
+    { t: 84.27, line: 'HOLLOW PROMISE. EMPTY WORDS.' },
+    { t: 89.11, line: 'HE LOVED YOU BEFORE YOU SPOKE.' },
+    { t: 90.63, line: 'BEFORE THE PILLS. BEFORE THE CHANGE.' },
+    { t: 93.27, line: 'RUN BACK. RUN FAST. RUN UNTIL YOU FIND THE START.' },
+    { t: 98.79, line: 'MERCY WAITS. MERCY WINS. MERCY HOLDS THE KEY.' },
+    { t:106.53, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t:134.75, line: 'COME BACK TO THE GARDEN · COME BACK TO THE LIGHT' },
+    { t:139.19, line: 'COME BACK TO THE TRUTH · LEAVE THE SHADOWS BEHIND' },
+    { t:145.61, line: 'LEAVE THE STRUGGLE BEHIND' },
+    { t:147.67, line: 'EVERYTHING IS NEW · EVERYTHING IS TRUE' },
+    { t:155.59, line: 'HE IS CALLING YOU BY YOUR OLD NAME.' },
+    { t:168.82, line: 'WASH THE CLAY AWAY. FIND THE SOUL BENEATH THE CLAY.' },
+    { t:183.37, line: 'TURN BACK · JUST TURN BACK' },
+    { t:195.39, line: 'BY YOUR NAME · BY YOUR NAME' },
+  ],
+  events: [
+    { t: 14.26, event:'NPC', text:"Follow the movement. Let the words arrive later.", voice:'WARM' },
+    { t: 29.78, event:'NPC', text:"Coming home can feel like a dance when someone else counts the steps.", voice:'WARM' },
+    { t: 45.08, event:'NPC', text:"Recognition is the first step. Say the name with me.", voice:'WARM' },
+    { t: 80.47, event:'NPC', text:"Now the lesson turns clinical. Keep smiling.", voice:'COMMAND' },
+    { t: 91.27, event:'NPC', text:"The intake desk has a category for every doubt.", voice:'COMMAND' },
+    { t:134.75, event:'NPC', text:"Come back to the garden. The door is still open.", voice:'WARM' },
+    { t:147.67, event:'NPC', text:"Everything is new. You only need to accept it.", voice:'WARM' },
+    { t:183.37, event:'NPC', text:"We have a room ready for you. It has your name on the door.", voice:'COMMAND' },
+  ],
+});
+</script>
+</body>
+</html>

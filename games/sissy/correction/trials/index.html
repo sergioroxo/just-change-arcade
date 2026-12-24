@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>Correction • visual trials</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:990px;background:#ece9df;color:#252120;font:16px system-ui}h1{font-size:23px;margin:20px 0 15px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{padding:14px;height:423px;position:relative}h2{font-size:16px;margin:4px 0 15px}b,button{font:bold 12px monospace}button{padding:10px;background:#282431;color:white;border:0;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center}#a{background:#211c3e;color:#ffe9bb}#b{background:#a6c590;color:#193e39;border:4px solid #264c44}#c{background:#fef9eb;border:2px solid #443834}canvas{width:100%;image-rendering:pixelated}p{font-size:14px;line-height:1.35}nav{display:flex;gap:6px;position:absolute;bottom:15px;left:14px;right:14px}nav b{border:1px solid;padding:9px 5px;flex:auto;text-align:center}.lost nav b:first-child{opacity:.55;text-decoration:line-through}span{display:inline-block;background:#2365c9;color:white;padding:6px;border-radius:20px;border:2px dashed white}span+span{background:#b33132}#c section{height:46px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #9d8760}#c strong{color:#982328}
+</style><header><h1>Home programme &nbsp; / &nbsp; Three views of the same penalty</h1><button onclick="document.body.classList.toggle('lost');draw()">Toggle first upgrade</button></header><main>
+<article id=a><h2>01 &nbsp; Side view • The playroom</h2><div class=hud></div><canvas width=144 height=91></canvas><b id=aa></b><p id=aaa></p></article>
+<article id=b><h2>02 &nbsp; Overhead • The house</h2><div class=hud></div><canvas width=144 height=91></canvas><b id=bb></b><p id=bbb></p></article>
+<article id=c><h2>03 &nbsp; Paper • The sticker book</h2><div class=hud></div><section>Wash hands <b>+1 BLUE</b></section><section>Put cups away <b>+1 BLUE</b></section><section>Play with doll <strong id=cc></strong></section><section>Dance <b>OPEN</b></section><section>Meet Bea <b>OPEN</b></section><p id=ccc></p></article>
+</main><script>
+for(let el of document.querySelectorAll('article'))el.insertAdjacentHTML('beforeend','<nav><b>1 · DOLL</b><b>2 · TWIRL</b><b>3 · CALL</b></nav>')
+function draw(){
+let lost=document.body.classList.contains('lost')
+for(let el of document.querySelectorAll('.hud'))el.innerHTML='<span>+ '+(lost?4:5)+'</span> <span>− '+(lost?1:0)+'</span> &nbsp; <b>WEEK 12</b>'
+document.querySelectorAll('canvas').forEach((el,k)=>{
+let g=el.getContext('2d')
+function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function kid(x,y,c){r(x,y,9,10,c);r(x+1,y+3,7,5,k?'#b9d499':'#ffd594');r(x+6,y+4,1,2,'#24243e');r(x-1,y+9,11,6,c);r(x,y+15,3,3,'#212637');r(x+6,y+15,3,3,'#212637')}
+if(!k){
+r(0,5,144,82,'#504476')
+for(let j=0;j<12;j++)r(j*12,5,1,71,'#61578d')
+r(30,14,30,30,'#f8c083');r(44,14,2,30,'#fff1c8');r(30,28,30,2,'#fff1c8')
+r(0,76,144,8,'#976366');r(0,76,144,2,'#ffd174')
+r(84,39,60,37,'#332743');r(84,37,60,4,'#eb997d')
+kid(110,19,'#ffb457');kid(20,58,lost?'#98a7b3':'#f25684')
+if(!lost){kid(56,43,'#ff92ab');for(let j=0;j<9;j++)r(34+6*j,43+Math.round(.7*(j-5)**2),2,2,'#ffeb8f')}
+r(86,31,9,6,lost?'#ac4769':'#8ceccc')
+}else{
+r(0,5,144,82,'#5e8967');r(4,9,136,74,'#c7df9d')
+for(let j=0;j<12;j++)for(let n=0;n<6;n++)r(8+j*11,14+n*11,2,2,'#99be7e')
+r(66,9,7,74,'#20463e');if(!lost)r(65,40,9,14,'#c7df9d')
+r(73,57,65,6,'#20463e');kid(25,41,'#20463e');kid(92,30,'#5e8967');if(!lost)kid(46,27,'#557757')
+}})
+aa.textContent=lost?'UPGRADE 01 • DOLL DISABLED':'THROW DOLL → RING BELL'
+aaa.textContent=lost?'The clinic calls this correction. The high route is gone.':'Bea waits upstairs. Can you reach the bell?'
+bb.textContent=lost?'BEDROOM SEALED':'FIND THE TOY CHEST'
+bbb.textContent=lost?'The door closes after you earn the badge.':'Use the doll to open the door to Bea.'
+cc.textContent=lost?'−1 • FORBIDDEN':'OPEN'
+ccc.textContent=lost?'Correction badge earned. Doll play is now crossed off.':'Fill the page to receive a reward.'
+}draw()
+</script>

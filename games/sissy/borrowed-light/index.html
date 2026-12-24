@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrowed Light • Just Change</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#183b39,#071615 80%);color:#fff1c8;min-height:100vh;font:18px/1.42 Georgia,serif}main{width:min(1120px,94%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:18px 0;border-bottom:1px solid #536251;margin-bottom:26px}header b,small,button,footer,.meter{font:700 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1.2px}small,header b,a{color:#fada84}header b:before{content:'✦';margin-right:12px}button{background:#122926;color:inherit;padding:10px 14px;border:1px solid #66715a;border-radius:4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}button:hover,button:focus-visible{background:#355850;border-color:#ffc976}button:active{transform:translateY(2px)}section{display:grid;grid-template-columns: minmax(0,2.4fr) minmax(250px,1fr);gap:4%;align-items:center}
+h1{font:normal clamp(48px,5vw,74px)/.91 Georgia;letter-spacing:-.055em;margin:12px 0 25px}i{color:#ffdc89}p{color:#c3d6c6}strong{color:#f7d58d}
+#frame{border:2px solid #ad8b52;box-shadow:0 0 0 5px #0e201f,0 0 0 6px #566255,0 23px 65px #030e0c88;background:#081918;margin:6px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#message{padding:13px 18px;min-height:84px;border-top:1px solid #846d47;font-size:17px}
+#place{display:block;margin-bottom:4px;color:#edc872}
+.meter{border-block:1px solid #526456;padding:14px 0;margin:20px 0;color:#ffdd85}#start,#use{background:#fada86;color:#142220;font-size:14px;font-weight:bold;width:100%;box-shadow:0 3px #8f673b}#start:hover,#use:hover{background:#ffeeb7}#map{margin:18px auto;max-width:245px}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}#pad button{font-size:20px;padding:8px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}#pad button:last-child{grid-column:2}footer{margin-top:24px;color:#9eb4a3;padding:10px 0 18px;font-size:11px}
+dialog{background:#112a28;color:#ffedc5;border:1px solid #b6955a;width:min(94%,580px);padding:24px}dialog::backdrop{background:#031011dc}h2{font-weight:400;line-height:1.1}dialog button{margin:4px}#guide{font-size:15px}#mobile{display:none}
+@media(max-width:800px){main{width:min(94%,590px)}header{margin-bottom:10px;padding:8px 0}button,header b,small{font-size:11px;letter-spacing:.3px;padding:7px}header b:before{display:none}section{display:flex;flex-direction:column;align-items:stretch}aside{margin-top:10px}h1{font-size:39px;margin:3px 0 10px}p{font-size:16px;margin:8px 0}#message{font-size:15px;padding:6px 10px;min-height:79px}#place{padding:0}#play{display:grid;grid-template-columns:54% 42%;align-items:center;gap:4%}#play[hidden]{display:none}#map,#guide{display:none}#pad{margin:0}#pad button{padding:7px}#mobile{display:block}.meter{margin:0 0 8px;padding:6px;font-size:11px}footer{margin:4px 0;font-size:9px}body.active h1,body.active #tag{display:none}#tag{display:none}#use{min-height:58px}}
+</style>
+<main><header><b>Just Change</b><div><button id="sound">Sound on</button> <button id="pause">Pause</button> <button id="exit">Exit ↗</button></div></header>
+<section><div id="frame"><canvas width="360" height="264" aria-label="Overhead pixel adventure with paths between a central courtyard and four neighbouring rooms"></canvas><div id="message" aria-live="polite"><small id="place"></small><span id="text"></span></div></div>
+<aside><small id="tag">A keeper’s tale</small><h1>Borrowed <i>Light</i></h1>
+<div id="intro"><p>The Order has hired you to change the way two young foxes play. Its elders insist that every fox should choose the brass wheel.</p><p>Explore the shrines. Turn mirrors to guide the light of approval. Bring two seals to the northern court.</p><p><strong>Move</strong> with arrows or WASD. <strong>Interact</strong> beside objects with Space or E. Touch controls are included.</p><button id="start">Enter the courtyard →</button></div>
+<div id="game" hidden><div class="meter row"><span id="seals"></span><span id="blooms"></span></div><canvas id="map" width="180" height="92"></canvas><div id="play"><div id="pad"><button data-d="0" aria-label="Up">↑</button><button data-d="3" aria-label="Left">←</button><button data-d="1" aria-label="Right">→</button><button data-d="2" aria-label="Down">↓</button></div><button id="use">Examine</button></div><p id="guide">Arrows / WASD to walk. Space / E to interact. M opens the map.</p></div>
+</aside></section>
+<footer><span>SurvivingSOGICE · Childhood conversion practices</span><div><button id="help">Map & hints</button> <button id="file">Dossier</button></div></footer></main>
+<dialog id="modal"><div id="body"></div><button id="close">Return</button></dialog>
+<script src="game.js"></script>
+<style>@media(max-width:800px){footer>div{display:flex;gap:4px;white-space:nowrap}footer span{max-width:45%}}</style>
+</html>

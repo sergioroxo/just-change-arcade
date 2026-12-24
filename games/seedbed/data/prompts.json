@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "rr-soft",
+      "text": "Try a softer landing page — say 'live your values', not 'change'. It tests better.",
+      "reframe": "Swaps an explicit claim for therapeutic language to lower a reader's guard (therapeutic / soft frame)."
+    },
+    {
+      "id": "rr-donate",
+      "text": "Put a donate button right under the testimonial. Emotion is cheapest at the peak.",
+      "reframe": "Converts emotional engagement into revenue — the funnel call-to-action."
+    },
+    {
+      "id": "rr-parent",
+      "text": "Frame it as 'parental protection'. That opens a whole new audience.",
+      "reframe": "Re-packages the message for a larger cohort using a protective frame."
+    },
+    {
+      "id": "rr-algo",
+      "text": "Let the recommendation feed carry it. Don't label the source — keep it feeling neutral.",
+      "reframe": "Hides provenance so the platform appears impartial while amplifying the message."
+    }
+  ]
+}

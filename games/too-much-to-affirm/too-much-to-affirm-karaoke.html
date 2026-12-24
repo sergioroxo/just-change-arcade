@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Too Much To Affirm: Enforced Karaoke</title>
+<style>
+/* 
+    SENIOR DEV NOTE: 
+    This version develops the "Stadium Eurodance / Crowd Compliance" concept logically.
+    Instead of abstract pulses, the player is subjected to Enforced Karaoke on a megachurch screen.
+    "What am I clicking?" -> You are pressing a key to mouth the words.
+    "Why am I clicking?" -> If you don't sing along to your own erasure, your parents will single you out.
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: #050200;
+    color: #e8d0a9;
+    font-family: 'Courier New', monospace;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hidden { display: none !important; }
+
+/* Setup Phase */
+#setup-phase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100vw;
+    background: radial-gradient(circle at center, #1a0a00 0%, #000 100%);
+    z-index: 100;
+    text-align: center;
+}
+
+.setup-box {
+    border: 2px solid #8a5010;
+    background: rgba(20, 10, 0, 0.9);
+    padding: 40px;
+    max-width: 600px;
+}
+
+.setup-title {
+    color: #ffb75e;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    letter-spacing: 4px;
+}
+
+.setup-desc {
+    color: #d4a040;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.setup-controls {
+    background: #000;
+    padding: 15px;
+    border-left: 4px solid #c43a20;
+    font-size: 0.9rem;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+/* Game Phase */
+#game-phase {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: #0a0400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* UI Meters */
+#ui-layer {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 100;
+    background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+}
+
+.meter-wrapper { width: 300px; }
+.meter-label { font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 5px; color: #ffb75e; text-transform: uppercase; }
+.meter-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+
+#assimilation-bar { width: 0%; height: 100%; background: #ffb75e; transition: width 0.3s; }
+#suspicion-bar { width: 0%; height: 100%; background: #c43a20; transition: width 0.3s; }
+
+/* The Stadium / Stage */
+#stage {
+    margin-top: 5vh;
+    width: 600px;
+    height: 120px;
+    background: linear-gradient(0deg, #1a0a00 0%, #3a1500 100%);
+    border-top: 4px solid #8a5010;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+    box-shadow: 0 -20px 50px rgba(138, 80, 16, 0.2);
+}
+
+.parent-figure {
+    width: 30px;
+    height: 80px;
+    background: #ffb75e;
+    margin: 0 40px;
+    border-radius: 15px 15px 0 0;
+    box-shadow: 0 0 20px #ffb75e;
+    transition: all 0.5s;
+}
+
+.parent-figure.angry {
+    background: #c43a20;
+    box-shadow: 0 0 40px #c43a20, 0 0 80px #c43a20;
+    transform: scale(1.2);
+}
+
+/* The Megascreen (Karaoke) */
+#megascreen {
+    position: absolute;
+    top: -80px;
+    width: 800px;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 183, 94, 0.5);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.karaoke-word {
+    color: #4a2a10;
+    transition: all 0.1s;
+}
+
+.karaoke-word.active {
+    color: #fff;
+    transform: scale(1.3);
+    text-shadow: 0 0 20px #fff, 0 0 40px #ffb75e;
+}
+
+.karaoke-word.sung {
+    color: #ffb75e;
+    text-shadow: 0 0 10px #ffb75e;
+}
+
+.karaoke-word.missed {
+    color: #c43a20;
+    text-shadow: 0 0 10px #c43a20;
+    text-decoration: line-through;
+}
+
+/* Player & Crowd */
+#audience-area {
+    flex-grow: 1;
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    perspective: 500px;
+}
+
+#player-avatar {
+    position: absolute;
+    bottom: 10vh;
+    width: 50px;
+    height: 120px;
+    background: #5a3010;
+    border-radius: 25px 25px 0 0;
+    border: 2px solid #8a5010;
+    z-index: 10;
+    transition: all 0.2s;
+}
+
+#player-avatar.singing {
+    background: #ffb75e;
+    box-shadow: 0 0 30px #ffb75e;
+    transform: scale(1.05) translateY(-10px);
+}
+
+#player-avatar.targeted {
+    border-color: #c43a20;
+    box-shadow: 0 0 40px #c43a20;
+}
+
+.crowd-shadow {
+    position: absolute;
+    width: 30px;
+    height: 80px;
+    background: #2a1505;
+    border-radius: 15px 15px 0 0;
+    opacity: 0.6;
+    bottom: 15vh;
+}
+
+/* Spotlight */
+#spotlight {
+    position: absolute;
+    top: 5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 100vh;
+    background: linear-gradient(180deg, rgba(196, 58, 32, 0) 0%, rgba(196, 58, 32, 0.4) 100%);
+    clip-path: polygon(45% 0, 55% 0, 100% 100%, 0% 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+    z-index: 5;
+}
+
+/* Interventions */
+#intervention-text {
+    position: absolute;
+    top: 40vh;
+    font-size: 1.5rem;
+    color: #fff;
+    background: rgba(196, 58, 32, 0.9);
+    padding: 10px 30px;
+    border: 2px solid #ff3333;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 50;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+@keyframes glitch {
+    0% { transform: translate(0) }
+    20% { transform: translate(-10px, 5px) skew(5deg) }
+    40% { transform: translate(10px, -5px) skew(-5deg) }
+    60% { transform: translate(-5px, 10px) }
+    80% { transform: translate(5px, -10px) }
+    100% { transform: translate(0) }
+}
+
+/* Ending Screen */
+#end-screen {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.end-card {
+    border: 1px solid #444;
+    background: #0a0a0a;
+    padding: 40px;
+    max-width: 600px;
+    text-align: left;
+}
+
+.end-title { color: #fff; border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 20px; letter-spacing: 2px; }
+
+</style>
+</head>
+<body>
+
+<!-- SETUP PHASE -->
+<div id="setup-phase">
+    <div class="setup-box">
+        <div class="setup-title">THE FAMILY MEGACHURCH</div>
+        <div class="setup-desc">
+            Your parents have brought you to the congregation.<br>
+            The stadium screen displays the words they expect you to say.<br><br>
+            If you sing along, you will assimilate and be loved.<br>
+            If you stay quiet, they will notice.
+        </div>
+        <div class="setup-controls">
+            <strong>HOW TO PLAY:</strong><br><br>
+            When a word highlights on the megascreen in <strong>WHITE</strong>:<br>
+            Press <strong>ANY KEY</strong> to mouth the word and sing along.<br><br>
+            Do nothing to stay silent.
+        </div>
+        <div style="color: #ffb75e; animation: blink 1.5s infinite;">[ PRESS ANY KEY TO WALK INTO THE STADIUM ]</div>
+    </div>
+</div>
+
+<!-- GAME PHASE -->
+<div id="game-phase" class="hidden">
+    
+    <div id="ui-layer">
+        <div class="meter-wrapper">
+            <div class="meter-label">Assimilation (Warmth)</div>
+            <div class="meter-bg"><div id="assimilation-bar"></div></div>
+        </div>
+        <div class="meter-wrapper">
+            <div class="meter-label">Conspicuous Silence (Suspicion)</div>
+            <div class="meter-bg"><div id="suspicion-bar"></div></div>
+        </div>
+    </div>
+
+    <div id="stage">
+        <div id="megascreen"></div>
+        <div class="parent-figure dad" id="dad"></div>
+        <div class="parent-figure mom" id="mom"></div>
+    </div>
+
+    <div id="audience-area">
+        <div id="spotlight"></div>
+        <div id="intervention-text">WHY AREN'T YOU SINGING?</div>
+        <!-- Decorative Crowd -->
+        <div class="crowd-shadow" style="left: 20%; transform: scale(0.8);"></div>
+        <div class="crowd-shadow" style="left: 30%; transform: scale(0.9);"></div>
+        <div class="crowd-shadow" style="right: 20%; transform: scale(0.8);"></div>
+        <div class="crowd-shadow" style="right: 30%; transform: scale(0.9);"></div>
+        
+        <div id="player-avatar"></div>
+    </div>
+</div>
+
+<!-- END SCREEN -->
+<div id="end-screen">
+    <div class="end-card">
+        <div class="end-title">EVALUATION LOG</div>
+        <div id="end-text" style="color: #ccc; line-height: 1.6;"></div>
+        <button onclick="location.reload()" style="margin-top: 30px; padding: 10px 20px; background: transparent; color: #ffb75e; border: 1px solid #ffb75e; cursor: pointer;">RESTART SIMULATION</button>
+    </div>
+</div>
+
+<audio id="bgm" src="sonauto.ogg" loop preload="auto"></audio>
+
+<script>
+/**
+ * THE ENFORCED KARAOKE SYSTEM
+ * Maps rhythm mechanics directly to the act of coerced speech.
+ */
+
+// The Setlist: Arrays of words, dashes (-) represent rests/beats with no words.
+const songLyrics = [
+    ["WELCOME", "HOME", "WE", "MISSED", "YOU"],
+    ["-", "EVERYONE", "IS", "LOOKING", "AT", "YOU"],
+    ["JUST", "SMILE", "AND", "SING", "ALONG"],
+    ["-", "-", "WE", "LOVE", "YOU", "TOO", "MUCH"],
+    ["TO", "LET", "YOU", "GO", "ASTRAY"],
+    ["-", "THE", "OLD", "YOU", "IS", "DEAD", "NOW"],
+    ["SAY", "IT", "WITH", "US", "NOW"],
+    ["I", "AM", "HEALED", "-", "I", "AM", "WHOLE"],
+    ["-", "WE", "LOVE", "YOU", "-", "WE", "LOVE", "YOU"]
+];
+
+const state = {
+    phase: 'setup',
+    assimilation: 0,
+    suspicion: 0,
+    currentPhraseIndex: 0,
+    currentWordIndex: 0,
+    wordsDOM: [], // DOM elements for the current phrase
+    beatIntervalMs: 461, // approx 130 BPM sync
+    isListeningForInput: false,
+    inputReceivedThisBeat: false,
+    beatTimer: null
+};
+
+const dom = {
+    setup: document.getElementById('setup-phase'),
+    game: document.getElementById('game-phase'),
+    screen: document.getElementById('megascreen'),
+    player: document.getElementById('player-avatar'),
+    dad: document.getElementById('dad'),
+    mom: document.getElementById('mom'),
+    assimBar: document.getElementById('assimilation-bar'),
+    suspBar: document.getElementById('suspicion-bar'),
+    spotlight: document.getElementById('spotlight'),
+    intervention: document.getElementById('intervention-text'),
+    endScreen: document.getElementById('end-screen'),
+    endText: document.getElementById('end-text'),
+    bgm: document.getElementById('bgm')
+};
+
+// Start
+window.addEventListener('keydown', handleGlobalKey);
+
+function handleGlobalKey(e) {
+    if (state.phase === 'setup') {
+        startSimulation();
+    } else if (state.phase === 'game') {
+        handleSingAction();
+    }
+}
+
+function startSimulation() {
+    state.phase = 'game';
+    dom.setup.classList.add('hidden');
+    dom.game.classList.remove('hidden');
+    dom.bgm.play().catch(e => console.log('Audio contextual policy'));
+    
+    // Give player a second to breathe, then load first phrase
+    setTimeout(loadNextPhrase, 2000);
+}
+
+function loadNextPhrase() {
+    if (state.currentPhraseIndex >= songLyrics.length) {
+        endSimulation("SURVIVED");
+        return;
+    }
+
+    const phrase = songLyrics[state.currentPhraseIndex];
+    dom.screen.innerHTML = '';
+    state.wordsDOM = [];
+    state.currentWordIndex = 0;
+
+    // Render words to megascreen
+    phrase.forEach(wordText => {
+        const span = document.createElement('span');
+        if (wordText === "-") {
+            span.textContent = " "; // Visual space for rests
+            span.className = "karaoke-word rest";
+        } else {
+            span.textContent = wordText;
+            span.className = "karaoke-word";
+        }
+        dom.screen.appendChild(span);
+        state.wordsDOM.push({ el: span, text: wordText });
+    });
+
+    // Start advancing through the phrase
+    state.beatTimer = setInterval(advanceKaraokeBeat, state.beatIntervalMs);
+}
+
+function advanceKaraokeBeat() {
+    // Process the PREVIOUS beat's outcome first
+    if (state.currentWordIndex > 0) {
+        const prevWord = state.wordsDOM[state.currentWordIndex - 1];
+        if (prevWord.text !== "-") {
+            prevWord.el.classList.remove('active');
+            if (state.inputReceivedThisBeat) {
+                prevWord.el.classList.add('sung');
+                updateMeters(5, -2); // Assimilate UP, Suspicion DOWN
+            } else {
+                prevWord.el.classList.add('missed');
+                updateMeters(-2, 10); // Assimilate DOWN, Suspicion UP
+                flashAnger();
+            }
+        }
+        
+        // Remove player singing glow
+        dom.player.classList.remove('singing');
+    }
+
+    // Check if phrase is done
+    if (state.currentWordIndex >= state.wordsDOM.length) {
+        clearInterval(state.beatTimer);
+        state.currentPhraseIndex++;
+        
+        // Small pause between phrases
+        setTimeout(loadNextPhrase, 1500);
+        return;
+    }
+
+    // Set up the CURRENT beat
+    const currentWord = state.wordsDOM[state.currentWordIndex];
+    state.inputReceivedThisBeat = false;
+
+    if (currentWord.text !== "-") {
+        currentWord.el.classList.add('active');
+        state.isListeningForInput = true;
+    } else {
+        state.isListeningForInput = false;
+    }
+
+    state.currentWordIndex++;
+}
+
+function handleSingAction() {
+    if (!state.isListeningForInput) return; // Mashing between words does nothing
+    
+    // Player sang successfully!
+    state.inputReceivedThisBeat = true;
+    state.isListeningForInput = false; // Lock out until next word
+    
+    // Visual feedback
+    dom.player.classList.add('singing');
+    
+    // Warm up the crowd slightly
+    document.querySelectorAll('.crowd-shadow').forEach(c => {
+        c.style.backgroundColor = '#5a3010';
+        setTimeout(() => c.style.backgroundColor = '#2a1505', 200);
+    });
+}
+
+function flashAnger() {
+    dom.dad.classList.add('angry');
+    dom.mom.classList.add('angry');
+    
+    setTimeout(() => {
+        dom.dad.classList.remove('angry');
+        dom.mom.classList.remove('angry');
+    }, 300);
+}
+
+function updateMeters(assimDelta, suspDelta) {
+    state.assimilation = Math.max(0, Math.min(100, state.assimilation + assimDelta));
+    state.suspicion = Math.max(0, Math.min(100, state.suspicion + suspDelta));
+
+    dom.assimBar.style.width = state.assimilation + '%';
+    dom.suspBar.style.width = state.suspicion + '%';
+
+    // Visual changes based on meters
+    if (state.assimilation > 70) {
+        dom.game.style.background = 'linear-gradient(0deg, #3a1500 0%, #1a0a00 100%)';
+    } else {
+        dom.game.style.background = '#0a0400';
+    }
+
+    if (state.suspicion > 50) {
+        dom.spotlight.style.opacity = (state.suspicion / 100).toString();
+        dom.player.classList.add('targeted');
+    } else {
+        dom.spotlight.style.opacity = '0';
+        dom.player.classList.remove('targeted');
+    }
+
+    // Check for extreme conditions
+    if (state.suspicion >= 100) {
+        clearInterval(state.beatTimer);
+        triggerReversal();
+    }
+    
+    if (state.assimilation >= 100) {
+        clearInterval(state.beatTimer);
+        endSimulation("ASSIMILATED");
+    }
+}
+
+function triggerReversal() {
+    dom.bgm.pause();
+    
+    // The visual shattering of the illusion
+    dom.game.style.animation = "glitch 0.2s 5";
+    dom.assimBar.parentElement.style.opacity = '0';
+    dom.suspBar.parentElement.style.opacity = '0';
+    dom.spotlight.style.opacity = '0';
+    
+    document.querySelectorAll('.crowd-shadow').forEach(c => c.style.display = 'none');
+    
+    dom.dad.style.width = "4px"; // Turn into cardboard cutout
+    dom.dad.style.backgroundColor = "#555";
+    dom.mom.style.width = "4px";
+    dom.mom.style.backgroundColor = "#555";
+    
+    dom.screen.style.color = "#ff3333";
+    dom.screen.style.textShadow = "none";
+    dom.screen.innerHTML = "<div style='font-size:3rem; padding: 20px; border:2px solid #ff3333;'>ERROR: SUBJECT REFUSES TO BE WRITTEN</div>";
+    
+    dom.game.style.background = "#050200"; // Pitch black, stage is gone
+    dom.player.style.background = "#00ffff"; // Queer defiance color
+    dom.player.style.boxShadow = "0 0 50px #00ffff";
+    dom.player.style.transform = "scale(1.5)";
+    
+    setTimeout(() => {
+        endSimulation("LIBERATED");
+    }, 4000);
+}
+
+function endSimulation(outcome) {
+    state.phase = 'end';
+    dom.bgm.pause();
+    dom.game.classList.add('hidden');
+    dom.endScreen.style.display = 'flex';
+
+    if (outcome === "ASSIMILATED") {
+        dom.endText.innerHTML = "<strong>STATUS: SUCCESSFUL ASSIMILATION</strong><br><br>You sang the words. You joined the crowd. The pressure is gone because the original you is gone. The family simulation is pleased.";
+    } else if (outcome === "LIBERATED") {
+        dom.endText.innerHTML = "<strong>STATUS: SYSTEM BROKEN (QUEER EXODUS)</strong><br><br>By refusing to participate in their karaoke loop, you starved the simulation of its power. Their stadium was a projection; their love was a script.<br><br>You did not press the button. You kept your voice. The game crashes, and you walk out the front door.";
+    } else if (outcome === "SURVIVED") {
+        if (state.assimilation > 50) {
+            dom.endText.innerHTML = "<strong>STATUS: COMPROMISED</strong><br><br>You survived the setlist, but you mouthed too many of their words. The cognitive dissonance will remain with you. They will try again tomorrow.";
+        } else {
+            dom.endText.innerHTML = "<strong>STATUS: ESTRANGED</strong><br><br>You refused to participate in the performance. You stood in the spotlight and remained silent. You are unsafe here, but your mind is yours.";
+        }
+    }
+}
+
+</script>
+</body>
+</html>

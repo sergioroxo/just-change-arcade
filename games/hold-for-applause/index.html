@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold for Applause — JustChange</title>
+<style>
+:root{color-scheme:dark;--ink:#f4ead8;--ground:#171321;--mint:#ace9cf;--pink:#ffadc8;--border:#67566f}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#302336,var(--ground) 68%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1056px;margin:auto;padding:30px 20px 48px}
+header,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header p,.bar,.eyebrow,button{font:700 .82rem/1.3 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+header p{color:var(--mint);margin:0}
+h1{font:clamp(2.4rem,7vw,5rem)/.94 Georgia,serif;letter-spacing:-.055em;margin:.12em 0 .25em}
+.deck{margin:0 0 18px;color:#e0d1e4}
+.bar{padding:10px 13px;background:#32273c;border:1px solid var(--border);border-radius:9px 9px 0 0}
+#signal{color:var(--mint)}
+.frame{position:relative;overflow:hidden;background:#21152d;border:1px solid var(--border);border-top:0}
+canvas{display:block;width:100%;height:auto}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#1a1023b8;padding:12px;text-align:center}
+.overlay[hidden],#result[hidden]{display:none}
+.card{background:#231a30;border:1px solid var(--pink);box-shadow:6px 6px #100a18;padding:clamp(12px,3vw,28px);max-width:470px}
+.card h2,#result h2{font:clamp(1.5rem,4vw,2.8rem)/1 Georgia,serif;margin:5px 0 10px}
+.card p{margin:0 auto 12px;font-size:clamp(.8rem,2.5vw,1rem)}
+button{background:#30243c;color:var(--ink);border:1px solid var(--border);border-radius:4px;padding:10px 14px;cursor:pointer;min-height:42px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.primary,#tap{background:var(--mint);color:#191321;border-color:var(--mint)}
+button:disabled{opacity:.56;cursor:default}
+.controls{padding:12px 0}
+.pad{display:flex;flex-wrap:wrap;gap:7px}
+.pad button{min-width:52px;padding:9px}
+.pad button[data-key]:not([data-key="Space"]){color:#ffe9a7;border-color:#a58459}
+#archiveDesk{margin-top:16px;background:#241d2e;border:1px solid var(--border);padding:12px 14px}
+#archiveDesk h2{font:1.4rem Georgia,serif;margin:0 0 7px}
+#archiveDesk p{margin:.35em 0}
+a{color:var(--mint)}
+#archiveDesk video{width:100%;max-width:580px;margin-top:10px}
+#archiveDesk input{max-width:100%}
+.captions{min-height:76px;margin:0;padding:10px 14px;background:#241d2e;border:1px solid var(--border)}
+#caption{margin:0;font-size:clamp(1.05rem,3vw,1.4rem);overflow-wrap:anywhere}
+#feedback{min-height:1.5em;color:var(--pink);font-size:.87rem}
+#result,details{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}
+details p,details li{max-width:78ch}
+summary{cursor:pointer;color:var(--mint)}
+kbd{padding:1px 5px;background:#493750;border-radius:3px;color:white}
+</style>
+</head>
+<body>
+<main>
+<header><p>JustChange · Interactive short</p><button id="sound" type="button" aria-pressed="false">Mute audio</button></header>
+<h1>Hold for Applause</h1>
+<p class="deck">A rhythm satire about coached conversion testimony. Includes fictional conversion-practice rhetoric and simulated audience pressure.</p>
+<div class="bar"><span>Channel 08 · Testimony Hour</span><span id="signal">Standby</span></div>
+<div class="frame">
+<canvas id="screen" width="960" height="480" aria-label="Two cutout performers on a TV stage above a scrolling beat lane"></canvas>
+<div class="overlay" id="overlay"><div class="card"><h2>You're on in four.</h2><p>Watch the host’s phrase, then echo its key pattern. Use Space at the pink gaps to take the mic.</p><button class="primary" id="start" type="button">Start broadcast</button></div></div>
+</div>
+<div class="controls"><div class="pad" id="pad" aria-label="Rhythm controls"><button data-key="KeyD">D</button><button data-key="KeyF">F</button><button data-key="KeyJ">J</button><button data-key="KeyK">K</button><button id="tap" data-key="Space">Space · Break script</button></div></div>
+<div class="captions"><p id="caption">Waiting for the studio count-in.</p><div id="feedback"></div></div>
+<section id="result" aria-live="polite" hidden><h2 id="ending"></h2><p id="summary"></p><button id="replay" type="button">Play again</button></section>
+<section id="archiveDesk">
+<h2>Archive desk</h2>
+<p id="sourceLabel"></p><p id="sourceNote"></p><a id="sourceLink" target="_blank" rel="noopener">Open source</a>
+<details><summary>Source notes and screening desk</summary>
+<ul>
+<li><a href="https://janetjakobsen.org/wp-content/uploads/2020/08/Love-the-Sin-.pdf" target="_blank" rel="noopener">1998 print ad facsimile</a> · Anne Paulk, <cite>The New York Times</cite>, 13 July 1998, A11. Reproduced as Figure 4, printed p. 81 of Jakobsen and Pellegrini’s <cite>Love the Sin</cite>. Compare the portrait, family credentials and sponsor copy.</li>
+<li><a href="https://groups.google.com/g/bit.listserv.gaynet/c/2UtE8ryp56s" target="_blank" rel="noopener">October 1998 TV campaign release</a> · Contemporary repost of the campaign’s announcement, with ad descriptions. <a href="https://groups.google.com/g/bit.listserv.gaynet/c/d8CayvJNUKM" target="_blank" rel="noopener">May 1999 TV placement announcement</a> documents a later run. These are textual records of the campaign.</li>
+<li><a href="https://www.cbsnews.com/video/1998-ex-gay-says-conversion-therapy-works/" target="_blank" rel="noopener">CBS archive video · 1998 Exodus report</a> · CBS hosts an excerpt from Lesley Stahl’s reporting on Exodus. This is news footage. The campaign commercials described in the press releases are separate items.</li>
+<li><a href="https://transcripts.cnn.com/show/wbr/date/2001-05-09/segment/00" target="_blank" rel="noopener">CNN, 9 May 2001</a> · Network transcript. Find Brian Palmer’s report and the exchange about how participants were recruited. The video for this segment is pending.</li>
+<li><a href="https://www.baptistpress.com/resource-library/news/documentary-features-stories-of-those-who-left-homosexuality/" target="_blank" rel="noopener"><cite>I Do Exist</cite>, 2004</a> · Contemporary promotional coverage describes five stories selected for the documentary. <a href="https://exgaywatch.com/2007/01/ex-gay-featured/" target="_blank" rel="noopener">Ex-Gay Watch, 2007</a> records a participant’s later departure and the producer’s withdrawal of the film. The film itself is pending.</li>
+</ul>
+<label for="clip">Screen a local archival clip (optional)</label><br>
+<input id="clip" type="file" accept="video/*">
+<video id="player" controls hidden></video>
+<p>Round lyrics are fictional interpretations. The guest is a fictional character. The screening desk plays your local video without uploading it or adding it to the beat chart.</p>
+</details>
+</section>
+<details>
+<summary>Round scripts and rhythm design</summary>
+<p>Each round adapts a documented media device from the archive desk. The on-stage sponsor cards dramatise those devices.</p>
+<ol id="scripts"></ol>
+<p>Every phrase plays as a four-beat host call followed by a four-beat response. Each script entry contains its BPM, setting, fictional ad card and two arrays of short vocal cues. Each phrase has a four-key motif with syncopated eighth-note offsets. The guest answers with the same key sequence and timing. Later charts use six-note motifs and tighter timing windows. The same chart drives the teleprompter, vocal chops, mouth animation and input windows.</p>
+<p>Echo the correct key within the round’s timing window (±120, ±105, or ±90 ms). A clean hit within ±55 ms earns more approval than an early or late hit. Wrong keys and misses break the streak. Press Space at a pink gap marker to earn one interruption per response beat. Unlock <em>Off-Air</em> with at least six interruptions across two or more rounds. Echo at least 17 of 28 cues for <em>Broadcast Complete</em>. Other takes land on <em>Broadcast Incomplete</em>.</p>
+<p>The score belongs to the fictional studio. Its approval rewards repetition and its warning treats unscripted speech as a threat. The backing track and word-shaped vocal chops are synthesized. The words themselves appear in the captions.</p>
+</details>
+</main>
+<script>
+'use strict';
+
+const rounds = [
+  { title:'The Before Picture', setting:'PRINT → TV', bpm:92, window:.120, ad:'PORTRAIT / FAMILY / SPONSORS',
+    source:['The New York Times · 13 July 1998 · A11','The family-role caption and portrait frame a personal story as the sponsor coalition’s proof. The chart repeats a family-label motif.','https://janetjakobsen.org/wp-content/uploads/2020/08/Love-the-Sin-.pdf'],
+    charts:[[[0,0],[.5,1],[1.5,2],[3,1]],[[0,2],[1,0],[2.5,3],[3,1]]],
+    calls:[['Name','the role','hold that','pose'],['Show','the ring','sell the','change']],
+    replies:[['Wife','mother','put my','name there'],['Here’s','the proof','picture','perfect']] },
+  { title:'The After Picture', setting:'NEWS DESK', bpm:116, window:.105, ad:'INTERVIEW / SAMPLE / HEADLINE',
+    source:['CNN · 9 May 2001 · Brian Palmer’s report','The segment asks whether behaviour and orientation amount to the same thing and reports criticism of how participants were recruited. The second motif demands incompatible answers.','https://transcripts.cnn.com/show/wbr/date/2001-05-09/segment/00'],
+    charts:[[[0,0],[1.5,2],[2,1],[3.5,3]],[[0,3],[.5,0],[2,3],[2.5,1]]],
+    calls:[['Tell us','what changed','give us','proof'],['Say you’re','free now','stay on','guard']],
+    replies:[['I lived','by rules','roll the','headline'],['I’m free','today','I watch','each move']] },
+  { title:'The Proof', setting:'DOCUMENTARY EDIT', bpm:144, window:.090, ad:'FIVE STORIES / ONE CONCLUSION',
+    source:['I Do Exist · 2004 · Contemporary Baptist Press coverage','The documentary packages five selected stories as evidence. The final chart asks for individual speech while tightening the editing slots. The archival record also contains a later withdrawal.','https://www.baptistpress.com/resource-library/news/documentary-features-stories-of-those-who-left-homosexuality/'],
+    charts:[[[0,0],[.5,2],[1,1],[2,3],[2.5,0],[3.5,2]],[[0,3],[.5,1],[1.5,3],[2,0],[3,2],[3.5,1]]],
+    calls:[['Tell','the truth','cut','that part','give','us proof'],['Speak','for all','keep','it brief','smile','again']],
+    replies:[['Here’s','my truth','as long','as it','fits','the slot'],['I’m','living','proof','please','roll','the tape']] }
+];
+const keys = ['KeyD','KeyF','KeyJ','KeyK'];
+const keyLabel = key => key.slice(-1);
+const ownVoice = [
+  'I knew where to pause for the applause.',
+  'The part you cut was the part I wanted to keep.',
+  'I’m allowed to take a breath.',
+  'I don’t owe you a before picture.',
+  'Someone held my hand after the cameras left.',
+  'I can tell you what happened to me.',
+  'You can leave that silence in.',
+  'I’d like my name back on the screen.'
+];
+
+const $ = id => document.getElementById(id);
+const ctx = $('screen').getContext('2d');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
+const pad = [...document.querySelectorAll('#pad button')];
+pad.forEach(button => button.disabled = true);
+function showSource(round) {
+  const [name,note,url] = round.source;
+  $('sourceLabel').textContent = name;
+  $('sourceNote').textContent = note;
+  $('sourceLink').href = url;
+}
+showSource(rounds[0]);
+let clipUrl;
+$('clip').addEventListener('change',event => {
+  if (clipUrl) URL.revokeObjectURL(clipUrl);
+  const clip = event.target.files[0];
+  clipUrl = clip ? URL.createObjectURL(clip) : '';
+  const player = $('player');
+  if (clipUrl) player.src = clipUrl;
+  else player.removeAttribute('src');
+  player.hidden = !clipUrl;
+});
+const timeline = [];
+let cursor = 4 * 60 / rounds[0].bpm;
+rounds.forEach((round, index) => {
+  const beat = 60 / round.bpm;
+  const musicStart = index === 0 ? 0 : cursor;
+  const phrases = round.calls.map((words, phraseIndex) => {
+    const at = cursor + phraseIndex * 8 * beat;
+    const response = at + 4 * beat;
+    const chart = round.charts[phraseIndex];
+    const gaps = Array.from({length:4},(_,slot) => {
+      const candidates = Array.from({length:19},(_,i) => slot + (i+1)/20);
+      const clearance = offset => Math.min(...chart.map(([beatOffset]) => Math.abs(offset-beatOffset)*beat));
+      const offset = candidates.reduce((best,next) => clearance(next) > clearance(best) ? next : best);
+      return clearance(offset) > round.window ? response + offset*beat : null;
+    });
+    return { at, response, end:response + 4 * beat, gaps, free:new Set(),
+      call:words.map((word, i) => ({word, key:keys[chart[i][1]], at:at + chart[i][0] * beat})),
+      notes:round.replies[phraseIndex].map((word, i) => ({word, key:keys[chart[i][1]], at:response + chart[i][0] * beat, hit:false, missed:false})) };
+  });
+  cursor += 16 * beat;
+  timeline.push({...round, beat, index, musicStart, end:cursor, phrases});
+});
+$('scripts').replaceChildren(...rounds.map(round => {
+  const item = document.createElement('li');
+  const title = document.createElement('strong');
+  title.textContent = round.title + ' · ' + round.bpm + ' BPM';
+  item.append(title);
+  round.calls.forEach((line, index) => {
+    const pair = document.createElement('div');
+    pair.textContent = 'Host — ' + line.join(' / ') + ' · Reply — ' + round.replies[index].join(' / ') + ' · Keys ' + round.charts[index].map(([,key]) => keyLabel(keys[key])).join(' ');
+    item.append(pair);
+  });
+  return item;
+}));
+
+let audio, master, noise, clock, audioStart, scheduler;
+let mode = 'idle', muted = false, echoed = 0, freestyle = 0, approval = 24;
+let accent = {at:-99, kind:'echo'}, particles = [], events = [], eventIndex = 0;
+let streak = 0, bestStreak = 0;
+const interruptedRounds = new Set();
+let activePhase = '', lastCall = '', displayedPhase = '';
+
+function setupAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  audio = new Audio();
+  master = audio.createGain();
+  master.gain.value = muted ? 0 : .65;
+  const limiter = audio.createDynamicsCompressor();
+  master.connect(limiter).connect(audio.destination);
+  noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+  const channel = noise.getChannelData(0);
+  for (let i = 0; i < channel.length; i++) channel[i] = Math.random() * 2 - 1;
+}
+
+function tone(at, hz, endHz, duration, wave, volume, formant) {
+  const voice = audio.createOscillator();
+  const envelope = audio.createGain();
+  voice.type = wave;
+  voice.frequency.setValueAtTime(hz, at);
+  voice.frequency.exponentialRampToValueAtTime(endHz, at + duration);
+  envelope.gain.setValueAtTime(.0001, at);
+  envelope.gain.exponentialRampToValueAtTime(volume, at + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+  if (formant) {
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = formant;
+    filter.Q.value = 2.4;
+    voice.connect(filter).connect(envelope);
+  } else voice.connect(envelope);
+  envelope.connect(master);
+  voice.start(at);
+  voice.stop(at + duration + .02);
+}
+
+function air(at, duration, frequency, volume) {
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const envelope = audio.createGain();
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.value = frequency;
+  envelope.gain.setValueAtTime(volume, at);
+  envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+  source.connect(filter).connect(envelope).connect(master);
+  source.start(at,Math.random() * .25,duration);
+}
+
+function chop(at, index, guest) {
+  const pitch = (guest ? 224 : 156) * [1,1.13,.92,1.22][index % 4];
+  tone(at,pitch,pitch * .83,.19,'sawtooth',.17,[610,840,1030,710][index % 4]);
+  tone(at,pitch,pitch * .86,.17,'triangle',.10);
+}
+
+function groove(at, step, round) {
+  const bass = [55,55,65.4,55,73.4,65.4,82.4,49][step % 8] * (1 + round * .055);
+  air(at,.04,7100,step % 2 ? .07 : .035);
+  if (step % 4 === 0 || step % 8 === 6) tone(at,130,40,.19,'sine',.42);
+  if (step % 4 === 2) air(at,.18,1770,.29);
+  if (step % 4 !== 2) tone(at,bass,bass * .98,.18,'triangle',.24);
+  if (step % 4 === 1) [220,261.63,329.63].forEach(hz => tone(at,hz,hz * 1.003,.12,'square',.024,1300));
+}
+
+function setEvents() {
+  events = [];
+  timeline.forEach(round => {
+    for (let step = 0; round.musicStart + step * round.beat / 2 < round.end - .01; step++) {
+      events.push({at:round.musicStart + step * round.beat / 2, play:at => groove(at,step,round.index)});
+    }
+    round.phrases.forEach(phrase => phrase.call.forEach((cue,i) => events.push({at:cue.at,play:at => chop(at,i,false)})));
+  });
+  events.sort((a,b) => a.at - b.at);
+  eventIndex = 0;
+}
+
+function time() {
+  if (!clock) return -1;
+  return clock();
+}
+
+async function start() {
+  if (mode === 'starting' || mode === 'playing') return;
+  mode = 'starting';
+  try {
+    if (!audio) setupAudio();
+    if (audio) await audio.resume();
+  } catch {
+    // The visual timing and captions also work without a running audio device.
+  }
+  const wallStart = performance.now() / 1000 + .16;
+  audioStart = audio?.currentTime + .16;
+  clock = audio?.state === 'running' ? () => audio.currentTime - audioStart : () => performance.now() / 1000 - wallStart;
+  echoed = 0; freestyle = 0; approval = 24; accent = {at:-99,kind:'echo'}; particles = [];
+  streak = 0; bestStreak = 0; interruptedRounds.clear();
+  activePhase = ''; lastCall = ''; displayedPhase = '';
+  timeline.forEach(round => round.phrases.forEach(phrase => {
+    phrase.free.clear();
+    phrase.notes.forEach(note => { note.hit = false; note.missed = false; });
+  }));
+  $('overlay').hidden = true;
+  $('result').hidden = true;
+  pad.forEach(button => button.disabled = false);
+  pad[0].focus();
+  $('caption').textContent = 'Studio count-in. Watch the host.';
+  $('feedback').textContent = '';
+  mode = 'playing';
+  setEvents();
+  scheduler = setInterval(() => {
+    const now = time();
+    while (eventIndex < events.length && events[eventIndex].at < now + .1) {
+      const cue = events[eventIndex++];
+      if (audio?.state === 'running' && cue.at >= now - .07) cue.play(Math.max(audio.currentTime + .005,audioStart + cue.at));
+    }
+  },22);
+}
+
+function position(now) {
+  const round = timeline.find(item => now < item.end) || timeline.at(-1);
+  const phrase = round.phrases.find(item => now < item.end) || round.phrases.at(-1);
+  const phase = now < phrase.at ? 'count' : now < phrase.response ? 'call' : 'reply';
+  return {round,phrase,phase};
+}
+
+function tap(key) {
+  if (mode !== 'playing') return;
+  const now = time();
+  if (now < 0 || now >= cursor) return;
+  const {round,phrase,phase} = position(now);
+  if (phase !== 'reply' && now < phrase.response - round.window) return;
+  const cue = phrase.notes.find(note => Math.abs(now - note.at) <= round.window);
+  if (key !== 'Space') {
+    if (cue?.hit) return;
+    if (!cue || cue.key !== key) {
+      streak = 0;
+      approval = clamp(approval - 2,0,100);
+      $('feedback').textContent = cue ? 'Wrong cue · expected ' + keyLabel(cue.key) : 'Off timing · match the cue on the hit line';
+      return;
+    }
+    cue.hit = true;
+    echoed++;
+    streak++;
+    bestStreak = Math.max(streak,bestStreak);
+    const delta = now - cue.at;
+    const timing = Math.abs(delta) <= .055 ? 'ON AIR' : delta < 0 ? 'EARLY' : 'LATE';
+    approval = clamp(approval + (timing === 'ON AIR' ? 5 : 3),0,100);
+    accent = {at:now,kind:'echo'};
+    $('caption').textContent = 'Guest · ' + cue.word;
+    $('feedback').textContent = timing + ' · ' + streak + ' cue streak';
+    if (audio?.state === 'running') {
+      const at = audio.currentTime + .01;
+      chop(at,phrase.notes.indexOf(cue),true);
+      if (echoed % 3 === 0) for (let i = 0; i < 6; i++) air(at+i*.045,.19,2100,.075);
+    }
+    return;
+  }
+  if (cue) {
+    $('feedback').textContent = 'Break script in a gap between cues';
+    return;
+  }
+  const beatSlot = Math.floor((now - phrase.response) / round.beat);
+  if (phase !== 'reply' || phrase.free.has(beatSlot)) return;
+  phrase.free.add(beatSlot);
+  freestyle++;
+  streak = 0;
+  interruptedRounds.add(round.index);
+  approval = clamp(approval - 9,0,100);
+  accent = {at:now,kind:'free'};
+  $('caption').textContent = 'Guest · ' + ownVoice[(freestyle - 1) % ownVoice.length];
+  $('feedback').textContent = 'RELAPSE WARNING · Studio script interrupted';
+  if (!motion.matches) {
+    for (let i = 0; i < 16; i++) particles.push({at:now,angle:i*Math.PI/8,speed:40+Math.random()*125,color:['#ffadc8','#ace9cf','#ffe08d'][i%3]});
+  }
+  if (audio?.state === 'running') {
+    const at = audio.currentTime + .01;
+    air(at,.26,880,.18);
+    tone(at,220,330,.21,'triangle',.22,740);
+    tone(at + .07,330,510,.28,'triangle',.20,950);
+  }
+}
+
+function finish() {
+  clearInterval(scheduler);
+  mode = freestyle >= 6 && interruptedRounds.size >= 2 ? 'free' : echoed >= 17 ? 'complete' : 'incomplete';
+  const titles = {free:'Off-Air',complete:'Broadcast Complete',incomplete:'Broadcast Incomplete'};
+  const endings = {free:'The feed cuts. The guest keeps talking.',complete:'The applause light goes out. The guest keeps smiling.',incomplete:'The station shelves the take.'};
+  $('signal').textContent = titles[mode];
+  pad.forEach(button => button.disabled = true);
+  $('ending').textContent = titles[mode];
+  $('summary').textContent = endings[mode] + ' ' + echoed + ' scripted cues echoed · ' + freestyle + ' interruptions across ' + interruptedRounds.size + ' rounds · Best streak ' + bestStreak + '.';
+  $('caption').textContent = endings[mode];
+  $('feedback').textContent = '';
+  $('result').hidden = false;
+  $('replay').focus({preventScroll:true});
+}
+
+function rect(x,y,w,h,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x,y,w,h);
+}
+function label(value,x,y,size,color,alignment='left',family='monospace') {
+  ctx.font = 'bold ' + size + 'px ' + family;
+  ctx.textAlign = alignment;
+  ctx.fillStyle = color;
+  ctx.fillText(value,x,y);
+}
+function shape(points,color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.closePath();
+  ctx.fill();
+}
+function oval(x,y,rx,ry,color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.fill();
+}
+
+function performer(x,y,host,now,speaking,freedom,rigid) {
+  ctx.save();
+  const swing = motion.matches ? 0 : Math.sin(now * (freedom ? 13 : 4));
+  ctx.translate(x,y + (freedom ? swing*13 : rigid ? 0 : swing*3));
+  ctx.rotate(freedom ? swing*.12 : host ? -.05 : rigid ? 0 : .03);
+  if (rigid && !freedom) ctx.filter = 'saturate(' + Math.max(.12,1-echoed/24) + ')';
+  const suit = host ? '#a7588e' : freedom ? '#57cbb3' : '#627db0';
+  shape([[-116,94],[-90,18],[-40,-8],[37,-8],[81,14],[118,94]],suit);
+  shape([[-43,1],[42,1],[19,55],[-17,66]],host ? '#f5cbda' : '#d2f5db');
+  shape([[-7,15],[8,15],[12,37],[-3,57],[-11,36]],host ? '#8c396a' : '#445177');
+  oval(-47,-52,12,18,host ? '#d59077' : '#b76c55');
+  oval(48,-52,12,18,host ? '#d59077' : '#b76c55');
+  shape([[-48,-90],[19,-108],[48,-82],[47,-31],[27,-7],[-9,1],[-39,-18],[-51,-51]],host ? '#ffc6a0' : '#dc936b');
+  shape(host ? [[-55,-45],[-62,-100],[-28,-133],[31,-123],[62,-90],[50,-56],[26,-94],[-18,-88],[-42,-58]] :
+    [[-56,-54],[-60,-99],[-46,-124],[-13,-132],[17,-121],[47,-124],[61,-99],[47,-63],[28,-96],[-9,-87],[-37,-91]],host ? '#6f372f' : '#322137');
+  oval(-20,-61,4,6,'#24162c');
+  oval(20,-61,4,6,'#24162c');
+  shape([[0,-60],[9,-43],[-4,-42]],'#a95e57');
+  if (speaking) oval(0,-27,15,6+Math.abs(swing)*5,'#4c2439');
+  else shape([[-19,-29],[19,-29],[11,-21],[-8,-21]],'#fff1d8');
+  if (freedom) {
+    shape([[55,37],[99,40],[139,-6],[155,4],[129,66],[79,80]],suit);
+    oval(149,-7,15,14,'#dc936b');
+  }
+  ctx.restore();
+}
+
+function stage(now,round,phase,callActive) {
+  const colors = [['#413256','#7d4c77','#d78b9d'],['#293e57','#4a7287','#ddae80'],['#46284d','#8e4971','#ffb398']][round.index];
+  const freeNow = accent.kind === 'free' && now - accent.at < 1;
+  const offAir = mode === 'free';
+  const blank = mode === 'incomplete';
+  const back = ctx.createLinearGradient(0,0,0,340);
+  back.addColorStop(0,offAir ? '#493184' : colors[0]);
+  back.addColorStop(1,offAir ? '#286876' : colors[1]);
+  rect(0,0,960,480,back);
+  for (let i = 0; i < 11; i++) {
+    const x = 25 + i * 92;
+    shape([[x,0],[x+30,0],[x+89,330],[x-48,330]],i % 2 ? '#ffffff0b' : '#1f14292c');
+  }
+  oval(254,285,164,14,'#23172f60');
+  oval(702,285,174,14,'#23172f60');
+  shape([[0,313],[960,313],[960,367],[0,367]],'#21182d');
+  for (let i = 0; i < 7; i++) {
+    const x = i * 160;
+    shape([[x-2,315],[x+2,315],[x+34,366],[x+30,366]],'#5c3b63');
+  }
+  label(round.setting,26,32,17,'#ffedf4');
+  label('CH 08',934,32,17,'#ffedf4','right');
+  oval(855,26,5,5,mode === 'playing' ? '#ff9d9e' : '#a9a0ac');
+  label('DONOR & AUDIENCE APPROVAL',480,32,14,'#ffedf4','center');
+  rect(341,44,278,13,'#20182b');
+  rect(344,47,272 * approval / 100,7,freeNow ? '#ff9bac' : '#ace9cf');
+  label(approval+'%',633,55,14,'#ffedf4');
+  if (!offAir && !blank) performer(245,213,true,now,callActive,false,false);
+  performer(offAir ? 480 : 713,213,false,now,now - accent.at < .21 || offAir,freeNow || offAir,echoed >= 4 || mode === 'complete');
+  if (freeNow || offAir) {
+    particles = particles.filter(particle => now - particle.at < .85);
+    particles.forEach(particle => {
+      const age = now - particle.at;
+      oval(713 + Math.cos(particle.angle)*age*particle.speed,163 + Math.sin(particle.angle)*age*particle.speed,4,4,particle.color);
+    });
+  }
+  if (phase === 'call' && now >= 0 && mode === 'playing') {
+    rect(347,112,266,104,'#28192e');
+    rect(353,118,254,92,'#f4dfbc');
+    label('A MESSAGE FROM OUR SPONSORS',480,141,12,'#6c4051','center');
+    label(round.ad,480,173,15,'#35223b','center','Georgia');
+    rect(427,190,106,2,'#91667b');
+  }
+  rect(23,304,914,48,offAir ? '#a3edd8' : '#e9bdd2');
+  rect(23,304,203,48,offAir ? '#194d58' : '#592d57');
+  label(offAir ? 'MIC OPEN' : 'TESTIMONY HOUR',124,334,17,'#fff1e5','center');
+  const chyron = offAir ? 'THE GUEST SPEAKS' : blank ? 'UNAIRED TAKE' : freeNow ? 'RELAPSE WARNING' : 'EX-GAY SUCCESS STORY';
+  label(chyron,246,335,23,'#2f1836');
+  label(offAir ? 'OFF-AIR' : round.title.toUpperCase(),921,333,13,'#40233f','right');
+}
+
+function lane(now,round,phrase,phase) {
+  rect(0,367,960,113,'#1b1729');
+  if (mode !== 'playing') {
+    const message = {idle:'STUDIO STANDBY',starting:'STUDIO STANDBY',free:'NO CUE REQUIRED',complete:'APPLAUSE SIGN OFF',incomplete:'END OF TAKE'};
+    label(message[mode],480,428,23,'#ede0ee','center');
+    return;
+  }
+  const broken = round.index === 2 && phase === 'reply' && phrase === round.phrases[1];
+  const laneColor = broken || accent.kind === 'free' && now - accent.at < .6 ? '#ffadc8' : '#ace9cf';
+  rect(68,428,824,2,'#766784');
+  const target = 234;
+  for (let i = 0; i < 9; i++) rect(68+i*103,423,2,11,'#584e67');
+  const pxPerSecond = 270 / round.beat;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(68,397,824,71);
+  ctx.clip();
+  phrase.gaps.forEach((gap,slot) => {
+    if (gap === null || gap < now - .10 || phrase.free.has(slot)) return;
+    const x = target + (gap - now)*pxPerSecond;
+    shape([[x,401],[x+6,408],[x,415],[x-6,408]],'#ffadc8');
+  });
+  phrase.notes.forEach(note => {
+    const x = target + (note.at - now)*pxPerSecond;
+    const missed = now > note.at + round.window;
+    oval(x,429,13,13,note.hit ? '#94dbbb' : missed ? '#534866' : '#f8dd94');
+    label(keyLabel(note.key),x,434,14,missed ? '#ded4e4' : '#221629','center');
+    label(note.word,x,460,15,note.hit ? '#94dbbb' : missed ? '#a59ab2' : '#fff1da','center');
+  });
+  ctx.restore();
+  rect(target-2,398,4,51,laneColor);
+  label('HIT LINE',target,391,13,laneColor,'center');
+  label(broken ? 'TELEPROMPTER · BUFFER OVERRUN' : phase === 'count' ? 'COUNT-IN' : phase === 'call' ? 'HOST CALL' : 'YOUR RESPONSE',892,391,14,laneColor,'right');
+  if (broken) {
+    for (let i = 0; i < 4; i++) rect(710+i*41,374+i%2*5,19,2,'#b7517a');
+  }
+}
+
+function draw() {
+  requestAnimationFrame(draw);
+  let now = mode === 'idle' || mode === 'starting' ? 0 : time();
+  if (mode === 'playing' && now >= cursor) finish();
+  if (mode !== 'playing' && mode !== 'idle' && mode !== 'starting') now = cursor;
+  const {round,phrase,phase} = position(now);
+  const roundLabel = 'Round ' + (round.index + 1) + ' of 3 · ' + round.bpm + ' BPM';
+  const stamp = round.index + ':' + round.phrases.indexOf(phrase) + ':' + phase;
+  const callIndex = phrase.call.findLastIndex(cue => cue.at <= now);
+  const callActive = phase === 'call' && callIndex >= 0 && now - phrase.call[callIndex].at < .23;
+  if (mode === 'playing') {
+    if (displayedPhase !== roundLabel) {
+      $('signal').textContent = roundLabel;
+      displayedPhase = roundLabel;
+      showSource(round);
+    }
+    timeline.forEach(section => section.phrases.forEach(bar => bar.notes.forEach(note => {
+      if (!note.missed && !note.hit && now > note.at + section.window) {
+        note.missed = true;
+        streak = 0;
+        approval = clamp(approval - 2,0,100);
+      }
+    })));
+    if (activePhase !== stamp) {
+      activePhase = stamp;
+      if (now - accent.at > .15 || phase !== 'reply') {
+        $('caption').textContent = phase === 'count' ? 'Studio count-in. Watch the host.' :
+          phase === 'call' ? 'Host · ' + phrase.call.map(cue => cue.word).join(' / ') :
+          'Guest cue · ' + phrase.notes.map(cue => cue.word).join(' / ');
+        $('feedback').textContent = '';
+      }
+    }
+    if (phase === 'call') {
+      const id = stamp + ':' + callIndex;
+      if (callIndex >= 0 && lastCall !== id) {
+        lastCall = id;
+        $('feedback').textContent = 'Host cue · ' + keyLabel(phrase.call[callIndex].key) + ' / ' + phrase.call[callIndex].word;
+      }
+    }
+  }
+  stage(now,round,phase,callActive);
+  lane(now,round,phrase,phase);
+}
+
+$('start').addEventListener('click',start);
+$('replay').addEventListener('click',start);
+pad.forEach(button => {
+  button.addEventListener('pointerdown',event => {
+    if (event.button === 0) tap(button.dataset.key);
+  });
+  button.addEventListener('click',event => {
+    if (event.detail === 0) tap(button.dataset.key);
+  });
+});
+window.addEventListener('keydown',event => {
+  if (mode !== 'playing' || ![...keys,'Space'].includes(event.code)) return;
+  if (event.target.closest?.('input,textarea,video,summary,a')) return;
+  if (event.code === 'Space' && event.target.closest?.('button') && !pad.includes(event.target)) return;
+  event.preventDefault();
+  if (!event.repeat) tap(event.code);
+});
+$('sound').addEventListener('click',() => {
+  muted = !muted;
+  $('sound').setAttribute('aria-pressed',String(muted));
+  $('sound').textContent = muted ? 'Unmute audio' : 'Mute audio';
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .65,audio.currentTime,.025);
+});
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

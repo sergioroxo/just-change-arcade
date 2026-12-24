@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7cd46">
+  <title>The Fixer’s Lake — Summer Session</title>
+  <style>
+    :root {
+      --sun: #f7cd46;
+      --coral: #e95f46;
+      --lake: #3aa8a5;
+      --pine: #275e50;
+      --cream: #fff3c7;
+      --ink: #1f3c45;
+      --night: #253552;
+      --city: #ef82a2;
+      --paper: #fff9df;
+      --shadow: 0 5px 0 rgba(31, 60, 69, .24);
+      --speed: .35s;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: light; background: var(--sun); }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--ink);
+      background: var(--sun);
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
+    .skip { position: fixed; left: 12px; top: -80px; z-index: 100; background: #fff; color: var(--ink); padding: 10px 14px; }
+    .skip:focus { top: 12px; }
+    .orientation {
+      position: relative; z-index: 20; min-height: 52px; padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      color: var(--cream); background: var(--ink); border-bottom: 4px solid #fff;
+    }
+    .wordmark { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .patch { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); border: 3px solid #fff; font-weight: 900; flex: 0 0 auto; }
+    .wordmark b { display: block; font-size: 15px; letter-spacing: .08em; }
+    .wordmark small { display: block; opacity: .8; font-size: 11px; }
+    .links { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .links a, .links button { color: var(--cream); background: transparent; border: 2px solid rgba(255,255,255,.55); border-radius: 18px; padding: 6px 10px; text-decoration: none; cursor: pointer; font-size: 12px; }
+    .links a:hover, .links button:hover { background: var(--cream); color: var(--ink); }
+
+    main { min-height: calc(100dvh - 56px); position: relative; }
+    .scene { min-height: calc(100dvh - 56px); display: grid; grid-template-rows: auto minmax(430px, 1fr) auto; background: var(--sun); transition: background var(--speed), color var(--speed); }
+    .scene.night { background: var(--night); color: var(--cream); }
+    .broadcast { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(14px, 4vw, 42px) 10px; }
+    .episode { text-transform: uppercase; letter-spacing: .12em; font-weight: 900; font-size: clamp(12px, 2vw, 16px); }
+    .clock { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 800; }
+    .clock-track { width: min(30vw, 210px); height: 12px; background: rgba(255,255,255,.55); border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; }
+    .night .clock-track { border-color: var(--cream); background: rgba(255,255,255,.12); }
+    .clock-fill { height: 100%; width: 0%; background: var(--coral); transition: width 1s linear; }
+
+    .playfield { padding: 0 clamp(12px, 3vw, 34px) 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); gap: clamp(12px, 2vw, 24px); align-items: stretch; }
+    .map-wrap { position: relative; min-height: 430px; overflow: hidden; border: 6px solid var(--cream); border-radius: 30px 30px 22px 22px; box-shadow: var(--shadow); background: #8fd19e; isolation: isolate; }
+    .map-wrap::before { content: ""; position: absolute; inset: 0; opacity: .25; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 12px 12px; pointer-events: none; }
+    .night .map-wrap { background: #435b66; border-color: #d8e0b6; }
+    .skyline { position: absolute; inset: 0 0 auto; height: 34%; background: #a6dce1; transition: background var(--speed); }
+    .night .skyline { background: #344563; }
+    .mountain { position: absolute; top: 8%; width: 34%; height: 31%; background: #6dac83; clip-path: polygon(50% 0,100% 100%,0 100%); }
+    .mountain.a { left: -3%; } .mountain.b { left: 23%; transform: scale(.8); } .mountain.c { right: -7%; transform: scale(1.15); }
+    .snow { position: absolute; inset: 0; background: var(--cream); clip-path: polygon(50% 0,65% 30%,56% 27%,50% 41%,43% 26%,34% 30%); }
+    .sunmoon { position: absolute; top: 5%; right: 12%; width: 64px; aspect-ratio: 1; border-radius: 50%; background: var(--sun); border: 5px solid var(--cream); transition: transform var(--speed), background var(--speed); }
+    .night .sunmoon { background: #f7efa9; transform: translate(-30px, 12px); }
+    .lake { position: absolute; left: 15%; right: 5%; bottom: -5%; height: 47%; background: var(--lake); border-radius: 56% 44% 0 0 / 26% 30% 0 0; border: 5px solid rgba(255,243,199,.8); transform: rotate(-2deg); }
+    .lake::after { content: ""; position: absolute; left: 18%; top: 22%; width: 42%; height: 7%; border-top: 5px solid rgba(255,255,255,.65); border-radius: 50%; box-shadow: 90px 44px 0 -1px rgba(255,255,255,.4), -20px 84px 0 -1px rgba(255,255,255,.35); }
+    .path { position: absolute; z-index: 2; height: 12px; background: #f4dda2; border: 3px solid rgba(31,60,69,.22); border-radius: 20px; transform-origin: left center; }
+    .p1 { left: 18%; top: 62%; width: 28%; transform: rotate(-35deg); }
+    .p2 { left: 39%; top: 47%; width: 31%; transform: rotate(20deg); }
+    .p3 { left: 58%; top: 58%; width: 25%; transform: rotate(-42deg); }
+    .secret-path { opacity: 0; pointer-events: none; background: var(--city); box-shadow: 0 0 0 3px rgba(255,255,255,.4); transition: opacity var(--speed); }
+    .night .secret-path, .classification .secret-path { opacity: 1; }
+    .sp1 { left: 24%; top: 46%; width: 28%; transform: rotate(143deg); }
+    .sp2 { left: 9%; top: 36%; width: 38%; transform: rotate(-7deg); }
+    .sp3 { left: 41%; top: 31%; width: 37%; transform: rotate(-22deg); }
+    .map-node { position: absolute; z-index: 5; transform: translate(-50%,-50%); min-width: 92px; min-height: 58px; border: 4px solid var(--ink); border-radius: 18px; background: var(--cream); color: var(--ink); box-shadow: 3px 4px 0 rgba(31,60,69,.3); cursor: pointer; font-weight: 900; line-height: 1; padding: 8px; transition: transform .15s, opacity var(--speed), filter .2s; }
+    .map-node:hover, .map-node[aria-current="true"] { transform: translate(-50%,-50%) scale(1.08) rotate(-1deg); filter: saturate(1.2); }
+    .map-node small { display: block; font-size: 10px; margin-top: 4px; font-weight: 700; opacity: .7; }
+    .map-node.secret { opacity: 0; pointer-events: none; background: #ffd2dc; }
+    .night .map-node.secret, .classification .map-node.secret { opacity: 1; pointer-events: auto; }
+    .map-node.done::after { content: "★"; position: absolute; top: -14px; right: -10px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); }
+    [data-node="lodge"] { left: 24%; top: 67%; } [data-node="craft"] { left: 46%; top: 45%; } [data-node="lake"] { left: 71%; top: 67%; }
+    [data-node="gap"] { left: 11%; top: 42%; } [data-node="siding"] { left: 43%; top: 29%; } [data-node="city"] { left: 80%; top: 17%; }
+    .train { position: absolute; z-index: 3; top: 20%; left: -120px; opacity: 0; font-size: 34px; transform: rotate(-4deg); transition: opacity var(--speed); }
+    .night .train { opacity: 1; animation: train 9s linear infinite; }
+    @keyframes train { to { transform: translateX(calc(100vw + 200px)) rotate(-4deg); } }
+    .map-key { position: absolute; z-index: 8; left: 12px; bottom: 12px; max-width: 210px; border: 3px solid var(--ink); border-radius: 12px; padding: 6px 9px; background: rgba(255,249,223,.93); color: var(--ink); font-size: 11px; font-weight: 800; }
+
+    .album { position: relative; padding: 18px; border: 5px solid var(--ink); border-radius: 20px 8px 24px 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); overflow: hidden; }
+    .album::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(#e7a858 0 12px, transparent 12px 22px); opacity: .65; }
+    .album h1 { margin: 0 0 4px 12px; color: var(--coral); font-size: clamp(27px, 4vw, 43px); line-height: .9; transform: rotate(-2deg); }
+    .album .sub { margin: 0 0 15px 12px; font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .guide { min-height: 82px; margin-left: 12px; padding: 11px; background: #d9efcf; border: 3px dashed var(--pine); border-radius: 12px; font-size: 14px; line-height: 1.35; }
+    .guide strong { display: block; margin-bottom: 4px; }
+    .badges { margin: 14px 0 0 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .badge { aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 5px; border-radius: 50%; border: 3px dashed var(--ink); background: #eadfbf; color: rgba(31,60,69,.46); font-size: 10px; font-weight: 900; transform: rotate(var(--tilt)); }
+    .badge.earned { color: var(--ink); background: var(--sun); border-style: solid; animation: sticker .35s cubic-bezier(.2,1.7,.4,1); }
+    @keyframes sticker { from { transform: scale(1.8) rotate(12deg); opacity: 0; } }
+    .route-card { display: none; margin: 15px 0 0 12px; padding: 10px; border: 3px solid var(--city); background: #ffe7aa; border-radius: 5px 16px 8px 16px; transform: rotate(1deg); }
+    .night .route-card, .classification .route-card { display: block; }
+    .route-card b { display: block; color: #8c3154; }
+    .route-dots { display: flex; gap: 7px; margin-top: 8px; }
+    .route-dot { flex: 1; height: 9px; border-radius: 9px; background: rgba(140,49,84,.2); }
+    .route-dot.on { background: var(--city); }
+    .controls { margin: 14px 0 0 12px; font-size: 11px; opacity: .72; line-height: 1.4; }
+
+    .status { margin: 0 clamp(12px, 3vw, 34px) 18px; min-height: 48px; display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 10px 14px; color: var(--cream); background: var(--pine); border: 4px solid var(--cream); border-radius: 14px; box-shadow: var(--shadow); }
+    .status p { margin: 0; font-weight: 800; font-size: 14px; }
+    .status .hint { font-size: 11px; opacity: .8; text-align: right; }
+
+    .modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(24,47,54,.78); backdrop-filter: blur(5px); }
+    .modal[hidden] { display: none; }
+    .modal-card { width: min(620px, 100%); max-height: 90dvh; overflow: auto; padding: clamp(22px, 5vw, 42px); background: var(--paper); color: var(--ink); border: 6px solid var(--ink); border-radius: 28px 10px 24px 14px; box-shadow: 10px 12px 0 rgba(0,0,0,.3); }
+    .modal-card h2 { margin: 0 0 10px; color: var(--coral); font-size: clamp(30px, 7vw, 55px); line-height: .9; }
+    .modal-card p { line-height: 1.5; }
+    .modal-card .note { padding: 12px; border-left: 6px solid var(--coral); background: #ffeab2; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; border: 3px solid var(--ink); border-radius: 22px 8px 18px 9px; padding: 9px 16px; color: var(--ink); background: var(--sun); box-shadow: 3px 4px 0 var(--ink); text-decoration: none; font-weight: 900; cursor: pointer; }
+    .button.secondary { background: var(--paper); }
+    .button:hover { transform: translate(-1px,-1px); box-shadow: 5px 6px 0 var(--ink); }
+    .classification-sheet { margin: 14px 0; border: 3px solid var(--ink); background: #fff; }
+    .classification-sheet div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-bottom: 1px solid #b9b9b9; font-family: ui-monospace, monospace; font-size: 12px; }
+    .classification-sheet div:last-child { border-bottom: 0; }
+    .classification-sheet b { color: #8c3154; }
+
+    @media (max-width: 760px) {
+      .orientation { align-items: flex-start; }
+      .wordmark small { display: none; }
+      .links { gap: 4px; }
+      .links a, .links button { padding: 5px 7px; font-size: 10px; }
+      .scene { grid-template-rows: auto auto auto; }
+      .playfield { grid-template-columns: 1fr; }
+      .map-wrap { min-height: 55dvh; order: 1; border-radius: 20px; }
+      .album { order: 2; display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+      .album h1, .album .sub, .guide, .controls { grid-column: 1 / -1; }
+      .badges { grid-template-columns: repeat(3, minmax(55px, 80px)); align-self: start; }
+      .route-card { margin-top: 14px; align-self: start; }
+      .status { align-items: flex-start; }
+      .status .hint { max-width: 42%; }
+      .map-node { min-width: 78px; min-height: 50px; font-size: 12px; padding: 6px; }
+      [data-node="city"] { left: 78%; top: 15%; }
+    }
+    @media (max-width: 430px) {
+      .wordmark b { font-size: 12px; }
+      .patch { width: 30px; height: 30px; }
+      .broadcast { padding-inline: 12px; }
+      .playfield { padding-inline: 8px; }
+      .map-wrap { min-height: 480px; border-width: 4px; }
+      .album { margin-inline: 2px; padding: 15px 12px; }
+      .status { margin-inline: 8px; }
+      .map-key { max-width: 165px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --speed: 0s; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#camp-map">Skip to camp map</a>
+  <header class="orientation" aria-label="Experience orientation">
+    <div class="wordmark"><span class="patch" aria-hidden="true">FL</span><span><b>THE FIXER’S LAKE</b><small>Summer Session · Episode 1</small></span></div>
+    <nav class="links" aria-label="Support and exit links">
+      <button id="note-button" type="button">Content note / Exit</button>
+      <a href="../../index.html">Return to Arcade</a>
+      <a href="dossier.html">Read Dossier</a>
+      <button id="motion-button" type="button" aria-pressed="false">Reduced motion</button>
+      <button id="sound-button" type="button" aria-pressed="false">Sound off</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="scene" id="scene" aria-labelledby="game-title">
+      <div class="broadcast">
+        <div class="episode" id="phase-label">Morning programme · Day 1</div>
+        <div class="clock"><span id="timer">0:00</span><span class="clock-track" aria-hidden="true"><span class="clock-fill" id="clock-fill"></span></span></div>
+      </div>
+
+      <div class="playfield">
+        <div class="map-wrap" id="camp-map" role="group" aria-label="Camp map. Use arrow keys or W A S D to choose a place, then Enter to visit.">
+          <div class="skyline"></div>
+          <div class="mountain a"><span class="snow"></span></div><div class="mountain b"><span class="snow"></span></div><div class="mountain c"><span class="snow"></span></div>
+          <div class="sunmoon" aria-hidden="true"></div><div class="lake" aria-hidden="true"></div>
+          <span class="path p1"></span><span class="path p2"></span><span class="path p3"></span>
+          <span class="path secret-path sp1"></span><span class="path secret-path sp2"></span><span class="path secret-path sp3"></span>
+          <span class="train" aria-hidden="true">▰ ▰ ▰</span>
+          <button class="map-node" data-node="lodge" type="button">Pine Lodge<small>quiet hour</small></button>
+          <button class="map-node" data-node="craft" type="button">Craft Cabin<small>report desk</small></button>
+          <button class="map-node" data-node="lake" type="button">Bluebell Lake<small>still-water club</small></button>
+          <button class="map-node secret" data-node="gap" type="button">Pine Gap<small>unmarked trail</small></button>
+          <button class="map-node secret" data-node="siding" type="button">Old Siding<small>11:42 train</small></button>
+          <button class="map-node secret" data-node="city" type="button">City Lights<small>names of your own</small></button>
+          <div class="map-key" id="map-key">☀ Follow the cream paths to earn your three welcome stickers.</div>
+        </div>
+
+        <aside class="album" aria-label="Summer Session sticker album">
+          <h1 id="game-title">Summer<br>Session!</h1>
+          <p class="sub">A bright beginning at Fixer’s Lake</p>
+          <div class="guide" id="guide" aria-live="polite"><strong>Ranger Sunny says:</strong>Choose a place on the map. Every calm choice helps the camp understand you!</div>
+          <div class="badges" aria-label="Calmness sticker album">
+            <div class="badge" style="--tilt:-5deg" id="badge-1">HEAD<br>DOWN</div>
+            <div class="badge" style="--tilt:4deg" id="badge-2">CLEAR<br>REPORT</div>
+            <div class="badge" style="--tilt:-2deg" id="badge-3">STILL<br>WATER</div>
+          </div>
+          <div class="route-card" id="route-card">
+            <b>This map has another use.</b>
+            Follow what the night adds: Pine Gap → Old Siding → City Lights.
+            <div class="route-dots" aria-label="Exit route progress"><span class="route-dot"></span><span class="route-dot"></span><span class="route-dot"></span></div>
+          </div>
+          <p class="controls"><b>Keyboard:</b> arrows or W A S D to choose; Enter/Space to visit. <b>Touch:</b> tap a location. The route is never timed.</p>
+        </aside>
+      </div>
+
+      <div class="status" aria-live="polite"><p id="status-text">The camp map is open. Pick any daytime activity.</p><span class="hint" id="hint">You can leave or read the dossier at any time.</span></div>
+    </section>
+  </main>
+
+  <div class="modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="modal-card">
+      <h2 id="intro-title">Welcome, camper!</h2>
+      <p class="note"><strong>Content note:</strong> This fictional game addresses conversion practices, institutional classification, and pressure to suppress identity. It contains no explicit abuse, no jump scares, and asks for no personal information.</p>
+      <p>A cheerful camp programme will reward you for following its “calmness” tasks. At dusk the same map may become useful in another way. You may exit immediately or open the research dossier without playing.</p>
+      <div class="actions"><button class="button" id="start-button" type="button">Open the camp map</button><a class="button secondary" href="../../index.html">Exit to Arcade</a><a class="button secondary" href="dossier.html">Read Dossier</a></div>
+    </div>
+  </div>
+
+  <div class="modal" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+    <div class="modal-card">
+      <h2 id="note-title">Pause or leave</h2>
+      <p class="note">The game uses fictional camp language to examine conversion practices and identity classification. It does not depict explicit abuse. Your choices are stored only in this page and disappear when you close it.</p>
+      <div class="actions"><button class="button" id="resume-button" type="button">Return to map</button><a class="button secondary" href="../../index.html">Exit to Arcade</a><a class="button secondary" href="dossier.html">Read Dossier</a></div>
+    </div>
+  </div>
+
+  <div class="modal" id="end-modal" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+    <div class="modal-card" id="end-card"></div>
+  </div>
+
+  <script>
+  (() => {
+    const scene = document.querySelector('#scene');
+    const intro = document.querySelector('#intro-modal');
+    const note = document.querySelector('#note-modal');
+    const end = document.querySelector('#end-modal');
+    const endCard = document.querySelector('#end-card');
+    const guide = document.querySelector('#guide');
+    const status = document.querySelector('#status-text');
+    const hint = document.querySelector('#hint');
+    const phaseLabel = document.querySelector('#phase-label');
+    const mapKey = document.querySelector('#map-key');
+    const nodes = [...document.querySelectorAll('.map-node')];
+    const routeDots = [...document.querySelectorAll('.route-dot')];
+    const clockFill = document.querySelector('#clock-fill');
+    const timerLabel = document.querySelector('#timer');
+    let started = false, elapsed = 0, phase = 'day', selected = 0, campTasks = new Set(), route = [], interval, audio;
+
+    const daytime = {
+      lodge: ['HEAD DOWN', 'You sit through quiet hour without looking toward the road.', 'The page gives a crisp golden star.'],
+      craft: ['CLEAR REPORT', 'You copy “confusion” onto the camp report card.', 'The report slot rings like a tiny bell.'],
+      lake: ['STILL WATER', 'You watch the water and keep every question to yourself.', 'The lake stamps the page: perfectly calm.']
+    };
+    const coords = {lodge:[24,67],craft:[46,45],lake:[71,67],gap:[11,42],siding:[43,29],city:[80,17]};
+
+    function tone(freq=440, duration=.09, type='triangle') {
+      if (document.querySelector('#sound-button').getAttribute('aria-pressed') !== 'true') return;
+      try {
+        audio ||= new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = type; osc.frequency.value = freq; gain.gain.setValueAtTime(.045, audio.currentTime); gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
+        osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(audio.currentTime + duration);
+      } catch (_) {}
+    }
+    function chime() { tone(523,.1); setTimeout(()=>tone(659,.13),90); }
+
+    function updateClock() {
+      elapsed++;
+      timerLabel.textContent = `0:${String(Math.min(elapsed,60)).padStart(2,'0')}`;
+      clockFill.style.width = `${Math.min(100, elapsed / 60 * 100)}%`;
+      if (elapsed >= 30 && phase === 'day') nightfall('The sun drops behind the mountain. The cream paths are no longer the only lines on the map.');
+      if (elapsed >= 60) { clearInterval(interval); hint.textContent = 'The one-minute slice is complete. The map remains open; no route is timed.'; }
+    }
+    function nightfall(message) {
+      phase = 'night'; scene.classList.add('night'); phaseLabel.textContent = 'Night map · The signal changes';
+      guide.innerHTML = '<strong>The broadcast crackles:</strong>The sticker page has gone quiet. Pink lines appear under the old ink.';
+      status.textContent = message; hint.textContent = 'Navigate the new places, or continue camp tasks to see how the programme sorts them.';
+      mapKey.textContent = '☾ Pink paths connect the gap, a railway siding, and city lights.'; tone(196,.22,'sine');
+      selected = 3; selectNode(3, false);
+    }
+    function selectNode(index, focus=true) {
+      const visible = nodes.filter(n => getComputedStyle(n).pointerEvents !== 'none');
+      selected = Math.max(0, Math.min(index, visible.length - 1));
+      nodes.forEach(n => n.removeAttribute('aria-current'));
+      visible[selected].setAttribute('aria-current','true');
+      if (focus) visible[selected].focus({preventScroll:true});
+    }
+    function directional(key) {
+      const visible = nodes.filter(n => getComputedStyle(n).pointerEvents !== 'none');
+      const current = visible[selected] || visible[0], [x,y] = coords[current.dataset.node];
+      const candidates = visible.map((n,i) => { const [nx,ny]=coords[n.dataset.node]; const dx=nx-x, dy=ny-y; return {i, n, dx, dy, d:Math.hypot(dx,dy)}; });
+      const filter = {ArrowLeft:c=>c.dx<0&&Math.abs(c.dx)>=Math.abs(c.dy)*.45,KeyA:c=>c.dx<0&&Math.abs(c.dx)>=Math.abs(c.dy)*.45,ArrowRight:c=>c.dx>0&&Math.abs(c.dx)>=Math.abs(c.dy)*.45,KeyD:c=>c.dx>0&&Math.abs(c.dx)>=Math.abs(c.dy)*.45,ArrowUp:c=>c.dy<0&&Math.abs(c.dy)>=Math.abs(c.dx)*.45,KeyW:c=>c.dy<0&&Math.abs(c.dy)>=Math.abs(c.dx)*.45,ArrowDown:c=>c.dy>0&&Math.abs(c.dy)>=Math.abs(c.dx)*.45,KeyS:c=>c.dy>0&&Math.abs(c.dy)>=Math.abs(c.dx)*.45}[key];
+      const next = candidates.filter(filter).sort((a,b)=>a.d-b.d)[0]; if (next) selectNode(next.i);
+    }
+    function visit(name) {
+      if (phase === 'day') {
+        if (!daytime[name]) return;
+        const index = ['lodge','craft','lake'].indexOf(name), data = daytime[name];
+        if (!campTasks.has(name)) { campTasks.add(name); document.querySelector(`#badge-${index+1}`).classList.add('earned'); document.querySelector(`[data-node="${name}"]`).classList.add('done'); chime(); }
+        guide.innerHTML = `<strong>Sticker earned: ${data[0]}</strong>${data[1]}`; status.textContent = data[2];
+        if (campTasks.size === 3) { status.textContent = 'Album page complete! The programme advances the sun to closing song.'; setTimeout(()=>nightfall('A second map glows beneath the sticker page. It does not point back to camp.'), 700); }
+        return;
+      }
+      if (['gap','siding','city'].includes(name)) { followRoute(name); return; }
+      campTasks.add(`night-${name}`); tone(310,.08,'square');
+      const count = [...campTasks].filter(x=>x.startsWith('night-')).length;
+      guide.innerHTML = '<strong>Additional calmness logged.</strong>The camp adds a new box to your record, but no new sticker fits it.';
+      status.textContent = `The programme classifies your return as “voluntary correction ${count}.”`;
+      if (count >= 2) classification();
+    }
+    function followRoute(name) {
+      const order = ['gap','siding','city'], expected = order[route.length];
+      if (name !== expected) { status.textContent = expected === 'gap' ? 'The pink line begins at Pine Gap.' : `The route currently leads to ${expected === 'siding' ? 'Old Siding' : 'City Lights'}.`; tone(220,.08); return; }
+      route.push(name); routeDots[route.length-1].classList.add('on'); document.querySelector(`[data-node="${name}"]`).classList.add('done'); chime();
+      const messages = {
+        gap: ['You turn the map sideways. A “boundary” becomes a trail.', 'The apparatus called this edge empty. Your route begins there.'],
+        siding: ['The camp timetable becomes a departure board.', '11:42 — no permission slip requested.'],
+        city: ['You use the camp map to leave the camp.', 'The city does not promise to fix you. It offers routes, names, and company.']
+      }[name];
+      guide.innerHTML = `<strong>${messages[0]}</strong>${messages[1]}`; status.textContent = `Route ${route.length} of 3 redrawn.`;
+      if (name === 'city') setTimeout(()=>routeEnding(), 500);
+    }
+    function routeEnding() {
+      clearInterval(interval);
+      endCard.innerHTML = `<h2 id="end-title">The map gets you out.</h2><p class="note"><strong>This is queer use:</strong> you did not find a secret “good” button. You reused the camp’s navigation system for a purpose it was built to prevent.</p><p>The cheerful surface was real, and so was the pleasure of completing it. Leaving does not make the player a failure. It reveals that the camp’s promised destination was the problem.</p><div class="actions"><a class="button" href="dossier.html">Read Dossier / Evidence</a><a class="button secondary" href="../../index.html">Return to Arcade</a><button class="button secondary" id="keep-mapping" type="button">Keep map open</button></div>`;
+      end.hidden = false; document.querySelector('#keep-mapping').addEventListener('click',()=>{end.hidden=true; document.querySelector('[data-node="city"]').focus();}); document.querySelector('a.button', endCard).focus();
+    }
+    function classification() {
+      scene.classList.add('classification');
+      endCard.innerHTML = `<h2 id="end-title">The camp sorts the camper.</h2><p>You completed extra tasks successfully. The failure belongs to the system: every response is translated into evidence that its programme is necessary.</p><div class="classification-sheet" aria-label="Fictional camp classification record"><div><span>Quiet compliance</span><b>DEPENDENT</b></div><div><span>Reported uncertainty</span><b>CONFIRMED</b></div><div><span>Returned after dusk</span><b>VOLUNTARY</b></div><div><span>Questioned the map</span><b>RESISTANT</b></div></div><p class="note">No answer can satisfy a classification system designed to reproduce its own premise. The pink route is still available and refusal is not punished.</p><div class="actions"><button class="button" id="return-night" type="button">Return to the night map</button><a class="button secondary" href="dossier.html">Read Dossier / Evidence</a><a class="button secondary" href="../../index.html">Return to Arcade</a></div>`;
+      end.hidden = false; document.querySelector('#return-night').addEventListener('click',()=>{end.hidden=true; selected=3; selectNode(3);}); document.querySelector('#return-night').focus();
+    }
+
+    nodes.forEach(n => n.addEventListener('click', () => visit(n.dataset.node)));
+    document.querySelector('#start-button').addEventListener('click', () => { intro.hidden = true; started = true; interval = setInterval(updateClock,1000); selectNode(0); });
+    document.querySelector('#note-button').addEventListener('click', () => { note.hidden=false; document.querySelector('#resume-button').focus(); });
+    document.querySelector('#resume-button').addEventListener('click', () => { note.hidden=true; document.querySelector('#note-button').focus(); });
+    document.querySelector('#motion-button').addEventListener('click', e => { const on=!document.body.classList.contains('reduce-motion'); document.body.classList.toggle('reduce-motion',on); e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent=on?'Motion reduced':'Reduced motion'; });
+    document.querySelector('#sound-button').addEventListener('click', e => { const on=e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent=on?'Sound on':'Sound off'; if(on) chime(); });
+    document.addEventListener('keydown', e => {
+      if (!started || !intro.hidden || !note.hidden || !end.hidden) return;
+      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) { e.preventDefault(); directional(e.code); }
+      if ((e.code==='Enter'||e.code==='Space') && e.target.classList.contains('map-node')) { e.preventDefault(); const visible=nodes.filter(n=>getComputedStyle(n).pointerEvents!=='none'); visible[selected]?.click(); }
+    });
+  })();
+  </script>
+</body>
+</html>

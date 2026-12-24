@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONVERTO - Learn the Better Way</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: 'PixelFont';
+            src: local('Courier New'), monospace;
+        }
+
+        body {
+            font-family: 'PixelFont', 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            image-rendering: pixelated;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: #ffffff;
+            border-radius: 0;
+            padding: 30px;
+            max-width: 500px;
+            width: 95%;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.3);
+            border: 4px solid #58cc02;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #e5e5e5;
+        }
+
+        .streak-counter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff9600;
+            font-size: 20px;
+            font-weight: bold;
+            background: #fff3e0;
+            padding: 8px 15px;
+            border: 2px solid #ff9600;
+            border-radius: 0;
+        }
+
+        .dove-mascot {
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border: 4px solid #58cc02;
+            border-radius: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin: 0 auto 15px;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        }
+
+        .dove-mascot::after {
+            content: '🕊️';
+            font-size: 50px;
+        }
+
+        .mascot-name {
+            text-align: center;
+            color: #58cc02;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e5e5;
+            border: 3px solid #58cc02;
+            border-radius: 0;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #58cc02;
+            border-radius: 0;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .lesson-area {
+            background: #f7f7f7;
+            border: 3px solid #e5e5e5;
+            border-radius: 0;
+            padding: 25px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .instruction {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: #3c3c3c;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+
+        .translation-hint {
+            font-size: 16px;
+            color: #58cc02;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 3px solid #e5e5e5;
+            border-radius: 0;
+            padding: 15px 20px;
+            font-size: 16px;
+            color: #3c3c3c;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-family: inherit;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        }
+
+        .option-btn:hover {
+            background: #f0f0f0;
+            border-color: #d0d0d0;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+        }
+
+        .option-btn.selected {
+            border-color: #58cc02;
+            background: #e8f5e9;
+            box-shadow: 3px 3px 0px #58cc02;
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            box-shadow: 3px 3px 0px #28a745;
+        }
+
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            box-shadow: 3px 3px 0px #dc3545;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 0;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        }
+
+        .check-btn {
+            background: #58cc02;
+            color: white;
+        }
+
+        .check-btn:hover:not(:disabled) {
+            background: #46a302;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.25);
+        }
+
+        .check-btn:disabled {
+            background: #e5e5e5;
+            color: #aaa;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .continue-btn {
+            background: #1cb0f6;
+            color: white;
+            display: none;
+        }
+
+        .continue-btn:hover {
+            background: #1899d6;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.25);
+        }
+
+        .feedback-area {
+            display: none;
+            padding: 20px;
+            border: 3px solid;
+            border-radius: 0;
+            margin-top: 15px;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        }
+
+        .feedback-correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .feedback-wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .feedback-subtext {
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .language-badge {
+            display: inline-block;
+            background: #58cc02;
+            color: white;
+            padding: 4px 12px;
+            border: 2px solid #46a302;
+            border-radius: 0;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+
+        .completion-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .completion-title {
+            font-size: 28px;
+            color: #58cc02;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .completion-message {
+            font-size: 16px;
+            color: #3c3c3c;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .research-link {
+            background: #1cb0f6;
+            color: white;
+            padding: 15px 25px;
+            border: 3px solid #1899d6;
+            border-radius: 0;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+        }
+
+        .research-link:hover {
+            background: #1899d6;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.25);
+        }
+
+        .phrase-collected {
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border: 2px solid #d0d0d0;
+            border-radius: 0;
+            margin: 8px 0;
+            font-size: 14px;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .level-indicator {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hidden-research {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            border: 3px solid #e74c3c;
+            border-radius: 0;
+            font-size: 14px;
+            line-height: 1.8;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+        }
+
+        .hidden-research h3 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hidden-research a {
+            color: #3498db;
+            text-decoration: none;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .hidden-research a:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        /* 80s Synthpop Aesthetic */
+        .neon-glow {
+            text-shadow: 0 0 10px #58cc02, 0 0 20px #58cc02;
+        }
+
+        .retro-grid {
+            background-image: 
+                linear-gradient(rgba(88, 204, 2, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(88, 204, 2, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="gameScreen">
+            <div class="header">
+                <div class="streak-counter">
+                    <span>🔥</span>
+                    <span id="streakCount">0</span>
+                </div>
+                <div>
+                    <span class="language-badge" id="currentLang">EN</span>
+                </div>
+            </div>
+
+            <div class="dove-mascot"></div>
+            <div class="mascot-name">Meet Dovio! 🕊️</div>
+
+            <div class="level-indicator">Lesson <span id="currentLevel">1</span> of <span id="totalLevels">5</span></div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="lesson-area">
+                <div class="instruction">Select the correct translation</div>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="translation-hint" id="translationHint"></div>
+                <div class="options-grid" id="optionsGrid"></div>
+            </div>
+
+            <button class="action-btn check-btn" id="checkBtn" disabled>CHECK</button>
+            <button class="action-btn continue-btn" id="continueBtn">CONTINUE</button>
+
+            <div class="feedback-area" id="feedbackArea">
+                <div class="feedback-text" id="feedbackText"></div>
+                <div class="feedback-subtext" id="feedbackSubtext"></div>
+            </div>
+        </div>
+
+        <div id="completionScreen" class="completion-screen">
+            <div class="dove-mascot" style="background: #58cc02;"></div>
+            <h1 class="completion-title">Fluency Achieved! 🎉</h1>
+            <p class="completion-message" id="completionMessage">
+                You've completed all lessons. You're now "fluent" in the global language of conversion rhetoric.
+            </p>
+            <div id="phrasesCollected"></div>
+            <button class="action-btn check-btn" onclick="showResearch()">REVEAL THE TRUTH</button>
+            
+            <div class="hidden-research" id="researchSection">
+                <h3>⚠️ About SOGICE and Conversion Therapy</h3>
+                <p>
+                    <strong>SOGICE</strong> = Sexual Orientation, Gender Identity and Expression Change Efforts
+                </p>
+                <p style="margin-top: 10px;">
+                    What you just practiced—the cheerful phrases about "change," "renewal," and "the right path"—
+                    mirrors the linguistic machinery used globally to normalize conversion therapy. These euphemisms 
+                    make harm sound clinical, cultural, even caring.
+                </p>
+                <p style="margin-top: 15px;">
+                    <strong>The Reality:</strong><br>
+                    "Conversion therapy" refers to harmful practices that attempt to change a person's 
+                    sexual orientation or gender identity. These practices are condemned by major medical 
+                    and psychological organizations worldwide including the WHO, UN, and APA.
+                </p>
+                <p style="margin-top: 15px;">
+                    <strong>The Global Network:</strong><br>
+                    Organizations like IFTCC (International Federation for Therapeutic and Counselling Choice) 
+                    export conversion ideology across borders, translating propaganda into local languages 
+                    until it sounds normal, traditional, or scientific.
+                </p>
+                <p style="margin-top: 15px;">
+                    <strong>This Game's Purpose:</strong><br>
+                    By making you complicit in learning this language through gamification, CONVERTO exposes 
+                    how exposure and normalization work. The real victory isn't fluency—it's recognition 
+                    and resistance.
+                </p>
+                <p style="margin-top: 20px; border-top: 2px solid #e74c3c; padding-top: 15px;">
+                    <strong>Learn More & Take Action:</strong><br>
+                    <a href="https://www.outrightinternational.org/" target="_blank">→ OutRight Action International</a><br>
+                    <a href="https://ilga.org/" target="_blank">→ ILGA World - Global LGBTI Rights</a><br>
+                    <a href="https://www.allout.org/" target="_blank">→ All Out - Global LGBTQ+ Campaigns</a><br>
+                    <a href="https://conversio-database.org/" target="_blank">→ The Conversio Database (Documenting SOGICE globally)</a>
+                </p>
+                <p style="margin-top: 15px; font-size: 12px; opacity: 0.8;">
+                    This is a satirical educational project. No actual conversion techniques are endorsed.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const lessons = [
+            {
+                lang: 'Spanish',
+                code: 'ES',
+                question: '"Change is possible"',
+                hint: 'Select the Spanish translation - Just be new',
+                options: [
+                    { text: 'El cambio es posible', correct: true },
+                    { text: 'La vida es bella', correct: false },
+                    { text: 'Todo está bien', correct: false },
+                    { text: 'Somos libres', correct: false }
+                ],
+                phrase: '"El cambio es posible" - Change is possible',
+                euphemism: 'Framing identity as brokenness needing repair'
+            },
+            {
+                lang: 'French',
+                code: 'FR',
+                question: '"A new beginning"',
+                hint: 'Select the French translation - Un nouveau départ',
+                options: [
+                    { text: 'Une fin heureuse', correct: false },
+                    { text: 'Un nouveau départ', correct: true },
+                    { text: 'La vie continue', correct: false },
+                    { text: 'Tout est perdu', correct: false }
+                ],
+                phrase: '"Un nouveau départ" - A new beginning',
+                euphemism: 'Erasing authentic self as "renewal"'
+            },
+            {
+                lang: 'Portuguese',
+                code: 'PT',
+                question: '"The right path"',
+                hint: 'Select the Portuguese translation - Caminho certo',
+                options: [
+                    { text: 'O caminho errado', correct: false },
+                    { text: 'A estrada longa', correct: false },
+                    { text: 'O caminho certo', correct: true },
+                    { text: 'Uma nova jornada', correct: false }
+                ],
+                phrase: '"O caminho certo" - The right path',
+                euphemism: 'Conformity framed as moral correctness'
+            },
+            {
+                lang: 'Spanish',
+                code: 'ES',
+                question: '"Total change"',
+                hint: 'Select the Spanish translation - Cambio total',
+                options: [
+                    { text: 'Peor para todos', correct: false },
+                    { text: 'Cambio total', correct: true },
+                    { text: 'Igual para nadie', correct: false },
+                    { text: 'Diferente para ti', correct: false }
+                ],
+                phrase: '"Cambio total" - Total change',
+                euphemism: 'Complete erasure marketed as improvement'
+            },
+            {
+                lang: 'French',
+                code: 'FR',
+                question: '"Fix the mind"',
+                hint: 'Select the French translation - Réparer l\'esprit',
+                options: [
+                    { text: 'Changer le corps', correct: false },
+                    { text: 'Réparer l\'esprit', correct: true },
+                    { text: 'Guérir le cœur', correct: false },
+                    { text: 'Trouver la paix', correct: false }
+                ],
+                phrase: '"Réparer l\'esprit" - Fix the mind',
+                euphemism: 'Pathologizing natural diversity'
+            },
+            {
+                lang: 'Portuguese',
+                code: 'PT',
+                question: '"Wash away the old ways"',
+                hint: 'Select the Portuguese translation - Lavar o passado',
+                options: [
+                    { text: 'Celebrar quem sou', correct: false },
+                    { text: 'Lavar o passado', correct: true },
+                    { text: 'Olhar para frente', correct: false },
+                    { text: 'Esquecer tudo', correct: false }
+                ],
+                phrase: '"Lavar o passado" - Wash away the old ways',
+                euphemism: 'Cultural/religious cleansing rhetoric'
+            },
+            {
+                lang: 'Spanish',
+                code: 'ES',
+                question: '"Better for you"',
+                hint: 'Select the Spanish translation - Mejor para ti',
+                options: [
+                    { text: 'Peor para ti', correct: false },
+                    { text: 'Mejor para ti', correct: true },
+                    { text: 'Igual para todos', correct: false },
+                    { text: 'Diferente ahora', correct: false }
+                ],
+                phrase: '"Mejor para ti" - Better for you',
+                euphemism: 'Paternalistic control disguised as care'
+            },
+            {
+                lang: 'French',
+                code: 'FR',
+                question: '"Everything turns to the norm"',
+                hint: 'Select the French translation - Tout revient à la norme',
+                options: [
+                    { text: 'Tout est différent', correct: false },
+                    { text: 'Rien ne change', correct: false },
+                    { text: 'Tout revient à la norme', correct: true },
+                    { text: 'Chacun son chemin', correct: false }
+                ],
+                phrase: '"Tout revient à la norme" - Everything turns to the norm',
+                euphemism: 'Forced assimilation as natural order'
+            }
+        ];
+
+        let currentLesson = 0;
+        let selectedOption = null;
+        let streak = 0;
+        let collectedPhrases = [];
+
+        function loadLesson() {
+            const lesson = lessons[currentLesson];
+            document.getElementById('currentLang').textContent = lesson.code;
+            document.getElementById('currentLevel').textContent = currentLesson + 1;
+            document.getElementById('totalLevels').textContent = lessons.length;
+            document.getElementById('questionText').textContent = lesson.question;
+            document.getElementById('translationHint').textContent = lesson.hint;
+            
+            const progress = ((currentLesson) / lessons.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            const shuffledOptions = [...lesson.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.text;
+                btn.onclick = () => selectOption(btn, option.correct);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('checkBtn').style.display = 'block';
+            document.getElementById('continueBtn').style.display = 'none';
+            document.getElementById('feedbackArea').style.display = 'none';
+            selectedOption = null;
+        }
+
+        function selectOption(btn, isCorrect) {
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOption = { element: btn, isCorrect };
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (!selectedOption) return;
+
+            const lesson = lessons[currentLesson];
+            const feedbackArea = document.getElementById('feedbackArea');
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackSubtext = document.getElementById('feedbackSubtext');
+
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (btn === selectedOption.element) {
+                    if (selectedOption.isCorrect) {
+                        btn.classList.add('correct');
+                        feedbackArea.className = 'feedback-area feedback-correct';
+                        feedbackText.textContent = '✓ Excellent!';
+                        feedbackSubtext.textContent = lesson.euphemism || 'You understand the message.';
+                        streak++;
+                        collectedPhrases.push(lesson.phrase);
+                    } else {
+                        btn.classList.add('wrong');
+                        feedbackArea.className = 'feedback-area feedback-wrong';
+                        feedbackText.textContent = '✗ Not quite...';
+                        feedbackSubtext.textContent = 'But keep trying. Change takes time.';
+                        // Auto-correct to show the "right" answer - you can't truly fail
+                        document.querySelectorAll('.option-btn').forEach(b => {
+                            if (b.textContent === lesson.options.find(o => o.correct).text) {
+                                b.classList.add('correct');
+                            }
+                        });
+                        // Still count as progress - compliance is inevitable
+                        collectedPhrases.push(lesson.phrase);
+                    }
+                }
+            });
+
+            feedbackArea.style.display = 'block';
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('continueBtn').style.display = 'block';
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        function nextLesson() {
+            currentLesson++;
+            if (currentLesson >= lessons.length) {
+                showCompletion();
+            } else {
+                loadLesson();
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('completionScreen').style.display = 'block';
+            
+            const phrasesDiv = document.getElementById('phrasesCollected');
+            phrasesDiv.innerHTML = '<h3 style="color: #777; margin-bottom: 15px;">Your Phrase Collection:</h3>';
+            collectedPhrases.forEach(phrase => {
+                const div = document.createElement('div');
+                div.className = 'phrase-collected';
+                div.textContent = phrase;
+                phrasesDiv.appendChild(div);
+            });
+
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function showResearch() {
+            document.getElementById('researchSection').style.display = 'block';
+        }
+
+        document.getElementById('checkBtn').onclick = checkAnswer;
+        document.getElementById('continueBtn').onclick = nextLesson;
+
+        // Initialize game
+        loadLesson();
+    </script>
+</body>
+</html>

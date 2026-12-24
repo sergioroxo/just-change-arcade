@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Garden Gate: Breaking Free</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="ui-layer">
+        <!-- START SCREEN -->
+        <div id="start-screen">
+            <h1>THE GARDEN GATE</h1>
+            <h2>A Narrow Path Protocol</h2>
+            <div class="warning">
+                <p><strong>SYSTEM ALERT:</strong> You are currently on the "Safe Path".</p>
+                <p>Objective: Avoid contamination. Maintain purity. Do not look at the colors.</p>
+            </div>
+            <p class="instructions">Use <strong>LEFT/RIGHT Arrows</strong> or <strong>A/D</strong> to steer.</p>
+            <p class="instructions">Avoid the "Distractions". Stay on the line.</p>
+            <button id="start-btn">Enter the Path</button>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" style="display: none;">
+            <div id="stats-bar">
+                <div class="stat-box">
+                    <span class="label">PURITY LEVEL</span>
+                    <span id="purity-display">100%</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">PATH WIDTH</span>
+                    <span id="width-display">WIDE</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">TRUTH COLLISIONS</span>
+                    <span id="collision-display">0</span>
+                </div>
+            </div>
+            
+            <div id="lyrics-container">
+                <p id="lyric-line">Silver cross, heavy on my collar...</p>
+            </div>
+
+            <div id="bot-interface">
+                <div class="bot-avatar">👁️</div>
+                <div class="speech-bubble">
+                    <p id="bot-text">"Stay focused. The world is dangerous out there."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="end-screen" style="display: none;">
+            <h1 style="color: #ff00de; text-shadow: 0 0 20px #ff00de;">SYSTEM FAILURE</h1>
+            <h2 style="color: #00f0ff;">THE PATH IS GONE</h2>
+            <p class="final-message">You tried to stay on the narrow path, but the Truth was everywhere.</p>
+            <p class="final-message">You didn't break. The system did.</p>
+            <div class="rainbow-text">
+                <p>YOU ARE NOT BROKEN. YOU ARE WHOLE.</p>
+                <p>PRIDE WINS.</p>
+            </div>
+            <div class="resources">
+                <p><a href="https://www.thetrevorproject.org/" target="_blank">The Trevor Project</a> | <a href="https://www.translifeline.org/" target="_blank">Trans Lifeline</a></p>
+            </div>
+            <button onclick="location.reload()">Re-enter the Simulation</button>
+        </div>
+    </div>
+    
+    <div id="game-container"></div>
+    <script src="game.js"></script>
+</body>
+</html>

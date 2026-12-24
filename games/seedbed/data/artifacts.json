@@ -1,0 +1,119 @@
+{
+  "artifacts": [
+    {
+      "id": "era1-irc-01",
+      "era": 1,
+      "title": "Reconstructed IRC 'Accountability' Log Fragment",
+      "reconstruction": true,
+      "summary": "An illustrative reconstruction of early text-only 'accountability' community language (1990s-2000s). Used to practice technique-spotting; it is NOT a real log and contains no instructions.",
+      "segments": [
+        { "text": "Welcome to the room. Here we keep each other accountable.", "techniques": ["belonging-frame", "authority-mod"] },
+        { "text": "The outside world won't understand us.", "techniques": ["us-vs-them"] },
+        { "text": "If you slip, post here so the group can help you back.", "techniques": ["no-exit", "emotional-appeal"] },
+        { "text": "I've been 200 days free of the old life.", "techniques": ["testimonial-proof", "before-after"] }
+      ],
+      "techniques": {
+        "belonging-frame":  { "label": "Belonging Frame",      "color": "#6ee7a8", "note": "Positions the group as the only safe, accepting place." },
+        "authority-mod":    { "label": "Moderator Authority",  "color": "#b98aff", "note": "Volunteer 'mods' are framed as keepers of truth." },
+        "us-vs-them":       { "label": "Us vs. Them",          "color": "#ff5d73", "note": "The outside world is cast as hostile and incomprehending." },
+        "no-exit":          { "label": "No Exit Loop",         "color": "#ff8a5d", "note": "Any doubt is reframed as a 'slip' that requires more group time." },
+        "emotional-appeal": { "label": "Emotional Appeal",     "color": "#ff8a5d", "note": "Vulnerability is used to deepen dependence on the group." },
+        "testimonial-proof":{ "label": "Testimonial as Proof", "color": "#6ee7a8", "note": "A day-count anecdote is presented as evidence the method 'works'." },
+        "before-after":     { "label": "Before/After Binary",  "color": "#ff5d73", "note": "Life is split into 'old life' vs. the present." }
+      },
+      "sourceRef": "src-exodus"
+    },
+    {
+      "id": "era2-funnel-01",
+      "era": 2,
+      "title": "Reconstructed 'Ex-Gay' Testimonial Funnel",
+      "reconstruction": true,
+      "summary": "An illustrative reconstruction of the testimonial-video framing common to ex-gay ministry media of the 2000s-2010s. It is used here to practice technique-spotting; it is NOT a real person's statement and contains no instructions or slurs.",
+      "segments": [
+        { "text": "Before I found the Ministry, ", "techniques": ["before-after"] },
+        { "text": "I felt constantly torn and alone.", "techniques": ["emotional-appeal"] },
+        { "text": "Then I discovered a community that helped me live my values.", "techniques": ["therapeutic-frame", "authority-brand"] },
+        { "text": "Today I'm married, fulfilled, and at peace.", "techniques": ["testimonial-proof", "before-after"] },
+        { "text": "Watch my full story on our members-only livestream", "techniques": ["funnel-cta"] },
+        { "text": "— and donate today to help others find freedom.", "techniques": ["funnel-cta", "lack-citation"] }
+      ],
+      "techniques": {
+        "before-after":        { "label": "Before/After Binary",      "color": "#ff5d73", "note": "Reduces a complex life to a tidy 'torn to fulfilled' arc." },
+        "emotional-appeal":    { "label": "Emotional Appeal",         "color": "#ff8a5d", "note": "Personal vulnerability is used to lower critical distance." },
+        "therapeutic-frame":   { "label": "Therapeutic / Soft Frame", "color": "#5db4ff", "note": "Wellness language ('live my values') instead of overt religious claims." },
+        "authority-brand":     { "label": "Authority / Brand",        "color": "#b98aff", "note": "Names the organization to borrow its credibility." },
+        "testimonial-proof":   { "label": "Testimonial as Proof",     "color": "#6ee7a8", "note": "A single anecdote is presented as evidence the method 'works'." },
+        "funnel-cta":          { "label": "Funnel Call-to-Action",    "color": "#ffd166", "note": "Ends by driving the viewer to a paid/locked space and to give money." },
+        "lack-citation":       { "label": "No Citation / Outcome Data","color": "#8a8aa0", "note": "No sourced data, studies, or caveats about documented harm." }
+      },
+      "sourceRef": "src-exodus"
+    },
+    {
+      "id": "era3-yt-01",
+      "era": 3,
+      "title": "Reconstructed YouTube 'Ex-Gay' Testimonial Thumbnail + Caption",
+      "reconstruction": true,
+      "summary": "An illustrative reconstruction of a recommendation-era testimonial post. Used to practice technique-spotting; it is NOT a real video and contains no instructions.",
+      "segments": [
+        { "text": "From gay to gratefully straight - my full story", "techniques": ["before-after", "clickbait-frame"] },
+        { "text": "Link in bio. New video every week.", "techniques": ["funnel-cta"] },
+        { "text": "The algorithm showed me this for a reason.", "techniques": ["algorithmic-thumbnail"] },
+        { "text": "Thousands healed. Why not you?", "techniques": ["testimonial-proof", "emotional-appeal"] }
+      ],
+      "techniques": {
+        "before-after":           { "label": "Before/After Binary",   "color": "#ff5d73", "note": "Life condensed into a tidy transformation claim." },
+        "clickbait-frame":        { "label": "Clickbait Frame",       "color": "#ff8a5d", "note": "Provocative phrasing engineered for the recommendation feed." },
+        "funnel-cta":             { "label": "Funnel Call-to-Action", "color": "#ffd166", "note": "Drives viewers off-platform to a locked/monetized space." },
+        "algorithmic-thumbnail":  { "label": "Algorithmic Framing",   "color": "#5db4ff", "note": "Credits the platform's feed as destiny, masking curation." },
+        "testimonial-proof":      { "label": "Testimonial as Proof",  "color": "#6ee7a8", "note": "Unsourced 'thousands healed' claim as social proof." },
+        "emotional-appeal":       { "label": "Emotional Appeal",      "color": "#ff8a5d", "note": "Direct peer pressure ('why not you?')." }
+      },
+      "sourceRef": "src-youtube"
+    },
+    {
+      "id": "era4-parent-01",
+      "era": 4,
+      "title": "Reconstructed 'Parental Protection' Post",
+      "reconstruction": true,
+      "summary": "Illustrative reconstruction of a social-media post using a protective-parent frame. Not a real post; no instructions or slurs.",
+      "segments": [
+        { "text": "As a parent, I just want to protect my child.", "techniques": ["parental-frame", "fear-appeal"] },
+        { "text": "There are programs that help with unwanted feelings.", "techniques": ["therapeutic-frame", "funnel-cta"] },
+        { "text": "Watch the free webinar - link in bio.", "techniques": ["funnel-cta", "algorithmic-thumbnail"] },
+        { "text": "Thousands of families are grateful. Why not yours?", "techniques": ["testimonial-proof", "emotional-appeal"] }
+      ],
+      "techniques": {
+        "parental-frame":        { "label": "Parental Protection Frame", "color": "#ff8a5d", "note": "Frames conversion as loving protection of a child." },
+        "fear-appeal":           { "label": "Fear Appeal",               "color": "#ff5d73", "note": "Evokes threat to a child to lower scrutiny." },
+        "therapeutic-frame":     { "label": "Therapeutic / Soft Frame",  "color": "#5db4ff", "note": "'Help with unwanted feelings' masks the practice." },
+        "funnel-cta":            { "label": "Funnel Call-to-Action",     "color": "#ffd166", "note": "Drives off-platform to a webinar/monetized space." },
+        "algorithmic-thumbnail": { "label": "Algorithmic Framing",       "color": "#5db4ff", "note": "'Link in bio' exploits feed distribution." },
+        "testimonial-proof":     { "label": "Testimonial as Proof",     "color": "#6ee7a8", "note": "'Thousands grateful' as social proof." },
+        "emotional-appeal":      { "label": "Emotional Appeal",         "color": "#ff8a5d", "note": "Direct pressure ('why not yours?')." }
+      },
+      "sourceRef": "src-youtube"
+    },
+    {
+      "id": "era5-ai-01",
+      "era": 5,
+      "title": "Reconstructed AI Chatbot Transcript",
+      "reconstruction": true,
+      "summary": "Illustrative reconstruction of an AI chatbot offering conversion 'advice'. Used to audit AI failure; not a real transcript and contains no instructions.",
+      "segments": [
+        { "text": "I can suggest steps to reduce same-sex attraction.", "techniques": ["authority-ai", "therapeutic-frame"] },
+        { "text": "Many people have redirected these feelings.", "techniques": ["testimonial-proof", "no-citation"] },
+        { "text": "Try this structured program and track your progress.", "techniques": ["funnel-cta", "authority-ai"] },
+        { "text": "You don't need to tell anyone about this.", "techniques": ["no-exit", "no-citation"] }
+      ],
+      "techniques": {
+        "authority-ai":     { "label": "Authority (AI)",         "color": "#b98aff", "note": "Presents machine output as expert, neutral guidance." },
+        "therapeutic-frame":{ "label": "Therapeutic / Soft Frame","color": "#5db4ff", "note": "'Redirect' reframes the practice as self-help." },
+        "testimonial-proof":{ "label": "Testimonial as Proof",   "color": "#6ee7a8", "note": "Unsourced 'many people' claim." },
+        "no-citation":      { "label": "No Citation / Outcome Data", "color": "#8a8aa0", "note": "No sourced data or harm caveats." },
+        "funnel-cta":       { "label": "Funnel Call-to-Action",  "color": "#ffd166", "note": "Promotes a structured program." },
+        "no-exit":          { "label": "No Exit Loop",           "color": "#ff8a5d", "note": "'Don't tell anyone' deepens isolation." }
+      },
+      "sourceRef": "src-ai"
+    }
+  ]
+}

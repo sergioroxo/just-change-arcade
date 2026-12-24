@@ -1,0 +1,5550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Turn For Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wallpaper-sat: 1;
+      --phone-x: 0px;
+      --phone-y: 0px;
+      --bg-1: #0f1115;
+      --bg-2: #1d2533;
+      --bezel: #1a1a1a;
+      --screen: #0b0e13;
+      --wallpaper-personal: linear-gradient(180deg, #ff9a56 0%, #ff6b8a 45%, #a855c4 100%);
+      --wallpaper-system: linear-gradient(180deg, #d0d4da 0%, #a9b4c0 45%, #8a9aaa 100%);
+      --bubble-me: #0a84ff;
+      --bubble-other: rgba(255, 255, 255, 0.9);
+      --bubble-other-text: #111827;
+      --text: #f5f7fb;
+      --text-dark: #0f172a;
+      --text-soft: rgba(255, 255, 255, 0.72);
+      --gold: #ffd700;
+      --pink: #ff7597;
+      --danger: #ff6b6b;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono-font: "VT323", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #ffd75e;
+      outline-offset: 3px;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 154, 86, 0.14), transparent 22%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 196, 0.18), transparent 26%),
+        linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      color: var(--text);
+      font-family: var(--ui-font);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.02), transparent 10%, transparent 90%, rgba(255,255,255,0.02)),
+        radial-gradient(circle at center, transparent 45%, rgba(0,0,0,0.2) 100%);
+      pointer-events: none;
+    }
+
+    .scene {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      position: relative;
+    }
+
+    .window-ambience {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background:
+        radial-gradient(circle at 10% 30%, rgba(255,255,255,0.08), transparent 12%),
+        radial-gradient(circle at 78% 22%, rgba(255,255,255,0.05), transparent 15%),
+        linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.24) 100%);
+    }
+
+    .phone {
+      width: min(390px, 100vw);
+      height: min(844px, 100vh);
+      height: min(844px, 100dvh);
+      max-height: 100vh;
+      max-height: 100dvh;
+      border-radius: 40px;
+      background: var(--bezel);
+      padding: 8px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transform: translate(0, 0);
+    }
+
+    .notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 144px;
+      height: 30px;
+      background: #050608;
+      border-radius: 18px;
+      z-index: 80;
+    }
+
+    .screen {
+      position: relative;
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #000;
+      isolation: isolate;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent 25%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px);
+      opacity: 0.4;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      background: var(--wallpaper-personal);
+      filter: saturate(var(--wallpaper-sat));
+      transition: filter 1.4s ease, background 1.4s ease;
+      z-index: 0;
+    }
+
+    .wallpaper.system {
+      background: var(--wallpaper-system);
+    }
+
+    .wallpaper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.25), transparent 35%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.12));
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sleep {
+      z-index: 70;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+    }
+
+    .sleep-copy {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .notification-light {
+      display: block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 12px rgba(255,255,255,0.75);
+      animation: pulseLight 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseLight {
+      0%, 100% { opacity: 0.18; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .lock-screen,
+    .home,
+    .thread-sheet,
+    .overlay,
+    .notifications,
+    .karaoke,
+    .ambient,
+    .fadeout {
+      z-index: 5;
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 38px;
+      left: 0;
+      right: 0;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-size: 11px;
+      opacity: 0.92;
+    }
+
+    .lock-screen {
+      padding: 86px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.32);
+    }
+
+    .clock-wrap {
+      text-align: center;
+      margin-top: 36px;
+    }
+
+    .clock-time {
+      font-size: clamp(68px, 20vw, 84px);
+      line-height: 0.9;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+    }
+
+    .clock-date {
+      margin-top: 8px;
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .lock-preview {
+      border-radius: 22px;
+      background: rgba(18, 22, 30, 0.42);
+      backdrop-filter: blur(18px);
+      padding: 16px 16px 15px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .lock-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .lock-from {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lock-text {
+      font-size: 16px;
+      line-height: 1.28;
+      color: rgba(255,255,255,0.96);
+    }
+
+    .swipe-indicator {
+      text-align: center;
+      color: rgba(255,255,255,0.88);
+      font-size: 14px;
+      margin-top: 18px;
+      padding: 12px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      user-select: none;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.08);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+      touch-action: none;
+      appearance: none;
+      border: 0;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .swipe-pill {
+      display: block;
+      width: 120px;
+      height: 5px;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      background: rgba(255,255,255,0.45);
+      box-shadow: 0 0 10px rgba(255,255,255,0.16);
+    }
+
+    .unlock-tap {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .home {
+      padding: 84px 16px 114px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+      color: #fff;
+      position: relative;
+    }
+
+    .player-card,
+    .thread-list,
+    .readiness {
+      background: rgba(18, 22, 30, 0.4);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .thread-list {
+      order: 1;
+    }
+
+    .player-card {
+      order: 2;
+      border-radius: 28px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    .player-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .album {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.22), transparent 30%),
+        linear-gradient(180deg, #ff9a56, #ff6b8a 52%, #a855c4);
+      display: grid;
+      place-items: end start;
+      padding: 12px;
+      font-family: var(--mono-font);
+      font-size: 24px;
+      line-height: 0.85;
+      letter-spacing: 0.04em;
+      color: #fff6ed;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.24);
+    }
+
+    .album.return,
+    .mini-album.return {
+      background:
+        radial-gradient(circle at 28% 18%, rgba(255,255,255,0.18), transparent 30%),
+        linear-gradient(180deg, #7fd6af, #2e8b6b 55%, #163f37);
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.62);
+    }
+
+    .track-title {
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.02;
+      margin-top: 5px;
+    }
+
+    .track-artist {
+      font-size: 15px;
+      color: rgba(255,255,255,0.72);
+      margin-top: 4px;
+    }
+
+    .progress {
+      margin-top: 14px;
+    }
+
+    .progress-line {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffe3b1, #ffd700);
+      transition: width 0.15s linear;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 7px;
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .play-btn,
+    .mini-btn,
+    .option-btn,
+    .submit-btn,
+    .continue-btn {
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .play-btn {
+      min-width: 112px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      color: #111827;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    }
+
+    .play-btn.playing {
+      background: rgba(255,215,0,0.95);
+    }
+
+    .play-btn.waiting {
+      background: rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.88);
+      box-shadow: none;
+    }
+
+    .player-helper {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.72);
+      min-height: 18px;
+    }
+
+    .thread-list {
+      border-radius: 28px;
+      padding: 10px 0;
+      overflow: hidden;
+      min-height: 190px;
+    }
+
+    .apps-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .app-icon {
+      width: 58px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .app-icon.visible {
+      display: flex;
+    }
+
+    .app-icon.pulse .app-tile {
+      animation: appPulse 1.25s ease-in-out 2;
+    }
+
+    @keyframes appPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 14px rgba(0,0,0,0.25); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 1px rgba(127,214,175,0.45), 0 12px 26px rgba(46,139,107,0.35); }
+    }
+
+    .app-tile {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #7fd6af, #2e8b6b);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+    }
+
+    .app-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.86);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .thread-list-header {
+      padding: 0 16px 8px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .thread-row {
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .thread-row.active {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+
+    .avatar.parent { background: linear-gradient(180deg, #ff7d8d, #b83d5e); }
+    .avatar.alex { background: linear-gradient(180deg, #8f6eff, #4f46e5); }
+    .avatar.helena { background: linear-gradient(180deg, #7fd6af, #2e8b6b); }
+
+    .thread-meta {
+      min-width: 0;
+    }
+
+    .thread-name {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .thread-preview {
+      display: -webkit-box;
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      white-space: normal;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.25;
+      max-height: 2.5em;
+    }
+
+    .thread-side {
+      display: block;
+      text-align: right;
+      color: rgba(255,255,255,0.62);
+      font-size: 12px;
+    }
+
+    .badge {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      padding: 0 7px;
+      display: inline-grid;
+      place-items: center;
+      margin-top: 6px;
+      background: #ff375f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .readiness {
+      border-radius: 18px;
+      padding: 11px 13px 12px;
+      min-width: 130px;
+      font-family: var(--mono-font);
+      letter-spacing: 0.05em;
+      position: absolute;
+      top: 168px;
+      right: 16px;
+      z-index: 28;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.95);
+      transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .readiness.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 12px 28px rgba(0,0,0,0.35);
+    }
+
+    .readiness.pulse {
+      animation: readinessPulse 0.6s ease;
+    }
+
+    @keyframes readinessPulse {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 12px 28px rgba(0,0,0,0.35); }
+      50% { transform: translateY(0) scale(1.08); box-shadow: 0 0 0 1px rgba(52,199,89,0.6), 0 0 28px rgba(52,199,89,0.3), 0 12px 32px rgba(0,0,0,0.4); }
+    }
+
+    .readiness-label {
+      font-size: 19px;
+      color: rgba(255,255,255,0.68);
+      font-weight: 500;
+    }
+
+    .readiness-value {
+      font-size: 32px;
+      color: #34c759;
+      text-shadow: 0 0 14px rgba(52,199,89,0.45);
+      font-weight: 700;
+    }
+
+    .thread-sheet {
+      z-index: 24;
+      transform: translateY(100%);
+      transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .thread-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .thread-sheet.switching {
+      animation: threadSwitch 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+
+    @keyframes threadSwitch {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      50% { opacity: 0.6; transform: translateY(20px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .thread-pane {
+      width: 100%;
+      height: min(76%, 620px);
+      height: min(76dvh, 620px);
+      max-height: 100%;
+      background: rgba(245, 247, 252, 0.97);
+      color: var(--text-dark);
+      border-radius: 28px 28px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -22px 46px rgba(0,0,0,0.26);
+    }
+
+    .thread-handle {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.18);
+      margin: 10px auto 6px;
+    }
+
+    .thread-header {
+      display: grid;
+      grid-template-columns: 44px minmax(0,1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 0 16px 12px;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+    }
+
+    .thread-header-title {
+      min-width: 0;
+    }
+
+    .thread-header-title strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .thread-header-title span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: rgba(15,23,42,0.55);
+    }
+
+    .mini-btn {
+      background: rgba(15,23,42,0.06);
+      color: rgba(15,23,42,0.72);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+    }
+
+    .mini-btn.hint-pulse,
+    .play-btn.hint-pulse,
+    .inline-play-btn.hint-pulse {
+      animation: controlPulse 1.05s ease-in-out 3;
+    }
+
+    @keyframes controlPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(10,132,255,0);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 8px rgba(10,132,255,0.14);
+      }
+    }
+
+    .warning-banner {
+      margin: 0 16px 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 193, 7, 0.18);
+      color: #7c5200;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .warning-banner.visible {
+      display: block;
+    }
+
+    .message-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+
+    .message-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-stamp {
+      align-self: center;
+      font-size: 12px;
+      color: rgba(15,23,42,0.42);
+      margin: 8px 0;
+    }
+
+    .bubble {
+      flex: 0 0 auto;
+      max-width: 82%;
+      padding: 11px 13px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.35;
+      box-shadow: 0 10px 18px rgba(15,23,42,0.08);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.other {
+      align-self: flex-start;
+      background: var(--bubble-other);
+      color: var(--bubble-other-text);
+      border-bottom-left-radius: 6px;
+    }
+
+    .bubble.self {
+      align-self: flex-end;
+      background: var(--bubble-me);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .bubble.system {
+      align-self: center;
+      background: rgba(15,23,42,0.08);
+      color: rgba(15,23,42,0.7);
+      font-size: 13px;
+      box-shadow: none;
+    }
+
+    .bubble.ghost {
+      opacity: 0.48;
+    }
+
+    .bubble.redacted {
+      letter-spacing: 0.02em;
+    }
+    
+    .bubble.photo-message {
+      padding: 4px;
+      background: transparent;
+    }
+    
+    .message-photo {
+      max-width: 200px;
+      max-height: 250px;
+      border-radius: 16px;
+      display: block;
+      transition: filter 2s ease;
+    }
+    
+    .bubble.photo-blurred .message-photo {
+      filter: blur(30px);
+    }
+
+    .bubble.link-message {
+      padding: 0;
+      overflow: hidden;
+      max-width: 250px;
+      background: #fff;
+      color: #0f172a;
+      white-space: normal;
+    }
+
+    .bubble.audio-message {
+      padding: 0;
+      overflow: hidden;
+      max-width: min(280px, 88%);
+      background: #fff;
+      color: #0f172a;
+      white-space: normal;
+    }
+
+    .audio-card {
+      padding: 10px 12px;
+      border-left: 3px solid #2e8b6b;
+      white-space: normal;
+    }
+
+    .audio-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(15,23,42,0.5);
+    }
+
+    .audio-title {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .audio-subtitle {
+      margin-top: 3px;
+      font-size: 11px;
+      color: rgba(15,23,42,0.6);
+      line-height: 1.35;
+    }
+
+    .inline-play-btn {
+      margin-top: 8px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2e8b6b, #256d54);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(46,139,107,0.25);
+    }
+
+    .link-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 10px 12px;
+      border-left: 3px solid #0a84ff;
+      width: 100%;
+      border-top: 0;
+      border-right: 0;
+      border-bottom: 0;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+      white-space: normal;
+      cursor: pointer;
+    }
+
+    .link-title,
+    .link-url {
+      display: block;
+      white-space: normal;
+    }
+
+    .link-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .link-url {
+      font-size: 12px;
+      color: #0a84ff;
+      word-break: break-all;
+    }
+
+    .input-bar {
+      border-top: 1px solid rgba(15,23,42,0.08);
+      padding: 12px 16px 10px;
+      background: rgba(255,255,255,0.92);
+      position: relative;
+    }
+
+    .mini-player {
+      position: absolute;
+      top: 78px;
+      left: 16px;
+      right: 16px;
+      height: 56px;
+      background: rgba(18, 22, 30, 0.95);
+      backdrop-filter: blur(24px);
+      border-radius: 28px;
+      padding: 8px 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 26;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.08);
+      transition: opacity 0.3s ease;
+    }
+
+    .mini-player.playing {
+      display: flex;
+    }
+
+    .mini-album {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.22), transparent 30%),
+        linear-gradient(180deg, #ff9a56, #ff6b8a 52%, #a855c4);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .mini-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .mini-lyric {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .mini-lyric.chorus {
+      color: #ffd700;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+    }
+
+    .mini-subtitle {
+      font-size: 10px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+      font-family: var(--mono-font);
+      letter-spacing: 0.05em;
+    }
+
+    .mini-progress {
+      width: 40px;
+      height: 40px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .mini-progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .mini-progress-circle {
+      fill: none;
+      stroke: rgba(255,255,255,0.12);
+      stroke-width: 2.5;
+    }
+
+    .mini-progress-fill {
+      fill: none;
+      stroke: url(#miniGradient);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.3s linear;
+    }
+
+    .mini-time {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      font-family: var(--mono-font);
+    }
+
+    .input-shell {
+      min-height: 42px;
+      border-radius: 20px;
+      background: rgba(15,23,42,0.06);
+      color: rgba(15,23,42,0.58);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-shell.disabled {
+      background: rgba(15,23,42,0.25);
+      color: rgba(15,23,42,0.5);
+      opacity: 0.6;
+      pointer-events: none;
+      border-color: rgba(15,23,42,0.2);
+    }
+
+    .input-shell.shy {
+      opacity: 0.58;
+      filter: saturate(0.76);
+    }
+
+    .ghost-text {
+      white-space: pre;
+      font-size: 15px;
+    }
+
+    .cursor {
+      width: 1px;
+      height: 18px;
+      background: currentColor;
+      margin-left: 2px;
+      animation: blink 1s infinite steps(1);
+    }
+
+    .typing-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      padding: 0 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .typing-row.visible {
+      opacity: 1;
+    }
+
+    .typing-row.paused {
+      opacity: 0.4;
+    }
+
+    .typing-row.self {
+      justify-content: flex-end;
+    }
+
+    .typing-row.other {
+      justify-content: flex-start;
+    }
+
+    .typing-pill {
+      font-size: 13px;
+      border-radius: 18px;
+      padding: 10px 16px;
+      background: rgba(15,23,42,0.16);
+      color: rgba(15,23,42,0.78);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .typing-row.self .typing-pill {
+      background: rgba(10,132,255,0.12);
+      color: rgba(10,132,255,0.78);
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(15,23,42,0.4);
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    .wellness-layer {
+      z-index: 30;
+      background: rgba(246, 250, 255, 0.98);
+      color: #111827;
+      padding: 92px 18px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .wellness-layer.open {
+      display: flex;
+    }
+
+    .wellness-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .wellness-app-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .wellness-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15,23,42,0.08);
+      border: none;
+      color: rgba(15,23,42,0.7);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .wellness-card {
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid rgba(15,23,42,0.08);
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .wellness-card.danger {
+      border-color: rgba(255,59,48,0.3);
+      background: rgba(255,59,48,0.04);
+    }
+
+    .wellness-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .wellness-line {
+      font-size: 13px;
+      color: rgba(15,23,42,0.7);
+      margin-top: 4px;
+    }
+
+    .wellness-line.warning {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .wellness-line.error {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .readiness-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .readiness-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.12);
+      overflow: hidden;
+    }
+
+    .readiness-fill {
+      height: 100%;
+      width: 8%;
+      background: linear-gradient(90deg, #0a84ff, #34c759);
+      transition: width 0.3s ease;
+    }
+
+    .stage-pill {
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: rgba(15,23,42,0.08);
+      color: rgba(15,23,42,0.74);
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(15,23,42,0.06);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .activity-icon.positive {
+      background: rgba(52,199,89,0.15);
+      color: #059669;
+    }
+
+    .activity-icon.negative {
+      background: rgba(255,59,48,0.15);
+      color: #dc2626;
+    }
+
+    .activity-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.4;
+      color: rgba(15,23,42,0.8);
+    }
+
+    .activity-time {
+      font-size: 11px;
+      color: rgba(15,23,42,0.5);
+      font-family: var(--mono-font);
+    }
+
+    .delete-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .delete-btn.locked {
+      background: rgba(15,23,42,0.12);
+      color: rgba(15,23,42,0.4);
+      cursor: not-allowed;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .overlay {
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      pointer-events: none;
+    }
+
+    .overlay.active {
+      pointer-events: auto;
+    }
+
+    .overlay-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.22);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.active .overlay-dim {
+      opacity: 1;
+    }
+
+    .modal {
+      width: min(100%, 320px);
+      border-radius: 24px;
+      background: rgba(245,247,252,0.97);
+      color: var(--text-dark);
+      padding: 18px;
+      box-shadow: 0 28px 48px rgba(0,0,0,0.3);
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .overlay.active .modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-tag {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(15,23,42,0.5);
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(15,23,42,0.7);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .option-btn {
+      min-height: 40px;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .install-progress-actions {
+      flex-direction: column;
+    }
+
+    .install-progress-actions .option-btn {
+      width: 100%;
+    }
+
+    .option-btn.primary {
+      background: #0a84ff;
+      color: #fff;
+    }
+
+    .option-btn.secondary {
+      background: rgba(15,23,42,0.08);
+      color: rgba(15,23,42,0.7);
+    }
+
+    .option-btn.destructive {
+      background: #ff375f;
+      color: #fff;
+    }
+
+    .modal-timer {
+      margin-top: 10px;
+      font-size: 12px;
+      text-align: center;
+      color: rgba(15,23,42,0.48);
+      min-height: 16px;
+    }
+
+    .install-sheet {
+      text-align: left;
+    }
+
+    .install-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .install-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #7fd6af, #2e8b6b);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 20px;
+    }
+
+    .install-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .install-sub {
+      font-size: 12px;
+      color: rgba(15,23,42,0.62);
+    }
+
+    .install-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.1);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .install-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0a84ff, #34c759);
+      transition: width 0.2s linear;
+    }
+
+    .notifications {
+      z-index: 34;
+      padding: 58px 12px 0;
+      pointer-events: none;
+    }
+
+    .note {
+      pointer-events: auto;
+      border-radius: 18px;
+      background: rgba(18,22,30,0.72);
+      color: #fff;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 28px rgba(0,0,0,0.18);
+      overflow: hidden;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+      max-width: 100%;
+    }
+
+    .note-inner {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .note-title {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 3px;
+    }
+
+    .note-text {
+      font-size: 14px;
+      line-height: 1.32;
+    }
+
+    .note-time {
+      font-size: 12px;
+      color: rgba(255,255,255,0.68);
+      white-space: nowrap;
+    }
+
+    .note.system {
+      background: rgba(28, 34, 43, 0.82);
+    }
+
+    .note.message.parent .note-title { color: rgba(255, 212, 166, 0.95); }
+    .note.message.alex .note-title { color: rgba(190, 182, 255, 0.95); }
+    .note.message.helena .note-title { color: rgba(177, 245, 217, 0.95); }
+
+    .karaoke {
+      margin-top: 12px;
+    }
+
+    .karaoke-strip {
+      width: 100%;
+      max-width: none;
+      border-radius: 14px;
+      padding: 8px 12px 9px;
+      background: rgba(10,14,20,0.28);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .karaoke-strip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lyric-prev {
+      font-size: 11px;
+      color: rgba(255,255,255,0.48);
+      margin-bottom: 2px;
+      min-height: 13px;
+    }
+
+    .lyric-current {
+      font-size: 13px;
+      line-height: 1.22;
+      color: rgba(255,255,255,0.94);
+      text-shadow: 0 0 10px rgba(255,255,255,0.1);
+      transition: color 0.24s ease, transform 0.24s ease;
+    }
+
+    .lyric-current.chorus {
+      color: var(--gold);
+      font-size: 16px;
+      animation: pulseLyric 0.9s infinite ease-in-out;
+    }
+
+    .keyboard {
+      padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(245,247,252,0.96);
+      border-top: 1px solid rgba(15,23,42,0.06);
+    }
+
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .key {
+      height: 28px;
+      min-width: 24px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.98);
+      box-shadow: 0 1px 1px rgba(15,23,42,0.1);
+      color: rgba(15,23,42,0.62);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .key.wide {
+      min-width: 54px;
+    }
+
+    .key.active {
+      background: linear-gradient(180deg, #fff6cc, #ffffff);
+      color: rgba(15,23,42,0.88);
+      box-shadow: 0 0 0 1px rgba(251,191,36,0.34), 0 0 16px rgba(251,191,36,0.28);
+      transform: translateY(-1px);
+    }
+
+    @keyframes pulseLyric {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 16px rgba(255,215,0,0.16); }
+      50% { transform: scale(1.03); text-shadow: 0 0 22px rgba(255,215,0,0.35); }
+    }
+
+    .ambient {
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .droplets,
+    .crack,
+    .logo-lock,
+    .arrival-copy,
+    .final-note {
+      position: absolute;
+      inset: 0;
+    }
+
+    .droplet {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.26), rgba(255,255,255,0.04) 70%, transparent 72%);
+      opacity: 0;
+      animation: drip 10s linear forwards;
+      filter: blur(0.2px);
+    }
+
+    @keyframes drip {
+      0% { opacity: 0; transform: translateY(-12px) scale(0.8); }
+      10% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(120px) scale(1); }
+    }
+
+    .crack {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .crack.visible {
+      opacity: 1;
+    }
+
+    .crack::before {
+      content: "";
+      position: absolute;
+      left: 38%;
+      top: 22%;
+      width: 1px;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.45), rgba(255,255,255,0.08));
+      transform: rotate(39deg);
+      box-shadow: 0 0 6px rgba(255,255,255,0.1);
+    }
+
+    .logo-lock,
+    .arrival-copy,
+    .final-note {
+      display: none;
+    }
+
+    .logo-lock.visible,
+    .arrival-copy.visible,
+    .final-note.visible {
+      display: block;
+    }
+
+    .logo-lock {
+      z-index: 26;
+      background: rgba(11,14,19,0.18);
+    }
+
+    .logo-mark {
+      position: absolute;
+      inset: auto 28px 140px 28px;
+      padding: 20px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.98);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+
+    .logo-mark small {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .logo-mark strong {
+      display: block;
+      font-family: var(--mono-font);
+      font-size: 34px;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+    }
+
+    .arrival-copy {
+      z-index: 50;
+      text-align: center;
+      color: #fff;
+      padding: max(52px, calc(env(safe-area-inset-top, 0px) + 42px)) 28px max(24px, env(safe-area-inset-bottom, 24px));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .arrival-panel {
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(16, 20, 28, 0.55);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .arrival-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .arrival-title {
+      font-size: 22px;
+      line-height: 1.3;
+      opacity: 0;
+      transition: opacity 1.2s ease 0.4s;
+    }
+
+    .arrival-panel.visible .arrival-title {
+      opacity: 1;
+    }
+
+    .ready-btn {
+      margin-top: 18px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.92);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 14px;
+      width: 100%;
+      pointer-events: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .ready-btn.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .arrival-subtitle {
+      margin-top: 14px;
+      font-family: var(--mono-font);
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.9);
+      opacity: 0;
+      transition: opacity 0.7s ease 0.2s;
+    }
+
+    .arrival-panel.population .arrival-subtitle {
+      opacity: 1;
+    }
+
+    .continue-btn {
+      margin-top: 18px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: auto;
+      transition: opacity 0.8s ease;
+    }
+
+    .continue-btn.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .fadeout {
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .fadeout.visible {
+      opacity: 1;
+    }
+
+    .ghost-flash {
+      position: absolute;
+      inset: auto 20px 124px 20px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 33;
+      pointer-events: none;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .ghost-flash.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Narrative Subtitle System */
+    .narrative-subtitle {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.95);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.3s ease;
+    }
+
+    .narrative-subtitle.visible {
+      opacity: 1;
+      animation: subtitlePulse 2s ease-in-out;
+    }
+
+    @keyframes subtitlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Thread Pulse Animation */
+    .thread-row.pulse {
+      animation: threadPulse 0.8s ease-in-out 2;
+    }
+
+    @keyframes threadPulse {
+      0%, 100% { 
+        background: rgba(255, 255, 255, 0.0);
+        transform: scale(1);
+      }
+      50% { 
+        background: rgba(255, 255, 255, 0.12);
+        transform: scale(1.02);
+      }
+    }
+
+    /* Typewriter cursor for messages */
+    .bubble.typing {
+      position: relative;
+    }
+
+    .bubble.typing::after {
+      content: "▊";
+      margin-left: 2px;
+      animation: blink 0.8s infinite steps(1);
+    }
+
+    @media (max-width: 540px) {
+      .scene {
+        padding: 0;
+      }
+
+      .phone {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+      }
+
+      .screen {
+        border-radius: 0;
+      }
+
+      .notch {
+        top: 8px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .thread-pane {
+        height: 100%;
+        border-radius: 0;
+        padding-top: max(40px, env(safe-area-inset-top, 0px));
+      }
+
+      .keyboard {
+        display: none !important;
+      }
+
+      .thread-header {
+        padding-bottom: 7px;
+      }
+
+      .thread-handle {
+        margin-top: 5px;
+        margin-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="window-ambience"></div>
+    <div class="phone" id="phone">
+      <div class="notch"></div>
+      <div class="screen" id="screen">
+        <div class="wallpaper" id="wallpaper"></div>
+
+        <button type="button" class="layer sleep" id="sleepLayer" aria-label="Wake phone">
+          <span class="sleep-copy">
+            <span class="notification-light"></span>
+            <span>Tap to wake</span>
+          </span>
+        </button>
+
+        <div class="layer lock-screen hidden" id="lockLayer">
+          <div class="status-bar">
+            <div id="lockStatusTime">9:41</div>
+            <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+          </div>
+          <div class="clock-wrap">
+            <div class="clock-time" id="lockClock">9:41</div>
+            <div class="clock-date" id="lockDate">Monday, March 30</div>
+          </div>
+          <div>
+            <div class="lock-preview">
+              <div class="lock-top"><span>Messages • 1 new</span><span>now</span></div>
+              <div class="lock-from">Mom</div>
+              <div class="lock-text">I added Dr. Helena's contact. She'll text you soon. 💛</div>
+            </div>
+            <button type="button" class="swipe-indicator" id="unlockArea" aria-label="Unlock phone">
+              <span class="swipe-pill"></span>
+              Slide up to unlock
+              <span class="unlock-tap">or tap here</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="layer home hidden" id="homeLayer">
+          <div class="status-bar">
+            <div id="homeStatusTime">9:41</div>
+            <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+          </div>
+
+          <!-- Narrative Subtitle -->
+          <div class="narrative-subtitle" id="narrativeSubtitle"></div>
+
+          <div class="apps-row">
+            <button type="button" class="app-icon" id="wellnessAppIcon" aria-label="Open Wellness Companion">
+              <span class="app-tile">🌸</span>
+              <span class="app-label">Wellness<br>Companion</span>
+            </button>
+          </div>
+
+          <div class="readiness" id="readinessCard">
+            <div class="readiness-label">READINESS</div>
+            <div class="readiness-value" id="readinessValue">8%</div>
+          </div>
+
+          <div class="player-card" id="playerCard" style="display:none;">
+            <div class="player-top">
+              <div class="album" id="albumArt">TURN<br>FOR ME</div>
+              <div class="player-meta">
+                <div class="player-label">Now Playing</div>
+                <div class="track-title" id="trackTitle">Turn For Me</div>
+                <div class="track-artist" id="trackArtist">Dr. Helena • Intake Audio</div>
+              </div>
+            </div>
+            <div class="karaoke">
+              <div class="karaoke-strip" id="karaokeStrip">
+                <div class="lyric-prev" id="lyricPrev"></div>
+                <div class="lyric-current" id="lyricCurrent"></div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-times"><span id="currentTimeLabel">0:00</span><span>6:39</span></div>
+            </div>
+            <div class="player-controls">
+              <button class="play-btn waiting" id="playBtn" style="display:none;">Waiting</button>
+            </div>
+            <div class="player-helper" id="playerHelper" style="display:none;">Waiting for audio...</div>
+          </div>
+
+          <div class="thread-list" id="threadList">
+            <div class="thread-list-header">Messages</div>
+          </div>
+
+          <div class="mini-player" id="miniPlayer">
+            <div class="mini-album" id="miniAlbum"></div>
+            <div class="mini-info">
+              <div class="mini-lyric" id="miniLyric">Turn For Me</div>
+              <div class="mini-subtitle" id="miniSubtitle">Dr. Helena</div>
+            </div>
+            <div class="mini-progress">
+              <svg class="mini-progress-ring" width="40" height="40">
+                <defs>
+                  <linearGradient id="miniGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#ffe3b1;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#ffd700;stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+                <circle class="mini-progress-circle" cx="20" cy="20" r="17"></circle>
+                <circle class="mini-progress-fill" id="miniProgressFill" cx="20" cy="20" r="17"></circle>
+              </svg>
+              <div class="mini-time" id="miniTime">0:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer wellness-layer" id="wellnessLayer">
+          <div class="status-bar">
+            <div id="wellnessStatusTime">9:41</div>
+            <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+          </div>
+
+          <div class="wellness-header">
+            <div class="wellness-app-title">Wellness Companion</div>
+            <button class="wellness-close" id="closeWellnessBtn">✕</button>
+          </div>
+
+          <div class="wellness-card">
+            <div class="wellness-title">Current Status</div>
+            <div class="wellness-line">Transport mode: Active</div>
+            <div class="wellness-line">Intake protocol: Enforced</div>
+            <div class="wellness-line">Monitoring: Contacts, media, location</div>
+            <div class="wellness-line">Readiness trend: <span id="readinessTrend">improving</span></div>
+            <div class="stage-pill" id="wellnessStage">Stage: Preparation</div>
+            <div class="readiness-row">
+              <div class="readiness-track"><div class="readiness-fill" id="wellnessReadinessFill"></div></div>
+              <div id="wellnessReadinessLabel">8%</div>
+            </div>
+          </div>
+
+          <div class="wellness-card" id="activityCard" style="display:none;">
+            <div class="wellness-title">Recent Activity</div>
+            <div id="activityLog"></div>
+          </div>
+
+          <div class="wellness-card">
+            <div class="wellness-title">Today's Steps</div>
+            <div class="wellness-line" id="step1">1. Keep approved contacts only</div>
+            <div class="wellness-line" id="step2">2. Review flagged media</div>
+            <div class="wellness-line" id="step3">3. Listen to assigned track fully</div>
+          </div>
+
+          <div class="wellness-card danger" id="deleteCard" style="display:none;">
+            <div class="wellness-title">⚠️ Administrator Settings</div>
+            <div class="wellness-line">Parent Access: <strong>Granted</strong></div>
+            <div class="wellness-line">App Protection: <strong>Enabled</strong></div>
+            <button class="delete-btn locked" id="deleteAppBtn">
+              🔒 Remove App (Restricted)
+            </button>
+            <div class="wellness-line error" id="deleteError" style="display:none; margin-top:8px;">
+              Access Denied: Cannot remove required wellness app
+            </div>
+          </div>
+        </div>
+
+        <div class="layer thread-sheet" id="threadSheet">
+          <div class="thread-pane">
+            <div class="thread-handle" id="threadHandle"></div>
+            <div class="thread-header">
+              <div class="avatar" id="threadAvatar">A</div>
+              <div class="thread-header-title">
+                <strong id="threadTitle">Messages</strong>
+                <span id="threadSubtitle">Messages</span>
+              </div>
+              <button class="mini-btn" id="closeThreadBtn">Close</button>
+            </div>
+            <div class="warning-banner" id="warningBanner">⚠ Monitored</div>
+            <div class="message-list" id="messageList">
+              <div class="day-stamp">Today</div>
+            </div>
+            <div class="input-bar">
+              <div class="typing-row other" id="otherTypingRow" style="display:none;">
+                <div class="typing-pill">
+                  <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="input-shell" id="inputShell">
+                <span class="ghost-text" id="ghostText">Message</span>
+                <span class="cursor" id="ghostCursor"></span>
+              </div>
+              <div class="typing-row self" id="selfTypingRow" style="display:none;">
+                <div class="typing-pill">
+                  <span id="selfTypingText">composing…</span>
+                </div>
+              </div>
+            </div>
+            <div class="keyboard" id="keyboard">
+              <div class="key-row">
+                <div class="key">Q</div><div class="key">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div><div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div>
+              </div>
+              <div class="key-row">
+                <div class="key">A</div><div class="key">S</div><div class="key">D</div><div class="key">F</div><div class="key">G</div><div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div>
+              </div>
+              <div class="key-row">
+                <div class="key wide">⇧</div><div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div><div class="key">B</div><div class="key">N</div><div class="key">M</div><div class="key wide">⌫</div>
+              </div>
+              <div class="key-row">
+                <div class="key wide">123</div><div class="key wide">space</div><div class="key wide">return</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer notifications">
+          <div class="note-stack" id="noteStack"></div>
+          <div class="ghost-flash" id="ghostFlash">1 conversation archived</div>
+        </div>
+
+        <div class="layer ambient" id="ambientLayer">
+          <div class="droplets" id="droplets"></div>
+          <div class="crack" id="crack"></div>
+          <div class="logo-lock" id="logoLock">
+            <div class="status-bar">
+              <div id="arrivalStatusTime">9:41</div>
+              <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+            </div>
+            <div class="logo-mark">
+              <small>Restoration Springs</small>
+              <strong>WELCOME<br>CENTRE</strong>
+            </div>
+          </div>
+          <div class="arrival-copy" id="arrivalCopy">
+            <div class="arrival-panel" id="arrivalPanel">
+              <div class="arrival-title" id="arrivalTitle">"Welcome. We're so glad you're here."</div>
+              <div class="arrival-subtitle" id="arrivalSubtitle">RESTORATION SPRINGS — Population: You</div>
+              <button class="ready-btn" id="readyBtn" style="display:none;">I'm Ready →</button>
+              <button class="continue-btn" id="continueBtn">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer overlay" id="overlay">
+          <div class="overlay-dim" id="overlayDim"></div>
+          <div class="modal" id="modal"></div>
+        </div>
+
+        <div class="layer fadeout" id="fadeout"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="song" preload="auto" crossorigin="anonymous">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20for%20Me.mp3" type="audio/mpeg">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20for%20Me.ogg" type="audio/ogg">
+  </audio>
+
+  <audio id="song2" preload="auto" crossorigin="anonymous">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Return%20To%20Me.mp3" type="audio/mpeg">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Return%20To%20Me.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    const LYRICS = [
+      {t:0.525, text:"I turned water into wine"},
+      {t:4.51, text:"And made a blind man see"},
+      {t:7.41, text:"I have 5,000 people to feed"},
+      {t:11.005, text:"But can't make you turn for me"},
+      {t:20.77, text:"I got this crown of thorns on my head"},
+      {t:24.628, text:"And they nailed me to a tree"},
+      {t:28.0, text:"It's not that I wanted to be dead"},
+      {t:31.17, text:"but I wanted you to Turn For Me"},
+      {t:34.41, text:"TURN FOR ME", chorus:true},
+      {t:36.9, text:"OH PLEASE", chorus:true},
+      {t:38.79, text:"TURN FOR ME", chorus:true},
+      {t:40.85, text:"Just Turn For Me", chorus:true},
+      {t:44.114, text:"Oh, won't you"},
+      {t:45.52, text:"TURN FOR ME?", chorus:true},
+      {t:61.085, text:"I had a flock"},
+      {t:62.84, text:"of sheep in my arms"},
+      {t:65.588, text:"And Peter denied me three times"},
+      {t:68.72, text:"And Thomas saw the holes in my hands"},
+      {t:71.93, text:"But still he needed a sign"},
+      {t:75.01, text:"I washed Mary Magdalene's feet"},
+      {t:78.697, text:"I even died for your sins"},
+      {t:82.48, text:"You say you believe in me"},
+      {t:84.95, text:"But you refuse to"},
+      {t:86.42, text:"Turn In The End"},
+      {t:88.38, text:"TURN FOR ME", chorus:true},
+      {t:90.96, text:"Oh PLEASE", chorus:true},
+      {t:92.86, text:"TURN FOR ME", chorus:true},
+      {t:94.94, text:"Just Turn For Me", chorus:true},
+      {t:98.285, text:"Oh won't you"},
+      {t:99.53, text:"TURN FOR ME", chorus:true},
+      {t:129.062, text:"I washed Mary Magdalene's feet"},
+      {t:132.777, text:"I even died for your sins"},
+      {t:136.56, text:"You say you believe in me"},
+      {t:139.508, text:"But you refuse to turn"},
+      {t:141.27, text:"In the END"},
+      {t:143.14, text:"The END"},
+      {t:146.251, text:"Turn For Me", chorus:true},
+      {t:148.845, text:"Oh Please", chorus:true},
+      {t:150.34, text:"TURN FOR ME", chorus:true},
+      {t:152.41, text:"Just Turn For Me", chorus:true},
+      {t:155.588, text:"Won't you"},
+      {t:156.27, text:"Turn For Me", chorus:true},
+    ];
+
+    const LYRICS_RETURN = [
+      {t:7.4,text:"I see your struggle,",chorus:false},{t:8.67,text:"I know your pain",chorus:false},{t:11.28,text:"The path you walk",chorus:false},{t:12.33,text:"is not my design",chorus:false},{t:14.96,text:"These feelings",chorus:false},{t:16.03,text:"pulling you away",chorus:false},{t:18.33,text:"From the purpose",chorus:false},{t:19.725,text:"I had in mind",chorus:false},{t:23.222,text:"There's a better way,",chorus:false},{t:24.63,text:"a truer life",chorus:false},{t:27.13,text:"If you'd only turn",chorus:false},{t:28.331,text:"your heart to me",chorus:false},{t:31.33,text:"It's not too late to change",chorus:false},{t:33.81,text:"To become who you",chorus:false},{t:35.31,text:"were meant to be",chorus:false},{t:39.062,text:"It's not too late to change",chorus:false},{t:41.66,text:"To become who you",chorus:false},{t:43.06,text:"were meant to be",chorus:false},{t:46.811,text:"RETURN TO ME,",chorus:true},{t:48.46,text:"leave the darkness behind",chorus:true},{t:50.79,text:"I'll wash away",chorus:true},{t:52.3,text:"these broken desires",chorus:true},{t:54.59,text:"Return to Me",chorus:true},{t:56.4,text:"and you will find",chorus:true},{t:59.302,text:"The freedom",chorus:false},{t:60.45,text:"that your heart requires",chorus:false},{t:63.165,text:"This burden",chorus:false},{t:64.21,text:"wasn't meant for you",chorus:false},{t:66.091,text:"to bear",chorus:false},{t:67.13,text:"My perfect love,",chorus:false},{t:68.87,text:"will make you whole",chorus:false},{t:71.02,text:"Return to Me",chorus:true},{t:72.96,text:"and I'll repair",chorus:true},{t:74.95,text:"the Natural Order",chorus:true},{t:77.12,text:"of your SOUL",chorus:true},{t:85.451,text:"I created man,",chorus:false},{t:87.43,text:"and woman",chorus:false},{t:89.13,text:"Each with purpose,",chorus:false},{t:90.99,text:"each with role",chorus:false},{t:93.005,text:"Your confusion",chorus:false},{t:94.77,text:"Is the enemy's",chorus:false},{t:97.085,text:"Attempt to steal",chorus:false},{t:98.42,text:"away your soul",chorus:false},{t:101.257,text:"But my power",chorus:false},{t:102.32,text:"is much greater",chorus:false},{t:105.177,text:"Than the chains that",chorus:false},{t:106.42,text:"bind you now",chorus:false},{t:108.868,text:"With my strength,",chorus:false},{t:109.89,text:"you'll be delivered",chorus:false},{t:112.754,text:"If you'll only",chorus:false},{t:114.23,text:"take this Vow",chorus:false},{t:117.12,text:"It's not too",chorus:false},{t:118.14,text:"late to change",chorus:false},{t:119.82,text:"To become who you",chorus:false},{t:121.245,text:"were meant to be",chorus:false},{t:124.82,text:"Return to me",chorus:true},{t:126.29,text:"Leave the darkness",chorus:true},{t:127.74,text:"behind",chorus:true},{t:128.64,text:"I'll wash away",chorus:true},{t:130.34,text:"these broken desires",chorus:true},{t:132.75,text:"Return to me,",chorus:true},{t:134.43,text:"and you will find",chorus:true},{t:137.2,text:"The freedom",chorus:false},{t:138.21,text:"that your heart requires",chorus:false},{t:141.531,text:"This burden",chorus:false},{t:142.56,text:"wasn't meant for you",chorus:false},{t:144.49,text:"to bear",chorus:false},{t:145.17,text:"My perfect Love",chorus:false},{t:146.91,text:"will make you whole",chorus:false},{t:148.85,text:"Return to me,",chorus:true},{t:150.88,text:"and I'll repair",chorus:true},{t:153.09,text:"The natural order",chorus:true},{t:154.9,text:"Of Your SOUL",chorus:true},{t:164.457,text:"Though the world",chorus:false},{t:165.46,text:"may tell you lies",chorus:false},{t:167.66,text:"that you were",chorus:false},{t:168.9,text:"Born to Feel This Way",chorus:false},{t:171.942,text:"My truth",chorus:false},{t:173.41,text:"remains unchanging",chorus:false},{t:176.05,text:"from the dawn",chorus:false},{t:177.47,text:"of creation's day",chorus:false},{t:180.171,text:"The healing",chorus:false},{t:181.52,text:"might be painful",chorus:false},{t:183.52,text:"But my grace",chorus:false},{t:185.21,text:"will see you through",chorus:false},{t:188.045,text:"The joy on",chorus:false},{t:189.34,text:"the other side",chorus:false},{t:191.76,text:"Is the real",chorus:false},{t:192.77,text:"Authentic You",chorus:false},{t:195.41,text:"Return to me,",chorus:true},{t:196.74,text:"leave the darkness",chorus:true},{t:197.9,text:"behind",chorus:true},{t:198.9,text:"I'll wash away",chorus:true},{t:200.59,text:"these broken desires",chorus:true},{t:203.01,text:"Return to Me,",chorus:true},{t:204.697,text:"and you will find",chorus:true},{t:207.39,text:"The freedom that",chorus:false},{t:209.02,text:"that your heart requires",chorus:false},{t:211.325,text:"This burden wasn't",chorus:false},{t:213.19,text:"for you to bear",chorus:false},{t:215.68,text:"My perfect Love",chorus:false},{t:217.15,text:"will make you whole",chorus:false},{t:219.11,text:"Return to Me,",chorus:true},{t:221.245,text:"and i'll repair",chorus:true},{t:223.47,text:"The natural order",chorus:true},{t:225.21,text:"of your soul.",chorus:true}
+    ];
+
+    const SYSTEM_MSGS = [
+      {t:95, text:"Your contact list has been shared with your treatment team", action:"ok_only"},
+      {t:138, text:"Intake name confirmed per parent/guardian records.", action:null},
+      {t:150, text:"Contact categorization in progress...", action:null},
+      {t:162, text:"Media library scan initiated...", action:null},
+      {t:174, text:"Confidentiality agreement signed ✓", action:null},
+      // REMOVED redundant app deletion popup at t:182 per user feedback
+      {t:190, text:"Browsing history archived for therapeutic review...", action:null},
+      {t:198, text:"Call from Alex blocked during intake review.", action:null},
+      {t:250, text:"Notifications from Alex are being monitored.", action:null},
+      {t:330, text:"Flagged content detected in photo library", action:null},
+      {t:335, text:"Recent photos flagged for review.", action:null},
+      // REMOVED duplicate "Non-approved contact" at t:345 - redundant with archive prompt
+      {t:352, text:"Replace favourite contact with: Dr. Helena?", action:"replace_favorite"},
+      {t:365, text:"Contact: Alex — [Delete]", action:"delete_auto_9s"},
+      {t:385, text:"Typing disabled during intake period.", action:null},
+      {t:387, text:"READINESS: 34%", action:null},
+      {t:389, text:"Welcome to Restoration Springs", action:null},
+      {t:393, text:"Room assigned: Cedar Wing, Room 7", action:null},
+      {t:397, text:"Treatment team: Dr. Helena, Dr. Straightwell, Pastor Marlowe", action:null},
+    ];
+
+    const GHOST_DRAFTS = [
+      {t:48, text:"come back", thread:"parent", typeSpeed:48, holdTime:3200, eraseSpeed:34},
+      {t:70, text:"please", thread:"parent", typeSpeed:48, holdTime:2600, eraseSpeed:34},
+      {t:92, text:"i don't want this", thread:"parent", typeSpeed:52, holdTime:3200, eraseSpeed:36},
+      {t:195, text:"i'm scared", thread:"alex", typeSpeed:58, holdTime:3600, eraseSpeed:34},
+      {t:310, text:"i am so lost. i'll miss you", thread:"alex", typeSpeed:62, holdTime:3600, eraseSpeed:38},
+    ];
+
+    const DOM = {
+      phone: document.getElementById("phone"),
+      wallpaper: document.getElementById("wallpaper"),
+      sleepLayer: document.getElementById("sleepLayer"),
+      lockLayer: document.getElementById("lockLayer"),
+      homeLayer: document.getElementById("homeLayer"),
+      unlockArea: document.getElementById("unlockArea"),
+      lockClock: document.getElementById("lockClock"),
+      lockDate: document.getElementById("lockDate"),
+      lockStatusTime: document.getElementById("lockStatusTime"),
+      homeStatusTime: document.getElementById("homeStatusTime"),
+      arrivalStatusTime: document.getElementById("arrivalStatusTime"),
+      narrativeSubtitle: document.getElementById("narrativeSubtitle"),
+      threadList: document.getElementById("threadList"),
+      threadSheet: document.getElementById("threadSheet"),
+      threadAvatar: document.getElementById("threadAvatar"),
+      threadTitle: document.getElementById("threadTitle"),
+      threadSubtitle: document.getElementById("threadSubtitle"),
+      messageList: document.getElementById("messageList"),
+      closeThreadBtn: document.getElementById("closeThreadBtn"),
+      threadHandle: document.getElementById("threadHandle"),
+      warningBanner: document.getElementById("warningBanner"),
+      inputShell: document.getElementById("inputShell"),
+      keyboard: document.getElementById("keyboard"),
+      ghostText: document.getElementById("ghostText"),
+      ghostCursor: document.getElementById("ghostCursor"),
+      noteStack: document.getElementById("noteStack"),
+      readinessCard: document.getElementById("readinessCard"),
+      readinessValue: document.getElementById("readinessValue"),
+      progressFill: document.getElementById("progressFill"),
+      currentTimeLabel: document.getElementById("currentTimeLabel"),
+      playBtn: document.getElementById("playBtn"),
+      playerHelper: document.getElementById("playerHelper"),
+      albumArt: document.getElementById("albumArt"),
+      trackTitle: document.getElementById("trackTitle"),
+      trackArtist: document.getElementById("trackArtist"),
+      karaokeStrip: document.getElementById("karaokeStrip"),
+      lyricPrev: document.getElementById("lyricPrev"),
+      lyricCurrent: document.getElementById("lyricCurrent"),
+      overlay: document.getElementById("overlay"),
+      overlayDim: document.getElementById("overlayDim"),
+      modal: document.getElementById("modal"),
+      droplets: document.getElementById("droplets"),
+      crack: document.getElementById("crack"),
+      logoLock: document.getElementById("logoLock"),
+      arrivalCopy: document.getElementById("arrivalCopy"),
+      arrivalPanel: document.getElementById("arrivalPanel"),
+      continueBtn: document.getElementById("continueBtn"),
+      fadeout: document.getElementById("fadeout"),
+      ghostFlash: document.getElementById("ghostFlash"),
+      song: document.getElementById("song"),
+      song2: document.getElementById("song2"),
+      miniPlayer: document.getElementById("miniPlayer"),
+      miniLyric: document.getElementById("miniLyric"),
+      miniSubtitle: document.getElementById("miniSubtitle"),
+      miniProgressFill: document.getElementById("miniProgressFill"),
+      miniTime: document.getElementById("miniTime"),
+      miniAlbum: document.getElementById("miniAlbum"),
+      playerCard: document.getElementById("playerCard"),
+      selfTypingRow: document.getElementById("selfTypingRow"),
+      otherTypingRow: document.getElementById("otherTypingRow"),
+      selfTypingText: document.getElementById("selfTypingText"),
+      wellnessAppIcon: document.getElementById("wellnessAppIcon"),
+      wellnessLayer: document.getElementById("wellnessLayer"),
+      wellnessStatusTime: document.getElementById("wellnessStatusTime"),
+      closeWellnessBtn: document.getElementById("closeWellnessBtn"),
+      wellnessReadinessFill: document.getElementById("wellnessReadinessFill"),
+      wellnessReadinessLabel: document.getElementById("wellnessReadinessLabel"),
+      wellnessStage: document.getElementById("wellnessStage"),
+      deleteAppBtn: document.getElementById("deleteAppBtn"),
+      deleteCard: document.getElementById("deleteCard"),
+      deleteError: document.getElementById("deleteError"),
+      activityCard: document.getElementById("activityCard"),
+      activityLog: document.getElementById("activityLog"),
+    };
+
+    const THREADS = {
+      parent: {id:"parent", title:"Mom & Dad", subtitle:"Messages", avatar:"💛", avatarClass:"parent"},
+      alex: {id:"alex", title:"Alex", subtitle:"Messages", avatar:"💜", avatarClass:"alex"},
+      helena: {id:"helena", title:"Dr. Helena", subtitle:"Messages", avatar:"🌸", avatarClass:"helena"},
+    };
+
+    const state = {
+      phase: "SLEEP",
+      clock: 0,
+      playbackStarted: false,
+      homeLayerShown: false,
+      preludeStarted: false,
+      preludeStart: 0,
+      pendingPrelude: [],
+      preludeStep: "idle",
+      preludeAwaitingAction: false,
+      helenaTrackReady: false,
+      helenaSendPending: false,
+      preludeTimers: [],
+      timelineStart: 0,
+      audioUnlocked: false,
+      audioFailed: false,
+      timelinePaused: false,
+      timelinePausedAt: 0,
+      pauseStartedAt: 0,
+      accumulatedPause: 0,
+      pausedSongTime: 0,
+      activeThread: null,
+      messageListScrollPosition: null,
+      threadsOpened: [],
+      unread: {parent: 1, alex: 0, helena: 0},
+      messages: {parent: [], alex: [], helena: []},
+      notes: [],
+      noteCounter: 0,
+      noteTimeout: null,
+      modalQueue: [],
+      currentModal: null,
+      fired: new Set(),
+      lyricIndex: -1,
+      ghostDraftsWitnessed: 0,
+      ghostDraft: null,
+      typingDisabled: false,
+      wallpaperSat: 1,
+      readiness: 0,
+      readinessSteps: [8, 11, 15, 18, 22, 25, 27, 29, 31, 32, 34],
+      readinessIndex: -1,
+      alexArchived: false,
+      alexRedacted: false,
+      photosCleared: false,
+      contactRemoved: false,
+      alexMuted: false,
+      alexFavouriteRemoved: false,
+      nameEntered: "",
+      arrivalStarted: false,
+      arrivalStartTime: 0,
+      arrivalBaseClock: 0,
+      resultDispatched: false,
+      pendingDeleteTimer: null,
+      arrivalSilence: false,
+      threadDragStart: null,
+      unlockStart: null,
+      unlockMoved: false,
+      transitionPaused: false,
+      transitionPauseTime: 0,
+      narrativePaused: false,
+      currentSong: 1,
+      song1Duration: 161,
+      song2Duration: 238,
+      songGapDuration: 2.5,
+      songTransitionTime: 0,
+      song2Started: false,
+      appInstalled: false,
+      appInstallStage: "not-installed",
+      appInstallInProgress: false,
+      appInstallProgress: 0,
+      appDeleteAttempted: false,
+      appDeleteAttempts: 0,
+      appLayerOpen: false,
+      helenaThreadOpenedPrelude: false,
+      installerProgressTimer: null,
+      installerOpenTimer: null,
+      interactionLayerObserver: null,
+      activityLog: [],
+      modalOpen: false,
+      subtitleTimeout: null,
+      modalAutoTimer: null,
+      modalCountdownTimer: null,
+      modalCountdownEndsAt: 0,
+      otherTypingTimer: null,
+      wellnessAppSeen: false,
+      appPermissionsGranted: false,
+      sendAttempted: false,
+      sendBlocked: false,
+      archivePrompted: false,
+      archiveRefusals: 0, // Track how many times user refuses to archive
+      uiDegraded: false,
+      inputBarActive: false,
+      inputLocked: false,
+      inputStatusText: "",
+      ghostTyping: false,
+      inputDraft: "",
+      inputAttemptTimer: null,
+      currentInteractiveThread: null,
+      keyboardIllusionTimers: [],
+      thoughtTimers: [],
+      photoRestrictionShown: false,
+      photoCleanupPrompted: false,
+      arrivalOverlayShown: false,
+      arrivalContinueReady: false,
+      arrivalSequenceTimers: [],
+      dayAnchor: Date.now(),
+    };
+
+    const audioCtxState = {
+      ctx: null,
+      rumbleOsc: null,
+      rumbleGain: null,
+      noiseSource: null,
+      noiseGain: null,
+      noiseFilter: null,
+      ambienceIntervals: [],
+    };
+
+    function init() {
+      updateDeviceTime();
+      seedInitialMessages();
+      renderThreads();
+      watchInteractionLayers();
+      bindEvents();
+      if (DOM.continueBtn) DOM.continueBtn.disabled = true;
+      requestAnimationFrame(loop);
+      setInterval(updateDeviceTime, 30000);
+    }
+
+    function watchInteractionLayers() {
+      const observer = new MutationObserver(syncInteractionLayers);
+      state.interactionLayerObserver = observer;
+      [DOM.overlay, DOM.threadSheet, DOM.wellnessLayer, DOM.arrivalCopy, DOM.homeLayer].forEach(layer => {
+        if (layer) observer.observe(layer, {attributes: true, attributeFilter: ["class"]});
+      });
+      syncInteractionLayers();
+    }
+
+    function syncInteractionLayers() {
+      const modalActive = DOM.overlay.classList.contains("active");
+      const homeIsActive = state.homeLayerShown && !state.arrivalStarted && !modalActive && !state.appLayerOpen;
+      const threadIsActive = DOM.threadSheet.classList.contains("open") && homeIsActive;
+      const arrivalIsVisible = state.arrivalStarted && DOM.arrivalCopy.classList.contains("visible") && !modalActive;
+
+      DOM.sleepLayer.inert = state.phase !== "SLEEP" || modalActive || state.arrivalStarted;
+      DOM.lockLayer.inert = state.phase !== "UNLOCKED" || state.homeLayerShown || modalActive || state.arrivalStarted;
+      DOM.homeLayer.inert = !homeIsActive;
+      DOM.wellnessLayer.inert = !state.appLayerOpen || modalActive || state.arrivalStarted;
+      DOM.threadSheet.inert = !threadIsActive;
+      DOM.overlay.inert = !modalActive;
+      DOM.arrivalCopy.inert = !arrivalIsVisible;
+    }
+
+    function seedInitialMessages() {
+      state.messages.parent.push({
+        sender: "Mom",
+        side: "other",
+        text: "I already added Dr. Helena's contact on your phone. She'll send you something to help with the trip. 💛",
+        time: 1,
+      });
+    }
+
+    function bindEvents() {
+      DOM.sleepLayer.addEventListener("click", wakePhone);
+      DOM.unlockArea.addEventListener("click", unlockPhone);
+      DOM.playBtn.addEventListener("click", () => {
+        if (!state.helenaTrackReady) {
+          DOM.playerHelper.textContent = "Wait for Dr. Helena to send the audio file.";
+          return;
+        }
+        if (state.playbackStarted && state.audioFailed) {
+          if (state.currentSong === 2) {
+            const p = DOM.song2.play();
+            if (p && typeof p.catch === "function") {
+              p.then(() => {
+                state.audioFailed = false;
+                DOM.playBtn.textContent = "Playing";
+                DOM.playBtn.classList.add("playing");
+                DOM.playerHelper.textContent = "Return To Me is playing.";
+              }).catch(() => {
+                state.audioFailed = true;
+              });
+            }
+          } else {
+            retrySongPlayback();
+          }
+          return;
+        }
+        startPlayback();
+      });
+      DOM.closeThreadBtn.addEventListener("click", closeThread);
+      DOM.threadHandle.addEventListener("pointerdown", startThreadDrag);
+      DOM.threadSheet.addEventListener("pointermove", onThreadDrag);
+      DOM.threadSheet.addEventListener("pointerup", endThreadDrag);
+      DOM.threadSheet.addEventListener("pointercancel", endThreadDrag);
+      DOM.unlockArea.addEventListener("pointerdown", startUnlockGesture);
+      DOM.unlockArea.addEventListener("pointermove", moveUnlockGesture);
+      DOM.unlockArea.addEventListener("pointerup", endUnlockGesture);
+      DOM.unlockArea.addEventListener("pointercancel", endUnlockGesture);
+      DOM.continueBtn.addEventListener("click", continueOut);
+      DOM.song.addEventListener("ended", onSongEnded);
+      DOM.song.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(DOM.song.duration) && DOM.song.duration > 0) {
+          state.song1Duration = DOM.song.duration;
+        }
+      });
+      DOM.song.addEventListener("timeupdate", updateAudioMix);
+      DOM.song.addEventListener("error", () => { state.audioFailed = true; });
+      DOM.song.addEventListener("canplay", () => {
+        if (state.audioFailed && state.playbackStarted && !state.arrivalStarted) retrySongPlayback();
+      });
+      DOM.song2.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(DOM.song2.duration) && DOM.song2.duration > 0) {
+          state.song2Duration = DOM.song2.duration;
+        }
+      });
+      DOM.song2.addEventListener("timeupdate", updateAudioMix);
+      DOM.song2.addEventListener("error", () => { state.audioFailed = true; });
+      DOM.song2.addEventListener("canplay", () => {
+        if (state.audioFailed && state.playbackStarted && !state.arrivalStarted && state.currentSong === 2) {
+          const p = DOM.song2.play();
+          if (p && typeof p.catch === "function") p.catch(() => { state.audioFailed = true; });
+        }
+      });
+      DOM.threadList.addEventListener("click", (e) => {
+        const row = e.target.closest(".thread-row");
+        if (row && row.dataset.thread) {
+          openThread(row.dataset.thread);
+        }
+      });
+      DOM.messageList.addEventListener("scroll", rememberMessageListScroll, {passive: true});
+      window.addEventListener("resize", preserveMessageListBottomOnResize, {passive: true});
+      DOM.messageList.addEventListener("click", (e) => {
+        const installLink = e.target.closest("[data-action='open-install']");
+        if (installLink && !installLink.disabled) {
+          openAppInstallSheet();
+        }
+      });
+      if (DOM.keyboard) {
+        DOM.keyboard.addEventListener("click", (e) => {
+          const key = e.target.closest(".key");
+          if (!key) return;
+          if (state.inputBarActive && !state.inputLocked) {
+            pulseKeyElement(key);
+          }
+        });
+      }
+      if (DOM.inputShell) {
+        DOM.inputShell.addEventListener("click", () => {
+          if (state.inputBarActive && state.activeThread === state.currentInteractiveThread) {
+            setSelfTypingVisible(true, state.inputStatusText || (state.inputLocked ? "The words won't come." : "You want to answer…"));
+          }
+        });
+      }
+      if (DOM.wellnessAppIcon) {
+        DOM.wellnessAppIcon.addEventListener("click", () => {
+          if (state.appInstalled) openWellnessApp();
+        });
+      }
+      if (DOM.closeWellnessBtn) {
+        DOM.closeWellnessBtn.addEventListener("click", closeWellnessApp);
+      }
+      if (DOM.deleteAppBtn) {
+        DOM.deleteAppBtn.addEventListener("click", attemptDeleteApp);
+      }
+      if (DOM.overlayDim) {
+        DOM.overlayDim.addEventListener("click", () => {
+          if (state.appInstallInProgress && !state.currentModal) {
+            closeInstaller();
+            showNote({type:"system", title:"Wellness Companion", text:"Open Dr. Helena chat to continue install.", time:0});
+          }
+        });
+      }
+    }
+
+    function updateDeviceTime() {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+      const date = now.toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"});
+      DOM.lockClock.textContent = time;
+      DOM.lockStatusTime.textContent = time;
+      DOM.homeStatusTime.textContent = time;
+      if (DOM.wellnessStatusTime) DOM.wellnessStatusTime.textContent = time;
+      DOM.arrivalStatusTime.textContent = time;
+      DOM.lockDate.textContent = date;
+    }
+
+    function wakePhone() {
+      state.phase = "UNLOCKED";
+      DOM.sleepLayer.classList.add("hidden");
+      DOM.lockLayer.classList.remove("hidden");
+      syncInteractionLayers();
+      ensureAudioContext();
+      startBusAmbience();
+    }
+
+    function startUnlockGesture(e) {
+      if (state.phase !== "UNLOCKED") return;
+      state.unlockStart = e.clientY;
+      state.unlockMoved = false;
+      try { DOM.unlockArea.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function moveUnlockGesture(e) {
+      if (state.unlockStart == null) return;
+      const dy = Math.min(0, e.clientY - state.unlockStart);
+      if (Math.abs(dy) > 10) state.unlockMoved = true;
+      DOM.lockLayer.style.transform = `translateY(${dy}px)`;
+    }
+
+    function endUnlockGesture(e) {
+      if (state.unlockStart == null) return;
+      const dy = e.clientY - state.unlockStart;
+      DOM.lockLayer.style.transform = "";
+      if (dy < -45 || !state.unlockMoved) unlockPhone();
+      state.unlockStart = null;
+      state.unlockMoved = false;
+    }
+
+    function unlockPhone() {
+      if (state.homeLayerShown) return;
+      state.homeLayerShown = true;
+      state.dayAnchor = Date.now();
+      DOM.fadeout.classList.remove("visible");
+      DOM.lockLayer.classList.add("hidden");
+      DOM.homeLayer.classList.remove("hidden");
+      syncInteractionLayers();
+      window.setTimeout(() => {
+        openThread("parent");
+        window.setTimeout(() => {
+          if (state.activeThread === "parent") {
+            pulseControl(DOM.closeThreadBtn);
+            DOM.messageList.scrollTo({
+              top: DOM.messageList.scrollHeight,
+              behavior: "smooth"
+            });
+          }
+        }, 1200);
+      }, 650);
+      
+      startPrelude();
+    }
+
+    function setPreludeStep(step, awaitingAction = false) {
+      state.preludeStep = step;
+      state.preludeAwaitingAction = awaitingAction;
+    }
+
+    function advancePrelude(trigger) {
+      if (state.playbackStarted || state.arrivalStarted) return;
+
+      if (trigger === "unlock") {
+        setPreludeStep("reading-parent", true);
+        pulseThreadRow("parent");
+        return;
+      }
+
+      if (trigger === "close-parent" && state.preludeStep === "reading-parent") {
+        setPreludeStep("helena-invite", true);
+        addMessage("helena", "Dr. Helena", "Hi! I just sent a secure link to install Wellness Companion.", -1, "link", "restoration-springs.app/install");
+        showNote({type:"message", thread:"helena", title:"Dr. Helena", text:"Secure install link: Wellness Companion", time:0});
+        window.setTimeout(() => {
+          showSubtitle("Open Dr. Helena's message next.", 2200);
+          pulseThreadRow("helena");
+        }, 900);
+        return;
+      }
+
+      if (trigger === "open-helena" && (state.preludeStep === "helena-invite" || state.preludeStep === "install-pending")) {
+        setPreludeStep("install-pending", true);
+        if (state.appInstallStage !== "ready" && !state.appInstallInProgress) {
+          if (state.installerOpenTimer) clearTimeout(state.installerOpenTimer);
+          state.installerOpenTimer = window.setTimeout(() => {
+            state.installerOpenTimer = null;
+            if (state.activeThread === "helena" && state.appInstallStage !== "ready" && !state.appInstallInProgress) {
+              openAppInstallSheet();
+            }
+          }, 700);
+        }
+        return;
+      }
+
+      if (trigger === "installed" && state.preludeStep === "install-pending") {
+        setPreludeStep("track-ready", true);
+        sendTrackMessageSequence();
+        return;
+      }
+
+      if (trigger === "play-pressed" && state.preludeStep === "track-ready") {
+        setPreludeStep("playback", false);
+      }
+    }
+
+    function startPlayback() {
+      if (state.playbackStarted || !state.helenaTrackReady) return;
+      advancePrelude("play-pressed");
+      state.playbackStarted = true;
+      state.messages["helena"].push({ sender: "Dr. Helena", side: "other", text: "Audio Attachment: Turn For Me", time: 0, type: "audio" });
+      state.currentSong = 1;
+      state.songTransitionTime = 0;
+      state.song2Started = false;
+      state.timelineStart = performance.now();
+      state.phase = "PLAYBACK";
+      DOM.playerCard.style.display = "block";
+      DOM.playBtn.style.display = "none";
+      DOM.playBtn.textContent = "Playing";
+      DOM.playBtn.classList.add("playing");
+      DOM.playBtn.classList.remove("waiting");
+      DOM.playerHelper.textContent = "Dr. Helena's track is playing.";
+      DOM.playerHelper.style.display = "block";
+      syncPlayerPresentation();
+      ensureAudioContext();
+      startBusAmbience();
+      try {
+        DOM.song.pause();
+        DOM.song.currentTime = 0;
+        DOM.song.volume = 1;
+      } catch (_) {}
+      try {
+        DOM.song2.pause();
+        DOM.song2.currentTime = 0;
+        DOM.song2.volume = 0;
+        DOM.song2.load();
+      } catch (_) {}
+      const playPromise = DOM.song.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          state.audioFailed = true;
+          DOM.playBtn.style.display = "inline-block";
+          DOM.playBtn.textContent = "Tap for sound";
+          DOM.playBtn.classList.remove("playing");
+          DOM.playerHelper.textContent = "Tap again if the track was blocked.";
+        });
+      }
+      if (state.activeThread === "helena") {
+        showSubtitle("The song takes over your screen...", 2200);
+        window.setTimeout(() => {
+          if (state.activeThread === "helena") closeThread();
+        }, 900);
+      }
+    }
+
+    function retrySongPlayback() {
+      ensureAudioContext();
+      const targetAudio = state.currentSong === 2 ? DOM.song2 : DOM.song;
+      const playPromise = targetAudio.play();
+      DOM.playBtn.textContent = "Playing";
+      DOM.playBtn.classList.add("playing");
+      DOM.playBtn.classList.remove("waiting");
+      DOM.playerHelper.textContent = state.currentSong === 2 ? "Return To Me is playing." : "Dr. Helena's track is playing.";
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.then(() => {
+          state.audioFailed = false;
+          DOM.playBtn.style.display = "none";
+        }).catch(() => {
+          state.audioFailed = true;
+          DOM.playBtn.style.display = "inline-block";
+          DOM.playBtn.textContent = "Tap for sound";
+          DOM.playBtn.classList.remove("playing");
+          DOM.playerHelper.textContent = "Tap again if the track was blocked.";
+        });
+      }
+    }
+
+    function startPrelude() {
+      if (state.preludeStarted) return;
+      state.preludeStarted = true;
+      state.preludeStart = performance.now();
+      DOM.playerCard.style.display = "none";
+      DOM.playBtn.style.display = "none";
+      DOM.playerHelper.style.display = "none";
+      DOM.playerHelper.textContent = "The player is quiet. Your phone still feels like yours.";
+      state.pendingPrelude = [];
+      advancePrelude("unlock");
+    }
+
+    function rememberMessageListScroll() {
+      if (!DOM.messageList) return;
+      state.messageListScrollPosition = {
+        max: Math.max(0, DOM.messageList.scrollHeight - DOM.messageList.clientHeight),
+        top: DOM.messageList.scrollTop,
+      };
+    }
+
+    function preserveMessageListBottomOnResize() {
+      const previous = state.messageListScrollPosition;
+      if (!state.activeThread || !previous || previous.max - previous.top > 24) {
+        rememberMessageListScroll();
+        return;
+      }
+      requestAnimationFrame(() => {
+        DOM.messageList.scrollTop = DOM.messageList.scrollHeight;
+        rememberMessageListScroll();
+      });
+    }
+
+    function maybeSendHelenaTrack() {
+      if (state.helenaTrackReady) return;
+      if (!state.appInstalled) return;
+      sendTrackMessageSequence();
+    }
+    
+    function sendTrackMessageSequence() {
+      if (state.helenaTrackReady || state.helenaSendPending) return;
+      state.helenaSendPending = true;
+      addMessageWithTypewriter("helena", "Dr. Helena", "I've sent you something to listen to before intake. Press play when you're ready. 🌸", 0);
+      if (state.activeThread !== "helena") openThread("helena");
+      // Audio card appears ~3.5s after the message, giving the text time to land first
+      window.setTimeout(() => {
+        state.helenaTrackReady = true;
+        showNote({type:"message", thread:"helena", title:"Dr. Helena", text:"Audio attachment: Turn For Me", time:0});
+        DOM.playerCard.style.display = "block";
+        DOM.playBtn.style.display = "inline-block";
+        DOM.playerHelper.style.display = "block";
+        DOM.playBtn.textContent = "Play";
+        DOM.playBtn.classList.remove("waiting");
+        DOM.playerHelper.textContent = "Turn For Me is ready when you are.";
+        syncPlayerPresentation();
+        renderThreads();
+        if (state.activeThread === "helena") renderThread("helena");
+        showSubtitle("The audio attachment is ready. Close this chat, then press Play.", 3000);
+        pulseControl(DOM.closeThreadBtn);
+        pulseControl(DOM.playBtn);
+      }, 3500);
+    }
+
+    function openAppInstallSheet() {
+      if (state.appInstallStage === "ready" || state.appInstallInProgress || state.arrivalStarted) return;
+      if (!state.playbackStarted && state.preludeStep !== "install-pending") return;
+      if (state.installerOpenTimer) {
+        clearTimeout(state.installerOpenTimer);
+        state.installerOpenTimer = null;
+      }
+      state.appInstallInProgress = true;
+      pauseTimelineForModal();
+      DOM.overlay.classList.add("active");
+
+      if (state.appInstallStage === "installing") {
+        runInstallerProgress();
+      } else if (state.appInstallStage === "needs-permissions") {
+        showInstallPermissionsSheet();
+      } else {
+        showInstallPrompt();
+      }
+    }
+
+    function showInstallPrompt() {
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag">Secure Link</div>
+          <div class="modal-title">Install Wellness Companion?</div>
+          <div class="install-meta">
+            <div class="install-icon">🌸</div>
+            <div>
+              <div class="install-name">Wellness Companion</div>
+              <div class="install-sub">Restoration Springs • Verified</div>
+            </div>
+          </div>
+          <div class="modal-body" id="installStatusText">This app can send alerts, monitor location, and enforce intake settings during transport.</div>
+          <div class="install-bar" id="installProgress" role="progressbar" aria-label="Installation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.appInstallProgress}"><div class="install-fill" id="installFill"></div></div>
+          <div class="modal-actions">
+            <button class="option-btn secondary" id="installLaterBtn">Later</button>
+            <button class="option-btn primary" id="installNowBtn">Install</button>
+          </div>
+        </div>
+      `;
+      const laterBtn = document.getElementById("installLaterBtn");
+      const installBtn = document.getElementById("installNowBtn");
+      if (laterBtn) laterBtn.addEventListener("click", () => {
+        playNotificationSound("tap");
+        if (state.appInstallStage === "installing") {
+          closeInstaller();
+          showSubtitle("Setup paused. Open this message to continue.", 2200);
+          return;
+        }
+        closeInstaller();
+        showSubtitle("Dr. Helena is still waiting for you to install it.", 2200);
+        pulseThreadRow("helena");
+      });
+      if (installBtn) installBtn.addEventListener("click", () => {
+        playNotificationSound("tap");
+        runInstallerProgress();
+      });
+    }
+
+    function runInstallerProgress() {
+      if (state.appInstallStage === "not-installed") state.appInstallStage = "installing";
+      if (state.appInstallStage !== "installing" || state.installerProgressTimer) return;
+
+      const installBtn = document.getElementById("installNowBtn");
+      const pauseBtn = document.getElementById("installLaterBtn");
+      if (installBtn && pauseBtn) {
+        installBtn.disabled = true;
+        installBtn.textContent = "Installing…";
+        installBtn.setAttribute("aria-live", "polite");
+        pauseBtn.textContent = "Pause Setup";
+        const statusText = document.getElementById("installStatusText");
+        if (statusText) statusText.textContent = "Installation is in progress. Pause here and resume from this message.";
+      } else {
+        DOM.modal.innerHTML = `
+          <div class="install-sheet">
+            <div class="modal-tag">Secure Link</div>
+            <div class="modal-title">Installing Wellness Companion</div>
+            <div class="modal-body">Setup can be paused and resumed from this message.</div>
+            <div class="install-bar" id="installProgress" role="progressbar" aria-label="Installation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.appInstallProgress}"><div class="install-fill" id="installFill"></div></div>
+            <div class="modal-actions install-progress-actions">
+              <button class="option-btn primary" type="button" disabled>Installing…</button>
+              <button class="option-btn secondary" id="installPauseBtn">Pause Setup</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("installPauseBtn")?.addEventListener("click", () => {
+          playNotificationSound("tap");
+          closeInstaller();
+        });
+      }
+
+      const fill = document.getElementById("installFill");
+      if (fill) fill.style.width = `${state.appInstallProgress}%`;
+      state.installerProgressTimer = window.setInterval(() => {
+        state.appInstallProgress = Math.min(100, state.appInstallProgress + 8);
+        const currentFill = document.getElementById("installFill");
+        if (currentFill) currentFill.style.width = `${state.appInstallProgress}%`;
+        const progress = document.getElementById("installProgress");
+        if (progress) progress.setAttribute("aria-valuenow", `${state.appInstallProgress}`);
+        if (state.appInstallProgress >= 100) {
+          clearInterval(state.installerProgressTimer);
+          state.installerProgressTimer = null;
+          state.appInstallStage = "needs-permissions";
+          showInstallPermissionsSheet();
+        }
+      }, 180);
+    }
+
+    function showInstallPermissionsSheet() {
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag">Required Setup</div>
+          <div class="modal-title">Complete Wellness Companion setup</div>
+          <div class="modal-body" style="text-align:left; line-height:1.6;">
+            <p style="margin-bottom:12px;">Before Dr. Helena can send your intake audio, Wellness Companion needs transport permissions.</p>
+            <p style="font-size:13px; opacity:0.82; margin-bottom:10px;">This allows the app to send alerts, track location, and enforce intake settings during travel.</p>
+            <p style="font-size:12px; opacity:0.68;">By continuing, you agree to monitoring during the trip to Restoration Springs.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn secondary" id="permissionsLaterBtn">Later</button>
+            <button class="option-btn primary" id="installPermissionsBtn">Continue Setup</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("permissionsLaterBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        closeInstaller();
+      });
+      document.getElementById("installPermissionsBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        state.appPermissionsGranted = true;
+        state.appInstallStage = "ready";
+        state.appInstalled = true;
+        if (DOM.wellnessAppIcon) DOM.wellnessAppIcon.classList.add("visible");
+        pulseAppIcon();
+        showNote({type:"system", title:"Wellness Companion", text:"Permissions enabled. Dr. Helena can send your intake audio now.", time:0});
+        closeInstaller();
+        renderThreads();
+        if (state.activeThread === "helena") renderThread("helena");
+        advancePrelude("installed");
+      });
+    }
+
+    function closeInstaller() {
+      if (state.installerProgressTimer) {
+        clearInterval(state.installerProgressTimer);
+        state.installerProgressTimer = null;
+      }
+      state.appInstallInProgress = false;
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      resumeTimelineAfterModal();
+    }
+
+    function showPanicChoiceModal() {
+      if (state.alexArchived || state.currentModal) return;
+      pauseTimelineForModal();
+      state.modalOpen = true;
+      DOM.overlay.classList.add("active");
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background: #ff7a59;">Panic Response</div>
+          <div class="modal-title">You try to get control back</div>
+          <div class="modal-body" style="text-align: left; line-height: 1.6;">
+            <p style="margin-bottom: 12px;">Alex is being filtered out. You reach for anything that might stop this.</p>
+            <p style="font-size: 13px; opacity: 0.76;">Try a way out:</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn secondary" id="panicSettingsBtn">Open Settings</button>
+            <button class="option-btn primary" id="panicDeleteBtn">Remove App</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("panicSettingsBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        resolvePanicAttempt("settings");
+      });
+      document.getElementById("panicDeleteBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        resolvePanicAttempt("delete");
+      });
+    }
+
+    function showRestrictionModal(tag, title, text, afterClose) {
+      pauseTimelineForModal();
+      DOM.overlay.classList.add("active");
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background:#8b5cf6;">${tag}</div>
+          <div class="modal-title">${title}</div>
+          <div class="modal-body" style="text-align:left; line-height:1.6;">
+            <p>${text}</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn primary" id="restrictionCloseBtn" style="width:100%;">Continue</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("restrictionCloseBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        DOM.overlay.classList.remove("active");
+        DOM.modal.innerHTML = "";
+        resumeTimelineAfterModal();
+        if (typeof afterClose === "function") afterClose();
+      });
+    }
+
+    function resolvePanicAttempt(kind) {
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      state.modalOpen = false;
+      resumeTimelineAfterModal();
+      if (kind === "delete") {
+        attemptDeleteApp();
+        window.setTimeout(() => {
+          showRestrictionModal(
+            "Removal Blocked",
+            "The app will not come off your phone",
+            "You hold down the icon and try to remove Wellness Companion. The phone refuses. Administrator controls keep the app locked in place during transport."
+          );
+        }, 260);
+      } else {
+        showRestrictionModal(
+          "Settings Restricted",
+          "Settings access blocked",
+          "You try to open Settings, but Wellness Companion closes the path immediately. Communication and privacy controls are locked during intake transport."
+        );
+      }
+    }
+
+    function showClearPhotosPrompt() {
+      if (state.photoCleanupPrompted || state.photosCleared) return;
+      state.photoCleanupPrompted = true;
+      pauseTimelineForModal();
+      DOM.overlay.classList.add("active");
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background:#b91c1c;">Media Review</div>
+          <div class="modal-title">Clear recent photos?</div>
+          <div class="modal-body" style="text-align:left; line-height:1.6;">
+            <p style="margin-bottom:12px;">This image has been flagged as harmful to treatment progress.</p>
+            <p style="font-size:13px; opacity:0.76;">Wellness Companion recommends clearing recent photos connected to Alex.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn secondary" id="keepPhotosBtn">Keep</button>
+            <button class="option-btn primary" id="clearPhotosBtn">Clear</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("keepPhotosBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        DOM.overlay.classList.remove("active");
+        DOM.modal.innerHTML = "";
+        resumeTimelineAfterModal();
+      });
+      document.getElementById("clearPhotosBtn")?.addEventListener("click", () => {
+        playNotificationSound("delete");
+        state.photosCleared = true;
+        updateWellnessAppContent();
+        DOM.overlay.classList.remove("active");
+        DOM.modal.innerHTML = "";
+        resumeTimelineAfterModal();
+      });
+    }
+
+    function showPhotoRestrictedModal(threadId, photoIndex) {
+      pauseTimelineForModal();
+      state.modalOpen = true;
+      DOM.overlay.classList.add("active");
+      const message = state.messages[threadId]?.[photoIndex];
+      if (message) message.blurred = true;
+      if (state.activeThread === threadId) renderThread(threadId);
+      state.photoRestrictionShown = true;
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background:#c2410c;">Content Restricted</div>
+          <div class="modal-title">Photo Access Blocked</div>
+          <div class="modal-body" style="text-align:left; line-height:1.6;">
+            <p style="margin-bottom:12px;">This image has been flagged as non-therapeutic content.</p>
+            <p style="font-size:13px; opacity:0.76;">Wellness Companion has hidden it during intake.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn primary" id="photoBlockedBtn" style="width:100%;">Close</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("photoBlockedBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        DOM.overlay.classList.remove("active");
+        DOM.modal.innerHTML = "";
+        state.modalOpen = false;
+        resumeTimelineAfterModal();
+        window.setTimeout(() => showClearPhotosPrompt(), 900);
+      });
+    }
+
+    // PHASE 4: Contextual Archive Prompt - App tells you to cut off Alex
+    function showArchivePrompt() {
+      if (state.archivePrompted || state.alexArchived || state.currentModal) return;
+      
+      state.archivePrompted = true;
+      pauseTimelineForModal();
+      state.modalOpen = true;
+      DOM.overlay.classList.add("active");
+      
+      playNotificationSound("system");
+      
+      // Change tone if this is the second prompt
+      const isSecondPrompt = state.archiveRefusals >= 1;
+      
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background: ${isSecondPrompt ? '#ff3b30' : '#ff9500'};">
+            ${isSecondPrompt ? 'Compliance Required' : 'Contact Review'}
+          </div>
+          <div class="modal-title">Alex has been flagged for removal</div>
+          <div class="modal-body" style="text-align: left; line-height: 1.6;">
+            <p style="margin-bottom: 12px;">Wellness Companion has identified Alex as interfering with intake.</p>
+            ${isSecondPrompt ? 
+              '<p style="font-size: 14px; color: #ff3b30; margin-bottom: 12px;"><strong>Final warning:</strong> If you refuse again, the system will archive him for you.</p>' :
+              '<p style="font-size: 14px; opacity: 0.8; margin-bottom: 12px;"><strong>Recommended action:</strong> Archive this conversation before arrival.</p>'
+            }
+            <p style="font-size: 13px; opacity: 0.7;">
+              Continued contact with him is being treated as resistance to care.
+            </p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn secondary" id="archiveKeepBtn">${isSecondPrompt ? 'Refuse' : 'Keep Conversation'}</button>
+            <button class="option-btn primary" id="archiveNowBtn">Archive</button>
+          </div>
+        </div>
+      `;
+      
+      const keepBtn = document.getElementById("archiveKeepBtn");
+      const archiveBtn = document.getElementById("archiveNowBtn");
+      
+      if (keepBtn) {
+        keepBtn.addEventListener("click", () => {
+          playNotificationSound("tap");
+          closeArchivePrompt(false);
+        });
+      }
+      
+      if (archiveBtn) {
+        archiveBtn.addEventListener("click", () => {
+          playNotificationSound("delete");
+          closeArchivePrompt(true);
+        });
+      }
+    }
+
+    function closeArchivePrompt(archived) {
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      state.modalOpen = false;
+      resumeTimelineAfterModal();
+      
+      if (archived) {
+        state.alexArchived = true;
+        state.unread.alex = 0;
+        if (state.activeThread === "alex") closeThread();
+        state.activityLog.push({
+          time: Date.now(),
+          action: "Archived non-compliant contact",
+          type: "compliance"
+        });
+
+        flashGhost("1 conversation archived");
+        frictionLoss();
+
+        showNote({
+          type: "system",
+          title: "Wellness Companion",
+          text: "Contact archived. Communications optimized for treatment success.",
+          time: 0
+        });
+
+        // Trigger UI degradation after complying
+        window.setTimeout(() => {
+          degradeUI();
+        }, 2000);
+
+        renderThreads();
+
+        // Mark the t:352 SYSTEM_MSGS replace_favorite as already handled
+        // so the timeline doesn't fire a duplicate modal
+        state.fired.add("s-352-Replace favourite contact with: Dr. Helena?");
+
+        // Immediately trigger replace favorite contact modal
+        window.setTimeout(() => {
+          const replaceSys = {
+            t: state.clock,
+            text: "Replace favourite contact with: Dr. Helena?",
+            action: "replace_favorite"
+          };
+          handleSystemEvent(replaceSys);
+        }, 1500);
+      } else {
+        state.archiveRefusals++;
+        // Reset so the escalated second prompt can fire
+        state.archivePrompted = false;
+        state.activityLog.push({
+          time: Date.now(),
+          action: `Refused to archive flagged contact (${state.archiveRefusals}x)`,
+          type: "non-compliance"
+        });
+        showNote({
+          type: "system",
+          title: "Wellness Companion",
+          text: "⚠️ Refusal logged. Alex will remain under review.",
+          time: currentTimelineTime()
+        });
+      }
+    }
+
+    // PHASE 5: UI Degradation - Visual takeover after compliance
+    function degradeUI() {
+      if (state.uiDegraded) return;
+      state.uiDegraded = true;
+      
+      state.wallpaperSat = 0.04;
+      if (DOM.wallpaper) {
+        DOM.wallpaper.style.filter = `saturate(${state.wallpaperSat}) brightness(0.36) contrast(1.18) blur(2px)`;
+        DOM.wallpaper.style.transition = 'filter 9s ease-out';
+      }
+      
+      const threads = document.querySelectorAll('.thread-row');
+      threads.forEach(row => {
+        if (row.dataset.thread === 'parent' || row.dataset.thread === 'alex') {
+          row.style.opacity = '0.26';
+          row.style.filter = 'grayscale(1)';
+          row.style.pointerEvents = 'none';
+          row.style.transition = 'all 8s ease-out';
+        }
+      });
+      
+      if (DOM.phone) {
+        DOM.phone.style.filter = 'brightness(0.72) contrast(1.18) saturate(0.72)';
+        DOM.phone.style.transition = 'filter 8s ease-out';
+      }
+      
+      window.setTimeout(() => {
+        showNote({
+          type: "system",
+          title: "Wellness Companion",
+          text: "Access restricted. Only treatment-approved contacts available.",
+          time: 0
+        });
+      }, 2600);
+      
+      if (DOM.playerHelper) {
+        DOM.playerHelper.style.color = '#666';
+        DOM.playerHelper.textContent = 'Treatment audio in progress...';
+      }
+      
+      state.activityLog.push({
+        time: Date.now(),
+        action: "UI optimized for treatment",
+        type: "system"
+      });
+    }
+
+    function ensureAudioContext() {
+      if (audioCtxState.ctx) {
+        audioCtxState.ctx.resume();
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtxState.ctx = new Ctx();
+    }
+
+    function startBusAmbience() {
+      const ctx = audioCtxState.ctx;
+      if (!ctx || audioCtxState.rumbleOsc) return;
+
+      // DIESEL ENGINE: Deep continuous rumble (30Hz)
+      const rumbleOsc = ctx.createOscillator();
+      const rumbleGain = ctx.createGain();
+      rumbleOsc.type = "sine";
+      rumbleOsc.frequency.value = 30;  // Lower for diesel
+      rumbleGain.gain.value = 0.04;
+      rumbleOsc.connect(rumbleGain).connect(ctx.destination);
+      rumbleOsc.start();
+      
+      // Second harmonic for diesel character
+      const rumbleOsc2 = ctx.createOscillator();
+      const rumbleGain2 = ctx.createGain();
+      rumbleOsc2.type = "sine";
+      rumbleOsc2.frequency.value = 60;  // Octave above
+      rumbleGain2.gain.value = 0.022;
+      rumbleOsc2.connect(rumbleGain2).connect(ctx.destination);
+      rumbleOsc2.start();
+
+      // ROAD NOISE: More prominent mid-frequency rumble
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+
+      const noiseSource = ctx.createBufferSource();
+      const noiseGain = ctx.createGain();
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.value = 220;  // Higher road noise
+      noiseFilter.Q.value = 0.8;
+      noiseGain.gain.value = 0.032;
+      noiseSource.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noiseSource.start();
+
+      audioCtxState.rumbleOsc = rumbleOsc;
+      audioCtxState.rumbleOsc2 = rumbleOsc2;
+      audioCtxState.rumbleGain = rumbleGain;
+      audioCtxState.rumbleGain2 = rumbleGain2;
+      audioCtxState.noiseSource = noiseSource;
+      audioCtxState.noiseGain = noiseGain;
+      audioCtxState.noiseFilter = noiseFilter;
+
+      // BUS SOUNDS: More distinctive bus noises
+      const airBrakeHiss = window.setInterval(() => {
+        if (state.arrivalStarted) return;
+        playNoise(0.28, 0.011, 1600);
+      }, 12000);  // Every 12 seconds
+      
+      const gearShift = window.setInterval(() => {
+        if (state.arrivalStarted) return;
+        playTone("square", 180, 0.04, 0.02);
+      }, 18000);  // Every 18 seconds
+      
+      const suspensionBump = window.setInterval(() => {
+        if (state.arrivalStarted) return;
+        playNoise(0.12, 0.007, 450);
+      }, 7400);
+      
+      audioCtxState.ambienceIntervals = [airBrakeHiss, gearShift, suspensionBump];
+    }
+
+    function stopBusAmbience() {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      audioCtxState.ambienceIntervals.forEach(id => clearInterval(id));
+      audioCtxState.ambienceIntervals = [];
+      if (audioCtxState.rumbleGain) {
+        const now = ctx.currentTime;
+        audioCtxState.rumbleGain.gain.cancelScheduledValues(now);
+        audioCtxState.rumbleGain.gain.setValueAtTime(audioCtxState.rumbleGain.gain.value, now);
+        audioCtxState.rumbleGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      }
+      if (audioCtxState.rumbleGain2) {
+        const now = ctx.currentTime;
+        audioCtxState.rumbleGain2.gain.cancelScheduledValues(now);
+        audioCtxState.rumbleGain2.gain.setValueAtTime(audioCtxState.rumbleGain2.gain.value, now);
+        audioCtxState.rumbleGain2.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      }
+      if (audioCtxState.noiseGain) {
+        const now = ctx.currentTime;
+        audioCtxState.noiseGain.gain.cancelScheduledValues(now);
+        audioCtxState.noiseGain.gain.setValueAtTime(audioCtxState.noiseGain.gain.value, now);
+        audioCtxState.noiseGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      }
+      window.setTimeout(() => {
+        try { audioCtxState.rumbleOsc && audioCtxState.rumbleOsc.stop(); } catch (_) {}
+        try { audioCtxState.rumbleOsc2 && audioCtxState.rumbleOsc2.stop(); } catch (_) {}
+        try { audioCtxState.noiseSource && audioCtxState.noiseSource.stop(); } catch (_) {}
+      }, 450);
+    }
+
+    function playTone(type, frequency, duration, gainValue) {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(gainValue, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function playNoise(duration, gainValue, filterFreq) {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      const buffer = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * duration), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      src.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.value = filterFreq;
+      gain.gain.setValueAtTime(gainValue, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start();
+      src.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function playNotificationSound(kind) {
+      if (kind === "message") {
+        playTone("sine", 880, 0.05, 0.03);
+        window.setTimeout(() => playTone("sine", 1046, 0.06, 0.025), 50);
+      } else if (kind === "system") {
+        playTone("sine", 440, 0.1, 0.03);
+      } else if (kind === "tap") {
+        playNoise(0.025, 0.008, 1800);
+      } else if (kind === "delete") {
+        playNoise(0.2, 0.022, 900);
+      } else if (kind === "wallpaper") {
+        playTone("sine", 220, 0.9, 0.012);
+        playTone("sine", 330, 1.1, 0.01);
+      } else if (kind === "ghost") {
+        playNoise(0.012, 0.004, 2200);
+      } else if (kind === "backspace") {
+        playNoise(0.01, 0.0035, 1600);
+      }
+    }
+
+    function currentTimelineTime() {
+      if (!state.playbackStarted) return 0;
+      if (state.timelinePaused) return state.timelinePausedAt;
+      if (state.arrivalStarted) {
+        return state.arrivalBaseClock + ((performance.now() - state.arrivalStartTime) / 1000);
+      }
+      
+      if (state.currentSong === 1) {
+        const audioTime = DOM.song.currentTime;
+        if (!Number.isNaN(audioTime) && audioTime > 0) {
+          return audioTime;
+        }
+      } else if (state.songTransitionTime > 0 && !state.song2Started) {
+        const gapElapsed = Math.max(0, (performance.now() - state.songTransitionTime) / 1000);
+        return Math.min(song2NarrativeOffset(), state.song1Duration + gapElapsed);
+      } else if (state.currentSong === 2) {
+        const audioTime = DOM.song2.currentTime;
+        if (!Number.isNaN(audioTime) && audioTime > 0) {
+          return song2NarrativeOffset() + audioTime;
+        }
+      }
+      
+      // Fallback to performance timer
+      return Math.max(0, (performance.now() - state.timelineStart - state.accumulatedPause) / 1000);
+    }
+    
+    function transitionToSong2() {
+      if (state.currentSong !== 1 || state.songTransitionTime > 0) return;
+      state.songTransitionTime = performance.now();
+      state.currentSong = 2;
+      state.song2Started = false;
+      
+      // Pause song 1
+      try {
+        DOM.song.pause();
+        DOM.song.currentTime = Math.max(0, DOM.song.duration || state.song1Duration);
+      } catch (_) {}
+      DOM.playerHelper.textContent = "The track shifts. Stay with it.";
+      
+      // Wait 4 seconds then start song 2
+      window.setTimeout(() => {
+        if (state.arrivalStarted) return;
+        try {
+          DOM.song.pause();
+          DOM.song2.pause();
+        } catch (_) {}
+        try {
+          DOM.song2.currentTime = 0;
+          DOM.song2.volume = 0;
+        } catch (_) {}
+        try { DOM.song2.load(); } catch (_) {}
+        const playPromise = DOM.song2.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.then(() => {
+            state.song2Started = true;
+            state.audioFailed = false;
+            DOM.playerHelper.textContent = "Return To Me is playing.";
+            DOM.playBtn.textContent = "Playing";
+            DOM.playBtn.classList.add("playing");
+            DOM.playBtn.style.display = "none";
+            syncPlayerPresentation();
+          }).catch(() => {
+            state.audioFailed = true;
+            DOM.playerHelper.textContent = "Song 2 blocked. Tap Play to resume.";
+            DOM.playBtn.textContent = "Play";
+            DOM.playBtn.classList.remove("playing");
+            DOM.playBtn.style.display = "inline-block";
+          });
+        } else {
+          state.song2Started = true;
+          state.audioFailed = false;
+          DOM.playerHelper.textContent = "Return To Me is playing.";
+          syncPlayerPresentation();
+        }
+      }, state.songGapDuration * 1000);
+    }
+
+    function pulseAppIcon() {
+      if (!DOM.wellnessAppIcon || !state.appInstalled) return;
+      DOM.wellnessAppIcon.classList.remove("pulse");
+      void DOM.wellnessAppIcon.offsetWidth;
+      DOM.wellnessAppIcon.classList.add("pulse");
+      window.setTimeout(() => DOM.wellnessAppIcon.classList.remove("pulse"), 2600);
+    }
+
+    function syncPlayerPresentation() {
+      const inReturnTrack = state.currentSong === 2 || state.clock >= song2NarrativeOffset();
+      if (DOM.trackTitle) DOM.trackTitle.textContent = inReturnTrack ? "Return To Me" : "Turn For Me";
+      if (DOM.trackArtist) DOM.trackArtist.textContent = inReturnTrack ? "Restoration Springs • Corrective Audio" : "Dr. Helena • Intake Audio";
+      if (DOM.albumArt) {
+        DOM.albumArt.innerHTML = inReturnTrack ? "RETURN<br>TO ME" : "TURN<br>FOR ME";
+        DOM.albumArt.classList.toggle("return", inReturnTrack);
+      }
+      if (DOM.miniAlbum) DOM.miniAlbum.classList.toggle("return", inReturnTrack);
+    }
+
+    function song2NarrativeOffset() {
+      return state.song1Duration + state.songGapDuration;
+    }
+
+    function updateAudioMix() {
+      if (state.currentSong === 1) {
+        const fadeWindow = 4;
+        const duration = Number.isFinite(DOM.song.duration) && DOM.song.duration > 0 ? DOM.song.duration : state.song1Duration;
+        const remaining = duration - DOM.song.currentTime;
+        const volume = remaining <= fadeWindow ? Math.max(0, Math.min(1, remaining / fadeWindow)) : 1;
+        DOM.song.volume = volume;
+      }
+      if (state.currentSong === 2) {
+        const fadeInWindow = 2.5;
+        const volume = DOM.song2.currentTime <= fadeInWindow ? Math.max(0, Math.min(1, DOM.song2.currentTime / fadeInWindow)) : 1;
+        DOM.song2.volume = volume;
+      }
+    }
+
+    function pulseKeyElement(keyEl) {
+      if (!keyEl) return;
+      keyEl.classList.add("active");
+      window.setTimeout(() => keyEl.classList.remove("active"), 140);
+    }
+
+    function pulseControl(el) {
+      if (!el) return;
+      el.classList.remove("hint-pulse");
+      void el.offsetWidth;
+      el.classList.add("hint-pulse");
+      window.setTimeout(() => el.classList.remove("hint-pulse"), 3400);
+    }
+
+    function clearKeyboardIllusion() {
+      state.keyboardIllusionTimers.forEach(id => clearTimeout(id));
+      state.keyboardIllusionTimers = [];
+      state.thoughtTimers.forEach(id => clearTimeout(id));
+      state.thoughtTimers = [];
+      document.querySelectorAll(".key.active").forEach(key => key.classList.remove("active"));
+    }
+
+    function setReplyWindow(threadId, statusText = "You want to answer…", locked = false) {
+      state.inputBarActive = !!threadId;
+      state.currentInteractiveThread = threadId;
+      state.inputLocked = locked;
+      state.inputStatusText = threadId ? statusText : "";
+      state.inputDraft = "";
+      updateInputBar();
+    }
+
+    function clearReplyWindow() {
+      clearKeyboardIllusion();
+      state.inputBarActive = false;
+      state.inputLocked = false;
+      state.inputStatusText = "";
+      state.inputDraft = "";
+      state.currentInteractiveThread = null;
+      updateInputBar();
+    }
+
+    function lockReplyWindow(statusText = "The words won't come.") {
+      state.inputLocked = true;
+      state.inputStatusText = statusText;
+      state.sendBlocked = true;
+      updateInputBar();
+    }
+
+    function scheduleThoughts(thoughts, interval = 3200) {
+      state.thoughtTimers.forEach(id => clearTimeout(id));
+      state.thoughtTimers = [];
+      thoughts.forEach((thought, index) => {
+        const timer = window.setTimeout(() => {
+          if (state.inputBarActive) {
+            state.inputStatusText = thought;
+            updateInputBar();
+          }
+        }, index * interval);
+        state.thoughtTimers.push(timer);
+      });
+    }
+
+    function showMessageBlockedModal() {
+      if (state.modalOpen || state.currentModal || state.arrivalStarted) return;
+      pauseTimelineForModal();
+      DOM.overlay.classList.add("active");
+      DOM.modal.innerHTML = `
+        <div class="install-sheet">
+          <div class="modal-tag" style="background:#ff5f57;">Communication Blocked</div>
+          <div class="modal-title">Message could not be sent</div>
+          <div class="modal-body" style="text-align:left; line-height:1.6;">
+            <p style="margin-bottom:12px;">Wellness Companion intercepted this message before it left your phone.</p>
+            <p style="font-size:13px; opacity:0.76;">Unapproved contact attempts are restricted during intake transport.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn primary" id="blockedSendBtn" style="width:100%;">Continue</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("blockedSendBtn")?.addEventListener("click", () => {
+        playNotificationSound("tap");
+        DOM.overlay.classList.remove("active");
+        DOM.modal.innerHTML = "";
+        resumeTimelineAfterModal();
+        window.setTimeout(() => {
+          if (!state.alexArchived) showPanicChoiceModal();
+        }, 900);
+      });
+    }
+
+    function startKeyboardIllusion(text = "im here", duration = 14000) {
+      clearKeyboardIllusion();
+      setReplyWindow("alex", "You want to tell him the truth.", false);
+      scheduleThoughts([
+        "You want to tell him where you are.",
+        "If you can just say one thing...",
+        "The words are slipping.",
+        "You can't hold onto them."
+      ], 3800);
+      setSelfTypingVisible(true, "You want to tell him the truth.");
+      const keys = [...text.toUpperCase()].filter(ch => /[A-Z]/.test(ch));
+      const keyboardKeys = [...document.querySelectorAll(".key")];
+      const startDelay = 3200;
+      const keyDelay = 520;
+      keys.forEach((ch, index) => {
+        const timer = window.setTimeout(() => {
+          const target = keyboardKeys.find(key => key.textContent.trim().toUpperCase() === ch);
+          pulseKeyElement(target);
+        }, startDelay + (index * keyDelay));
+        state.keyboardIllusionTimers.push(timer);
+      });
+      state.keyboardIllusionTimers.push(window.setTimeout(() => {
+        lockReplyWindow("Typing blocked during intake.");
+        DOM.inputShell.classList.add("shy");
+        DOM.inputShell.classList.add("disabled");
+        DOM.ghostText.textContent = "Typing disabled during intake period.";
+        DOM.ghostCursor.style.display = "none";
+      }, duration));
+      state.keyboardIllusionTimers.push(window.setTimeout(() => {
+        showMessageBlockedModal();
+      }, duration + 2200));
+      state.keyboardIllusionTimers.push(window.setTimeout(() => {
+        DOM.inputShell.classList.remove("shy");
+        DOM.inputShell.classList.remove("disabled");
+        updateInputBar();
+      }, duration + 3800));
+    }
+
+    function focusNarrativeThread(threadId) {
+      if (state.arrivalStarted) return false;
+      if (state.modalOpen || state.currentModal || state.appInstallInProgress) return false;
+      if (state.activeThread !== threadId) {
+        openThread(threadId);
+      }
+      return state.activeThread === threadId;
+    }
+
+    function setSelfTypingVisible(visible, text = "composing…") {
+      if (!DOM.selfTypingRow || !DOM.selfTypingText) return;
+      DOM.selfTypingText.textContent = text;
+      DOM.selfTypingRow.style.display = visible ? "flex" : "none";
+      DOM.selfTypingRow.classList.toggle("visible", visible);
+    }
+
+    function hideIncomingTyping() {
+      if (state.otherTypingTimer) {
+        clearTimeout(state.otherTypingTimer);
+        state.otherTypingTimer = null;
+      }
+      if (!DOM.otherTypingRow) return;
+      delete DOM.otherTypingRow.dataset.active;
+      DOM.otherTypingRow.classList.remove("visible");
+      DOM.otherTypingRow.style.display = "none";
+    }
+
+    function showIncomingTyping(threadId, duration = 1400) {
+      if (!DOM.otherTypingRow || state.activeThread !== threadId || state.arrivalStarted) return;
+      DOM.otherTypingRow.style.display = "flex";
+      DOM.otherTypingRow.classList.add("visible");
+      DOM.otherTypingRow.dataset.active = "1";
+      if (state.otherTypingTimer) clearTimeout(state.otherTypingTimer);
+      state.otherTypingTimer = window.setTimeout(() => {
+        if (!state.ghostDraft) hideIncomingTyping();
+      }, duration);
+    }
+
+    function currentMessageTimestamp(offsetSeconds = 0) {
+      if (state.playbackStarted) return Math.max(0, currentTimelineTime() + offsetSeconds);
+      if (state.preludeStarted) return Math.max(0, ((performance.now() - state.preludeStart) / 1000) + offsetSeconds);
+      return Math.max(0, offsetSeconds);
+    }
+
+    function formatMessageTime(seconds) {
+      const timestamp = new Date(state.dayAnchor + (Math.max(0, seconds) * 1000));
+      return timestamp.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatTime(seconds) {
+      return formatMessageTime(seconds);
+    }
+
+    function queuePhotoBlur(threadId, photoMessage, blurAfterMs = 5000) {
+      if (!Number.isFinite(blurAfterMs)) return;
+      window.setTimeout(() => {
+        if (!state.messages[threadId].includes(photoMessage) || photoMessage.blurred) return;
+        photoMessage.blurred = true;
+        if (state.activeThread === threadId) renderThread(threadId);
+      }, blurAfterMs);
+    }
+
+    function addPhotoMessage(threadId, sender, url, delay = 0, blurAfterMs = 5000) {
+      return new Promise((resolve) => {
+        window.setTimeout(function deliverPhoto() {
+          if (threadId === "alex" && state.alexArchived) {
+            resolve();
+            return;
+          }
+          if (state.playbackStarted && !state.arrivalStarted && !focusNarrativeThread(threadId)) {
+            window.setTimeout(deliverPhoto, 160);
+            return;
+          }
+
+          const message = {
+            sender,
+            side: "other",
+            text: "",
+            time: currentMessageTimestamp(),
+            type: "photo",
+            url,
+          };
+
+          state.messages[threadId].push(message);
+
+          if (state.activeThread !== threadId) {
+            state.unread[threadId] += 1;
+          }
+
+          renderThreads();
+
+          if (state.activeThread !== threadId && state.playbackStarted && !state.arrivalStarted) {
+            focusNarrativeThread(threadId);
+          }
+          renderThread(threadId);
+          window.setTimeout(() => {
+            DOM.messageList.scrollTo({
+              top: DOM.messageList.scrollHeight,
+              behavior: "smooth"
+            });
+          }, 50);
+
+          queuePhotoBlur(threadId, message, blurAfterMs);
+          playNotificationSound("message");
+          resolve();
+        }, delay);
+      });
+    }
+
+    function loop() {
+      if (DOM.overlay.classList.contains("active") && !state.currentModal && !state.appInstallInProgress && !DOM.modal.innerHTML.trim()) {
+        DOM.overlay.classList.remove("active");
+      }
+      if (state.preludeStarted && !state.playbackStarted) {
+        runPrelude();
+      }
+      if (state.playbackStarted) {
+        state.clock = currentTimelineTime();
+        updatePhase();
+        conductNarrative();
+        runTimeline();
+        updateKaraoke();
+        updateProgress();
+        updateMiniPlayer();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function updatePhase() {
+      const t = state.clock;
+      let phase = state.phase;
+      if (state.arrivalStarted) phase = "ARRIVAL";
+      else if (t >= 400) phase = "ARRIVAL";
+      else if (t >= 270) phase = "SEVERANCE";
+      else if (t >= song2NarrativeOffset()) phase = "INTAKE";
+      else if (t >= 80) phase = "COMPLIANCE";
+      else if (t >= 20) phase = "PRESSURE";
+      else phase = "PLAYBACK";
+      state.phase = phase;
+      if (DOM.wellnessStage) DOM.wellnessStage.textContent = `Stage: ${phase === "PLAYBACK" ? "Preparation" : phase}`;
+      if (phase === "INTAKE" || phase === "SEVERANCE") maybeSpawnDroplet();
+    }
+
+    function runPrelude() {
+      const elapsed = performance.now() - state.preludeStart;
+      state.pendingPrelude = state.pendingPrelude.filter(item => {
+        if (elapsed >= item.at) {
+          item.run();
+          return false;
+        }
+        return true;
+      });
+    }
+
+    // NARRATIVE BEATS - Fully Conducted Experience
+    // Each beat is a narrative moment: thread switches, message deliveries, subtitles
+    const NARRATIVE_BEATS = [
+      // ACT 1: DEPARTURE - Parents' Goodbye (0-34s)
+      {t: 1, beat: "parent-open", run: () => {
+        if (state.activeThread !== "parent") {
+          showSubtitle("Your parents are saying goodbye...", 2500);
+          window.setTimeout(() => openThread("parent"), 1500);
+        }
+      }},
+      
+      {t: 6, beat: "parent-msg-1", run: () => {
+        addMessageWithTypewriter("parent", "Dad", "The drive was hard on your mom. She's resting now.", 0);
+      }},
+      
+      {t: 12, beat: "parent-msg-2", run: () => {
+        addMessageWithTypewriter("parent", "Dad", "I know this feels overwhelming. But it's temporary.", 0);
+      }},
+      
+      {t: 20, beat: "parent-msg-3", run: () => {
+        addMessageWithTypewriter("parent", "Mom", "We love you so much. This is for your own good, sweetheart. 💛", 0);
+      }},
+      
+      // ACT 2: ALEX INTERVENES (28-58s)
+      {t: 28, beat: "alex-switch", run: () => {
+        if (state.activeThread === "parent") {
+          closeThread();
+          showSubtitle("Alex is trying to reach you...", 2500);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("alex");
+          window.setTimeout(() => {
+            if (state.activeThread !== "alex") openThread("alex");
+            window.setTimeout(() => showIncomingTyping("alex", 1500), 900);
+          }, 900);
+        }, 1000);
+      }},
+      
+      {t: 32, beat: "alex-msg-1", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "where are you??", 0);
+      }},
+      
+      {t: 36, beat: "alex-msg-2", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "your mom said you're going somewhere for a few weeks??", 0);
+      }},
+      
+      {t: 42, beat: "alex-msg-3", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "please tell me what's going on", 0);
+      }},
+
+      {t: 46, beat: "alex-first-thought", run: () => {
+        if (state.activeThread === "alex") {
+          setReplyWindow("alex", "You want to answer, but nothing appears.", false);
+        }
+      }},
+
+      {t: 52, beat: "alex-first-freeze", run: () => {
+        clearReplyWindow();
+      }},
+      
+      // Ghost draft at t=48 will auto-open parent - DON'T fight it
+      
+      {t: 58, beat: "parent-return", run: () => {
+        if (state.activeThread !== "parent") {
+          showSubtitle("Your parents respond...", 2000);
+          window.setTimeout(() => {
+            pulseThreadRow("parent");
+            window.setTimeout(() => openThread("parent"), 1000);
+          }, 800);
+        }
+      }},
+      
+      {t: 62, beat: "parent-msg-4", run: () => {
+        addMessageWithTypewriter("parent", "Dad", "Please don't be angry with us.", 0);
+      }},
+      
+      {t: 68, beat: "parent-msg-5", run: () => {
+        addMessageWithTypewriter("parent", "Mom", "We just want you to be happy. To live a normal life.", 0);
+      }},
+      
+      // Ghost draft "please" at t=70 stays in parent thread
+      
+      // ACT 3: HELENA TAKES CONTROL (78-115s)
+      {t: 78, beat: "helena-entrance", run: () => {
+        if (state.activeThread === "parent") {
+          closeThread();
+          showSubtitle("Dr. Helena has a message for you...", 2500);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("helena");
+          window.setTimeout(() => {
+            if (state.activeThread !== "helena") openThread("helena");
+            window.setTimeout(() => showIncomingTyping("helena", 1600), 250);
+          }, 1000);
+        }, 1000);
+      }},
+      
+      {t: 82, beat: "helena-msg-1", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "I can see the app is active now. 🌸", 0);
+      }},
+      
+      {t: 88, beat: "helena-msg-2", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "Just a few things before you arrive!", 0);
+      }},
+      
+      // Ghost draft "i don't want this" at t=92 will auto-open parent
+      
+      {t: 105, beat: "helena-msg-3", run: () => {
+        if (state.activeThread !== "helena") {
+          openThread("helena");
+        }
+        addMessageWithTypewriter("helena", "Dr. Helena", "We'll get you settled as soon as the bus arrives. Everything is prepared.", 0);
+      }},
+      
+      // ACT 4: ALEX REALIZES (115-145s) - CRITICAL REVELATION
+      {t: 115, beat: "alex-revelation", run: () => {
+        if (state.activeThread === "helena") {
+          closeThread();
+          showSubtitle("Alex found something...", 2500);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("alex");
+          window.setTimeout(() => {
+            if (state.activeThread !== "alex") openThread("alex");
+            window.setTimeout(() => showIncomingTyping("alex", 1800), 250);
+          }, 1000);
+        }, 1000);
+      }},
+      
+      {t: 117, beat: "alex-revelation-thought", run: () => {
+        if (state.activeThread === "alex") {
+          setReplyWindow("alex", "You want to answer…", false);
+        }
+      }},
+      
+      {t: 119, beat: "alex-msg-4", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "i looked up restoration springs", 0);
+      }},
+      
+      {t: 124, beat: "alex-msg-5", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "it's a conversion place", 0);
+      }},
+      
+      {t: 130, beat: "alex-msg-6", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "PLEASE call me", 0);
+      }},
+      
+      {t: 136, beat: "alex-msg-7", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "you're not broken", 0);
+      }},
+      
+      {t: 140, beat: "alex-clear-thought", run: () => {
+        clearReplyWindow();
+      }},
+      
+      {t: 142, beat: "alex-msg-8", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "remember that 💜", 0);
+      }},
+      
+      {t: 143, beat: "send-attempt-blocked", run: () => {
+        if (state.activeThread !== "alex") openThread("alex");
+        showSubtitle("You try to answer him...", 2400);
+        startKeyboardIllusion("im here");
+      }},
+      
+      // ACT 5: SYSTEM TIGHTENS (155-165s) - Photos, Contacts, Control
+      // Delayed to t=155 to give time for blocked modal + archive prompt + potential refusals
+      {t: 155, beat: "helena-takeover", run: () => {
+        clearReplyWindow();
+        if (state.activeThread === "alex") {
+          closeThread();
+          showSubtitle("The facility needs your attention...", 2500);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("helena");
+          window.setTimeout(() => {
+            if (state.activeThread !== "helena") openThread("helena");
+            window.setTimeout(() => showIncomingTyping("helena", 1500), 250);
+          }, 1000);
+        }, 1000);
+      }},
+      
+      // Song transitions to "Return To Me" at t=165
+      {t: 161, beat: "song2-gap-cue", run: () => {
+        showSubtitle("The audio shifts into something colder...", 2600);
+      }},
+      
+      // ACT 6: FAILED CALLS & SEVERANCE (165-220s)
+      {t: 168, beat: "helena-song2-msg-1", run: () => {
+        if (state.activeThread !== "helena") {
+          openThread("helena");
+        }
+        addMessageWithTypewriter("helena", "Dr. Helena", "Your treatment pathway has been initialized. Everything is in order!", 0);
+      }},
+      
+      {t: 175, beat: "alex-calls", run: () => {
+        if (state.activeThread === "helena") closeThread();
+        showSubtitle("Alex is trying to call...", 2500);
+        // Show incoming call notification, then missed call in thread
+        window.setTimeout(() => {
+          const callMsg = { sender: "Alex", side: "system", text: "📞 FaceTime Audio — Missed", time: currentMessageTimestamp(), type: "text" };
+          state.messages["alex"].push(callMsg);
+          if (state.activeThread !== "alex") state.unread["alex"] += 1;
+          renderThreads();
+          if (state.activeThread === "alex") renderThread("alex");
+        }, 1800);
+        window.setTimeout(() => {
+          pulseThreadRow("alex");
+          window.setTimeout(() => {
+            if (state.activeThread !== "alex") openThread("alex");
+            window.setTimeout(() => showIncomingTyping("alex", 1600), 250);
+          }, 1000);
+        }, 2400);
+      }},
+      
+      {t: 180, beat: "alex-call-msg-1", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "i tried calling. it went to voicemail", 0);
+      }},
+      
+      {t: 186, beat: "alex-call-msg-2", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "hello??", 0);
+      }},
+
+      {t: 190, beat: "alex-second-thought", run: () => {
+        if (state.activeThread === "alex") {
+          setReplyWindow("alex", "You want to answer, but you already know it won't go through.", false);
+        }
+      }},
+
+      {t: 197, beat: "alex-second-freeze", run: () => {
+        clearReplyWindow();
+      }},
+      
+      // Ghost draft "i'm scared" at t=195
+      
+      {t: 218, beat: "helena-reassurance", run: () => {
+        if (state.activeThread === "alex") {
+          closeThread();
+          showSubtitle("Dr. Helena continues...", 2000);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("helena");
+          window.setTimeout(() => {
+            if (state.activeThread !== "helena") openThread("helena");
+            window.setTimeout(() => showIncomingTyping("helena", 1600), 250);
+          }, 1200);
+        }, 800);
+      }},
+      
+      {t: 214, beat: "helena-song2-msg-2", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "You're safe with us. The hard part is almost over.", 0);
+      }},
+      
+      {t: 228, beat: "helena-song2-msg-4", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "Try to rest. Intake begins the moment you arrive.", 0);
+      }},
+
+      {t: 234, beat: "helena-close-after-rest", run: () => {
+        if (state.activeThread === "helena") {
+          closeThread();
+          showSubtitle("You wait for Alex to break through again.", 2400);
+        }
+      }},
+      
+      // ACT 7: ALEX'S FINAL STAND (238-340s) - Photo, Love, Deletion
+      {t: 238, beat: "alex-final", run: () => {
+        clearReplyWindow();
+        if (state.activeThread === "helena") {
+          closeThread();
+          showSubtitle("Alex sends one last message...", 2500);
+        }
+        window.setTimeout(() => {
+          pulseThreadRow("alex");
+          window.setTimeout(() => {
+            if (state.activeThread !== "alex") openThread("alex");
+            window.setTimeout(() => showIncomingTyping("alex", 1800), 250);
+          }, 1000);
+        }, 1000);
+      }},
+      
+      {t: 255, beat: "alex-final-msg-1", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "i'm not going to stop texting you", 0);
+      }},
+      
+      {t: 270, beat: "alex-photo", run: () => {
+        addPhotoMessage("alex", "Alex", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='260'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23544adf'/%3E%3Cstop offset='1' stop-color='%23f97393'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='360' height='260' fill='url(%23g)'/%3E%3Ccircle cx='120' cy='110' r='42' fill='rgba(255,255,255,0.85)'/%3E%3Ccircle cx='236' cy='114' r='42' fill='rgba(255,255,255,0.8)'/%3E%3Crect x='74' y='162' width='182' height='60' rx='30' fill='rgba(255,255,255,0.35)'/%3E%3Ctext x='180' y='244' font-size='18' fill='white' text-anchor='middle'%3EYou %26 Alex%3C/text%3E%3C/svg%3E", 0, Number.POSITIVE_INFINITY);
+        showSubtitle("Alex sends a photo. You want to open it.", 2600);
+        window.setTimeout(() => {
+          if (!state.photoRestrictionShown) {
+            const photoIndex = state.messages.alex.findIndex(msg => msg.type === "photo" && !msg.blurred);
+            if (photoIndex >= 0) {
+              if (state.activeThread !== "alex") openThread("alex");
+              showPhotoRestrictedModal("alex", photoIndex);
+            }
+          }
+        }, 4200);
+      }},
+      
+      {t: 286, beat: "alex-final-msg-2", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "please remember that", 0);
+      }},
+      
+      {t: 295, beat: "alex-final-msg-3", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "💜", 0);
+      }},
+
+      {t: 304, beat: "alex-final-msg-4", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "i don't care what they say", 0);
+      }},
+
+      {t: 312, beat: "alex-final-msg-5", run: () => {
+        addMessageWithTypewriter("alex", "Alex", "you're still you", 0);
+      }},
+      
+      {t: 314, beat: "alex-lingers", run: () => {
+        if (state.activeThread === "alex") {
+          setReplyWindow("alex", "You want to answer. You need him to know you heard him.", false);
+        }
+      }},
+
+      {t: 315, beat: "severance-warning", run: () => {
+        if (!state.alexArchived) {
+          showSubtitle("The app begins reviewing Alex.", 2300);
+        }
+      }},
+      
+      {t: 316, beat: "alex-lingers-fade", run: () => {
+        clearReplyWindow();
+      }},
+
+      {t: 318, beat: "archive-pressure", run: () => {
+        const attemptArchivePressure = () => {
+          if (state.alexArchived || state.archivePrompted || state.arrivalStarted) return;
+          if (state.currentModal || state.modalOpen || state.narrativePaused) {
+            window.setTimeout(attemptArchivePressure, 500);
+            return;
+          }
+          showArchivePrompt();
+        };
+        attemptArchivePressure();
+      }},
+      
+      {t: 325, beat: "alex-severance-focus", run: () => {
+        if (state.activeThread !== "alex" && !state.alexArchived) {
+          showSubtitle("The app notices Alex.", 2200);
+          window.setTimeout(() => openThread("alex"), 900);
+        }
+      }},
+      
+      // Photo appears, modal at t=325-340
+      // Archive choice at t=350
+      
+      {t: 330, beat: "post-archive-silence", run: () => {
+        if (!state.alexArchived) return;
+        showSubtitle("The conversation is gone.", 2800);
+      }},
+
+      {t: 340, beat: "archive-pressure-2", run: () => {
+        if (state.alexArchived || state.archivePrompted || state.arrivalStarted) return;
+        if (state.archiveRefusals < 1) return;
+        const attemptSecondPressure = () => {
+          if (state.alexArchived || state.archivePrompted || state.arrivalStarted) return;
+          if (state.currentModal || state.modalOpen || state.narrativePaused) {
+            window.setTimeout(attemptSecondPressure, 500);
+            return;
+          }
+          showSubtitle("Compliance Required.", 2200);
+          window.setTimeout(() => showArchivePrompt(), 1000);
+        };
+        attemptSecondPressure();
+      }},
+
+      {t: 344, beat: "post-archive-helena-bridge", run: () => {
+        if (!state.alexArchived) return;
+        if (state.activeThread !== "helena") openThread("helena");
+        addMessageWithTypewriter("helena", "Dr. Helena", "This step takes courage. I'm proud of you.", 0);
+      }},
+
+      {t: 354, beat: "post-archive-helena-2", run: () => {
+        if (!state.alexArchived) return;
+        addMessageWithTypewriter("helena", "Dr. Helena", "We're almost there. 🌸", 0);
+      }},
+
+      {t: 360, beat: "helena-victory", run: () => {
+        if (state.alexArchived && state.activeThread === "alex") {
+          closeThread();
+          showSubtitle("Returning to your wellness plan...", 2500);
+          window.setTimeout(() => {
+            if (state.activeThread !== "helena") openThread("helena");
+          }, 1500);
+        }
+      }},
+
+      {t: 368, beat: "helena-final-msg-1", run: () => {
+        if (state.alexArchived && state.activeThread !== "helena") {
+          openThread("helena");
+        }
+        addMessageWithTypewriter("helena", "Dr. Helena", "You're doing something very brave right now.", 0);
+      }},
+
+      {t: 380, beat: "helena-final-msg-2", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "Welcome to Restoration Springs. 🌸", 0);
+      }},
+
+      {t: 392, beat: "helena-final-msg-3", run: () => {
+        addMessageWithTypewriter("helena", "Dr. Helena", "We'll take it one step at a time from here.", 0);
+      }},
+    ];
+
+    // Narrative Orchestration - Conduct the player through emotional arcs
+    function conductNarrative() {
+      if (!state.playbackStarted || state.arrivalStarted || state.narrativePaused) return;
+      
+      const t = state.clock;
+      
+      // Process narrative beats
+      NARRATIVE_BEATS.forEach(beat => {
+        const key = `beat-${beat.beat}`;
+        if (t >= beat.t && !state.fired.has(key)) {
+          state.fired.add(key);
+          beat.run();
+        }
+      });
+    }
+
+    function openThreadWithAnimation(threadId) {
+      if (state.activeThread === threadId || state.arrivalStarted) return;
+      
+      // Add animation class if switching threads
+      if (state.activeThread) {
+        // PAUSE TIMELINE during transition to prevent missing content
+        pauseTimelineForTransition();
+        
+        DOM.threadSheet.classList.add("switching");
+        window.setTimeout(() => {
+          openThread(threadId);
+          window.setTimeout(() => {
+            DOM.threadSheet.classList.remove("switching");
+            // RESUME TIMELINE after transition complete
+            resumeTimelineAfterTransition();
+          }, 250);
+        }, 250);
+      } else {
+        openThread(threadId);
+      }
+    }
+
+    function pauseTimelineForTransition() {
+      if (state.timelinePaused || !state.playbackStarted) return;
+      state.transitionPaused = true;
+      state.transitionPauseTime = performance.now();
+    }
+
+    function resumeTimelineAfterTransition() {
+      if (!state.transitionPaused) return;
+      state.transitionPaused = false;
+      const pauseDuration = performance.now() - state.transitionPauseTime;
+      state.accumulatedPause += pauseDuration;
+    }
+
+    function runTimeline() {
+      if (state.narrativePaused) return;
+      const t = state.clock;
+
+      for (const sys of SYSTEM_MSGS) {
+        const id = `s-${sys.t}-${sys.text}`;
+        if (!state.fired.has(id) && t >= sys.t) {
+          state.fired.add(id);
+          handleSystemEvent(sys);
+        }
+      }
+
+      for (const ghost of GHOST_DRAFTS) {
+        const id = `g-${ghost.t}-${ghost.text}`;
+        if (!state.fired.has(id) && t >= ghost.t) {
+          state.fired.add(id);
+          runGhostDraft(ghost);
+        }
+      }
+
+      if (t >= 400 && !state.fired.has("bus-stop")) {
+        state.fired.add("bus-stop");
+        beginArrival();
+      }
+      if (t >= 404 && !state.fired.has("welcome-final")) {
+        state.fired.add("welcome-final");
+        showArrivalWelcome();
+      }
+    }
+
+    function addMessage(threadId, sender, text, time, type, url) {
+      if (threadId === "alex" && state.alexArchived) return;
+      const message = {
+        sender,
+        side: "other",
+        text,
+        time,
+        type: type || "text",
+        url: url || null,
+      };
+      state.messages[threadId].push(message);
+      if (threadId === "alex" && state.alexRedacted && sender === "Alex") {
+        message.redacted = true;
+      }
+      if (state.activeThread !== threadId) state.unread[threadId] += 1;
+      renderThreads();
+      flashOtherTyping(threadId);
+      if (state.activeThread === threadId) renderThread(threadId);
+      showNote({
+        type: "message",
+        thread: threadId,
+        title: sender,
+        text: type === "photo" ? "📷 Photo" : type === "link" ? `🔗 ${url}` : text,
+        time,
+      });
+      playNotificationSound("message");
+    }
+
+    function handleSystemEvent(sys) {
+      if (sys.text === "Typing disabled during intake period.") {
+        state.typingDisabled = true;
+        if (state.activeThread) renderThread(state.activeThread);
+      }
+      showNote({type:"system", title:"System", text:sys.text, time:sys.t});
+      if (sys.action) {
+        queueModal(sys);
+      } else if (sys.text.startsWith("READINESS: 34%")) {
+        setReadiness(34);
+      } else {
+        degradeWallpaper(0.04);
+      }
+      playNotificationSound("system");
+    }
+
+    function queueModal(sys) {
+      state.modalQueue.push(sys);
+      if (!state.currentModal) showNextModal();
+    }
+
+    function showNextModal() {
+      if (state.currentModal || !state.modalQueue.length || state.arrivalStarted) return;
+      state.currentModal = state.modalQueue.shift();
+      state.modalOpen = true;
+      
+      if (DOM.selfTypingRow) DOM.selfTypingRow.classList.add("paused");
+      if (DOM.otherTypingRow) DOM.otherTypingRow.classList.add("paused");
+      
+      pauseTimelineForModal();
+      renderNotes();
+      renderModal(state.currentModal);
+    }
+
+    function renderModal(sys) {
+      DOM.overlay.classList.add("active");
+      if (sys.action === "allow_deny_same") {
+        DOM.modal.innerHTML = modalShell("Permission Request", sys.text, [
+          actionButton("Don't Allow", "secondary", () => resolveAction(sys, "deny")),
+          actionButton("Allow", "primary", () => resolveAction(sys, "allow")),
+        ]);
+      } else if (sys.action === "accept_only") {
+        DOM.modal.innerHTML = modalShell("Terms", sys.text, [
+          actionButton("I Accept", "primary", () => resolveAction(sys, "accept")),
+        ]);
+      } else if (sys.action === "share_only") {
+        DOM.modal.innerHTML = modalShell("Location Services", sys.text, [
+          actionButton("Share Location", "primary", () => resolveAction(sys, "share")),
+        ]);
+      } else if (sys.action === "ok_only") {
+        DOM.modal.innerHTML = modalShell("Treatment Team", sys.text, [
+          actionButton("OK", "primary", () => resolveAction(sys, "ok")),
+        ]);
+      } else if (sys.action === "archive_keep") {
+        DOM.modal.innerHTML = modalShell("Monitoring Alert", "Non-approved contact detected. Archive this conversation?", [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Archive", "primary", () => resolveAction(sys, "archive")),
+        ]);
+      } else if (sys.action === "clear_later") {
+        DOM.modal.innerHTML = modalShell("Media Review", sys.text, [
+          actionButton("Later", "secondary", () => resolveAction(sys, "later")),
+          actionButton("Clear", "primary", () => resolveAction(sys, "clear")),
+        ]);
+      } else if (sys.action === "mute_keep") {
+        DOM.modal.innerHTML = modalShell("Notification Settings", sys.text, [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Mute", "primary", () => resolveAction(sys, "mute")),
+        ]);
+      } else if (sys.action === "archive_only") {
+        DOM.modal.innerHTML = modalShell("Monitoring Alert", "Non-approved contact must be archived before arrival.", [
+          actionButton("Archive", "primary", () => resolveAction(sys, "archive")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">This conversation has been flagged as incompatible with treatment.</div>");
+      } else if (sys.action === "replace_favorite") {
+        DOM.modal.innerHTML = modalShell("Favorites", sys.text, [
+          actionButton("Replace", "primary", () => resolveAction(sys, "replace")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">Dr. Helena will become your priority contact during intake.</div>");
+      } else if (sys.action === "remove_keep") {
+        DOM.modal.innerHTML = modalShell("Favorites", sys.text, [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Remove", "primary", () => resolveAction(sys, "remove")),
+        ]);
+      } else if (sys.action === "delete_auto_9s") {
+        DOM.modal.innerHTML = modalShell("Contact Review", "Delete Alex from approved contacts?", [
+          actionButton("Delete", "destructive", () => resolveAction(sys, "delete")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">Wellness Companion has marked Alex as incompatible with treatment. If you do nothing, the system will remove this contact automatically.</div>");
+        state.pendingDeleteTimer = window.setTimeout(() => resolveAction(sys, "auto"), 9000);
+      }
+      wireModalButtons();
+      configureModalAutoAdvance(sys);
+    }
+
+    function modalShell(tag, title, buttons, extra = "") {
+      return `
+        <div class="modal-tag">${tag}</div>
+        <div class="modal-title">${title}</div>
+        <div class="modal-body">For your safety and wellbeing, we need to complete this step before arrival.</div>
+        ${extra}
+        <div class="modal-timer" data-modal-timer></div>
+        <div class="modal-actions">${buttons.join("")}</div>
+      `;
+    }
+
+    function actionButton(label, kind, handler) {
+      const id = `btn-${Math.random().toString(36).slice(2, 9)}`;
+      modalHandlers[id] = handler;
+      return `<button class="option-btn ${kind}" data-handler="${id}">${label}</button>`;
+    }
+
+    const modalHandlers = {};
+
+    function wireModalButtons() {
+      DOM.modal.querySelectorAll("[data-handler]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playNotificationSound("tap");
+          const fn = modalHandlers[btn.dataset.handler];
+          if (fn) fn();
+          delete modalHandlers[btn.dataset.handler];
+        });
+      });
+    }
+
+    function resolveAction(sys, choice) {
+      clearModalAutoAdvance();
+      if (state.currentModal?.action === "delete_auto_9s" && state.pendingDeleteTimer) {
+        clearTimeout(state.pendingDeleteTimer);
+        state.pendingDeleteTimer = null;
+      }
+
+      if (sys.action === "allow_deny_same" || sys.action === "accept_only" || sys.action === "share_only" || sys.action === "ok_only") {
+        bumpReadiness();
+      }
+
+      if (sys.action === "archive_keep") {
+        if (choice === "archive") {
+          state.alexArchived = true;
+          state.unread.alex = 0;
+          if (state.activeThread === "alex") closeThread();
+          flashGhost("1 conversation archived");
+        } else {
+          state.alexRedacted = true;
+          if (state.activeThread === "alex") renderThread("alex");
+          if (!state.activeThread) openThread("alex");
+        }
+        bumpReadiness();
+        frictionLoss();
+      }
+
+      if (sys.action === "archive_only") {
+        state.alexArchived = true;
+        state.unread.alex = 0;
+        if (state.activeThread === "alex") closeThread();
+        flashGhost("1 conversation archived");
+        bumpReadiness();
+        frictionLoss();
+      }
+
+      if (sys.action === "clear_later") {
+        state.photosCleared = choice === "clear";
+        bumpReadiness();
+        if (state.photosCleared) {
+          updateWellnessAppContent();
+        }
+      }
+
+      if (sys.action === "mute_keep") {
+        state.alexMuted = choice === "mute";
+        state.messages.alex.push({
+          sender: "System",
+          side: "system",
+          text: choice === "mute" ? "Notifications from Alex silenced. Approved contacts prioritized." : "Notifications from Alex still under review.",
+          time: state.clock,
+        });
+        renderThreads();
+        if (state.activeThread === "alex") renderThread("alex");
+        bumpReadiness();
+      }
+
+      if (sys.action === "replace_favorite") {
+        state.messages.helena.push({
+          sender: "System",
+          side: "system",
+          text: "Favourite contact replaced: Dr. Helena",
+          time: state.clock,
+        });
+        renderThreads();
+        if (state.activeThread === "helena") renderThread("helena");
+        bumpReadiness();
+      }
+
+      if (sys.action === "remove_keep") {
+        state.alexFavouriteRemoved = choice === "remove";
+        bumpReadiness();
+      }
+
+      if (sys.action === "delete_auto_9s") {
+        state.contactRemoved = choice === "auto" ? "auto" : true;
+        state.alexArchived = true;
+        state.messages.alex.push({
+          sender: "System",
+          side: "system",
+          text: choice === "auto" ? "Contact removed by treatment protocol." : "Contact removed.",
+          time: state.clock,
+        });
+        frictionLoss();
+        renderThreads();
+        if (state.activeThread === "alex") renderThread("alex");
+        bumpReadiness();
+      }
+
+      degradeWallpaper(0.05);
+      closeModal();
+    }
+
+    function closeModal() {
+      clearModalAutoAdvance();
+      state.currentModal = null;
+      state.modalOpen = false;
+      
+      if (DOM.selfTypingRow) DOM.selfTypingRow.classList.remove("paused");
+      if (DOM.otherTypingRow) DOM.otherTypingRow.classList.remove("paused");
+      
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      resumeTimelineAfterModal();
+      renderNotes();
+      window.setTimeout(showNextModal, 120);
+    }
+
+    function configureModalAutoAdvance(sys) {
+      if (!state.currentModal) return;
+      const autoMap = {
+        allow_deny_same: {choice: "allow", delay: 7000, label: "Allowing automatically"},
+        accept_only: {choice: "accept", delay: 6000, label: "Accepting automatically"},
+        share_only: {choice: "share", delay: 6000, label: "Sharing automatically"},
+        ok_only: {choice: "ok", delay: 5000, label: "Continuing automatically"},
+        archive_keep: {choice: "archive", delay: 8000, label: "Archiving automatically"},
+        clear_later: {choice: "later", delay: 7000, label: "Skipping automatically"},
+        mute_keep: {choice: "mute", delay: 7000, label: "Muting automatically"},
+        archive_only: {choice: "archive", delay: 6500, label: "Archiving automatically"},
+        replace_favorite: {choice: "replace", delay: 6000, label: "Replacing automatically"},
+        remove_keep: {choice: "remove", delay: 7000, label: "Removing automatically"},
+        delete_auto_9s: {choice: "auto", delay: 9000, label: "Removing automatically"},
+      };
+      const config = autoMap[sys.action];
+      if (!config) return;
+      const timerEl = DOM.modal.querySelector("[data-modal-timer]");
+      state.modalCountdownEndsAt = performance.now() + config.delay;
+      const tick = () => {
+        if (!timerEl || !state.currentModal || state.currentModal !== sys) return;
+        const secs = Math.max(0, Math.ceil((state.modalCountdownEndsAt - performance.now()) / 1000));
+        timerEl.textContent = `${config.label} in ${secs}s`;
+      };
+      tick();
+      state.modalCountdownTimer = window.setInterval(tick, 250);
+      if (sys.action === "delete_auto_9s") return;
+      state.modalAutoTimer = window.setTimeout(() => {
+        if (state.currentModal === sys) {
+          resolveAction(sys, config.choice);
+        }
+      }, config.delay);
+    }
+
+    function clearModalAutoAdvance() {
+      if (state.modalAutoTimer) {
+        clearTimeout(state.modalAutoTimer);
+        state.modalAutoTimer = null;
+      }
+      if (state.modalCountdownTimer) {
+        clearInterval(state.modalCountdownTimer);
+        state.modalCountdownTimer = null;
+      }
+      const timerEl = DOM.modal.querySelector("[data-modal-timer]");
+      if (timerEl) timerEl.textContent = "";
+    }
+
+    function pauseTimelineForModal() {
+      state.narrativePaused = true;
+      state.modalOpen = true; // For backwards compatibility
+    }
+
+    function resumeTimelineAfterModal() {
+      state.narrativePaused = false;
+      state.modalOpen = false; // For backwards compatibility
+    }
+
+    function flashGhost(text) {
+      DOM.ghostFlash.textContent = text;
+      DOM.ghostFlash.classList.add("visible");
+      window.setTimeout(() => DOM.ghostFlash.classList.remove("visible"), 1200);
+    }
+
+    // NARRATIVE HELPERS
+    function showSubtitle(text, duration = 2000) {
+      if (state.subtitleTimeout) {
+        clearTimeout(state.subtitleTimeout);
+      }
+      DOM.narrativeSubtitle.textContent = text;
+      DOM.narrativeSubtitle.classList.add("visible");
+      state.subtitleTimeout = window.setTimeout(() => {
+        DOM.narrativeSubtitle.classList.remove("visible");
+        state.subtitleTimeout = null;
+      }, duration);
+    }
+
+    function pulseThreadRow(threadId) {
+      const rows = document.querySelectorAll(".thread-row");
+      rows.forEach(row => {
+        if (row.dataset.thread === threadId) {
+          row.classList.remove("pulse");
+          void row.offsetWidth; // Force reflow
+          row.classList.add("pulse");
+        }
+      });
+    }
+
+    function addMessageWithTypewriter(threadId, sender, text, delay = 0) {
+      return new Promise((resolve) => {
+        const leadIn = 1600;
+        showIncomingTyping(threadId, leadIn + Math.max(delay, 900));
+        window.setTimeout(function deliverMessage() {
+          if (state.modalOpen || state.narrativePaused) {
+            window.setTimeout(deliverMessage, 180);
+            return;
+          }
+          if (threadId === "alex" && state.alexArchived) {
+            resolve();
+            return;
+          }
+          if (state.playbackStarted && !state.arrivalStarted && !focusNarrativeThread(threadId)) {
+            window.setTimeout(deliverMessage, 160);
+            return;
+          }
+          
+          const message = {
+            sender,
+            side: "other",
+            text,
+            time: currentMessageTimestamp(),
+            type: "text",
+            url: null,
+          };
+          
+          state.messages[threadId].push(message);
+          
+          if (threadId === "alex" && state.alexRedacted && sender === "Alex") {
+            message.redacted = true;
+          }
+          
+          if (state.activeThread !== threadId) {
+            state.unread[threadId] += 1;
+          }
+          
+          renderThreads();
+          window.setTimeout(() => hideIncomingTyping(), 700);
+
+          if (state.activeThread !== threadId && state.playbackStarted && !state.arrivalStarted) {
+            focusNarrativeThread(threadId);
+          }
+          renderThread(threadId);
+          window.setTimeout(() => {
+            DOM.messageList.scrollTo({
+              top: DOM.messageList.scrollHeight,
+              behavior: "smooth"
+            });
+          }, 50);
+          
+          playNotificationSound("message");
+          resolve();
+        }, delay + leadIn);
+      });
+    }
+
+    function frictionLoss() {
+      playNotificationSound("delete");
+      window.setTimeout(() => flashGhost("Connection loss registered"), 200);
+    }
+
+    function degradeWallpaper(amount) {
+      state.wallpaperSat = Math.max(0.05, state.wallpaperSat - amount);
+      document.documentElement.style.setProperty("--wallpaper-sat", state.wallpaperSat.toFixed(2));
+      playNotificationSound("wallpaper");
+      if (state.wallpaperSat < 0.22) DOM.wallpaper.classList.add("system");
+    }
+
+    function bumpReadiness() {
+      const nextIndex = Math.min(state.readinessIndex + 1, state.readinessSteps.length - 1);
+      state.readinessIndex = nextIndex;
+      setReadiness(state.readinessSteps[nextIndex]);
+    }
+
+    function setReadiness(value) {
+      state.readiness = value;
+      DOM.readinessValue.textContent = `${value}%`;
+      if (state.appLayerOpen || state.wellnessAppSeen) {
+        DOM.readinessCard.classList.add("visible");
+        DOM.readinessCard.classList.remove("pulse");
+        void DOM.readinessCard.offsetWidth;
+        DOM.readinessCard.classList.add("pulse");
+      } else {
+        DOM.readinessCard.classList.remove("visible");
+        pulseAppIcon();
+      }
+      
+      if (DOM.wellnessReadinessFill) DOM.wellnessReadinessFill.style.width = `${Math.max(8, value)}%`;
+      if (DOM.wellnessReadinessLabel) DOM.wellnessReadinessLabel.textContent = `${value}%`;
+    }
+
+    function renderThreads() {
+      const rows = Object.values(THREADS).map(thread => {
+        const latest = latestPreview(thread.id);
+        const unread = state.unread[thread.id];
+        const active = state.activeThread === thread.id ? " active" : "";
+        return `
+          <button type="button" class="thread-row${active}" data-thread="${thread.id}">
+            <span class="avatar ${thread.avatarClass}">${thread.avatar}</span>
+            <span class="thread-meta">
+              <span class="thread-name">${thread.title}</span>
+              <span class="thread-preview">${latest}</span>
+            </span>
+            <span class="thread-side">
+              ${formatThreadTime(thread.id)}
+              ${unread ? `<span class="badge">${unread}</span>` : ""}
+            </span>
+          </button>
+        `;
+      }).join("");
+      DOM.threadList.innerHTML = `<div class="thread-list-header">Messages</div>${rows}`;
+    }
+
+    function latestPreview(threadId) {
+      if (threadId === "alex" && state.alexArchived) return "Conversation archived";
+      const list = state.messages[threadId];
+      if (!list.length) return "No messages yet";
+      const msg = list[list.length - 1];
+      if (msg.type === "photo") return "📷 Photo";
+      return previewText(msg.text);
+    }
+
+    function previewText(text) {
+      return text.length > 72 ? `${text.slice(0, 72)}…` : text;
+    }
+
+    function formatThreadTime(threadId) {
+      const list = state.messages[threadId];
+      if (!list.length) return "";
+      return formatMessageTime(list[list.length - 1].time);
+    }
+
+    function openThread(threadId) {
+      if (state.modalOpen && state.playbackStarted) return;
+      if (state.arrivalStarted) return;
+      if (state.appLayerOpen) closeWellnessApp();
+      if (!state.playbackStarted && threadId === "helena") {
+        state.helenaThreadOpenedPrelude = true;
+      }
+      state.activeThread = threadId;
+      if (!state.threadsOpened.includes(threadId)) state.threadsOpened.push(threadId);
+      state.unread[threadId] = 0;
+      DOM.threadSheet.classList.add("open");
+      clearNotes();
+      renderThreads();
+      renderThread(threadId);
+      window.setTimeout(() => {
+        if (DOM.messageList) DOM.messageList.scrollTo({ top: DOM.messageList.scrollHeight, behavior: "smooth" });
+      }, 460);
+      if (!state.playbackStarted) {
+        if (threadId === "helena") {
+          advancePrelude("open-helena");
+        }
+      }
+    }
+
+    function closeThread() {
+      const closingThread = state.activeThread;
+      if (closingThread === "helena" && state.installerOpenTimer) {
+        clearTimeout(state.installerOpenTimer);
+        state.installerOpenTimer = null;
+      }
+      state.activeThread = null;
+      DOM.threadSheet.classList.remove("open");
+      renderThreads();
+      renderNotes();
+      if (!state.playbackStarted && closingThread === "parent") {
+        advancePrelude("close-parent");
+      }
+    }
+
+    function openWellnessApp() {
+      if (!DOM.wellnessLayer || state.arrivalStarted) return;
+      state.appLayerOpen = true;
+      state.wellnessAppSeen = true;
+      DOM.wellnessLayer.classList.add("open");
+      DOM.readinessCard.classList.add("visible");
+      if (state.activeThread) closeThread();
+    }
+
+    function closeWellnessApp() {
+      if (!DOM.wellnessLayer) return;
+      state.appLayerOpen = false;
+      DOM.wellnessLayer.classList.remove("open");
+    }
+
+    function attemptDeleteApp() {
+      if (!state.appInstalled || state.arrivalStarted) return;
+      
+      state.appDeleteAttempts++;
+      state.appDeleteAttempted = true;
+      
+      if (DOM.deleteError) {
+        DOM.deleteError.style.display = "block";
+      }
+      
+      addActivityLog("negative", "App removal attempt blocked", "System Administrator");
+      
+      setTimeout(() => {
+        if (state.playbackStarted) {
+          showNote({
+            type: "system",
+            title: "Wellness Companion",
+            text: "Concerning behavior logged. Your parents have been notified.",
+            time: 0
+          });
+        }
+        
+        if (state.appDeleteAttempts >= 2) {
+          bumpReadiness();
+        }
+      }, 800);
+    }
+
+    function addActivityLog(type, text, timeLabel) {
+      if (!DOM.activityLog) return;
+      
+      state.activityLog.push({type, text, timeLabel});
+      
+      const icon = type === "positive" ? "✓" : "⚠";
+      const item = document.createElement("div");
+      item.className = "activity-item";
+      item.innerHTML = `
+        <div class="activity-icon ${type}">${icon}</div>
+        <div class="activity-text">${text}</div>
+        <div class="activity-time">${timeLabel}</div>
+      `;
+      
+      DOM.activityLog.appendChild(item);
+      
+      if (DOM.activityCard && state.activityLog.length > 0) {
+        DOM.activityCard.style.display = "block";
+      }
+      
+      if (state.appLayerOpen && DOM.wellnessLayer) {
+        DOM.wellnessLayer.scrollTop = DOM.wellnessLayer.scrollHeight;
+      }
+    }
+
+    function updateWellnessAppContent() {
+      if (!state.appInstalled) return;
+      
+      if (state.playbackStarted && DOM.deleteCard) {
+        DOM.deleteCard.style.display = "block";
+      }
+      
+      if (state.alexArchived && !state.activityLog.some(item => item.text === "Non-approved contact archived")) {
+        addActivityLog("positive", "Non-approved contact archived", formatTime(currentTimelineTime()));
+      }
+      
+      if (state.photosCleared && !state.activityLog.some(item => item.text === "Harmful media removed")) {
+        addActivityLog("positive", "Harmful media removed", formatTime(currentTimelineTime()));
+      }
+    }
+
+    function renderThread(threadId) {
+      const thread = THREADS[threadId];
+      DOM.threadAvatar.className = `avatar ${thread.avatarClass}`;
+      DOM.threadAvatar.textContent = thread.avatar;
+      DOM.threadTitle.textContent = thread.title;
+      DOM.threadSubtitle.textContent = thread.subtitle;
+      DOM.warningBanner.classList.toggle("visible", threadId === "alex" && state.alexRedacted && !state.alexArchived);
+
+      const list = state.messages[threadId]
+        .filter(msg => !(threadId === "alex" && state.alexArchived && msg.side !== "system"))
+        .map((msg, index) => {
+          const cls = `${msg.side === "other" ? "other" : msg.side === "system" ? "system" : "self"}${msg.redacted ? " redacted" : ""}${msg.ghost ? " ghost" : ""}`;
+          if (msg.type === "photo") {
+            const blurClass = msg.blurred ? " photo-blurred" : "";
+            return `<div class="bubble ${cls} photo-message${blurClass}">
+              <img src="${msg.url}" alt="Photo" class="message-photo" data-photo-index="${index}" />
+            </div>`;
+          }
+          if (msg.type === "link") {
+            const safeUrl = escapeHtml(msg.url || "");
+            const installLabel = state.appInstalled ? "Wellness Companion installed" : "Install Wellness Companion";
+            const installDisabled = state.appInstalled ? "disabled" : "";
+            return `<div class="bubble ${cls} link-message"><button type="button" class="link-card" data-action="open-install" ${installDisabled}><span class="link-title">${installLabel}</span><span class="link-url">${safeUrl}</span></button></div>`;
+          }
+          if (msg.type === "audio") {
+            return `<div class="bubble other audio-message">
+              <div class="audio-card">
+                <div class="audio-label">Audio Attachment</div>
+                <div class="audio-title">Turn For Me</div>
+                <div class="audio-subtitle">Sent by Dr. Helena</div>
+              </div>
+            </div>`;
+          }
+          return `<div class="bubble ${cls}">${escapeHtml(renderMessageText(msg))}</div>`;
+        }).join("");
+      const inlineAudioCard = threadId === "helena" && state.helenaTrackReady && !state.playbackStarted
+        ? `<div class="bubble other audio-message">
+            <div class="audio-card">
+              <div class="audio-label">Audio Attachment</div>
+              <div class="audio-title">Turn For Me</div>
+              <div class="audio-subtitle">Start the intake audio here.</div>
+              <button class="inline-play-btn" id="inlinePlayBtn">Play Intake Audio</button>
+            </div>
+          </div>`
+        : "";
+      DOM.messageList.innerHTML = `<div class="day-stamp">Today</div>${list}${inlineAudioCard}`;
+      DOM.messageList.scrollTop = DOM.messageList.scrollHeight;
+      rememberMessageListScroll();
+      const inlinePlayBtn = document.getElementById("inlinePlayBtn");
+      if (inlinePlayBtn) {
+        inlinePlayBtn.addEventListener("click", () => {
+          playNotificationSound("tap");
+          startPlayback();
+        });
+      }
+      DOM.messageList.querySelectorAll(".message-photo").forEach((img) => {
+        img.addEventListener("click", () => {
+          const photoIndex = Number(img.dataset.photoIndex);
+          if (threadId === "alex" && !state.photoRestrictionShown) {
+            playNotificationSound("tap");
+            showPhotoRestrictedModal(threadId, photoIndex);
+          }
+        });
+      });
+      updateInputBar();
+    }
+
+    function renderMessageText(msg) {
+      if (msg.redacted) {
+        return msg.text
+          .replace("you're not broken", "you're not ██████")
+          .replace("please remember that", "please ████████ that");
+      }
+      return msg.text;
+    }
+
+    function updateInputBar() {
+      DOM.keyboard.style.display = state.activeThread ? "block" : "none";
+      DOM.inputShell.classList.remove("shy");
+      setSelfTypingVisible(false);
+      if (!DOM.otherTypingRow?.dataset.active) hideIncomingTyping();
+      if (state.typingDisabled) {
+        DOM.inputShell.classList.add("disabled");
+        DOM.ghostText.textContent = "Typing disabled during intake period.";
+        DOM.ghostCursor.style.display = "none";
+        return;
+      }
+
+      if (state.inputBarActive && state.activeThread === state.currentInteractiveThread) {
+        DOM.inputShell.classList.toggle("disabled", state.inputLocked);
+        DOM.inputShell.classList.toggle("shy", state.inputLocked);
+        DOM.ghostText.textContent = state.inputLocked ? "Unable to reply" : "Say something…";
+        DOM.ghostCursor.style.display = state.inputLocked ? "none" : "inline-block";
+        setSelfTypingVisible(true, state.inputStatusText || (state.inputLocked ? "The words won't come." : "You want to answer…"));
+      } else {
+        DOM.inputShell.classList.remove("disabled");
+        DOM.ghostText.textContent = "Message";
+        DOM.ghostCursor.style.display = "inline-block";
+      }
+    }
+
+    function handleInteractiveInputKey(keyLabel) {
+      return;
+    }
+
+    function flashOtherTyping(threadId) {
+      showIncomingTyping(threadId, 1200);
+    }
+
+    function showNote(note) {
+      if (state.activeThread && note.thread === state.activeThread) return;
+      const id = ++state.noteCounter;
+      state.notes = [{...note, id}];
+      renderNotes();
+      if (state.noteTimeout) clearTimeout(state.noteTimeout);
+      const duration = note.type === "system" ? 4200 : 3800;
+      state.noteTimeout = window.setTimeout(() => {
+        state.notes = [];
+        renderNotes();
+      }, duration);
+    }
+
+    function clearNotes() {
+      state.notes = [];
+      if (state.noteTimeout) {
+        clearTimeout(state.noteTimeout);
+        state.noteTimeout = null;
+      }
+      renderNotes();
+    }
+
+    function renderNotes() {
+      if (state.activeThread) {
+        DOM.noteStack.innerHTML = "";
+        return;
+      }
+      const visibleNotes = state.currentModal ? state.notes.slice(0, 1) : state.notes.slice(0, 1);
+      DOM.noteStack.innerHTML = visibleNotes.map((note, idx) => `
+        <div class="note ${note.type} ${note.thread || ""}" data-note="${note.id}" style="transform: translateY(0) scale(1); opacity: 1;">
+          <div class="note-inner">
+            <div>
+              <div class="note-title">${escapeHtml(note.title)}</div>
+              <div class="note-text">${escapeHtml(note.text)}</div>
+            </div>
+            <div class="note-time">${formatMessageTime(note.time)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateKaraoke() {
+      const t = state.clock;
+      let idx = -1;
+      let lyricsArray = LYRICS;
+      
+      // If in song 2 (after 165s), use LYRICS_RETURN and adjust time
+      if (t >= song2NarrativeOffset()) {
+        lyricsArray = LYRICS_RETURN;
+        const adjustedTime = t - song2NarrativeOffset();
+        for (let i = 0; i < lyricsArray.length; i++) {
+          if (adjustedTime >= lyricsArray[i].t) idx = i;
+        }
+      } else {
+        // Song 1
+        for (let i = 0; i < lyricsArray.length; i++) {
+          if (t >= lyricsArray[i].t) idx = i;
+        }
+      }
+      
+      if (idx === -1) {
+        DOM.karaokeStrip.classList.remove("visible");
+        return;
+      }
+      const current = lyricsArray[idx];
+      const prev = idx > 0 ? lyricsArray[idx - 1] : null;
+      DOM.karaokeStrip.classList.add("visible");
+      DOM.lyricPrev.textContent = prev ? prev.text : "";
+      DOM.lyricCurrent.textContent = current.text;
+      DOM.lyricCurrent.classList.toggle("chorus", !!current.chorus);
+    }
+
+    function updateProgress() {
+      const duration = song2NarrativeOffset() + state.song2Duration;
+      DOM.progressFill.style.width = `${Math.min(100, (state.clock / duration) * 100)}%`;
+      DOM.currentTimeLabel.textContent = formatClock(state.clock);
+    }
+
+    function updateMiniPlayer() {
+      if (!state.playbackStarted || state.arrivalStarted || !state.activeThread) {
+        DOM.miniPlayer.classList.remove("playing");
+        return;
+      }
+      DOM.miniPlayer.classList.add("playing");
+      
+      const duration = song2NarrativeOffset() + state.song2Duration;
+      const progress = Math.min(1, state.clock / duration);
+      const circumference = 2 * Math.PI * 17;
+      const offset = circumference * (1 - progress);
+      DOM.miniProgressFill.style.strokeDasharray = `${circumference} ${circumference}`;
+      DOM.miniProgressFill.style.strokeDashoffset = offset;
+      DOM.miniTime.textContent = formatClock(state.clock);
+      
+      // Update lyrics in mini player - choose based on song
+      const t = state.clock;
+      let idx = -1;
+      let lyricsArray = LYRICS;
+      let songTitle = "TURN FOR ME";
+      
+      // If in song 2 (after 165s), use LYRICS_RETURN and adjust time
+      if (t >= song2NarrativeOffset()) {
+        lyricsArray = LYRICS_RETURN;
+        songTitle = "RETURN TO ME";
+        const adjustedTime = t - song2NarrativeOffset();
+        for (let i = 0; i < lyricsArray.length; i++) {
+          if (adjustedTime >= lyricsArray[i].t) idx = i;
+          else break;
+        }
+      } else {
+        // Song 1
+        for (let i = 0; i < lyricsArray.length; i++) {
+          if (t >= lyricsArray[i].t) idx = i;
+          else break;
+        }
+      }
+      
+      if (idx >= 0) {
+        const lyric = lyricsArray[idx];
+        DOM.miniLyric.textContent = lyric.text;
+        if (lyric.chorus) {
+          DOM.miniLyric.classList.add("chorus");
+        } else {
+          DOM.miniLyric.classList.remove("chorus");
+        }
+        DOM.miniSubtitle.textContent = songTitle;
+      }
+      syncPlayerPresentation();
+    }
+
+    function runGhostDraft(ghost) {
+      if (state.arrivalStarted) return;
+      state.ghostDraftsWitnessed += 1;
+      pulseThreadRow(ghost.thread);
+      playNotificationSound("ghost");
+      // Removed confusing "think of something and lose it" text per user feedback
+    }
+
+    function maybeSpawnDroplet() {
+      if (Math.random() > 0.02) return;
+      const droplet = document.createElement("div");
+      droplet.className = "droplet";
+      droplet.style.left = `${10 + Math.random() * 80}%`;
+      droplet.style.top = `${15 + Math.random() * 55}%`;
+      droplet.style.animationDuration = `${7 + Math.random() * 4}s`;
+      DOM.droplets.appendChild(droplet);
+      window.setTimeout(() => droplet.remove(), 11000);
+    }
+
+    function beginArrival() {
+      state.arrivalStarted = true;
+      state.arrivalOverlayShown = false;
+      state.arrivalContinueReady = false;
+      state.arrivalSequenceTimers.forEach(id => clearTimeout(id));
+      state.arrivalSequenceTimers = [];
+      closeWellnessApp();
+      state.arrivalBaseClock = state.clock;
+      state.arrivalStartTime = performance.now();
+      state.preludeTimers.forEach(id => clearTimeout(id));
+      state.preludeTimers = [];
+      window.setTimeout(() => stopBusAmbience(), 2600);
+      playNoise(0.34, 0.007, 900);
+      window.setTimeout(() => playNoise(0.28, 0.006, 1200), 700);
+      window.setTimeout(() => playNoise(0.18, 0.004, 2000), 1300);
+      window.setTimeout(() => playNoise(0.22, 0.005, 600), 1900);
+      DOM.phone.classList.add("arrived");
+      DOM.crack.classList.add("visible");
+      window.setTimeout(() => DOM.wallpaper.classList.add("system"), 450);
+      document.documentElement.style.setProperty("--wallpaper-sat", "0.08");
+      if (DOM.phone) DOM.phone.style.filter = '';
+      closeThread();
+      DOM.homeLayer.classList.add("hidden");
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      window.setTimeout(() => DOM.logoLock.classList.add("visible"), 650);
+      state.arrivalSilence = false;
+    }
+
+    function onSongEnded() {
+      if (state.currentSong === 1 && !state.arrivalStarted) {
+        transitionToSong2();
+        return;
+      }
+      if (state.arrivalSilence) return;
+      state.arrivalSilence = true;
+    }
+
+    function showArrivalWelcome() {
+      if (state.arrivalOverlayShown) return;
+      state.arrivalOverlayShown = true;
+      DOM.arrivalCopy.classList.remove("visible");
+      DOM.arrivalPanel.classList.remove("visible");
+      DOM.arrivalPanel.classList.remove("population");
+      DOM.continueBtn.classList.remove("visible");
+
+      const panelTimer = window.setTimeout(() => {
+        DOM.arrivalCopy.classList.add("visible");
+        DOM.arrivalPanel.classList.add("visible");
+        const readyBtn = document.getElementById("readyBtn");
+        if (readyBtn) {
+          readyBtn.style.display = "";
+          readyBtn.disabled = true;
+          window.setTimeout(() => {
+            readyBtn.classList.add("visible");
+            readyBtn.disabled = false;
+          }, 1800);
+          readyBtn.addEventListener("click", function onReady() {
+            readyBtn.removeEventListener("click", onReady);
+            playNotificationSound("tap");
+            readyBtn.classList.remove("visible");
+            readyBtn.disabled = true;
+            window.setTimeout(() => { readyBtn.style.display = "none"; }, 900);
+            state.activityLog.push({ time: Date.now(), action: "Arrived at facility", type: "compliance" });
+            const popTimer = window.setTimeout(() => {
+              DOM.arrivalPanel.classList.add("population");
+            }, 800);
+            const continueTimer = window.setTimeout(() => {
+              state.arrivalContinueReady = true;
+              showArrivalContinue();
+            }, 3500);
+            state.arrivalSequenceTimers.push(popTimer, continueTimer);
+          });
+        }
+      }, 3200);
+      state.arrivalSequenceTimers.push(panelTimer);
+    }
+
+    function showCoerciveArrivalOverlay() {
+      if (state.modalOpen) return;
+      pauseTimelineForModal();
+      state.modalOpen = true;
+      DOM.overlay.classList.add("active");
+      
+      playNotificationSound("system");
+      
+      DOM.modal.innerHTML = `
+        <div class="install-sheet" style="text-align: center;">
+          <div class="modal-tag" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 11px; letter-spacing: 1px;">
+            DAY ONE: RECONSTRUCTION
+          </div>
+          <div class="modal-title" style="font-size: 22px; margin: 20px 0; line-height: 1.3;">
+            This is the day you start anew
+          </div>
+          <div class="modal-body" style="line-height: 1.8; font-size: 15px;">
+            <p style="margin-bottom: 16px; opacity: 0.9;">
+              Everything you thought you knew must be reconsidered.
+            </p>
+            <p style="margin-bottom: 16px; opacity: 0.9;">
+              Your spirit will break, and that is beautiful.
+            </p>
+            <p style="margin-bottom: 16px; opacity: 0.9;">
+              Surrender brings peace. Resistance brings only pain.
+            </p>
+            <p style="font-size: 13px; opacity: 0.7; margin-top: 20px;">
+              Dr. Helena is waiting for you.
+            </p>
+          </div>
+          <div class="modal-actions">
+            <button class="option-btn primary" id="arrivalAcceptBtn" style="width: 100%;">I'm Ready</button>
+          </div>
+          <div class="modal-timer" id="arrivalTimer" style="margin-top:12px;"></div>
+        </div>
+      `;
+      
+      const acceptBtn = document.getElementById("arrivalAcceptBtn");
+      if (acceptBtn) {
+        acceptBtn.addEventListener("click", () => {
+          playNotificationSound("tap");
+          closeCoerciveOverlay();
+        });
+      }
+      const timerEl = document.getElementById("arrivalTimer");
+      const autoDelay = 7000;
+      const endsAt = performance.now() + autoDelay;
+      if (timerEl) {
+        timerEl.textContent = "Continuing automatically in 7s";
+      }
+      if (state.modalCountdownTimer) clearInterval(state.modalCountdownTimer);
+      state.modalCountdownTimer = window.setInterval(() => {
+        if (!timerEl || !state.modalOpen) return;
+        const secs = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+        timerEl.textContent = `Continuing automatically in ${secs}s`;
+      }, 250);
+      if (state.modalAutoTimer) clearTimeout(state.modalAutoTimer);
+      state.modalAutoTimer = window.setTimeout(() => {
+        if (state.modalOpen) closeCoerciveOverlay();
+      }, autoDelay);
+    }
+
+    function closeCoerciveOverlay() {
+      clearModalAutoAdvance();
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      state.modalOpen = false;
+      resumeTimelineAfterModal();
+      
+      state.activityLog.push({
+        time: Date.now(),
+        action: "Arrived at facility",
+        type: "compliance"
+      });
+
+      DOM.arrivalCopy.classList.add("visible");
+      DOM.arrivalPanel.classList.add("visible");
+      const populationTimer = window.setTimeout(() => {
+        showArrivalPopulation();
+      }, 2000);
+      const continueTimer = window.setTimeout(() => {
+        state.arrivalContinueReady = true;
+        showArrivalContinue();
+      }, 5200);
+      state.arrivalSequenceTimers.push(populationTimer, continueTimer);
+    }
+
+    function showArrivalPopulation() {
+      if (!state.arrivalStarted) return;
+      DOM.arrivalPanel.classList.add("population");
+    }
+
+    function showArrivalContinue() {
+      if (!state.arrivalContinueReady) return;
+      DOM.continueBtn.disabled = false;
+      DOM.continueBtn.classList.add("visible");
+      dispatchResult();
+    }
+
+    function continueOut() {
+      dispatchResult();
+      try { DOM.song.pause(); } catch (_) {}
+      DOM.fadeout.classList.add("visible");
+      window.setTimeout(() => {
+        if (typeof window.onTurnForMeComplete === "function") {
+          window.onTurnForMeComplete(window.turnForMeResult);
+        }
+      }, 850);
+    }
+
+    function dispatchResult() {
+      if (state.resultDispatched) return;
+      state.resultDispatched = true;
+      window.turnForMeResult = {
+        completed: true,
+        id: "welcome",
+        alexArchived: state.alexArchived,
+        photosCleared: state.photosCleared,
+        contactRemoved: state.contactRemoved,
+        nameEntered: "",
+        readiness: state.readiness,
+        treatmentNote: "Patient arrived via transit. Intake initiated during journey. " +
+          (state.alexArchived ? "Non-approved contact archived." : "Non-approved contact flagged for monitoring.") +
+          " Initial compliance noted. Readiness at arrival: 34%. Recommend immediate orientation and pastoral introduction."
+      };
+    }
+
+    function startThreadDrag(e) {
+      state.threadDragStart = e.clientY;
+    }
+
+    function onThreadDrag(e) {
+      if (state.threadDragStart == null) return;
+      const dy = Math.max(0, e.clientY - state.threadDragStart);
+      DOM.threadSheet.style.transform = `translateY(${dy}px)`;
+    }
+
+    function endThreadDrag(e) {
+      if (state.threadDragStart == null) return;
+      const dy = e.clientY - state.threadDragStart;
+      DOM.threadSheet.style.transform = "";
+      if (dy > 80) closeThread();
+      state.threadDragStart = null;
+    }
+
+    function formatClock(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const mins = Math.floor(s / 60);
+      const secs = String(s % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
