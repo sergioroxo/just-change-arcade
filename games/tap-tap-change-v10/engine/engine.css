@@ -1,0 +1,123 @@
+/* TapTapChange — shared engine styles */
+:root { --accent: #7cf; }
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: #06060c; color: #eef;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  overflow: hidden; -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+
+.ttc-stage { position: fixed; inset: 0; overflow: hidden; }
+.ttc-playfield { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Top bar */
+.ttc-topbar {
+  position: absolute; top: 0; left: 0; right: 0; padding: 14px 22px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none; z-index: 3;
+}
+.ttc-song { display: flex; flex-direction: column; gap: 2px; }
+.ttc-title { font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+.ttc-section { font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; opacity: .8; }
+.ttc-stats { text-align: right; }
+.ttc-score { font-size: 30px; font-weight: 800; line-height: 1; }
+.ttc-meta { font-size: 11px; color: #9aa; display: flex; gap: 12px; justify-content: flex-end; margin-top: 4px; }
+.ttc-combo { color: var(--accent); }
+
+/* Vertical bar (compliance / liberation meter) */
+.ttc-barwrap {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3; pointer-events: none;
+}
+.ttc-barlabel {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 10px; letter-spacing: 4px; color: #889; text-transform: uppercase;
+}
+.ttc-bar {
+  width: 12px; height: 38vh; border: 1px solid rgba(255,255,255,.18); border-radius: 8px;
+  position: relative; overflow: hidden; background: rgba(255,255,255,.04);
+  display: flex; align-items: flex-end;
+}
+.ttc-bar-fill {
+  width: 100%; height: 0%;
+  background: linear-gradient(0deg, var(--accent), #fff);
+  transition: height .08s linear;
+}
+.ttc-barwrap.resistance .ttc-barlabel { color: var(--accent); }
+
+/* NPC panel */
+.ttc-npc-panel {
+  position: absolute; top: 56px; right: 18px; width: 132px; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.ttc-npc { width: 116px; height: 116px; image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px rgba(0,0,0,.6)); }
+.ttc-npc-name {
+  margin-top: 4px; font-size: 10px; letter-spacing: 2px; color: var(--accent);
+  text-align: center; text-transform: uppercase;
+}
+.ttc-npc-speech {
+  margin-top: 6px; max-width: 200px; min-width: 132px; font-size: 11px; line-height: 1.35;
+  color: #dde; background: rgba(10,12,22,.82); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; padding: 7px 9px; text-align: center; opacity: 0;
+  transform: translateY(-4px); transition: opacity .15s, transform .15s;
+}
+.ttc-npc-speech.show { opacity: 1; transform: translateY(0); }
+
+/* Karaoke line */
+.ttc-karaoke {
+  position: absolute; left: 0; right: 0; bottom: 7%; text-align: center;
+  font-size: clamp(16px, 3vw, 26px); font-weight: 700; letter-spacing: 1px;
+  color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.7); z-index: 2; pointer-events: none;
+  padding: 0 16px;
+}
+
+/* Overlays */
+.ttc-overlay {
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(10,10,20,.86), rgba(4,4,10,.96));
+  backdrop-filter: blur(3px);
+}
+.ttc-overlay[hidden] { display: none; }
+.ttc-card {
+  width: min(440px, 90vw); padding: 28px; text-align: center;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
+  background: rgba(12,12,22,.7);
+}
+.ttc-cw-tag {
+  display: inline-block; font-size: 10px; letter-spacing: 3px; color: #ffb86b;
+  border: 1px solid rgba(255,184,107,.5); border-radius: 999px; padding: 3px 12px; margin-bottom: 14px;
+}
+.ttc-h1 { font-size: 26px; margin: 0 0 12px; letter-spacing: 1px; }
+.ttc-cw { font-size: 13px; color: #bcc; line-height: 1.5; margin: 0 0 16px; }
+.ttc-howto { font-size: 12px; color: #99a; margin: 0 0 20px; }
+.ttc-howto b { color: var(--accent); }
+.ttc-btn {
+  font: inherit; font-weight: 800; letter-spacing: 2px; cursor: pointer;
+  background: var(--accent); color: #07070d; border: 0; border-radius: 999px;
+  padding: 13px 38px; font-size: 14px; transition: transform .1s, filter .1s;
+}
+.ttc-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.ttc-back { display: inline-block; margin-top: 16px; color: #8899aa; font-size: 12px; text-decoration: none; }
+.ttc-back:hover { color: #fff; }
+
+/* End screen */
+.ttc-rank {
+  font-size: 64px; font-weight: 900; color: var(--accent); line-height: 1; margin-bottom: 4px;
+  text-shadow: 0 0 24px var(--accent);
+}
+.ttc-endstats { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 22px; }
+.ttc-endstats > div { display: flex; flex-direction: column; }
+.ttc-endstats span { font-size: 24px; font-weight: 800; }
+.ttc-endstats > div { font-size: 10px; letter-spacing: 2px; color: #889; }
+.ttc-breakdown { flex-direction: row !important; justify-content: center; gap: 16px; margin-top: 6px; }
+.ttc-breakdown em { font-style: normal; font-size: 12px; letter-spacing: 1px; }
+
+@media (max-width: 560px) {
+  .ttc-npc-panel { width: 92px; }
+  .ttc-npc { width: 84px; height: 84px; }
+  .ttc-npc-speech { min-width: 110px; max-width: 150px; }
+  .ttc-score { font-size: 22px; }
+}
