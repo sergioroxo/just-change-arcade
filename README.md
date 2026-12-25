@@ -49,7 +49,7 @@ Then open http://127.0.0.1:8765/.
 ## Decisions recorded (24 Dec 2026)
 
 1. **The Assessment**: the Cohen book scans were removed from this copy and replaced by a citation, a paraphrase of the page and a drawing after it (your choice: "replace with a citation and paraphrase"). The original folder still holds them.
-2. **WebSOGICE, Tend and YOUR UPDATE HAS FAILED** are separate projects, not Just Change, so they are not in the arcade (nor YUHF's August WebXR trials or LambyOS). Lamby, a YUHF character, appears in Lambie Law and Lamb's Dig.
+2. **WebSOGICE, Tend and YOUR UPDATE HAS FAILED** are separate projects, not Just Change, so they are not in the arcade (nor YUHF's August WebXR trials, LambyOS, or the two works made for those trials: Fragments of SOGICE, `~/Fragments_SOGICE`, and The Diptych, `~/UnTuned`, taken out on 25 Dec). Lamby, a YUHF character, appears in Lambie Law and Lamb's Dig.
 3. **Public address**: the arcade is public on GitHub Pages. The hub carries `noindex`; the game pages do not.
 4. **Remote audio**: several games stream music from the public `sergioroxo/Just-Change` repository, which must stay public.
 5. **Where To?**: the live build is from 18 Dec, with 28 uncommitted local changes.
@@ -60,7 +60,5 @@ Then open http://127.0.0.1:8765/.
 
 ## Not yet in the arcade
 
-- The Diptych: Un-Morph Me + UnTuned (`~/UnTuned`): needs a build.
-- Fragments of SOGICE (`~/Fragments_SOGICE`): model test bench, needs a build.
 - Fruit Pie Fury: the build is 644 MB, so the hub links the live site.
 - Concept bank games (December): concepts only, tracked in the atlas.
