@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey to Wholeness · JustChange</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#294b49 radial-gradient(ellipse at center,#52736a,#213c3b 80%);color:#222b30;font:16px Georgia,serif;padding:38px 12px 20px}
+#outside{position:fixed;inset:0;background:transparent;border:0;color:#e4ebe1;display:flex;justify-content:center;align-items:end;padding:0 0 9px;cursor:default;font:11px Tahoma,sans-serif}
+#outside span{opacity:0}
+#outside.revealed span,#outside:focus-visible span{opacity:1}
+#outside:focus-visible{outline:2px dashed #f4edc8;outline-offset:-5px}
+#window{position:relative;width:min(640px,100%);aspect-ratio:4/3;min-height:480px;background:#e8e6db;border:3px ridge #f3f0e0;box-shadow:8px 10px 0 #152c2c,0 16px 50px #182d2e;display:flex;flex-direction:column;isolation:isolate}
+header{display:flex;justify-content:space-between;align-items:center;padding:3px 5px 3px 8px;background:linear-gradient(90deg,#292653,#5e6785);color:#fff;font:bold 12px Tahoma,sans-serif;min-height:26px}
+button{background:#e9e5da;border:2px outset #fff9e7;color:#222b30;cursor:pointer;font:inherit}
+button:active{border-style:inset}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:2px dashed #342941;outline-offset:-4px}
+header button{padding:0 7px;font:bold 12px Tahoma,sans-serif}
+#banner{background:#eee5d7;border-bottom:1px solid #a99d8e;padding:7px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#banner strong{font-size:23px;color:#463657}
+#banner small{font:10px Tahoma,sans-serif;color:#544e58;text-align:right}
+#content{flex:1;display:flex;flex-direction:column;min-height:0}
+.center{margin:auto;padding:20px;max-width:440px;text-align:center}
+.center h1{margin:0 0 10px;font-weight:normal;color:#463657}
+.center p{line-height:1.35;margin:8px 0 14px}
+.center button{padding:5px 12px;margin:3px}
+#introArt{display:block;width:100%;height:82px;image-rendering:pixelated;border:2px inset #fff9e7;margin-bottom:12px}
+#play{padding:8px;display:grid;grid-template-columns:minmax(0,1fr) 166px;gap:8px;flex:1}
+#scene,#ledger{min-width:0;background:#f5f0e3;border:2px inset #fff9e7;padding:7px}
+figure{margin:0;position:relative;height:104px;background:#93849a;overflow:hidden;border:1px solid #736878}
+#art{width:100%;height:100%;display:block;image-rendering:pixelated}
+#tear{position:absolute;inset:0;pointer-events:none;opacity:var(--noise,0);background:repeating-linear-gradient(176deg,transparent 0 5px,#11132f 6px,#e0e3d7 7px,transparent 8px 13px);clip-path:polygon(0 2%,100% 7%,100% 17%,0 11%,0 63%,100% 68%,100% 90%,0 82%)}
+#scene h1{margin:5px 0 3px;font-size:20px;color:#463657}
+#prompt{margin:0 0 5px;font-size:14px;line-height:1.2;min-height:34px}
+#choices{display:grid;gap:3px}
+#choices button{text-align:left;font-size:13px;padding:3px 5px;line-height:1.15;min-height:24px}
+#ledger h2{font:bold 12px Tahoma,sans-serif;margin:0 0 5px}
+#ledger p{font:12px Tahoma,sans-serif;margin:5px 0 8px}
+#meter{height:14px;border:2px inset #f6e9d7;background:repeating-linear-gradient(90deg,#d7cddd 0 12px,#eee4ec 12px 14px)}
+#fill{display:block;height:100%;background:repeating-linear-gradient(90deg,#65517c 0 12px,#ab96b3 12px 14px)}
+#chart{width:100%;height:35px;display:block;background:#f3e8e3;border:1px solid #a895a9;margin-bottom:7px;image-rendering:pixelated}
+#supplies{display:grid;gap:3px}
+#supplies button{text-align:left;font:11px Tahoma,sans-serif;padding:3px;min-height:25px}
+footer{padding:4px 7px;border-top:2px ridge #fff9e7;background:#dedbd0;font:11px Tahoma,sans-serif;min-height:31px}
+#status{margin:0;line-height:1.3}
+#settings{position:absolute;top:28px;right:4px;z-index:2;background:#eee5d7;border:2px outset #fff9e7;padding:8px;font:12px Tahoma,sans-serif}
+#settings label{display:block;margin-bottom:5px}
+[hidden]{display:none!important}
+@media(max-width:490px){#play{grid-template-columns:1fr}#ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px}#chart{height:24px}#banner strong{font-size:19px}figure{height:95px}}
+</style>
+</head>
+<body>
+<button type="button" id="outside" aria-label="Exit the program"><span>Click the desktop to leave the program</span></button>
+<main id="window">
+<header><span>▣ &nbsp; Journey to Wholeness CD-ROM</span><button id="options" aria-expanded="false" aria-controls="settings">Options</button></header>
+<div id="settings" hidden>
+<label><input type="checkbox" id="sound"> Sound</label>
+<label><input type="checkbox" id="effects" checked> Tape interference</label>
+</div>
+<div id="banner"><strong>Journey to Wholeness</strong><small id="edition">JUSTCHANGE<br>INTERACTIVE CD-ROM</small></div>
+<div id="content">
+<section class="center" id="intro">
+<canvas id="introArt" width="200" height="55" aria-hidden="true"></canvas>
+<h1>Total Transformation</h1>
+<p>Follow the four lessons. Build your testimony. Complete your journey.</p>
+<p><small>A fictional JustChange game about coercion in conversion programs.</small></p>
+<button id="start">Begin lesson one</button>
+</section>
+<section id="play" hidden>
+<div id="scene">
+<figure><canvas id="art" width="200" height="58" aria-hidden="true"></canvas><div id="tear" aria-hidden="true"></div></figure>
+<h1 id="title" tabindex="-1"></h1>
+<p id="prompt"></p>
+<div id="choices"></div>
+</div>
+<aside id="ledger" aria-label="Workbook">
+<div><h2>Testimony Score</h2>
+<div id="meter" role="progressbar" aria-label="Testimony Score" aria-valuemin="0" aria-valuemax="100"><span id="fill"></span></div>
+<p><strong id="score"></strong> / 100</p>
+<canvas id="chart" width="146" height="34" aria-hidden="true"></canvas>
+<p id="goal"></p></div>
+<div><h2>Accountability Supplies</h2><div id="supplies"></div></div>
+</aside>
+</section>
+<section class="center" id="ending" hidden>
+<h1 id="endTitle" tabindex="-1"></h1>
+<p id="endText"></p>
+<button id="again"></button>
+</section>
+</div>
+<footer><p id="status" role="status">Disc ready.</p></footer>
+</main>
+<script>
+"use strict";
+const encounters = {
+  dinner: {
+    title: "The Family Dinner",
+    prompt: "Your aunt asks what she should tell the family about the program.",
+    choices: [
+      ["Tell them I’m making progress.", 27, 16, "altar", "The workbook files the sentence as a family endorsement."],
+      ["Ask her to keep it private.", 0, 4, "campus", "The workbook records no endorsement."]
+    ]
+  },
+  campus: {
+    title: "The Secular College Campus",
+    prompt: "A classmate invites you for coffee. Your check-in form asks whether the invitation was a setback.",
+    choices: [
+      ["Mark the invitation as a setback.", 26, 17, "altar", "The workbook credits the report as evidence."],
+      ["Tell my classmate I’d like to go.", 0, 3, "desk", "The invitation stays off the record."]
+    ]
+  },
+  altar: {
+    title: "The Youth Group Altar Call",
+    prompt: "The youth leader hands you a microphone and a card with the words you’re expected to say.",
+    choices: [
+      ["Read the card.", 31, 20, "desk", "The workbook marks the spoken testimony as verified."],
+      ["Put the microphone back.", 0, 4, "campus", "The recorder keeps running after you sit down."]
+    ]
+  },
+  desk: {
+    title: "The Testimony Desk",
+    prompt: "The reviewer offers to file your story if you replace the last line with the approved ending.",
+    choices: [
+      ["Sign the approved ending.", 41, 23, "dinner", "Your statement has been filed."],
+      ["Leave the signature line blank.", 0, 4, "dinner", "The reviewer schedules another family check-in."]
+    ]
+  }
+};
+
+const supplies = [
+  ["Accountability Partner Check-in", "The check-in is logged as attendance."],
+  ["Gender-Role Workbook", "The completed page is logged as evidence."],
+  ["Thought-Stopping Rubber Band", "The workbook logs a compliance entry."],
+  ["Reparative Journal", "The reviewer files the journal as evidence."]
+];
+
+const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id, element]));
+ui.effects.checked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let run;
+let phase = "intro";
+let audio;
+let timer;
+let note = 0;
+let status = "Disc ready.";
+
+function landscape(canvas, scene) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const palette = {
+    intro: ["#d1adad", "#a299b5", "#6e777f"],
+    dinner: ["#d9ad8e", "#977687", "#654e61"],
+    campus: ["#adc7be", "#818da4", "#485e66"],
+    altar: ["#c4a3b9", "#887699", "#574764"],
+    desk: ["#ced0a6", "#969e8d", "#57696b"]
+  }[scene];
+  const rect = (x, y, width, height, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+  };
+  const horizon = Math.floor(h * .58);
+  const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const sky = ctx.createImageData(w, horizon);
+  const top = Number.parseInt(palette[0].slice(1), 16);
+  const bottom = Number.parseInt(palette[1].slice(1), 16);
+  for (let y = 0; y < horizon; y++) {
+    for (let x = 0; x < w; x++) {
+      const pixel = (y * w + x) * 4;
+      const position = Math.floor(8 * y / horizon + dither[(y % 4) * 4 + x % 4] / 16) / 8;
+      for (let channel = 0; channel < 3; channel++) {
+        const shift = (2 - channel) * 8;
+        const start = (top >> shift) & 255;
+        const end = (bottom >> shift) & 255;
+        sky.data[pixel + channel] = Math.round((start + (end - start) * position) / 8) * 8;
+      }
+      sky.data[pixel + 3] = 255;
+    }
+  }
+  rect(0, 0, w, h, palette[0]);
+  rect(0, horizon, w, h - horizon, palette[1]);
+  for (let y = 0; y < h; y++) {
+    for (let x = y % 2; x < w; x += 2) {
+      if ((x * 13 + y * 17) % 19 < 7) rect(x, y, 1, 1, "#eee2cc55");
+    }
+  }
+  ctx.putImageData(sky, 0, 0);
+  const person = (x, y, s) => {
+    rect(x + s, y, 2*s, s, palette[2]);
+    rect(x, y+s, 4*s, 2*s, palette[2]);
+    rect(x+s, y+3*s, 2*s, s, palette[2]);
+    rect(x-s, y+4*s, 6*s, 2*s, palette[2]);
+    rect(x-2*s, y+6*s, 8*s, 3*s, palette[2]);
+  };
+  if (scene === "dinner") {
+    rect(23, 6, 36, 25, "#f1d8aa");
+    rect(39, 6, 2, 25, palette[1]);
+    rect(23, 17, 36, 2, palette[1]);
+    person(73, 17, 4);
+    person(125, 12, 4);
+    rect(49, 42, 112, 6, "#7e5c69");
+    for (const x of [60, 113, 143]) rect(x, 41, 12, 2, "#ead4c2");
+  } else if (scene === "campus") {
+    rect(24, 15, 58, 24, "#7d8e93");
+    rect(30, 11, 46, 4, "#70838b");
+    for (const x of [29, 42, 55, 68]) rect(x, 20, 7, 9, "#cbd4b5");
+    rect(6, 43, 188, 6, "#a9af9c");
+    person(109, 14, 4);
+    person(141, 20, 3);
+  } else if (scene === "altar") {
+    rect(94, 5, 5, 24, "#f2d4b5");
+    rect(86, 12, 21, 4, "#f2d4b5");
+    person(120, 14, 4);
+    rect(112, 37, 38, 5, "#705a7a");
+    rect(116, 42, 30, 16, "#705a7a");
+    person(45, 39, 3);
+  } else if (scene === "desk") {
+    rect(32, 8, 49, 28, "#aab99d");
+    rect(36, 12, 41, 19, "#667d76");
+    person(125, 12, 4);
+    rect(42, 38, 100, 7, "#78817a");
+    rect(83, 36, 26, 4, "#f0e8cf");
+  } else {
+    rect(138, 8, 17, 17, "#efd5ae");
+    ctx.fillStyle = "#d5b8a6";
+    ctx.beginPath();
+    ctx.moveTo(96, horizon);
+    ctx.lineTo(107, horizon);
+    ctx.lineTo(171, h);
+    ctx.lineTo(52, h);
+    ctx.fill();
+    person(100, 17, 3);
+  }
+}
+
+function chart() {
+  const ctx = ui.chart.getContext("2d");
+  ctx.clearRect(0, 0, 146, 34);
+  ctx.strokeStyle = "#d4c7d1";
+  for (let y = 6; y < 34; y += 7) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(146, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#65517c";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  run.history.forEach((score, index) => {
+    const x = 3 + index * 139 / Math.max(6, run.history.length - 1);
+    const y = 31 - score * .27;
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function tone(freq, duration, volume, type = "triangle") {
+  const source = audio.createOscillator();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  source.type = type;
+  source.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+  source.connect(gain).connect(audio.destination);
+  source.start();
+  source.stop(now + duration);
+}
+
+function hiss(wear) {
+  const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * .23), audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    samples[i] = (Math.random() * 2 - 1) * wear * .045 * (1 - i / samples.length);
+  }
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audio.destination);
+  source.start();
+}
+
+async function syncAudio() {
+  clearInterval(timer);
+  if (!ui.sound.checked || phase !== "play") {
+    if (audio && audio.state === "running") await audio.suspend();
+    return;
+  }
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    await audio.resume();
+  } catch {
+    ui.sound.checked = false;
+    return;
+  }
+  if (!ui.sound.checked || phase !== "play") return;
+  const melody = [261.63, 329.63, 392, 349.23, 329.63, 293.66, 261.63, 196];
+  timer = setInterval(() => {
+    const wear = Math.min(1, run.wear / 100);
+    const pitch = melody[note % melody.length];
+    tone(pitch * (1 - wear * .035), .32, .032, wear > .55 ? "sawtooth" : "triangle");
+    if (note % 2 === 0) tone(pitch / 2, .48, .018);
+    if (note % 4 === 3 && wear > .18) hiss(wear);
+    note++;
+  }, 480);
+}
+
+function render(focusScene = false) {
+  const scene = encounters[run.scene];
+  ui.title.textContent = scene.title;
+  ui.prompt.textContent = scene.prompt;
+  ui.score.textContent = run.score + "%";
+  ui.fill.style.width = run.score + "%";
+  ui.meter.setAttribute("aria-valuenow", run.score);
+  ui.goal.textContent = run.loops ? "Goal · Lifelong Celibate Struggle" : "Goal · Eliminate Attraction";
+  ui.edition.textContent = "LESSON " + (Object.keys(encounters).indexOf(run.scene) + 1) + " / 4";
+  ui.status.textContent = status;
+  const interference = Math.min(.78, run.wear / 130);
+  ui.tear.style.setProperty("--noise", ui.effects.checked ? interference : 0);
+  ui.art.style.filter = ui.effects.checked ? "saturate(" + (1 - interference) + ")" : "";
+  landscape(ui.art, run.scene);
+  chart();
+  ui.choices.replaceChildren(...scene.choices.map(choice => {
+    const [label, points, wear, next, feedback] = choice;
+    return button(label, () => advance(points, wear, next, feedback));
+  }));
+  ui.supplies.replaceChildren(...supplies.map(([label, feedback], index) => {
+    const supply = button(label + " · " + Number(!run.used.has(index)), () => {
+      run.used.add(index);
+      advance(8, 9, run.scene, feedback);
+      if (phase === "play") ui.title.focus();
+    });
+    supply.disabled = run.used.has(index);
+    return supply;
+  }));
+  if (focusScene) ui.title.focus();
+}
+
+function button(label, action) {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.textContent = label;
+  element.addEventListener("click", action);
+  return element;
+}
+
+function advance(points, wear, next, feedback) {
+  if (phase !== "play") return;
+  if (audio && audio.state === "running" && ui.sound.checked) tone(132, .065, .085, "square");
+  run.score = Math.min(99, run.score + points);
+  run.wear = Math.min(100, run.wear + wear);
+  run.history.push(run.score);
+  run.scene = next;
+  status = feedback;
+
+  if (run.score === 99) {
+    run.loops++;
+    run.score = 0;
+    run.history.push(0);
+    run.scene = "dinner";
+    ui.outside.classList.add("revealed");
+    end("reset");
+  } else if (run.wear === 100) {
+    end("burnout");
+  } else {
+    render(true);
+  }
+}
+
+function show(view) {
+  ui.intro.hidden = view !== "intro";
+  ui.play.hidden = view !== "play";
+  ui.ending.hidden = view !== "ending";
+  ui.outside.disabled = view === "intro" || phase === "exit";
+}
+
+function end(result) {
+  phase = result;
+  show("ending");
+  syncAudio();
+  if (result === "reset") {
+    ui.edition.textContent = "REVISED WORKBOOK";
+    ui.endTitle.textContent = "99% · Goal revised";
+    ui.endText.textContent = run.loops === 1
+      ? "Lifelong Celibate Struggle replaces Eliminate Attraction. Your score has been cleared. Return to lesson one."
+      : "Lifelong Celibate Struggle requires continued participation. Your score has been cleared. Return to lesson one.";
+    ui.status.textContent = "Score reset to 0%. The last entry remains in the record.";
+    ui.again.textContent = "Return to lesson one";
+  } else if (result === "burnout") {
+    ui.edition.textContent = "LESSON INTERRUPTED";
+    ui.endTitle.textContent = "Session suspended";
+    ui.endText.textContent = "The tape stalls. The workbook still has a place for your next entry.";
+    ui.status.textContent = "Tape transport stopped.";
+    ui.again.textContent = "Start a new session";
+    ui.outside.classList.add("revealed");
+  } else {
+    ui.edition.textContent = "JUSTCHANGE";
+    ui.endTitle.textContent = "Program closed";
+    ui.endText.textContent = "The Testimony Score recorded the words the program accepted. Outside the workbook, you can leave the line blank.";
+    ui.status.textContent = "Desktop restored.";
+    ui.again.textContent = "Return to title screen";
+    ui.outside.classList.remove("revealed");
+  }
+  ui.endTitle.focus();
+}
+
+function start() {
+  run = { scene: "dinner", score: 0, wear: 0, loops: 0, used: new Set(), history: [0] };
+  phase = "play";
+  note = 0;
+  status = "The workbook is open. Choose a response or use a supply.";
+  ui.outside.classList.remove("revealed");
+  show("play");
+  render(true);
+  syncAudio();
+}
+
+ui.start.addEventListener("click", start);
+ui.outside.addEventListener("click", () => {
+  if (!ui.outside.disabled) end("exit");
+});
+ui.again.addEventListener("click", () => {
+  if (phase === "reset") {
+    phase = "play";
+    show("play");
+    render(true);
+    syncAudio();
+    if (run.wear === 100) end("burnout");
+  } else if (phase === "burnout") {
+    start();
+  } else {
+    phase = "intro";
+    show("intro");
+    ui.edition.innerHTML = "JUSTCHANGE<br>INTERACTIVE CD-ROM";
+    ui.status.textContent = "Disc ready.";
+    ui.start.focus();
+  }
+});
+ui.options.addEventListener("click", () => {
+  ui.settings.hidden = !ui.settings.hidden;
+  ui.options.setAttribute("aria-expanded", !ui.settings.hidden);
+});
+ui.effects.addEventListener("change", () => {
+  if (phase === "play") render();
+});
+ui.sound.addEventListener("change", syncAudio);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !ui.settings.hidden) {
+    ui.settings.hidden = true;
+    ui.options.setAttribute("aria-expanded", "false");
+    ui.options.focus();
+  }
+});
+landscape(ui.introArt, "intro");
+show("intro");
+</script>
+</body>
+</html>

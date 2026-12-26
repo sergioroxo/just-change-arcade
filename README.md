@@ -57,6 +57,7 @@ Then open http://127.0.0.1:8765/.
 7. **Turn For Me**: the song was made in Suno on 17 March 2025 (your check), not 2024.
 8. **Variants added after a full folder recheck**: `games/come-home-early/` (the first two-act Come Home, `New Restructuring Ideas/Games to be Made/Come Home`), `games/too-much-to-affirm/keep-the-peace/` (the ChatGPT redesign, `…/Too Much To Affirm/ChatGPT`, without its .rtf, .lrc and spec), and `games/the-assessment-v2/` (Protocol Tennis, built with `vite build --base ./` from `…/Slip Ideas/Level 14B-v2 - The Assessment`; its dossier paraphrases Cohen and has no scans).
 9. **Tap Tap Change plays v10** (your playtest, 25 Dec: "Play isn't the latest version"). `games/tap-tap-change-v10/` is copied from `Whispering/TapTapChange/TapTapChange_v10/taptapchange-game` (2 Jun, 10:49). Only Clay and Soul are playable in v10; the earlier five-song build stays as a variant.
+10. **Journey to Wholeness has all three versions** (26 Dec, your yes). The game was organized into `Whispering/03-games/journey-to-wholeness/versions/`. `games/journey-to-wholeness/` stays v3, the 3D Youth Hall (30 Nov; it needs an internet connection for Three.js). `games/journey-to-wholeness-v1/` (Dialogue CD-ROM) and `games/journey-to-wholeness-v2/` (Adventure), both 29 Nov, are byte-identical copies of the version files. They were made in a ChatGPT conversation in the Codex Desktop app; the model is unknown. History: `Whispering/_registry/games/journey-to-wholeness/dossier.md`.
 
 ## Not yet in the arcade
 
