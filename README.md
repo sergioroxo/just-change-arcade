@@ -58,6 +58,15 @@ Then open http://127.0.0.1:8765/.
 8. **Variants added after a full folder recheck**: `games/come-home-early/` (the first two-act Come Home, `New Restructuring Ideas/Games to be Made/Come Home`), `games/too-much-to-affirm/keep-the-peace/` (the ChatGPT redesign, `…/Too Much To Affirm/ChatGPT`, without its .rtf, .lrc and spec), and `games/the-assessment-v2/` (Protocol Tennis, built with `vite build --base ./` from `…/Slip Ideas/Level 14B-v2 - The Assessment`; its dossier paraphrases Cohen and has no scans).
 9. **Tap Tap Change plays v10** (your playtest, 25 Dec: "Play isn't the latest version"). `games/tap-tap-change-v10/` is copied from `Whispering/TapTapChange/TapTapChange_v10/taptapchange-game` (2 Jun, 10:49). Only Clay and Soul are playable in v10; the earlier five-song build stays as a variant.
 10. **Journey to Wholeness has all three versions** (26 Dec, your yes). The game was organized into `Whispering/03-games/journey-to-wholeness/versions/`. `games/journey-to-wholeness/` stays v3, the 3D Youth Hall (30 Nov; it needs an internet connection for Three.js). `games/journey-to-wholeness-v1/` (Dialogue CD-ROM) and `games/journey-to-wholeness-v2/` (Adventure), both 29 Nov, are byte-identical copies of the version files. They were made in a ChatGPT conversation in the Codex Desktop app; the model is unknown. History: `Whispering/_registry/games/journey-to-wholeness/dossier.md`.
+11. **Turn For Me has its milestones** (27 Dec, your yes). `games/turn-for-me/` stays the current version (Audit Pass 1, 19 Sep). Six dated buttons open earlier versions. Each is a byte-identical copy of the version file named in `Whispering/03-games/turn-for-me/README.md`:
+    - `games/turn-for-me-mvp/`: the MVP prototype, 21 Mar, Microsoft 365 Copilot. It was downloaded from the Copilot chat on 27 Dec.
+    - `games/turn-for-me-holy-swipe/`: Holy Swipe, 30 Mar, Codex gpt-5.4.
+    - `games/turn-for-me-bus/`: Bus, 30 Mar, Codex gpt-5.4.
+    - `games/turn-for-me-claude-code/`: the Claude Code pass, 4 Apr, model unknown.
+    - `games/turn-for-me-v5/`: v5, 6 Apr, GitHub Copilot CLI with Claude Sonnet 4.5.
+    - `games/turn-for-me-dynamic-pacing/`: dynamic pacing, 7 Apr, tool unknown.
+
+    History: `Whispering/_registry/games/turn-for-me/dossier.md`.
 
 ## Not yet in the arcade
 

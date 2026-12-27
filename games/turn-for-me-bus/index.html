@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Turn For Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wallpaper-sat: 1;
+      --phone-x: 0px;
+      --phone-y: 0px;
+      --bg-1: #0f1115;
+      --bg-2: #1d2533;
+      --bezel: #1a1a1a;
+      --screen: #0b0e13;
+      --wallpaper-personal: linear-gradient(180deg, #ff9a56 0%, #ff6b8a 45%, #a855c4 100%);
+      --wallpaper-system: linear-gradient(180deg, #d0d4da 0%, #a9b4c0 45%, #8a9aaa 100%);
+      --bubble-me: #0a84ff;
+      --bubble-other: rgba(255, 255, 255, 0.9);
+      --bubble-other-text: #111827;
+      --text: #f5f7fb;
+      --text-dark: #0f172a;
+      --text-soft: rgba(255, 255, 255, 0.72);
+      --gold: #ffd700;
+      --pink: #ff7597;
+      --danger: #ff6b6b;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono-font: "VT323", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 154, 86, 0.14), transparent 22%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 196, 0.18), transparent 26%),
+        linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      color: var(--text);
+      font-family: var(--ui-font);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.02), transparent 10%, transparent 90%, rgba(255,255,255,0.02)),
+        radial-gradient(circle at center, transparent 45%, rgba(0,0,0,0.2) 100%);
+      pointer-events: none;
+    }
+
+    .scene {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      position: relative;
+    }
+
+    .window-ambience {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background:
+        radial-gradient(circle at 10% 30%, rgba(255,255,255,0.08), transparent 12%),
+        radial-gradient(circle at 78% 22%, rgba(255,255,255,0.05), transparent 15%),
+        linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.24) 100%);
+    }
+
+    .phone {
+      width: min(390px, 100vw);
+      height: min(844px, 100vh);
+      max-height: 100vh;
+      border-radius: 40px;
+      background: var(--bezel);
+      padding: 8px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transform: translate(0, 0);
+    }
+
+    .notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 144px;
+      height: 30px;
+      background: #050608;
+      border-radius: 18px;
+      z-index: 80;
+    }
+
+    .screen {
+      position: relative;
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #000;
+      isolation: isolate;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent 25%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px);
+      opacity: 0.4;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      background: var(--wallpaper-personal);
+      filter: saturate(var(--wallpaper-sat));
+      transition: filter 1.4s ease, background 1.4s ease;
+      z-index: 0;
+    }
+
+    .wallpaper.system {
+      background: var(--wallpaper-system);
+    }
+
+    .wallpaper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.25), transparent 35%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.12));
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sleep {
+      z-index: 70;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sleep-copy {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .notification-light {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 12px rgba(255,255,255,0.75);
+      animation: pulseLight 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseLight {
+      0%, 100% { opacity: 0.18; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .lock-screen,
+    .home,
+    .thread-sheet,
+    .overlay,
+    .notifications,
+    .karaoke,
+    .ambient,
+    .fadeout {
+      z-index: 5;
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 38px;
+      left: 0;
+      right: 0;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-size: 11px;
+      opacity: 0.92;
+    }
+
+    .lock-screen {
+      padding: 86px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.32);
+    }
+
+    .clock-wrap {
+      text-align: center;
+      margin-top: 36px;
+    }
+
+    .clock-time {
+      font-size: clamp(68px, 20vw, 84px);
+      line-height: 0.9;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+    }
+
+    .clock-date {
+      margin-top: 8px;
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .lock-preview {
+      border-radius: 22px;
+      background: rgba(18, 22, 30, 0.42);
+      backdrop-filter: blur(18px);
+      padding: 16px 16px 15px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .lock-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .lock-from {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lock-text {
+      font-size: 16px;
+      line-height: 1.28;
+      color: rgba(255,255,255,0.96);
+    }
+
+    .swipe-indicator {
+      text-align: center;
+      color: rgba(255,255,255,0.88);
+      font-size: 14px;
+      margin-top: 18px;
+      padding: 12px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      user-select: none;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.08);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+      touch-action: none;
+    }
+
+    .swipe-pill {
+      width: 120px;
+      height: 5px;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      background: rgba(255,255,255,0.45);
+      box-shadow: 0 0 10px rgba(255,255,255,0.16);
+    }
+
+    .unlock-tap {
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .home {
+      padding: 84px 16px 114px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: #fff;
+    }
+
+    .player-card,
+    .thread-list,
+    .readiness {
+      background: rgba(18, 22, 30, 0.4);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .player-card {
+      border-radius: 28px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .album {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.22), transparent 30%),
+        linear-gradient(180deg, #ff9a56, #ff6b8a 52%, #a855c4);
+      display: grid;
+      place-items: end start;
+      padding: 12px;
+      font-family: var(--mono-font);
+      font-size: 24px;
+      line-height: 0.85;
+      letter-spacing: 0.04em;
+      color: #fff6ed;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.24);
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.62);
+    }
+
+    .track-title {
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.02;
+      margin-top: 5px;
+    }
+
+    .track-artist {
+      font-size: 15px;
+      color: rgba(255,255,255,0.72);
+      margin-top: 4px;
+    }
+
+    .progress {
+      margin-top: 14px;
+    }
+
+    .progress-line {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffe3b1, #ffd700);
+      transition: width 0.15s linear;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 7px;
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .play-btn,
+    .mini-btn,
+    .option-btn,
+    .submit-btn,
+    .continue-btn {
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .play-btn {
+      min-width: 112px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      color: #111827;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    }
+
+    .play-btn.playing {
+      background: rgba(255,215,0,0.95);
+    }
+
+    .play-btn.waiting {
+      background: rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.88);
+      box-shadow: none;
+    }
+
+    .player-helper {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.72);
+      min-height: 18px;
+    }
+
+    .thread-list {
+      border-radius: 28px;
+      padding: 10px 0;
+      overflow: hidden;
+      min-height: 190px;
+    }
+
+    .thread-list-header {
+      padding: 0 16px 8px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .thread-row {
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      color: #fff;
+      transition: background 0.25s ease;
+    }
+
+    .thread-row.active {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+
+    .avatar.parent { background: linear-gradient(180deg, #ff7d8d, #b83d5e); }
+    .avatar.alex { background: linear-gradient(180deg, #8f6eff, #4f46e5); }
+    .avatar.helena { background: linear-gradient(180deg, #7fd6af, #2e8b6b); }
+
+    .thread-meta {
+      min-width: 0;
+    }
+
+    .thread-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .thread-preview {
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread-side {
+      text-align: right;
+      color: rgba(255,255,255,0.62);
+      font-size: 12px;
+    }
+
+    .badge {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      padding: 0 7px;
+      display: inline-grid;
+      place-items: center;
+      margin-top: 6px;
+      background: #ff375f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .readiness {
+      align-self: flex-end;
+      border-radius: 18px;
+      padding: 9px 11px 10px;
+      min-width: 122px;
+      font-family: var(--mono-font);
+      letter-spacing: 0.05em;
+      position: absolute;
+      top: 86px;
+      right: 16px;
+      z-index: 28;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .readiness.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .readiness-label {
+      font-size: 18px;
+      color: rgba(255,255,255,0.68);
+    }
+
+    .readiness-value {
+      font-size: 28px;
+      color: #fff;
+    }
+
+    .thread-sheet {
+      z-index: 24;
+      transform: translateY(100%);
+      transition: transform 0.36s cubic-bezier(0.2, 0.85, 0.2, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .thread-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .thread-pane {
+      width: 100%;
+      height: min(76%, 620px);
+      background: rgba(245, 247, 252, 0.97);
+      color: var(--text-dark);
+      border-radius: 28px 28px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -22px 46px rgba(0,0,0,0.26);
+    }
+
+    .thread-handle {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.18);
+      margin: 10px auto 6px;
+    }
+
+    .thread-header {
+      display: grid;
+      grid-template-columns: 44px minmax(0,1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 0 16px 12px;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+    }
+
+    .thread-header-title {
+      min-width: 0;
+    }
+
+    .thread-header-title strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .thread-header-title span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: rgba(15,23,42,0.55);
+    }
+
+    .mini-btn {
+      background: rgba(15,23,42,0.06);
+      color: rgba(15,23,42,0.72);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+    }
+
+    .warning-banner {
+      margin: 0 16px 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 193, 7, 0.18);
+      color: #7c5200;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .warning-banner.visible {
+      display: block;
+    }
+
+    .message-list {
+      flex: 1;
+      overflow: auto;
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+
+    .message-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-stamp {
+      align-self: center;
+      font-size: 12px;
+      color: rgba(15,23,42,0.42);
+      margin: 8px 0;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 11px 13px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.35;
+      box-shadow: 0 10px 18px rgba(15,23,42,0.08);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.other {
+      align-self: flex-start;
+      background: var(--bubble-other);
+      color: var(--bubble-other-text);
+      border-bottom-left-radius: 6px;
+    }
+
+    .bubble.self {
+      align-self: flex-end;
+      background: var(--bubble-me);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .bubble.system {
+      align-self: center;
+      background: rgba(15,23,42,0.08);
+      color: rgba(15,23,42,0.7);
+      font-size: 13px;
+      box-shadow: none;
+    }
+
+    .bubble.ghost {
+      opacity: 0.48;
+    }
+
+    .bubble.redacted {
+      letter-spacing: 0.02em;
+    }
+
+    .input-bar {
+      border-top: 1px solid rgba(15,23,42,0.08);
+      padding: 12px 16px 10px;
+      background: rgba(255,255,255,0.92);
+    }
+
+    .input-shell {
+      min-height: 42px;
+      border-radius: 20px;
+      background: rgba(15,23,42,0.06);
+      color: rgba(15,23,42,0.58);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-shell.disabled {
+      background: rgba(15,23,42,0.12);
+      color: rgba(15,23,42,0.38);
+    }
+
+    .ghost-text {
+      white-space: pre;
+      font-size: 15px;
+    }
+
+    .cursor {
+      width: 1px;
+      height: 18px;
+      background: currentColor;
+      margin-left: 2px;
+      animation: blink 1s infinite steps(1);
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .overlay {
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      pointer-events: none;
+    }
+
+    .overlay.active {
+      pointer-events: auto;
+    }
+
+    .overlay-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.22);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.active .overlay-dim {
+      opacity: 1;
+    }
+
+    .modal {
+      width: min(100%, 320px);
+      border-radius: 24px;
+      background: rgba(245,247,252,0.97);
+      color: var(--text-dark);
+      padding: 18px;
+      box-shadow: 0 28px 48px rgba(0,0,0,0.3);
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .overlay.active .modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-tag {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(15,23,42,0.5);
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(15,23,42,0.7);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .option-btn {
+      min-height: 40px;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .option-btn.primary {
+      background: #0a84ff;
+      color: #fff;
+    }
+
+    .option-btn.secondary {
+      background: rgba(15,23,42,0.08);
+      color: rgba(15,23,42,0.7);
+    }
+
+    .option-btn.destructive {
+      background: #ff375f;
+      color: #fff;
+    }
+
+    .notifications {
+      z-index: 34;
+      padding: 58px 12px 0;
+      pointer-events: none;
+    }
+
+    .note {
+      pointer-events: auto;
+      border-radius: 18px;
+      background: rgba(18,22,30,0.72);
+      color: #fff;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 28px rgba(0,0,0,0.18);
+      overflow: hidden;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+      max-width: 100%;
+    }
+
+    .note-inner {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .note-title {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 3px;
+    }
+
+    .note-text {
+      font-size: 14px;
+      line-height: 1.32;
+    }
+
+    .note-time {
+      font-size: 12px;
+      color: rgba(255,255,255,0.68);
+      white-space: nowrap;
+    }
+
+    .note.system {
+      background: rgba(28, 34, 43, 0.82);
+    }
+
+    .note.message.parent .note-title { color: rgba(255, 212, 166, 0.95); }
+    .note.message.alex .note-title { color: rgba(190, 182, 255, 0.95); }
+    .note.message.helena .note-title { color: rgba(177, 245, 217, 0.95); }
+
+    .karaoke {
+      margin-top: 12px;
+    }
+
+    .karaoke-strip {
+      width: 100%;
+      max-width: none;
+      border-radius: 14px;
+      padding: 8px 12px 9px;
+      background: rgba(10,14,20,0.28);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .karaoke-strip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lyric-prev {
+      font-size: 11px;
+      color: rgba(255,255,255,0.48);
+      margin-bottom: 2px;
+      min-height: 13px;
+    }
+
+    .lyric-current {
+      font-size: 13px;
+      line-height: 1.22;
+      color: rgba(255,255,255,0.94);
+      text-shadow: 0 0 10px rgba(255,255,255,0.1);
+      transition: color 0.24s ease, transform 0.24s ease;
+    }
+
+    .lyric-current.chorus {
+      color: var(--gold);
+      font-size: 16px;
+      animation: pulseLyric 0.9s infinite ease-in-out;
+    }
+
+    .keyboard {
+      padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(245,247,252,0.96);
+      border-top: 1px solid rgba(15,23,42,0.06);
+    }
+
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .key {
+      height: 28px;
+      min-width: 24px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.98);
+      box-shadow: 0 1px 1px rgba(15,23,42,0.1);
+      color: rgba(15,23,42,0.62);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    .key.wide {
+      min-width: 54px;
+    }
+
+    @keyframes pulseLyric {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 16px rgba(255,215,0,0.16); }
+      50% { transform: scale(1.03); text-shadow: 0 0 22px rgba(255,215,0,0.35); }
+    }
+
+    .ambient {
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .droplets,
+    .crack,
+    .logo-lock,
+    .arrival-copy,
+    .final-note {
+      position: absolute;
+      inset: 0;
+    }
+
+    .droplet {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.26), rgba(255,255,255,0.04) 70%, transparent 72%);
+      opacity: 0;
+      animation: drip 10s linear forwards;
+      filter: blur(0.2px);
+    }
+
+    @keyframes drip {
+      0% { opacity: 0; transform: translateY(-12px) scale(0.8); }
+      10% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(120px) scale(1); }
+    }
+
+    .crack {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .crack.visible {
+      opacity: 1;
+    }
+
+    .crack::before {
+      content: "";
+      position: absolute;
+      left: 38%;
+      top: 22%;
+      width: 1px;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.45), rgba(255,255,255,0.08));
+      transform: rotate(39deg);
+      box-shadow: 0 0 6px rgba(255,255,255,0.1);
+    }
+
+    .logo-lock,
+    .arrival-copy,
+    .final-note {
+      display: none;
+    }
+
+    .logo-lock.visible,
+    .arrival-copy.visible,
+    .final-note.visible {
+      display: block;
+    }
+
+    .logo-lock {
+      z-index: 26;
+      background: rgba(11,14,19,0.18);
+    }
+
+    .logo-mark {
+      position: absolute;
+      inset: auto 28px 140px 28px;
+      padding: 20px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.98);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+
+    .logo-mark small {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .logo-mark strong {
+      display: block;
+      font-family: var(--mono-font);
+      font-size: 34px;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+    }
+
+    .arrival-copy {
+      z-index: 50;
+      text-align: center;
+      color: #fff;
+      padding: 0 28px 98px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .arrival-panel {
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(16, 20, 28, 0.55);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .arrival-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .arrival-title {
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .arrival-subtitle {
+      margin-top: 14px;
+      font-family: var(--mono-font);
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.9);
+      opacity: 0;
+      transition: opacity 0.7s ease 0.2s;
+    }
+
+    .arrival-panel.population .arrival-subtitle {
+      opacity: 1;
+    }
+
+    .continue-btn {
+      margin-top: 18px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: auto;
+      transition: opacity 0.8s ease;
+    }
+
+    .continue-btn.visible {
+      opacity: 1;
+    }
+
+    .fadeout {
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .fadeout.visible {
+      opacity: 1;
+    }
+
+    .ghost-flash {
+      position: absolute;
+      inset: auto 20px 124px 20px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 33;
+      pointer-events: none;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .ghost-flash.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 540px) {
+      .scene {
+        padding: 0;
+      }
+
+      .phone {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        padding: 0;
+      }
+
+      .screen {
+        border-radius: 0;
+      }
+
+      .notch {
+        top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="window-ambience"></div>
+    <div class="phone" id="phone">
+      <div class="notch"></div>
+      <div class="screen" id="screen">
+        <div class="wallpaper" id="wallpaper"></div>
+
+        <div class="layer sleep" id="sleepLayer">
+          <div class="sleep-copy">
+            <div class="notification-light"></div>
+            <div>Tap to wake</div>
+          </div>
+        </div>
+
+        <div class="layer lock-screen hidden" id="lockLayer">
+          <div class="status-bar">
+            <div id="lockStatusTime">9:41</div>
+            <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+          </div>
+          <div class="clock-wrap">
+            <div class="clock-time" id="lockClock">9:41</div>
+            <div class="clock-date" id="lockDate">Monday, March 30</div>
+          </div>
+          <div>
+            <div class="lock-preview">
+              <div class="lock-top"><span>Messages</span><span>now</span></div>
+              <div class="lock-from">Mom</div>
+              <div class="lock-text">Be brave sweetheart. We love you. 💛</div>
+            </div>
+            <div class="swipe-indicator" id="unlockArea">
+              <div class="swipe-pill"></div>
+              Swipe up to unlock
+              <div class="unlock-tap">or tap here</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer home hidden" id="homeLayer">
+          <div class="status-bar">
+            <div id="homeStatusTime">9:41</div>
+            <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+          </div>
+
+          <div class="readiness" id="readinessCard">
+            <div class="readiness-label">READINESS</div>
+            <div class="readiness-value" id="readinessValue">8%</div>
+          </div>
+
+          <div class="player-card" id="playerCard">
+            <div class="player-top">
+              <div class="album">TURN<br>FOR ME</div>
+              <div class="player-meta">
+                <div class="player-label">Now Playing</div>
+                <div class="track-title">Turn For Me</div>
+                <div class="track-artist">Unknown Artist</div>
+              </div>
+            </div>
+            <div class="karaoke">
+              <div class="karaoke-strip" id="karaokeStrip">
+                <div class="lyric-prev" id="lyricPrev"></div>
+                <div class="lyric-current" id="lyricCurrent"></div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-times"><span id="currentTimeLabel">0:00</span><span>2:41</span></div>
+            </div>
+            <div class="player-controls">
+              <button class="play-btn waiting" id="playBtn">Waiting</button>
+            </div>
+            <div class="player-helper" id="playerHelper">Waiting for Dr. Helena's track.</div>
+          </div>
+
+          <div class="thread-list" id="threadList">
+            <div class="thread-list-header">Messages</div>
+          </div>
+        </div>
+
+        <div class="layer thread-sheet" id="threadSheet">
+          <div class="thread-pane">
+            <div class="thread-handle" id="threadHandle"></div>
+            <div class="thread-header">
+              <div class="avatar" id="threadAvatar">A</div>
+              <div class="thread-header-title">
+                <strong id="threadTitle">Messages</strong>
+                <span id="threadSubtitle">iMessage</span>
+              </div>
+              <button class="mini-btn" id="closeThreadBtn">Close</button>
+            </div>
+            <div class="warning-banner" id="warningBanner">⚠ Monitored</div>
+            <div class="message-list" id="messageList">
+              <div class="day-stamp">Today</div>
+            </div>
+            <div class="input-bar">
+              <div class="input-shell" id="inputShell">
+                <span class="ghost-text" id="ghostText">iMessage</span>
+                <span class="cursor" id="ghostCursor"></span>
+              </div>
+            </div>
+            <div class="keyboard" id="keyboard">
+              <div class="key-row">
+                <div class="key">Q</div><div class="key">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div><div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div>
+              </div>
+              <div class="key-row">
+                <div class="key">A</div><div class="key">S</div><div class="key">D</div><div class="key">F</div><div class="key">G</div><div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div>
+              </div>
+              <div class="key-row">
+                <div class="key wide">⇧</div><div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div><div class="key">B</div><div class="key">N</div><div class="key">M</div><div class="key wide">⌫</div>
+              </div>
+              <div class="key-row">
+                <div class="key wide">123</div><div class="key wide">space</div><div class="key wide">return</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer notifications">
+          <div class="note-stack" id="noteStack"></div>
+          <div class="ghost-flash" id="ghostFlash">1 conversation archived</div>
+        </div>
+
+        <div class="layer ambient" id="ambientLayer">
+          <div class="droplets" id="droplets"></div>
+          <div class="crack" id="crack"></div>
+          <div class="logo-lock" id="logoLock">
+            <div class="status-bar">
+              <div id="arrivalStatusTime">9:41</div>
+              <div class="status-icons"><span>5G</span><span>▮▮▮</span><span>88%</span></div>
+            </div>
+            <div class="logo-mark">
+              <small>Restoration Springs</small>
+              <strong>WELCOME<br>CENTRE</strong>
+            </div>
+          </div>
+          <div class="arrival-copy" id="arrivalCopy">
+            <div class="arrival-panel" id="arrivalPanel">
+              <div class="arrival-title" id="arrivalTitle">"Welcome. We're so glad you're here."</div>
+              <div class="arrival-subtitle" id="arrivalSubtitle">RESTORATION SPRINGS — Population: You</div>
+              <button class="continue-btn" id="continueBtn">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer overlay" id="overlay">
+          <div class="overlay-dim"></div>
+          <div class="modal" id="modal"></div>
+        </div>
+
+        <div class="layer fadeout" id="fadeout"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="song" preload="auto" crossorigin="anonymous">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20for%20Me.mp3" type="audio/mpeg">
+    <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20for%20Me.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    const LYRICS = [
+      {t:0.525, text:"I turned water into wine"},
+      {t:4.51, text:"And made a blind man see"},
+      {t:7.41, text:"I have 5,000 people to feed"},
+      {t:11.005, text:"But can't make you turn for me"},
+      {t:20.77, text:"I got this crown of thorns on my head"},
+      {t:24.628, text:"And they nailed me to a tree"},
+      {t:28.0, text:"It's not that I wanted to be dead"},
+      {t:31.17, text:"but I wanted you to Turn For Me"},
+      {t:34.41, text:"TURN FOR ME", chorus:true},
+      {t:36.9, text:"OH PLEASE", chorus:true},
+      {t:38.79, text:"TURN FOR ME", chorus:true},
+      {t:40.85, text:"Just Turn For Me", chorus:true},
+      {t:44.114, text:"Oh, won't you"},
+      {t:45.52, text:"TURN FOR ME?", chorus:true},
+      {t:61.085, text:"I had a flock"},
+      {t:62.84, text:"of sheep in my arms"},
+      {t:65.588, text:"And Peter denied me three times"},
+      {t:68.72, text:"And Thomas saw the holes in my hands"},
+      {t:71.93, text:"But still he needed a sign"},
+      {t:75.01, text:"I washed Mary Magdalene's feet"},
+      {t:78.697, text:"I even died for your sins"},
+      {t:82.48, text:"You say you believe in me"},
+      {t:84.95, text:"But you refuse to"},
+      {t:86.42, text:"Turn In The End"},
+      {t:88.38, text:"TURN FOR ME", chorus:true},
+      {t:90.96, text:"Oh PLEASE", chorus:true},
+      {t:92.86, text:"TURN FOR ME", chorus:true},
+      {t:94.94, text:"Just Turn For Me", chorus:true},
+      {t:98.285, text:"Oh won't you"},
+      {t:99.53, text:"TURN FOR ME", chorus:true},
+      {t:129.062, text:"I washed Mary Magdalene's feet"},
+      {t:132.777, text:"I even died for your sins"},
+      {t:136.56, text:"You say you believe in me"},
+      {t:139.508, text:"But you refuse to turn"},
+      {t:141.27, text:"In the END"},
+      {t:143.14, text:"The END"},
+      {t:146.251, text:"Turn For Me", chorus:true},
+      {t:148.845, text:"Oh Please", chorus:true},
+      {t:150.34, text:"TURN FOR ME", chorus:true},
+      {t:152.41, text:"Just Turn For Me", chorus:true},
+      {t:155.588, text:"Won't you"},
+      {t:156.27, text:"Turn For Me", chorus:true},
+    ];
+
+    const PARENT_MSGS = [
+      {t:1, from:"mom", text:"Be brave sweetheart. We love you. 💛", lockscreen:true},
+      {t:18, from:"dad", text:"The drive was hard for us too."},
+      {t:24, from:"mom", text:"Dr. Helena says the first week is the hardest. Then it gets easier."},
+      {t:31, from:"dad", text:"We spoke to Pastor James. He's very optimistic."},
+      {t:38, from:"mom", text:"Please don't be angry with us."},
+      {t:45, from:"dad", text:"This is what the doctor recommended."},
+      {t:51, from:"mom", text:"We had no other choice. 💛"},
+      {t:70, from:"mom", text:"We prayed about this for months."},
+      {t:102, from:"dad", text:"Your mother cried the whole way home. But we know this is right."},
+      {t:118, from:"mom", text:"Dr. Helena says you can call us on Sundays."},
+      {t:144, from:"mom", text:"We love you more than you know. 💛"},
+      {t:154, from:"mom", text:"Text us when you arrive."},
+    ];
+
+    const ALEX_MSGS = [
+      {t:12, text:"hey, where are you? you weren't at school today"},
+      {t:26, text:"your mom said you're going somewhere for a few weeks??"},
+      {t:42, text:"that's weird, are you okay?"},
+      {t:72, text:"i looked up restoration springs"},
+      {t:76, text:"that's a conversion place"},
+      {t:80, text:"please call me"},
+      {t:98, text:"i tried calling. it went to voicemail"},
+      {t:106, text:"hello??"},
+      {t:116, text:"i'm not going to stop texting you"},
+      {t:121, text:"i don't care what they say"},
+      {t:126, text:"you're not broken"},
+      {t:131, text:"please remember that"},
+      {t:136, text:"💜"},
+    ];
+
+    const HELENA_MSGS = [
+      {t:4, text:"I've sent you something to listen to before intake. Press play when you're ready. 🌸", preplay:true},
+      {t:54, text:"Welcome! We're so glad you're on your way! 🌸"},
+      {t:86, text:"Just a few things before you arrive! 😊"},
+      {t:92, text:"Intake will use the name held in your parent/guardian records."},
+      {t:100, text:"Your treatment pathway has been initialized. Everything is in order!"},
+      {t:114, text:"We have a lovely room ready for you. 🌿"},
+      {t:145, text:"Remember: this is a brave step. We're here for you."},
+      {t:155, text:"Welcome to Restoration Springs. 🌸"},
+    ];
+
+    const SYSTEM_MSGS = [
+      {t:48, text:"Restoration Springs would like to send you notifications", action:"allow_deny_same"},
+      {t:56, text:"Restoration Springs — Terms of Service", action:"accept_only"},
+      {t:61, text:"Enable location sharing for your safety", action:"share_only"},
+      {t:66, text:"Your contact list has been shared with your treatment team", action:"ok_only"},
+      {t:92.5, text:"Intake name confirmed per parent/guardian records.", action:null},
+      {t:104, text:"Confidentiality agreement signed ✓", action:null},
+      {t:96, text:"Contact categorization in progress...", action:null},
+      {t:100, text:"Media library scan initiated...", action:null},
+      {t:108, text:"Browsing history archived for therapeutic review...", action:null},
+      {t:100, text:"Call from Alex blocked during intake review.", action:null},
+      {t:132, text:"Mute notifications from: Alex?", action:"mute_keep"},
+      {t:138, text:"Clear recent photos?", action:"clear_later"},
+      {t:144, text:"Non-approved contact detected: Alex", action:"archive_only"},
+      {t:149, text:"Replace favourite contact with: Dr. Helena?", action:"replace_favorite"},
+      {t:154, text:"Contact: Alex — [Delete]", action:"delete_auto_5s"},
+      {t:157, text:"Typing disabled during intake period.", action:null},
+      {t:158.2, text:"READINESS: 34%", action:null},
+      {t:159.4, text:"Welcome to Restoration Springs", action:null},
+      {t:160.6, text:"Room assigned: Cedar Wing, Room 7", action:null},
+      {t:161.8, text:"Orientation: 3:00 PM", action:null},
+      {t:163, text:"Chapel service: 6:00 PM", action:null},
+      {t:164.2, text:"Treatment team: Dr. Helena, Dr. Straightwell, Pastor Marlowe", action:null},
+      {t:165.4, text:"Your healing journey begins now.", action:null},
+    ];
+
+    const GHOST_DRAFTS = [
+      {t:34, text:"come back", thread:"parent", typeSpeed:48, holdTime:3200, eraseSpeed:34},
+      {t:48, text:"please", thread:"parent", typeSpeed:48, holdTime:2600, eraseSpeed:34},
+      {t:62, text:"i don't want this", thread:"parent", typeSpeed:52, holdTime:3200, eraseSpeed:36},
+      {t:112, text:"i'm scared", thread:"alex", typeSpeed:58, holdTime:3600, eraseSpeed:34},
+      {t:141, text:"i am so lost. i'll miss you", thread:"alex", typeSpeed:62, holdTime:3600, eraseSpeed:38},
+    ];
+
+    const DOM = {
+      phone: document.getElementById("phone"),
+      wallpaper: document.getElementById("wallpaper"),
+      sleepLayer: document.getElementById("sleepLayer"),
+      lockLayer: document.getElementById("lockLayer"),
+      homeLayer: document.getElementById("homeLayer"),
+      unlockArea: document.getElementById("unlockArea"),
+      lockClock: document.getElementById("lockClock"),
+      lockDate: document.getElementById("lockDate"),
+      lockStatusTime: document.getElementById("lockStatusTime"),
+      homeStatusTime: document.getElementById("homeStatusTime"),
+      arrivalStatusTime: document.getElementById("arrivalStatusTime"),
+      threadList: document.getElementById("threadList"),
+      threadSheet: document.getElementById("threadSheet"),
+      threadAvatar: document.getElementById("threadAvatar"),
+      threadTitle: document.getElementById("threadTitle"),
+      threadSubtitle: document.getElementById("threadSubtitle"),
+      messageList: document.getElementById("messageList"),
+      closeThreadBtn: document.getElementById("closeThreadBtn"),
+      threadHandle: document.getElementById("threadHandle"),
+      warningBanner: document.getElementById("warningBanner"),
+      inputShell: document.getElementById("inputShell"),
+      keyboard: document.getElementById("keyboard"),
+      ghostText: document.getElementById("ghostText"),
+      ghostCursor: document.getElementById("ghostCursor"),
+      noteStack: document.getElementById("noteStack"),
+      readinessCard: document.getElementById("readinessCard"),
+      readinessValue: document.getElementById("readinessValue"),
+      progressFill: document.getElementById("progressFill"),
+      currentTimeLabel: document.getElementById("currentTimeLabel"),
+      playBtn: document.getElementById("playBtn"),
+      playerHelper: document.getElementById("playerHelper"),
+      karaokeStrip: document.getElementById("karaokeStrip"),
+      lyricPrev: document.getElementById("lyricPrev"),
+      lyricCurrent: document.getElementById("lyricCurrent"),
+      overlay: document.getElementById("overlay"),
+      modal: document.getElementById("modal"),
+      droplets: document.getElementById("droplets"),
+      crack: document.getElementById("crack"),
+      logoLock: document.getElementById("logoLock"),
+      arrivalCopy: document.getElementById("arrivalCopy"),
+      arrivalPanel: document.getElementById("arrivalPanel"),
+      continueBtn: document.getElementById("continueBtn"),
+      fadeout: document.getElementById("fadeout"),
+      ghostFlash: document.getElementById("ghostFlash"),
+      song: document.getElementById("song"),
+    };
+
+    const THREADS = {
+      parent: {id:"parent", title:"Mom & Dad", subtitle:"Messages", avatar:"💛", avatarClass:"parent"},
+      alex: {id:"alex", title:"Alex", subtitle:"iMessage", avatar:"💜", avatarClass:"alex"},
+      helena: {id:"helena", title:"Dr. Helena", subtitle:"Messages", avatar:"🌸", avatarClass:"helena"},
+    };
+
+    const state = {
+      phase: "SLEEP",
+      clock: 0,
+      playbackStarted: false,
+      homeLayerShown: false,
+      preludeStarted: false,
+      preludeStart: 0,
+      pendingPrelude: [],
+      helenaTrackReady: false,
+      guidedAlexDone: false,
+      guidedHelenaDone: false,
+      preludeTimers: [],
+      timelineStart: 0,
+      audioUnlocked: false,
+      audioFailed: false,
+      timelinePaused: false,
+      timelinePausedAt: 0,
+      pauseStartedAt: 0,
+      accumulatedPause: 0,
+      pausedSongTime: 0,
+      activeThread: null,
+      threadsOpened: [],
+      unread: {parent: 1, alex: 0, helena: 0},
+      messages: {parent: [], alex: [], helena: []},
+      notes: [],
+      noteCounter: 0,
+      noteTimeout: null,
+      modalQueue: [],
+      currentModal: null,
+      fired: new Set(),
+      lyricIndex: -1,
+      ghostDraftsWitnessed: 0,
+      ghostDraft: null,
+      typingDisabled: false,
+      wallpaperSat: 1,
+      readiness: 0,
+      readinessSteps: [8, 11, 15, 18, 22, 25, 27, 29, 31, 32, 34],
+      readinessIndex: -1,
+      alexArchived: false,
+      alexRedacted: false,
+      photosCleared: false,
+      contactRemoved: false,
+      alexMuted: false,
+      alexFavouriteRemoved: false,
+      nameEntered: "",
+      arrivalStarted: false,
+      arrivalStartTime: 0,
+      arrivalBaseClock: 0,
+      resultDispatched: false,
+      pendingDeleteTimer: null,
+      arrivalSilence: false,
+      threadDragStart: null,
+      unlockStart: null,
+      unlockMoved: false,
+    };
+
+    const audioCtxState = {
+      ctx: null,
+      rumbleOsc: null,
+      rumbleGain: null,
+      noiseSource: null,
+      noiseGain: null,
+      noiseFilter: null,
+      ambienceIntervals: [],
+    };
+
+    function init() {
+      updateDeviceTime();
+      seedInitialMessages();
+      renderThreads();
+      bindEvents();
+      requestAnimationFrame(loop);
+      setInterval(updateDeviceTime, 30000);
+    }
+
+    function seedInitialMessages() {
+      state.messages.parent.push({
+        sender: "Mom",
+        side: "other",
+        text: "Be brave sweetheart. We love you. 💛",
+        time: 1,
+      });
+      state.fired.add("p-1-Be brave sweetheart. We love you. 💛");
+    }
+
+    function bindEvents() {
+      DOM.sleepLayer.addEventListener("click", wakePhone);
+      DOM.playBtn.addEventListener("click", () => {
+        if (!state.helenaTrackReady) {
+          DOM.playerHelper.textContent = "Wait for Dr. Helena to send the audio file.";
+          return;
+        }
+        if (state.playbackStarted && state.audioFailed) {
+          retrySongPlayback();
+          return;
+        }
+        startPlayback();
+      });
+      DOM.closeThreadBtn.addEventListener("click", closeThread);
+      DOM.threadHandle.addEventListener("pointerdown", startThreadDrag);
+      DOM.threadSheet.addEventListener("pointermove", onThreadDrag);
+      DOM.threadSheet.addEventListener("pointerup", endThreadDrag);
+      DOM.threadSheet.addEventListener("pointercancel", endThreadDrag);
+      DOM.unlockArea.addEventListener("pointerdown", startUnlockGesture);
+      DOM.unlockArea.addEventListener("pointermove", moveUnlockGesture);
+      DOM.unlockArea.addEventListener("pointerup", endUnlockGesture);
+      DOM.unlockArea.addEventListener("pointercancel", endUnlockGesture);
+      DOM.continueBtn.addEventListener("click", continueOut);
+      DOM.song.addEventListener("ended", onSongEnded);
+      DOM.song.addEventListener("error", () => { state.audioFailed = true; });
+      DOM.song.addEventListener("canplay", () => {
+        if (state.audioFailed && state.playbackStarted && !state.arrivalStarted) retrySongPlayback();
+      });
+    }
+
+    function updateDeviceTime() {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+      const date = now.toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"});
+      DOM.lockClock.textContent = time;
+      DOM.lockStatusTime.textContent = time;
+      DOM.homeStatusTime.textContent = time;
+      DOM.arrivalStatusTime.textContent = time;
+      DOM.lockDate.textContent = date;
+    }
+
+    function wakePhone() {
+      state.phase = "UNLOCKED";
+      DOM.sleepLayer.classList.add("hidden");
+      DOM.lockLayer.classList.remove("hidden");
+      ensureAudioContext();
+      startBusAmbience();
+    }
+
+    function startUnlockGesture(e) {
+      if (state.phase !== "UNLOCKED") return;
+      state.unlockStart = e.clientY;
+      state.unlockMoved = false;
+      try { DOM.unlockArea.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function moveUnlockGesture(e) {
+      if (state.unlockStart == null) return;
+      const dy = Math.min(0, e.clientY - state.unlockStart);
+      if (Math.abs(dy) > 10) state.unlockMoved = true;
+      DOM.lockLayer.style.transform = `translateY(${dy}px)`;
+    }
+
+    function endUnlockGesture(e) {
+      if (state.unlockStart == null) return;
+      const dy = e.clientY - state.unlockStart;
+      DOM.lockLayer.style.transform = "";
+      if (dy < -45 || !state.unlockMoved) unlockPhone();
+      state.unlockStart = null;
+      state.unlockMoved = false;
+    }
+
+    function unlockPhone() {
+      if (state.homeLayerShown) return;
+      state.homeLayerShown = true;
+      DOM.lockLayer.classList.add("hidden");
+      DOM.homeLayer.classList.remove("hidden");
+      openThread("parent");
+      startPrelude();
+    }
+
+    function startPlayback() {
+      if (state.playbackStarted || !state.helenaTrackReady) return;
+      state.playbackStarted = true;
+      state.timelineStart = performance.now();
+      state.phase = "PLAYBACK";
+      DOM.playBtn.textContent = "Playing";
+      DOM.playBtn.classList.add("playing");
+      DOM.playBtn.classList.remove("waiting");
+      DOM.playerHelper.textContent = "Dr. Helena's track is playing.";
+      ensureAudioContext();
+      startBusAmbience();
+      const playPromise = DOM.song.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          state.audioFailed = true;
+          DOM.playBtn.textContent = "Tap for sound";
+          DOM.playBtn.classList.remove("playing");
+          DOM.playerHelper.textContent = "Tap again if the track was blocked.";
+        });
+      }
+    }
+
+    function retrySongPlayback() {
+      ensureAudioContext();
+      const playPromise = DOM.song.play();
+      DOM.playBtn.textContent = "Playing";
+      DOM.playBtn.classList.add("playing");
+      DOM.playBtn.classList.remove("waiting");
+      DOM.playerHelper.textContent = "Dr. Helena's track is playing.";
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.then(() => {
+          state.audioFailed = false;
+        }).catch(() => {
+          state.audioFailed = true;
+          DOM.playBtn.textContent = "Tap for sound";
+          DOM.playBtn.classList.remove("playing");
+          DOM.playerHelper.textContent = "Tap again if the track was blocked.";
+        });
+      }
+    }
+
+    function startPrelude() {
+      if (state.preludeStarted) return;
+      state.preludeStarted = true;
+      state.preludeStart = performance.now();
+      DOM.playerHelper.textContent = "The player is quiet. Your phone still feels like yours.";
+      state.pendingPrelude = [
+        {at: 1800, key: "pre-helena", run: () => {
+          state.fired.add("h-4-I've sent you something to listen to before intake. Press play when you're ready. 🌸");
+          addMessage("helena", "Dr. Helena", "I've sent you something to listen to before intake. Press play when you're ready. 🌸", -1);
+          showNote({type:"message", thread:"helena", title:"Dr. Helena", text:"Audio attachment: Turn For Me", time:0});
+          state.helenaTrackReady = true;
+          DOM.playBtn.textContent = "Play";
+          DOM.playBtn.classList.remove("waiting");
+          DOM.playerHelper.textContent = "Dr. Helena sent an audio file.";
+          renderThreads();
+          guidePreludeHelena();
+        }},
+      ];
+    }
+
+    function guidePreludeHelena() {
+      if (state.guidedHelenaDone) return;
+      state.guidedHelenaDone = true;
+      state.preludeTimers.push(window.setTimeout(() => {
+        if (!state.playbackStarted) openThread("helena");
+      }, 1500));
+      state.preludeTimers.push(window.setTimeout(() => {
+        if (!state.playbackStarted && state.activeThread === "helena") {
+          closeThread();
+          DOM.playerHelper.textContent = "Press play. Dr. Helena wants you to listen before intake.";
+        }
+      }, 6200));
+    }
+
+    function guideAlexBeat() {
+      if (state.guidedAlexDone || state.arrivalStarted) return;
+      state.guidedAlexDone = true;
+      state.preludeTimers.push(window.setTimeout(() => {
+        if (!state.activeThread) openThread("alex");
+      }, 4200));
+      state.preludeTimers.push(window.setTimeout(() => {
+        if (state.activeThread === "alex" && !state.ghostDraft) {
+          DOM.ghostText.textContent = "...";
+          DOM.inputShell.classList.remove("disabled");
+        }
+      }, 7000));
+      state.preludeTimers.push(window.setTimeout(() => {
+        if (state.activeThread === "alex") {
+          openThread("parent");
+        }
+      }, 10500));
+    }
+
+    function ensureAudioContext() {
+      if (audioCtxState.ctx) {
+        audioCtxState.ctx.resume();
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtxState.ctx = new Ctx();
+    }
+
+    function startBusAmbience() {
+      const ctx = audioCtxState.ctx;
+      if (!ctx || audioCtxState.rumbleOsc) return;
+
+      const rumbleOsc = ctx.createOscillator();
+      const rumbleGain = ctx.createGain();
+      rumbleOsc.type = "sine";
+      rumbleOsc.frequency.value = 40;
+      rumbleGain.gain.value = 0.018;
+      rumbleOsc.connect(rumbleGain).connect(ctx.destination);
+      rumbleOsc.start();
+
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+
+      const noiseSource = ctx.createBufferSource();
+      const noiseGain = ctx.createGain();
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.value = 180;
+      noiseFilter.Q.value = 0.6;
+      noiseGain.gain.value = 0.01;
+      noiseSource.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noiseSource.start();
+
+      audioCtxState.rumbleOsc = rumbleOsc;
+      audioCtxState.rumbleGain = rumbleGain;
+      audioCtxState.noiseSource = noiseSource;
+      audioCtxState.noiseGain = noiseGain;
+      audioCtxState.noiseFilter = noiseFilter;
+
+      const turnSignal = window.setInterval(() => {
+        if (state.arrivalStarted) return;
+        playTone("square", 720, 0.03, 0.01);
+      }, 2100);
+      const chassisCreak = window.setInterval(() => {
+        if (state.arrivalStarted) return;
+        playNoise(0.08, 0.006, 700);
+      }, 5300);
+      const airBrakeHiss = window.setInterval(() => {
+        if (state.arrivalStarted || state.playbackStarted) return;
+        playNoise(0.22, 0.005, 1400);
+      }, 7600);
+      audioCtxState.ambienceIntervals = [turnSignal, chassisCreak, airBrakeHiss];
+    }
+
+    function stopBusAmbience() {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      audioCtxState.ambienceIntervals.forEach(id => clearInterval(id));
+      audioCtxState.ambienceIntervals = [];
+      if (audioCtxState.rumbleGain) {
+        const now = ctx.currentTime;
+        audioCtxState.rumbleGain.gain.cancelScheduledValues(now);
+        audioCtxState.rumbleGain.gain.setValueAtTime(audioCtxState.rumbleGain.gain.value, now);
+        audioCtxState.rumbleGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      }
+      if (audioCtxState.noiseGain) {
+        const now = ctx.currentTime;
+        audioCtxState.noiseGain.gain.cancelScheduledValues(now);
+        audioCtxState.noiseGain.gain.setValueAtTime(audioCtxState.noiseGain.gain.value, now);
+        audioCtxState.noiseGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      }
+      window.setTimeout(() => {
+        try { audioCtxState.rumbleOsc && audioCtxState.rumbleOsc.stop(); } catch (_) {}
+        try { audioCtxState.noiseSource && audioCtxState.noiseSource.stop(); } catch (_) {}
+      }, 450);
+    }
+
+    function playTone(type, frequency, duration, gainValue) {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(gainValue, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function playNoise(duration, gainValue, filterFreq) {
+      const ctx = audioCtxState.ctx;
+      if (!ctx) return;
+      const buffer = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * duration), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      src.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.value = filterFreq;
+      gain.gain.setValueAtTime(gainValue, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start();
+      src.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function playNotificationSound(kind) {
+      if (kind === "message") {
+        playTone("sine", 880, 0.05, 0.03);
+        window.setTimeout(() => playTone("sine", 1046, 0.06, 0.025), 50);
+      } else if (kind === "system") {
+        playTone("sine", 440, 0.1, 0.03);
+      } else if (kind === "tap") {
+        playNoise(0.025, 0.008, 1800);
+      } else if (kind === "delete") {
+        playNoise(0.2, 0.022, 900);
+      } else if (kind === "wallpaper") {
+        playTone("sine", 220, 0.9, 0.012);
+        playTone("sine", 330, 1.1, 0.01);
+      } else if (kind === "ghost") {
+        playNoise(0.012, 0.004, 2200);
+      } else if (kind === "backspace") {
+        playNoise(0.01, 0.0035, 1600);
+      }
+    }
+
+    function currentTimelineTime() {
+      if (!state.playbackStarted) return 0;
+      if (state.timelinePaused) return state.timelinePausedAt;
+      if (state.arrivalStarted) {
+        return state.arrivalBaseClock + ((performance.now() - state.arrivalStartTime) / 1000);
+      }
+      const audioTime = DOM.song.currentTime;
+      if (!Number.isNaN(audioTime) && audioTime > 0) return audioTime;
+      return Math.max(0, (performance.now() - state.timelineStart - state.accumulatedPause) / 1000);
+    }
+
+    function loop() {
+      if (state.preludeStarted && !state.playbackStarted) {
+        runPrelude();
+      }
+      if (state.playbackStarted) {
+        state.clock = currentTimelineTime();
+        updatePhase();
+        runTimeline();
+        updateKaraoke();
+        updateProgress();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function updatePhase() {
+      const t = state.clock;
+      let phase = state.phase;
+      if (state.arrivalStarted) phase = "ARRIVAL";
+      else if (t >= 158) phase = "ARRIVAL";
+      else if (t >= 88) phase = "SEVERANCE";
+      else if (t >= 61) phase = "INTAKE";
+      else if (t >= 34) phase = "COMPLIANCE";
+      else if (t >= 13) phase = "PRESSURE";
+      else phase = "PLAYBACK";
+      state.phase = phase;
+      if (phase === "INTAKE" || phase === "SEVERANCE") maybeSpawnDroplet();
+    }
+
+    function runPrelude() {
+      const elapsed = performance.now() - state.preludeStart;
+      state.pendingPrelude = state.pendingPrelude.filter(item => {
+        if (elapsed >= item.at) {
+          item.run();
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function runTimeline() {
+      const t = state.clock;
+      for (const msg of PARENT_MSGS) {
+        const id = `p-${msg.t}-${msg.text}`;
+        if (!state.fired.has(id) && t >= msg.t) {
+          state.fired.add(id);
+          addMessage("parent", msg.from === "dad" ? "Dad" : "Mom", msg.text, msg.t);
+        }
+      }
+
+      for (const msg of ALEX_MSGS) {
+        const id = `a-${msg.t}-${msg.text}`;
+        if (!state.fired.has(id) && t >= msg.t) {
+          state.fired.add(id);
+          addMessage("alex", "Alex", msg.text, msg.t);
+        }
+      }
+
+      for (const msg of HELENA_MSGS) {
+        const id = `h-${msg.t}-${msg.text}`;
+        if (!state.fired.has(id) && t >= msg.t) {
+          state.fired.add(id);
+          addMessage("helena", "Dr. Helena", msg.text, msg.t);
+        }
+      }
+
+      for (const sys of SYSTEM_MSGS) {
+        const id = `s-${sys.t}-${sys.text}`;
+        if (!state.fired.has(id) && t >= sys.t) {
+          state.fired.add(id);
+          handleSystemEvent(sys);
+        }
+      }
+
+      for (const ghost of GHOST_DRAFTS) {
+        const id = `g-${ghost.t}-${ghost.text}`;
+        if (!state.fired.has(id) && t >= ghost.t) {
+          state.fired.add(id);
+          runGhostDraft(ghost);
+        }
+      }
+
+      if (t >= 158 && !state.fired.has("bus-stop")) {
+        state.fired.add("bus-stop");
+        beginArrival();
+      }
+      if (t >= 160 && !state.fired.has("welcome-final")) {
+        state.fired.add("welcome-final");
+        showArrivalWelcome();
+      }
+      if (t >= 163 && !state.fired.has("arrival-population")) {
+        state.fired.add("arrival-population");
+        showArrivalPopulation();
+      }
+      if (t >= 165 && !state.fired.has("arrival-continue")) {
+        state.fired.add("arrival-continue");
+        showArrivalContinue();
+      }
+    }
+
+    function addMessage(threadId, sender, text, time) {
+      if (threadId === "alex" && state.alexArchived) return;
+      const message = {
+        sender,
+        side: "other",
+        text,
+        time,
+      };
+      state.messages[threadId].push(message);
+      if (threadId === "alex" && state.alexRedacted && sender === "Alex") {
+        message.redacted = true;
+      }
+      if (state.activeThread !== threadId) state.unread[threadId] += 1;
+      renderThreads();
+      if (state.activeThread === threadId) renderThread(threadId);
+      showNote({
+        type: "message",
+        thread: threadId,
+        title: sender,
+        text,
+        time,
+      });
+      playNotificationSound("message");
+      if (threadId === "alex" && text === "hey, where are you? you weren't at school today") {
+        guideAlexBeat();
+      }
+    }
+
+    function handleSystemEvent(sys) {
+      if (sys.text === "Typing disabled during intake period.") {
+        state.typingDisabled = true;
+        if (state.activeThread) renderThread(state.activeThread);
+      }
+      showNote({type:"system", title:"System", text:sys.text, time:sys.t});
+      if (sys.action) {
+        queueModal(sys);
+      } else if (sys.text.startsWith("READINESS: 34%")) {
+        setReadiness(34);
+      } else {
+        degradeWallpaper(0.04);
+      }
+      playNotificationSound("system");
+    }
+
+    function queueModal(sys) {
+      state.modalQueue.push(sys);
+      if (!state.currentModal) showNextModal();
+    }
+
+    function showNextModal() {
+      if (state.currentModal || !state.modalQueue.length || state.arrivalStarted) return;
+      state.currentModal = state.modalQueue.shift();
+      pauseTimelineForModal();
+      renderNotes();
+      renderModal(state.currentModal);
+    }
+
+    function renderModal(sys) {
+      DOM.overlay.classList.add("active");
+      if (sys.action === "allow_deny_same") {
+        DOM.modal.innerHTML = modalShell("Permission Request", sys.text, [
+          actionButton("Don't Allow", "secondary", () => resolveAction(sys, "deny")),
+          actionButton("Allow", "primary", () => resolveAction(sys, "allow")),
+        ]);
+      } else if (sys.action === "accept_only") {
+        DOM.modal.innerHTML = modalShell("Terms", sys.text, [
+          actionButton("I Accept", "primary", () => resolveAction(sys, "accept")),
+        ]);
+      } else if (sys.action === "share_only") {
+        DOM.modal.innerHTML = modalShell("Location Services", sys.text, [
+          actionButton("Share Location", "primary", () => resolveAction(sys, "share")),
+        ]);
+      } else if (sys.action === "ok_only") {
+        DOM.modal.innerHTML = modalShell("Treatment Team", sys.text, [
+          actionButton("OK", "primary", () => resolveAction(sys, "ok")),
+        ]);
+      } else if (sys.action === "archive_keep") {
+        DOM.modal.innerHTML = modalShell("Monitoring Alert", "Non-approved contact detected. Archive this conversation?", [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Archive", "primary", () => resolveAction(sys, "archive")),
+        ]);
+      } else if (sys.action === "clear_later") {
+        DOM.modal.innerHTML = modalShell("Media Review", sys.text, [
+          actionButton("Later", "secondary", () => resolveAction(sys, "later")),
+          actionButton("Clear", "primary", () => resolveAction(sys, "clear")),
+        ]);
+      } else if (sys.action === "mute_keep") {
+        DOM.modal.innerHTML = modalShell("Notification Settings", sys.text, [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Mute", "primary", () => resolveAction(sys, "mute")),
+        ]);
+      } else if (sys.action === "archive_only") {
+        DOM.modal.innerHTML = modalShell("Monitoring Alert", "Non-approved contact must be archived before arrival.", [
+          actionButton("Archive", "primary", () => resolveAction(sys, "archive")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">This conversation has been flagged as incompatible with treatment.</div>");
+      } else if (sys.action === "replace_favorite") {
+        DOM.modal.innerHTML = modalShell("Favorites", sys.text, [
+          actionButton("Replace", "primary", () => resolveAction(sys, "replace")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">Dr. Helena will become your priority contact during intake.</div>");
+      } else if (sys.action === "remove_keep") {
+        DOM.modal.innerHTML = modalShell("Favorites", sys.text, [
+          actionButton("Keep", "secondary", () => resolveAction(sys, "keep")),
+          actionButton("Remove", "primary", () => resolveAction(sys, "remove")),
+        ]);
+      } else if (sys.action === "delete_auto_5s") {
+        DOM.modal.innerHTML = modalShell("Contact Card", "Alex", [
+          actionButton("Delete", "destructive", () => resolveAction(sys, "delete")),
+        ], "<div class=\"modal-body\" style=\"margin-top:8px;\">If you don't act, treatment protocol will remove this contact automatically.</div>");
+        state.pendingDeleteTimer = window.setTimeout(() => resolveAction(sys, "auto"), 5000);
+      }
+      wireModalButtons();
+    }
+
+    function modalShell(tag, title, buttons, extra = "") {
+      return `
+        <div class="modal-tag">${tag}</div>
+        <div class="modal-title">${title}</div>
+        <div class="modal-body">For your safety and wellbeing, we need to complete this step before arrival.</div>
+        ${extra}
+        <div class="modal-actions">${buttons.join("")}</div>
+      `;
+    }
+
+    function actionButton(label, kind, handler) {
+      const id = `btn-${Math.random().toString(36).slice(2, 9)}`;
+      modalHandlers[id] = handler;
+      return `<button class="option-btn ${kind}" data-handler="${id}">${label}</button>`;
+    }
+
+    const modalHandlers = {};
+
+    function wireModalButtons() {
+      DOM.modal.querySelectorAll("[data-handler]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playNotificationSound("tap");
+          const fn = modalHandlers[btn.dataset.handler];
+          if (fn) fn();
+          delete modalHandlers[btn.dataset.handler];
+        });
+      });
+    }
+
+    function resolveAction(sys, choice) {
+      if (state.currentModal?.action === "delete_auto_5s" && state.pendingDeleteTimer) {
+        clearTimeout(state.pendingDeleteTimer);
+        state.pendingDeleteTimer = null;
+      }
+
+      if (sys.action === "allow_deny_same" || sys.action === "accept_only" || sys.action === "share_only" || sys.action === "ok_only") {
+        bumpReadiness();
+      }
+
+      if (sys.action === "archive_keep") {
+        if (choice === "archive") {
+          state.alexArchived = true;
+          state.unread.alex = 0;
+          if (state.activeThread === "alex") closeThread();
+          flashGhost("1 conversation archived");
+        } else {
+          state.alexRedacted = true;
+          if (state.activeThread === "alex") renderThread("alex");
+          if (!state.activeThread) openThread("alex");
+        }
+        bumpReadiness();
+        frictionLoss();
+      }
+
+      if (sys.action === "archive_only") {
+        state.alexArchived = true;
+        state.unread.alex = 0;
+        if (state.activeThread === "alex") closeThread();
+        flashGhost("1 conversation archived");
+        bumpReadiness();
+        frictionLoss();
+      }
+
+      if (sys.action === "clear_later") {
+        state.photosCleared = choice === "clear";
+        bumpReadiness();
+      }
+
+      if (sys.action === "mute_keep") {
+        state.alexMuted = choice === "mute";
+        state.messages.alex.push({
+          sender: "System",
+          side: "system",
+          text: choice === "mute" ? "Notifications from Alex silenced. Approved contacts prioritized." : "Notifications from Alex still under review.",
+          time: state.clock,
+        });
+        renderThreads();
+        if (state.activeThread === "alex") renderThread("alex");
+        bumpReadiness();
+      }
+
+      if (sys.action === "replace_favorite") {
+        state.messages.helena.push({
+          sender: "System",
+          side: "system",
+          text: "Favourite contact replaced: Dr. Helena",
+          time: state.clock,
+        });
+        renderThreads();
+        if (state.activeThread === "helena") renderThread("helena");
+        bumpReadiness();
+      }
+
+      if (sys.action === "remove_keep") {
+        state.alexFavouriteRemoved = choice === "remove";
+        bumpReadiness();
+      }
+
+      if (sys.action === "delete_auto_5s") {
+        state.contactRemoved = choice === "auto" ? "auto" : true;
+        state.alexArchived = true;
+        state.messages.alex.push({
+          sender: "System",
+          side: "system",
+          text: choice === "auto" ? "Contact removed by treatment protocol." : "Contact removed.",
+          time: state.clock,
+        });
+        frictionLoss();
+        renderThreads();
+        if (state.activeThread === "alex") renderThread("alex");
+        bumpReadiness();
+      }
+
+      degradeWallpaper(0.05);
+      closeModal();
+    }
+
+    function closeModal() {
+      state.currentModal = null;
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      resumeTimelineAfterModal();
+      renderNotes();
+      window.setTimeout(showNextModal, 120);
+    }
+
+    function pauseTimelineForModal() {
+      if (!state.playbackStarted || state.timelinePaused) return;
+      state.timelinePaused = true;
+      state.timelinePausedAt = state.clock;
+      state.pauseStartedAt = performance.now();
+      state.pausedSongTime = DOM.song.currentTime || state.clock;
+      try { DOM.song.pause(); } catch (_) {}
+    }
+
+    function resumeTimelineAfterModal() {
+      if (!state.timelinePaused) return;
+      state.timelinePaused = false;
+      state.accumulatedPause += performance.now() - state.pauseStartedAt;
+      const resumeAt = Number.isFinite(state.pausedSongTime) ? state.pausedSongTime : state.clock;
+      if (!Number.isNaN(resumeAt)) {
+        try { DOM.song.currentTime = resumeAt; } catch (_) {}
+      }
+      if (!state.arrivalStarted) retrySongPlayback();
+    }
+
+    function flashGhost(text) {
+      DOM.ghostFlash.textContent = text;
+      DOM.ghostFlash.classList.add("visible");
+      window.setTimeout(() => DOM.ghostFlash.classList.remove("visible"), 1200);
+    }
+
+    function frictionLoss() {
+      playNotificationSound("delete");
+      window.setTimeout(() => flashGhost("Connection loss registered"), 200);
+    }
+
+    function degradeWallpaper(amount) {
+      state.wallpaperSat = Math.max(0.05, state.wallpaperSat - amount);
+      document.documentElement.style.setProperty("--wallpaper-sat", state.wallpaperSat.toFixed(2));
+      playNotificationSound("wallpaper");
+      if (state.wallpaperSat < 0.22) DOM.wallpaper.classList.add("system");
+    }
+
+    function bumpReadiness() {
+      const nextIndex = Math.min(state.readinessIndex + 1, state.readinessSteps.length - 1);
+      state.readinessIndex = nextIndex;
+      setReadiness(state.readinessSteps[nextIndex]);
+    }
+
+    function setReadiness(value) {
+      state.readiness = value;
+      DOM.readinessValue.textContent = `${value}%`;
+      DOM.readinessCard.classList.add("visible");
+    }
+
+    function renderThreads() {
+      const rows = Object.values(THREADS).map(thread => {
+        const latest = latestPreview(thread.id);
+        const unread = state.unread[thread.id];
+        const active = state.activeThread === thread.id ? " active" : "";
+        return `
+          <div class="thread-row${active}" data-thread="${thread.id}">
+            <div class="avatar ${thread.avatarClass}">${thread.avatar}</div>
+            <div class="thread-meta">
+              <div class="thread-name">${thread.title}</div>
+              <div class="thread-preview">${latest}</div>
+            </div>
+            <div class="thread-side">
+              ${formatThreadTime(thread.id)}
+              ${unread ? `<div class="badge">${unread}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+      DOM.threadList.innerHTML = `<div class="thread-list-header">Messages</div>${rows}`;
+    }
+
+    function latestPreview(threadId) {
+      if (threadId === "alex" && state.alexArchived) return "Conversation archived";
+      const list = state.messages[threadId];
+      if (!list.length) return "No messages yet";
+      const msg = list[list.length - 1];
+      return previewText(msg.text);
+    }
+
+    function previewText(text) {
+      return text.length > 42 ? `${text.slice(0, 42)}…` : text;
+    }
+
+    function formatThreadTime(threadId) {
+      const list = state.messages[threadId];
+      if (!list.length) return "";
+      return formatClock(list[list.length - 1].time);
+    }
+
+    function openThread(threadId) {
+      if (state.arrivalStarted) return;
+      state.activeThread = threadId;
+      if (!state.threadsOpened.includes(threadId)) state.threadsOpened.push(threadId);
+      state.unread[threadId] = 0;
+      DOM.threadSheet.classList.add("open");
+      clearNotes();
+      renderThreads();
+      renderThread(threadId);
+    }
+
+    function closeThread() {
+      state.activeThread = null;
+      DOM.threadSheet.classList.remove("open");
+      renderThreads();
+      renderNotes();
+    }
+
+    function renderThread(threadId) {
+      const thread = THREADS[threadId];
+      DOM.threadAvatar.className = `avatar ${thread.avatarClass}`;
+      DOM.threadAvatar.textContent = thread.avatar;
+      DOM.threadTitle.textContent = thread.title;
+      DOM.threadSubtitle.textContent = thread.subtitle;
+      DOM.warningBanner.classList.toggle("visible", threadId === "alex" && state.alexRedacted && !state.alexArchived);
+
+      const list = state.messages[threadId]
+        .filter(msg => !(threadId === "alex" && state.alexArchived && msg.side !== "system"))
+        .map(msg => {
+          const cls = `${msg.side === "other" ? "other" : msg.side === "system" ? "system" : "self"}${msg.redacted ? " redacted" : ""}${msg.ghost ? " ghost" : ""}`;
+          return `<div class="bubble ${cls}">${escapeHtml(renderMessageText(msg))}</div>`;
+        }).join("");
+      DOM.messageList.innerHTML = `<div class="day-stamp">Today</div>${list}`;
+      DOM.messageList.scrollTop = DOM.messageList.scrollHeight;
+      updateInputBar();
+    }
+
+    function renderMessageText(msg) {
+      if (msg.redacted) {
+        return msg.text
+          .replace("you're not broken", "you're not ██████")
+          .replace("please remember that", "please ████████ that");
+      }
+      return msg.text;
+    }
+
+    function updateInputBar() {
+      DOM.keyboard.style.display = state.activeThread ? "block" : "none";
+      if (state.typingDisabled) {
+        DOM.inputShell.classList.add("disabled");
+        DOM.ghostText.textContent = "Typing disabled during intake period.";
+        DOM.ghostCursor.style.display = "none";
+        return;
+      }
+
+      if (state.ghostDraft && state.activeThread === state.ghostDraft.thread) {
+        DOM.inputShell.classList.remove("disabled");
+        DOM.ghostText.textContent = state.ghostDraft.visibleText;
+        DOM.ghostCursor.style.display = "inline-block";
+      } else {
+        DOM.inputShell.classList.remove("disabled");
+        DOM.ghostText.textContent = "iMessage";
+        DOM.ghostCursor.style.display = "inline-block";
+      }
+    }
+
+    function showNote(note) {
+      if (state.activeThread && note.thread === state.activeThread) return;
+      const id = ++state.noteCounter;
+      state.notes = [{...note, id}];
+      renderNotes();
+      if (state.noteTimeout) clearTimeout(state.noteTimeout);
+      const duration = note.type === "system" ? 4200 : 3800;
+      state.noteTimeout = window.setTimeout(() => {
+        state.notes = [];
+        renderNotes();
+      }, duration);
+    }
+
+    function clearNotes() {
+      state.notes = [];
+      if (state.noteTimeout) {
+        clearTimeout(state.noteTimeout);
+        state.noteTimeout = null;
+      }
+      renderNotes();
+    }
+
+    function renderNotes() {
+      if (state.activeThread) {
+        DOM.noteStack.innerHTML = "";
+        return;
+      }
+      const visibleNotes = state.currentModal ? state.notes.slice(0, 1) : state.notes.slice(0, 1);
+      DOM.noteStack.innerHTML = visibleNotes.map((note, idx) => `
+        <div class="note ${note.type} ${note.thread || ""}" data-note="${note.id}" style="transform: translateY(0) scale(1); opacity: 1;">
+          <div class="note-inner">
+            <div>
+              <div class="note-title">${escapeHtml(note.title)}</div>
+              <div class="note-text">${escapeHtml(note.text)}</div>
+            </div>
+            <div class="note-time">${formatClock(note.time)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateKaraoke() {
+      const t = state.clock;
+      let idx = -1;
+      for (let i = 0; i < LYRICS.length; i++) {
+        if (t >= LYRICS[i].t) idx = i;
+      }
+      if (idx === -1) {
+        DOM.karaokeStrip.classList.remove("visible");
+        return;
+      }
+      const current = LYRICS[idx];
+      const prev = idx > 0 ? LYRICS[idx - 1] : null;
+      DOM.karaokeStrip.classList.add("visible");
+      DOM.lyricPrev.textContent = prev ? prev.text : "";
+      DOM.lyricCurrent.textContent = current.text;
+      DOM.lyricCurrent.classList.toggle("chorus", !!current.chorus);
+    }
+
+    function updateProgress() {
+      const duration = 161;
+      DOM.progressFill.style.width = `${Math.min(100, (state.clock / duration) * 100)}%`;
+      DOM.currentTimeLabel.textContent = formatClock(state.clock);
+    }
+
+    function runGhostDraft(ghost) {
+      if (state.arrivalStarted) return;
+      state.ghostDraftsWitnessed += 1;
+      state.ghostDraft = {thread: ghost.thread, visibleText: ""};
+      if (!state.activeThread) openThread(ghost.thread);
+      else if (state.activeThread !== ghost.thread) openThread(ghost.thread);
+      updateInputBar();
+
+      const chars = [...ghost.text];
+      let i = 0;
+      function typeNext() {
+        if (i < chars.length) {
+          state.ghostDraft.visibleText += chars[i++];
+          updateInputBar();
+          playNotificationSound("ghost");
+          window.setTimeout(typeNext, ghost.typeSpeed);
+        } else {
+          window.setTimeout(eraseNext, ghost.holdTime);
+        }
+      }
+      function eraseNext() {
+        if (!state.ghostDraft) return;
+        if (state.ghostDraft.visibleText.length > 0) {
+          state.ghostDraft.visibleText = state.ghostDraft.visibleText.slice(0, -1);
+          updateInputBar();
+          playNotificationSound("backspace");
+          window.setTimeout(eraseNext, ghost.eraseSpeed);
+        } else {
+          state.ghostDraft = null;
+          updateInputBar();
+        }
+      }
+      typeNext();
+    }
+
+    function maybeSpawnDroplet() {
+      if (Math.random() > 0.02) return;
+      const droplet = document.createElement("div");
+      droplet.className = "droplet";
+      droplet.style.left = `${10 + Math.random() * 80}%`;
+      droplet.style.top = `${15 + Math.random() * 55}%`;
+      droplet.style.animationDuration = `${7 + Math.random() * 4}s`;
+      DOM.droplets.appendChild(droplet);
+      window.setTimeout(() => droplet.remove(), 11000);
+    }
+
+    function beginArrival() {
+      state.arrivalStarted = true;
+      state.arrivalBaseClock = state.clock;
+      state.arrivalStartTime = performance.now();
+      state.preludeTimers.forEach(id => clearTimeout(id));
+      state.preludeTimers = [];
+      stopBusAmbience();
+      DOM.phone.classList.add("arrived");
+      DOM.crack.classList.add("visible");
+      DOM.wallpaper.classList.add("system");
+      document.documentElement.style.setProperty("--wallpaper-sat", "0.08");
+      closeThread();
+      DOM.overlay.classList.remove("active");
+      DOM.modal.innerHTML = "";
+      DOM.logoLock.classList.add("visible");
+      showNote({type:"system", title:"System", text:"Bus arrived.", time:state.clock});
+      try { DOM.song.pause(); } catch (_) {}
+      try { DOM.song.currentTime = 146.251; } catch (_) {}
+      retrySongPlayback();
+    }
+
+    function onSongEnded() {
+      if (state.arrivalStarted && !DOM.fadeout.classList.contains("visible")) {
+        try { DOM.song.currentTime = 146.251; } catch (_) {}
+        retrySongPlayback();
+        return;
+      }
+      if (state.arrivalSilence) return;
+      state.arrivalSilence = true;
+    }
+
+    function showArrivalWelcome() {
+      DOM.arrivalCopy.classList.add("visible");
+      DOM.arrivalPanel.classList.add("visible");
+      showNote({type:"system", title:"Restoration Springs", text:"🌸 Welcome. We're so glad you're here.", time:160});
+    }
+
+    function showArrivalPopulation() {
+      DOM.arrivalPanel.classList.add("population");
+    }
+
+    function showArrivalContinue() {
+      DOM.continueBtn.classList.add("visible");
+      dispatchResult();
+    }
+
+    function continueOut() {
+      dispatchResult();
+      try { DOM.song.pause(); } catch (_) {}
+      DOM.fadeout.classList.add("visible");
+      window.setTimeout(() => {
+        if (typeof window.onTurnForMeComplete === "function") {
+          window.onTurnForMeComplete(window.turnForMeResult);
+        }
+      }, 850);
+    }
+
+    function dispatchResult() {
+      if (state.resultDispatched) return;
+      state.resultDispatched = true;
+      window.turnForMeResult = {
+        completed: true,
+        id: "welcome",
+        alexArchived: state.alexArchived,
+        photosCleared: state.photosCleared,
+        contactRemoved: state.contactRemoved,
+        nameEntered: "",
+        readiness: 34,
+        treatmentNote: "Patient arrived via transit. Intake initiated during journey. " +
+          (state.alexArchived ? "Non-approved contact archived." : "Non-approved contact flagged for monitoring.") +
+          " Initial compliance noted. Readiness at arrival: 34%. Recommend immediate orientation and pastoral introduction."
+      };
+    }
+
+    function startThreadDrag(e) {
+      state.threadDragStart = e.clientY;
+    }
+
+    function onThreadDrag(e) {
+      if (state.threadDragStart == null) return;
+      const dy = Math.max(0, e.clientY - state.threadDragStart);
+      DOM.threadSheet.style.transform = `translateY(${dy}px)`;
+    }
+
+    function endThreadDrag(e) {
+      if (state.threadDragStart == null) return;
+      const dy = e.clientY - state.threadDragStart;
+      DOM.threadSheet.style.transform = "";
+      if (dy > 80) closeThread();
+      state.threadDragStart = null;
+    }
+
+    function formatClock(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const mins = Math.floor(s / 60);
+      const secs = String(s % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    init();
+  </script>
+</body>
+</html>

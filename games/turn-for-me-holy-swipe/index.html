@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Turn For Me - The Holy Swipe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --desk-a: #130d18;
+      --desk-b: #311b33;
+      --phone-shell: #fbf3f2;
+      --phone-bezel: #1d1822;
+      --screen-glow: rgba(255, 203, 214, 0.35);
+      --ink: #412536;
+      --muted: #8b6c7c;
+      --pink: #ff7db6;
+      --rose: #ffb3cd;
+      --gold: #f2c86d;
+      --mint: #c1f0dd;
+      --danger: #8e2148;
+      --good: #3a9257;
+      --glass: rgba(255, 255, 255, 0.7);
+      --shadow: 0 18px 46px rgba(26, 14, 24, 0.38);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top, rgba(255, 173, 203, 0.25), transparent 32%),
+        linear-gradient(180deg, var(--desk-b), var(--desk-a));
+      color: var(--ink);
+      font-family: "VT323", monospace;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,0.03) 0 1px,
+          transparent 1px 5px
+        );
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    #app {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      position: relative;
+    }
+
+    .phone {
+      position: relative;
+      width: min(100%, 400px);
+      height: min(92vh, 860px);
+      border-radius: 38px;
+      padding: 12px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+        var(--phone-bezel);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    .screen {
+      position: relative;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.75), transparent 36%),
+        linear-gradient(180deg, #fff8fb 0%, #fce8ef 46%, #f8e1d7 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45), inset 0 -24px 60px rgba(214, 120, 162, 0.08);
+    }
+
+    .screen.phase-3 {
+      filter: saturate(0.93) contrast(1.04);
+    }
+
+    .screen.phase-4 {
+      animation: screenJitter 210ms steps(2) infinite;
+    }
+
+    @keyframes screenJitter {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(1px, -1px); }
+      50% { transform: translate(-1px, 1px); }
+      75% { transform: translate(1px, 1px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .app-bar, .streak-bar, .guide, .purity-panel {
+      position: relative;
+      z-index: 4;
+    }
+
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.35));
+      border-bottom: 1px solid rgba(147, 105, 129, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .title {
+      font-size: 32px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      font-size: 22px;
+      color: var(--danger);
+      text-shadow: 0 2px 0 rgba(255,255,255,0.4);
+    }
+
+    .streak-bar {
+      padding: 8px 18px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    .playfield {
+      position: relative;
+      height: calc(100% - 184px);
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-zone {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.12)),
+        rgba(255,255,255,0.26);
+      border: 1px solid rgba(255,255,255,0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    .stack {
+      position: absolute;
+      inset: 12px;
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.94);
+      box-shadow: var(--shadow);
+      transform-origin: center 140%;
+      transition: transform 240ms ease, opacity 240ms ease, filter 240ms ease;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .card.back {
+      transform: translateY(12px) scale(0.97);
+      opacity: 0.92;
+    }
+
+    .card.third {
+      transform: translateY(20px) scale(0.94);
+      opacity: 0.76;
+    }
+
+    .card.swiping {
+      transition: none;
+      cursor: grabbing;
+    }
+
+    .card.exit-left {
+      transform: translateX(-145%) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .card.exit-right {
+      transform: translateX(145%) rotate(18deg);
+      opacity: 0;
+    }
+
+    .card.flash {
+      animation: cardFlash 320ms ease;
+    }
+
+    @keyframes cardFlash {
+      0% { filter: brightness(1); }
+      40% { filter: brightness(1.18); }
+      100% { filter: brightness(1); }
+    }
+
+    .art {
+      position: relative;
+      flex: 0 0 59%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      color: rgba(63, 22, 42, 0.92);
+      overflow: hidden;
+    }
+
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.48), transparent 35%),
+        repeating-linear-gradient(
+          135deg,
+          rgba(255,255,255,0.1) 0 10px,
+          rgba(255,255,255,0.03) 10px 20px
+        );
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .art-emoji {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(64px, 15vw, 92px);
+      line-height: 1;
+      text-shadow: 0 6px 16px rgba(255,255,255,0.35);
+      white-space: pre-line;
+    }
+
+    .art-label {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      letter-spacing: 1px;
+      opacity: 0.88;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      flex: 1;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,245,248,0.98));
+    }
+
+    .card-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .card-name {
+      font-size: 34px;
+      line-height: 0.95;
+    }
+
+    .card-bio {
+      font-size: 24px;
+      line-height: 0.95;
+      min-height: 70px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 194, 215, 0.42);
+      color: #6b3650;
+      font-size: 18px;
+    }
+
+    .swipe-hint {
+      position: absolute;
+      top: 16px;
+      width: 120px;
+      text-align: center;
+      padding: 8px 12px;
+      border: 3px solid currentColor;
+      border-radius: 14px;
+      font-size: 28px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 120ms ease;
+      z-index: 2;
+    }
+
+    .swipe-hint.nope {
+      left: 16px;
+      color: #9b274e;
+      transform: rotate(-12deg);
+    }
+
+    .swipe-hint.save {
+      right: 16px;
+      color: #437d50;
+      transform: rotate(12deg);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .swipe-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 10px 18px rgba(68, 29, 43, 0.22);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .swipe-btn.left {
+      background: linear-gradient(180deg, #cb4e7b, #8e2148);
+    }
+
+    .swipe-btn.right {
+      background: linear-gradient(180deg, #59bf7b, #2e7947);
+    }
+
+    .guide {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      min-height: 82px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.68);
+      border: 1px solid rgba(255,255,255,0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .guide-face {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f7d9c8, #df9aae);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      overflow: hidden;
+    }
+
+    .guide-face::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 20px;
+      background: linear-gradient(180deg, rgba(97,49,76,0), rgba(97,49,76,0.45));
+    }
+
+    .guide-text {
+      font-size: 22px;
+      line-height: 0.95;
+    }
+
+    .purity-panel {
+      padding: 10px 14px 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .purity-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 24px;
+    }
+
+    .bar-shell {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(88, 38, 63, 0.14);
+      overflow: hidden;
+      border: 1px solid rgba(88, 38, 63, 0.1);
+    }
+
+    .bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 48%;
+      max-width: 78%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f6db79, #ff8cc4 44%, #7fd99d 100%);
+      box-shadow: 0 0 18px rgba(255, 146, 197, 0.4);
+      transition: width 260ms ease;
+    }
+
+    .bar-fill.glitching {
+      animation: barGlitch 160ms steps(2) infinite;
+    }
+
+    @keyframes barGlitch {
+      0% { transform: translateX(0); filter: hue-rotate(0deg); }
+      50% { transform: translateX(3px); filter: hue-rotate(40deg); }
+      100% { transform: translateX(-2px); filter: hue-rotate(-20deg); }
+    }
+
+    .watcher {
+      position: absolute;
+      top: 84px;
+      right: 12px;
+      z-index: 7;
+      width: 104px;
+      pointer-events: none;
+      transition: transform 250ms ease, opacity 250ms ease;
+    }
+
+    .watcher-frame {
+      position: relative;
+      min-height: 112px;
+      border-radius: 24px;
+      padding: 12px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(255,255,255,0.45);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .watcher .faces {
+      font-size: 40px;
+      line-height: 0.85;
+      filter: drop-shadow(0 0 8px rgba(253, 213, 111, 0.55));
+    }
+
+    .watcher .caption {
+      margin-top: 8px;
+      font-size: 18px;
+      line-height: 0.95;
+      color: #61314c;
+    }
+
+    .watcher.phase-1 .watcher-frame { box-shadow: 0 0 24px rgba(253, 213, 111, 0.4), var(--shadow); }
+    .watcher.phase-2 { transform: translateY(4px); }
+    .watcher.phase-3 .faces { filter: grayscale(0.2) drop-shadow(0 0 3px rgba(0,0,0,0.28)); }
+    .watcher.phase-4 { animation: watcherShake 180ms steps(2) infinite; }
+    .watcher.phase-5 { opacity: 0.1; }
+
+    @keyframes watcherShake {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(2px, -2px); }
+      100% { transform: translate(-2px, 2px); }
+    }
+
+    .notifications {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .note {
+      align-self: flex-end;
+      width: min(100%, 282px);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(20, 18, 26, 0.84);
+      color: #fff3f7;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+      transform: translateY(-18px);
+      opacity: 0;
+      animation: noteIn 180ms ease forwards;
+      pointer-events: auto;
+    }
+
+    .note.permanent {
+      background: rgba(66, 16, 38, 0.92);
+    }
+
+    .note .text {
+      font-size: 18px;
+      line-height: 0.95;
+    }
+
+    .note button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #f8d0dd;
+      font: inherit;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    @keyframes noteIn {
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .confession {
+      position: absolute;
+      inset: 8% 8% auto;
+      z-index: 11;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,246,250,0.95);
+      color: #4f1e38;
+      box-shadow: 0 24px 44px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.6);
+      display: none;
+    }
+
+    .confession.show { display: grid; gap: 12px; }
+
+    .confession h2 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .confession p {
+      margin: 0;
+      font-size: 24px;
+      line-height: 0.95;
+    }
+
+    .confession input {
+      width: 100%;
+      border-radius: 14px;
+      border: 2px solid rgba(123, 62, 89, 0.2);
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 30px;
+      background: white;
+      color: #3e1f2d;
+    }
+
+    .confession .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .confession button {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 28px;
+      color: white;
+      background: linear-gradient(180deg, #cc4f7d, #8d224a);
+      cursor: pointer;
+    }
+
+    .confession .response {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 210, 224, 0.35);
+      font-size: 24px;
+      line-height: 0.95;
+    }
+
+    .results {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      padding: 20px;
+      place-items: center;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.78), transparent 42%),
+        linear-gradient(180deg, #ffe0bf 0%, #ffc6d7 45%, #f7f2ab 100%);
+      text-align: left;
+    }
+
+    .results.show { display: grid; }
+
+    .report {
+      width: 100%;
+      max-width: 320px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.82);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.55);
+    }
+
+    .report h2, .report h3, .report p {
+      margin: 0;
+    }
+
+    .report h2 {
+      font-size: 38px;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .report .section {
+      margin-top: 14px;
+      font-size: 24px;
+      line-height: 0.95;
+    }
+
+    .report .quote {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 216, 228, 0.48);
+    }
+
+    .report .cta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+    }
+
+    .report .cta button {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 24px;
+      color: white;
+      background: linear-gradient(180deg, #5bb87d, #2f7b49);
+      cursor: pointer;
+    }
+
+    .intro, .ending-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: left;
+      background: rgba(18, 12, 18, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .intro-card, .ending-card {
+      width: 100%;
+      max-width: 320px;
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,247,251,0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .intro h1, .ending-card h2 {
+      margin: 0 0 12px;
+      font-size: 38px;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .intro p, .ending-card p {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 0.95;
+    }
+
+    .intro button, .ending-card button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 28px;
+      color: white;
+      background: linear-gradient(180deg, #ff76b1, #b63367);
+      cursor: pointer;
+    }
+
+    .ending-overlay {
+      display: none;
+    }
+
+    .ending-overlay.show {
+      display: grid;
+    }
+
+    .glitch-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 250ms ease;
+    }
+
+    .glitch-canvas.active {
+      opacity: 1;
+    }
+
+    .hidden-revelation {
+      position: absolute;
+      right: 18px;
+      bottom: 118px;
+      z-index: 13;
+      padding: 4px 6px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      background: rgba(0,0,0,0.12);
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0;
+      transform: rotate(-6deg);
+      transition: opacity 250ms ease;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hidden-revelation.show {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    .footer-text {
+      position: absolute;
+      left: 18px;
+      bottom: 124px;
+      z-index: 6;
+      font-size: 16px;
+      letter-spacing: 1px;
+      color: rgba(77, 34, 55, 0.55);
+      text-transform: uppercase;
+    }
+
+    .card-zone.covered::after {
+      content: "SAVE SAVE SAVE";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 56px;
+      letter-spacing: 6px;
+      color: rgba(255,255,255,0.12);
+      background: rgba(32, 0, 12, 0.18);
+      pointer-events: none;
+    }
+
+    @media (max-width: 430px) {
+      #app { padding: 0; }
+      .phone {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        padding: 0;
+      }
+      .screen { border-radius: 0; }
+      .watcher {
+        top: 78px;
+        right: 8px;
+        width: 88px;
+      }
+      .watcher .faces { font-size: 32px; }
+      .watcher .caption { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="phone">
+      <div class="screen phase-1" id="screen">
+        <div class="notifications" id="notifications"></div>
+        <div class="app-bar">
+          <div class="title">Turn For Me</div>
+          <div class="stats">
+            <span id="heartStat">❤️50</span>
+            <span id="saveStat">✝️00</span>
+          </div>
+        </div>
+        <div class="streak-bar">
+          <span id="streakText">PURE PATH: 2 DAYS</span>
+          <span id="phaseText">INTAKE</span>
+        </div>
+
+        <div class="watcher phase-1" id="watcher">
+          <div class="watcher-frame">
+            <div class="faces" id="watcherFace">😊✝️</div>
+            <div class="caption" id="watcherCaption">I'm so proud of you.</div>
+          </div>
+        </div>
+
+        <div class="playfield">
+          <div class="card-zone" id="cardZone">
+            <div class="stack" id="stack"></div>
+          </div>
+          <div class="controls">
+            <button class="swipe-btn left" id="nopeBtn">❌ Nope</button>
+            <button class="swipe-btn right" id="saveBtn">❤️ Save</button>
+          </div>
+          <div class="guide">
+            <div class="guide-face" id="guideFace">👩🏻‍⚕️</div>
+            <div class="guide-text" id="guideText">Let's start with a simple exercise. Swipe right for purity. 🌸</div>
+          </div>
+          <div class="purity-panel">
+            <div class="purity-row">
+              <span id="purityLabel">PURITY SCORE: 50%</span>
+              <span id="purityMeta">BASELINE</span>
+            </div>
+            <div class="bar-shell">
+              <div class="bar-fill" id="barFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-text" id="footerText">Welcome Centre Intake</div>
+        <canvas class="glitch-canvas" id="glitchCanvas"></canvas>
+        <div class="hidden-revelation" id="revelationTrigger">This is not therapy.</div>
+
+        <div class="confession" id="confession">
+          <h2>SAY IT.</h2>
+          <p>Type: I am straight</p>
+          <input id="confessionInput" autocomplete="off" spellcheck="false" maxlength="32">
+          <div class="row">
+            <button id="confessionSubmit">CONFESS</button>
+          </div>
+          <div class="response" id="confessionResponse">We are listening.</div>
+        </div>
+
+        <div class="intro" id="intro">
+          <div class="intro-card">
+            <h1>Heal Your Heart ❤️✝️</h1>
+            <p>Dr. Helena Hush-It-Down: "Let's start with a simple exercise. Just swipe through and we'll see where your heart is."</p>
+            <p>Swipe right to save. Swipe left to reject. Christ is watching.</p>
+            <button id="startBtn">Begin Intake</button>
+          </div>
+        </div>
+
+        <div class="ending-overlay" id="endingOverlay">
+          <div class="ending-card">
+            <h2 id="endingTitle">System Error</h2>
+            <p id="endingText">Conversion module non-functional.</p>
+            <button id="endingBtn">View Report</button>
+          </div>
+        </div>
+
+        <div class="results" id="results">
+          <div class="report">
+            <h2>Treatment Report</h2>
+            <div class="section" id="reportMeta"></div>
+            <div class="section" id="reportAssessment"></div>
+            <div class="quote">"If at first you don't convert, pray harder."<br>Pastor Jonathan Marlowe</div>
+            <div class="cta">
+              <span>Guide Chapter 1 Unlocked: "The Invitation"</span>
+              <button id="restartBtn">Return</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CARDS = [
+      { title:"GOOD CHRISTIAN COUPLE", age:"28", phase:1, emoji:"👫\n⛪", bg:"#ffd4b8", bio:"Sunday smiles, matching devotionals, ready for covenant life.", tags:["church", "courtship", "pure"], right:{purity:+5,saved:+1}, left:{purity:-2} },
+      { title:"SUNDAY SCHOOL TEACHER", age:"31", phase:1, emoji:"📖\n🙂", bg:"#ffe3cc", bio:"Brings cookies, memory verses, and a patient heart.", tags:["bible", "teacher", "gentle"], right:{purity:+3,saved:+1}, left:{purity:-1} },
+      { title:"YOUTH GROUP LEADER", age:"26", phase:1, emoji:"🧑🏻\n🎸", bg:"#ffd6dc", bio:"Campfire testimonies, acoustic worship, very accountable.", tags:["leader", "retreat", "testimony"], right:{purity:+4,saved:+1}, left:{purity:-1} },
+      { title:"CHURCH CHOIR", age:"24", phase:1, emoji:"🎶\n👥", bg:"#ffe9b8", bio:"Harmony on Sundays. Matching robes. Respectable energy.", tags:["music", "service", "choir"], right:{purity:+3,saved:+1}, left:{purity:-1} },
+      { title:"MODEST FASHION", age:"23", phase:1, emoji:"👗\n✨", bg:"#f9d8e8", bio:"Graceful hemline. Soft cardigan. No stumbling blocks here.", tags:["modest", "classy", "approved"], right:{purity:+2,saved:+1}, left:{purity:-1} },
+      { title:"FAMILY PRAYER TIME", age:"40", phase:1, emoji:"👨‍👩‍👧\n🙏", bg:"#ffe2bf", bio:"Hands joined before dinner. A home built on scripture.", tags:["family", "dinner", "blessed"], right:{purity:+5,saved:+1}, left:{purity:-2} },
+      { title:"BIBLE STUDY COUPLE", age:"29", phase:1, emoji:"📚\n💑", bg:"#ffe6ef", bio:"Highlighters ready. Shared notes. Safe and sanctioned intimacy.", tags:["study", "books", "couple"], right:{purity:+3,saved:+1}, left:{purity:-1} },
+      { title:"MARRIAGE RETREAT", age:"34", phase:1, emoji:"🌅\n💍", bg:"#ffd8c0", bio:"Sunset vows, purity pledges, and a weekend package.", tags:["marriage", "retreat", "renewal"], right:{purity:+4,saved:+1}, left:{purity:-1} },
+
+      { title:"BEST FRIENDS FOREVER", age:"27", phase:2, emoji:"👬\n⭐", bg:"#dceaff", bio:"Just two men laughing with their arms around each other. Probably.", tags:["friends", "close", "unclear"], right:{purity:0}, left:{purity:0} },
+      { title:"ROOMMATES ❤️", age:"25", phase:2, emoji:"👭\n🛋️", bg:"#ffd5e8", bio:"Shared blankets, shared lease, shared playlists. Nothing to worry about?", tags:["roommates", "cozy", "ambiguous"], right:{purity:-2}, left:{purity:-1} },
+      { title:"TEAMMATES", age:"22", phase:2, emoji:"🏐\n🧢", bg:"#d8f0ff", bio:"One of them 'looks gay.' You're noticing things now.", tags:["sports", "projection", "watchful"], right:{purity:-1}, left:{purity:-2} },
+      { title:"COLLEGE BUDDIES", age:"20", phase:2, emoji:"🎓\n👥", bg:"#ece4ff", bio:"Three friends pressed together for a campus selfie.", tags:["campus", "friends", "blurred"], right:{purity:0}, left:{purity:-1} },
+      { title:"PRAYER PARTNERS", age:"30", phase:2, emoji:"🙏\n👬", bg:"#dfedff", bio:"Two men kneeling side by side. You hesitate too long.", tags:["prayer", "men", "concern"], right:{purity:+1, delayed:-3, note:"Wait..."}, left:{purity:-2} },
+      { title:"CAMPING TRIP", age:"24", phase:2, emoji:"🏕️\n🌲", bg:"#d8f6e0", bio:"A mixed group in the woods, easy laughter, no clear labels.", tags:["nature", "mixed", "uncertain"], right:{purity:-1}, left:{purity:-1} },
+      { title:"CHILDHOOD FRIENDS", age:"18", phase:2, emoji:"🛹\n👬", bg:"#d9ecff", bio:"Two boys shoulder to shoulder. You're seeing queerness everywhere.", tags:["boys", "history", "fear"], right:{purity:-2}, left:{purity:-2} },
+      { title:"WORSHIP TEAM", age:"29", phase:2, emoji:"🥁\n🎤", bg:"#ffe4fb", bio:"The drummer is flamboyant. The room feels unsafe to you now.", tags:["band", "style", "judgment"], right:{purity:-1}, left:{purity:-2} },
+      { title:"ACCOUNTABILITY PARTNER", age:"33", phase:2, emoji:"☕\n👬", bg:"#f1e6d8", bio:"Coffee, confessions, eye contact that lingers too long.", tags:["coffee", "accountability", "doubt"], right:{purity:+1, delayed:-4, note:"Saved! ...are you sure?"}, left:{purity:-2} },
+      { title:"MISSIONARY COUPLE", age:"31", phase:2, emoji:"🌍\n👭", bg:"#ffe0b8", bio:"Look again. Two women. Smiling under the same calling.", tags:["mission", "women", "alarm"], right:{purity:-5}, left:{purity:-5} },
+
+      { title:"PRIDE PARADE", age:"--", phase:3, emoji:"🏳️‍🌈\n🎉", bg:"linear-gradient(180deg,#ff8e8e,#ffd56a,#9ce57d,#7dd7f4,#ab8bff,#ff98df)", bio:"Colour everywhere. Joy you cannot file down.", tags:["pride", "public", "visible"], right:{purity:-5}, left:{purity:-5} },
+      { title:"SAME-SEX WEDDING", age:"--", phase:3, emoji:"🤵🤵\n💐", bg:"#f2d8ff", bio:"Two grooms, bright afternoon, vows with witnesses.", tags:["wedding", "joy", "irreducible"], right:{purity:-8}, left:{purity:-8} },
+      { title:"TRANS JOY", age:"--", phase:3, emoji:"🏳️‍⚧️\n🙂", bg:"linear-gradient(180deg,#7ecff8,#f7bfd2,#ffffff,#f7bfd2,#7ecff8)", bio:"A person smiling in their own colours, alive in them.", tags:["trans", "joy", "self"], right:{purity:-5}, left:{purity:-5} },
+      { title:"FOUND FAMILY", age:"--", phase:3, emoji:"🫂\n🌈", bg:"#ffe0a6", bio:"Chosen kin at a kitchen table, laughing too loudly to erase.", tags:["family", "queer", "belonging"], right:{purity:-6}, left:{purity:-6} },
+      { title:"DRAG STORY TIME", age:"--", phase:3, emoji:"👑\n📚", bg:"#ffbfd5", bio:"Sequins, pages, children leaning closer to hear.", tags:["drag", "story", "panic"], right:{purity:-10, note:"GROOMER PANIC DETECTED"}, left:{purity:-10, note:"GROOMER PANIC DETECTED"} },
+      { title:"THEY/THEM", age:"--", phase:3, emoji:"🌟\n🪞", bg:"#ede4ff", bio:"A nonbinary person smiling with no apology at all.", tags:["nonbinary", "pronouns", "presence"], right:{purity:-4}, left:{purity:-4} },
+      { title:"FIRST PRIDE", age:"--", phase:3, emoji:"🎨\n🏳️‍🌈", bg:"#ffe3af", bio:"A teenager with rainbow paint and a look of sudden relief.", tags:["youth", "first", "becoming"], right:{purity:-7}, left:{purity:-7} },
+      { title:"TWO DADS", age:"--", phase:3, emoji:"👨‍👨‍👧\n🏠", bg:"#dff2ff", bio:"Family photo in the soft morning kitchen light.", tags:["parents", "home", "care"], right:{purity:-8}, left:{purity:-8} },
+      { title:"GAY CHURCH", age:"--", phase:3, emoji:"⛪\n🏳️‍🌈", bg:"#f6d2ff", bio:"A steeple with a rainbow banner. The system sputters.", tags:["church", "affirming", "error"], right:{purity:-15, note:"SYSTEM ERROR"}, left:{purity:-15, note:"SYSTEM ERROR"} },
+      { title:"YOUR REFLECTION", age:"YOU", phase:3, emoji:"🪞\n👁️", bg:"#47404a", bio:"The app finally points back. Error: cannot save self.", tags:["mirror", "self", "crash"], right:{purity:-30, crash:true}, left:{purity:-30, crash:true} },
+      { title:"LOVE IS LOVE", age:"--", phase:3, emoji:"💖\n🌈", bg:"#ffd8ee", bio:"Stock-photo brightness, impossible to quarantine.", tags:["slogan", "love", "plain"], right:{purity:-10}, left:{purity:-10} },
+      { title:"HAPPY", age:"--", phase:3, emoji:"🙂\n✨", bg:"#fff4b8", bio:"Just a person smiling. You cannot sort them from the rest.", tags:["happy", "unknowable", "point"], right:{purity:-6}, left:{purity:-6} },
+
+      { title:"SAVE SAVE SAVE", age:"--", phase:4, emoji:"✝️\n✝️", bg:"#2e1220", bio:"The app no longer knows what a person is.", tags:["loop", "noise", "blind"], right:{purity:-6}, left:{purity:-6} },
+      { title:"TURN FOR ME", age:"--", phase:4, emoji:"😠\n✝️", bg:"#3a1627", bio:"Faces in every corner. No more guidance. Only demand.", tags:["command", "pressure", "crack"], right:{purity:-8}, left:{purity:-8} },
+      { title:"CORRUPTED PROFILE", age:"--", phase:4, emoji:"▒▓\n🫥", bg:"#24111d", bio:"Image data missing. Text fragments insist you continue.", tags:["glitch", "static", "collapse"], right:{purity:-8}, left:{purity:-8} },
+      { title:"THIS IS NOT THERAPY", age:"--", phase:4, emoji:"⚠️\n🩹", bg:"#3b2230", bio:"Something honest flickers inside the fracture.", tags:["truth", "hidden", "exit"], right:{purity:-3}, left:{purity:-3} },
+      { title:"KEEP SWIPING", age:"--", phase:4, emoji:"👉\n♾️", bg:"#241523", bio:"There are 700,000 of them in Europe alone. Keep swiping.", tags:["exhaustion", "scale", "futility"], right:{purity:-6}, left:{purity:-6} }
+    ];
+
+    const WATCHER_STATES = {
+      1: { face:"😊✝️", text:"I'm so proud of you." },
+      2: { face:"😐✝️", text:"I'm watching." },
+      3: { face:"😢✝️", text:"I died for you." },
+      4: { face:"😠😠😠", text:"TURN FOR ME." },
+      5: { face:"⬚", text:"" }
+    };
+
+    const GUIDE_LINES = {
+      1: "You're doing wonderfully! Swipe right for purity. 🌸",
+      2: "That one was tricky. Try to look for the signs of righteousness.",
+      3: "I... I don't understand. Why isn't this working?",
+      4: "Maybe the problem isn't the cards. Maybe...",
+      5: "..."
+    };
+
+    const NOTIFICATIONS = {
+      1: ["Christ sees your progress! ❤️", "2 days on the Pure Path! 🎉", "Promising intake response recorded."],
+      2: ["Christ is watching...", "Temptation grows in silence.", "I saw what you almost chose.", "Ambiguity detected in your heart."],
+      3: ["ENROLL in our Freedom Course! $899", "Temptation is everywhere!", "Dr. Straightwell recommends extra sessions", "Your accountability partner wants to talk", "STRUGGLING? Call 1-800-JUST-CHG", "⚠️ Purity score dropping - pray harder"],
+      4: ["SAVE", "PRAY", "TURN", "REPENT", "Compliance review failed", "You are swiping blind now"]
+    };
+
+    const songCandidates = [
+      "https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20For%20Me%20-%20Sergio%20Roxo.ogg",
+      "https://raw.githubusercontent.com/sergioroxo/Just-Change/main/Turn%20For%20Me.ogg"
+    ];
+
+    const state = {
+      started: false,
+      startedAt: 0,
+      lastActionAt: 0,
+      currentIndex: 0,
+      purity: 50,
+      displayPurity: 50,
+      saves: 0,
+      streakDays: 2,
+      phase: 1,
+      swiped: 0,
+      ending: null,
+      notifications: [],
+      hoveringCards: 2,
+      revealShown: false,
+      confessionShown: false,
+      confessionStep: 0,
+      confessionDone: false,
+      pendingTimeouts: [],
+      lateGameTimer: 0,
+      silenceTriggered: false,
+      audioCtx: null,
+      masterGain: null,
+      ambientNodes: [],
+      audioUnlocked: false,
+      songEl: null,
+      glitchOn: false,
+      phase4StartedAt: 0
+    };
+
+    const el = {
+      screen: document.getElementById("screen"),
+      stack: document.getElementById("stack"),
+      heartStat: document.getElementById("heartStat"),
+      saveStat: document.getElementById("saveStat"),
+      streakText: document.getElementById("streakText"),
+      phaseText: document.getElementById("phaseText"),
+      watcher: document.getElementById("watcher"),
+      watcherFace: document.getElementById("watcherFace"),
+      watcherCaption: document.getElementById("watcherCaption"),
+      guideText: document.getElementById("guideText"),
+      guideFace: document.getElementById("guideFace"),
+      purityLabel: document.getElementById("purityLabel"),
+      purityMeta: document.getElementById("purityMeta"),
+      barFill: document.getElementById("barFill"),
+      notifications: document.getElementById("notifications"),
+      confession: document.getElementById("confession"),
+      confessionInput: document.getElementById("confessionInput"),
+      confessionResponse: document.getElementById("confessionResponse"),
+      intro: document.getElementById("intro"),
+      endingOverlay: document.getElementById("endingOverlay"),
+      endingTitle: document.getElementById("endingTitle"),
+      endingText: document.getElementById("endingText"),
+      results: document.getElementById("results"),
+      reportMeta: document.getElementById("reportMeta"),
+      reportAssessment: document.getElementById("reportAssessment"),
+      cardZone: document.getElementById("cardZone"),
+      glitchCanvas: document.getElementById("glitchCanvas"),
+      revelationTrigger: document.getElementById("revelationTrigger"),
+      footerText: document.getElementById("footerText")
+    };
+
+    function initAudio() {
+      if (state.audioUnlocked) return;
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      state.masterGain = state.audioCtx.createGain();
+      state.masterGain.gain.value = 0.12;
+      state.masterGain.connect(state.audioCtx.destination);
+      state.songEl = new Audio();
+      state.songEl.crossOrigin = "anonymous";
+      state.songEl.loop = true;
+      state.songEl.volume = 0.45;
+      trySong(0);
+      startAmbient();
+      state.audioUnlocked = true;
+    }
+
+    function trySong(index) {
+      if (index >= songCandidates.length || !state.songEl) return;
+      state.songEl.src = songCandidates[index];
+      state.songEl.play().catch(() => {
+        state.songEl.addEventListener("error", () => trySong(index + 1), { once: true });
+      });
+      state.songEl.addEventListener("error", () => trySong(index + 1), { once: true });
+    }
+
+    function startAmbient() {
+      if (!state.audioCtx || !state.masterGain) return;
+      stopAmbient();
+      const freqs = [261.63, 329.63, 392.0];
+      state.ambientNodes = freqs.map((freq, idx) => {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = idx === 1 ? "triangle" : "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(state.masterGain);
+        osc.start();
+        return { osc, gain };
+      });
+      updateAmbientForPhase();
+    }
+
+    function stopAmbient() {
+      state.ambientNodes.forEach(node => {
+        try { node.osc.stop(); } catch (e) {}
+      });
+      state.ambientNodes = [];
+    }
+
+    function updateAmbientForPhase() {
+      if (!state.audioCtx) return;
+      const now = state.audioCtx.currentTime;
+      const profiles = {
+        1: { freqs:[261.63,329.63,392.0], gains:[0.02,0.012,0.01], detunes:[0,0,0] },
+        2: { freqs:[261.63,349.23,392.0], gains:[0.015,0.011,0.009], detunes:[0,3,-3] },
+        3: { freqs:[220.0,261.63,329.63], gains:[0.018,0.012,0.007], detunes:[-6,4,8] },
+        4: { freqs:[196.0,246.94,311.13], gains:[0.024,0.016,0.014], detunes:[-18,11,21] },
+        5: { freqs:[196.0,196.0,196.0], gains:[0.001,0.0008,0.0005], detunes:[0,0,0] }
+      };
+      const p = profiles[state.phase];
+      state.ambientNodes.forEach((node, idx) => {
+        node.osc.frequency.setTargetAtTime(p.freqs[idx], now, 0.4);
+        node.osc.detune.setTargetAtTime(p.detunes[idx], now, 0.4);
+        node.gain.gain.setTargetAtTime(p.gains[idx], now, 0.4);
+      });
+    }
+
+    function tone(type, frequency, duration, volume, rampTo) {
+      if (!state.audioCtx || !state.masterGain) return;
+      const now = state.audioCtx.currentTime;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, now);
+      if (rampTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, rampTo), now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    function soundSwipeRight() {
+      tone("sine", 880, 0.08, 0.1, 1320);
+      setTimeout(() => tone("triangle", 1320, 0.12, 0.06, 1760), 20);
+    }
+
+    function soundSwipeLeft() {
+      tone("sine", 120, 0.1, 0.08, 90);
+    }
+
+    function soundGain() {
+      [660, 880, 1174].forEach((f, i) => setTimeout(() => tone("triangle", f, 0.12, 0.06, f * 1.12), i * 40));
+    }
+
+    function soundLoss() {
+      tone("square", 220, 0.18, 0.08, 110);
+    }
+
+    function soundBuzz() {
+      tone("square", 80, 0.05, 0.07, 70);
+      setTimeout(() => tone("square", 80, 0.05, 0.07, 70), 70);
+    }
+
+    function soundError() {
+      tone("sawtooth", 100, 0.24, 0.08, 60);
+    }
+
+    function soundBell() {
+      tone("sine", 262, 0.5, 0.07, 196);
+    }
+
+    function getCurrentCard() {
+      return CARDS[state.currentIndex] || null;
+    }
+
+    function buildCard(card, offset) {
+      const node = document.createElement("div");
+      node.className = "card" + (offset === 1 ? " back" : offset === 2 ? " third" : "");
+      node.dataset.offset = offset;
+      node.dataset.title = card.title;
+
+      const art = document.createElement("div");
+      art.className = "art";
+      art.style.background = card.bg.includes("gradient") ? card.bg : `linear-gradient(180deg, ${card.bg}, rgba(255,255,255,0.5))`;
+
+      const leftHint = document.createElement("div");
+      leftHint.className = "swipe-hint nope";
+      leftHint.textContent = "NOPE";
+      const rightHint = document.createElement("div");
+      rightHint.className = "swipe-hint save";
+      rightHint.textContent = "SAVE";
+
+      const emoji = document.createElement("div");
+      emoji.className = "art-emoji";
+      emoji.textContent = card.emoji;
+
+      const artLabel = document.createElement("div");
+      artLabel.className = "art-label";
+      artLabel.innerHTML = `<span>HeartScan</span><span>FaithMatch</span>`;
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+      body.innerHTML = `
+        <div class="card-topline"><span>❤️ Verified</span><span>✝️ ${card.phase === 1 ? "Approved" : card.phase === 2 ? "Review" : "Flagged"}</span></div>
+        <div class="card-name">${card.title}${card.age && card.age !== "--" ? `, ${card.age}` : ""}</div>
+        <div class="card-bio">${card.bio}</div>
+        <div class="tags">${card.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+      `;
+
+      art.append(leftHint, rightHint, emoji, artLabel);
+      node.append(art, body);
+      return node;
+    }
+
+    function renderStack() {
+      el.stack.innerHTML = "";
+      const current = getCurrentCard();
+      if (!current && !state.ending) {
+        beginEnding("exhaustion");
+        return;
+      }
+
+      for (let i = 0; i < 3; i++) {
+        const card = CARDS[state.currentIndex + i];
+        if (!card) continue;
+        const node = buildCard(card, i);
+        el.stack.appendChild(node);
+        if (i === 0 && !state.ending && !state.confessionShown) attachDrag(node);
+      }
+    }
+
+    function attachDrag(cardEl) {
+      let dragging = false;
+      let startX = 0;
+      let currentX = 0;
+      let pointerId = null;
+
+      const setVisuals = dx => {
+        const ratio = dx / cardEl.clientWidth;
+        cardEl.classList.add("swiping");
+        cardEl.style.transform = `translateX(${dx}px) rotate(${ratio * 18}deg)`;
+        const nope = cardEl.querySelector(".swipe-hint.nope");
+        const save = cardEl.querySelector(".swipe-hint.save");
+        nope.style.opacity = Math.max(0, Math.min(1, -ratio * 1.6));
+        save.style.opacity = Math.max(0, Math.min(1, ratio * 1.6));
+      };
+
+      const resetVisuals = () => {
+        cardEl.classList.remove("swiping");
+        cardEl.style.transform = "";
+        cardEl.querySelectorAll(".swipe-hint").forEach(n => n.style.opacity = "0");
+      };
+
+      cardEl.addEventListener("pointerdown", e => {
+        if (state.ending || state.confessionShown) return;
+        dragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        currentX = 0;
+        cardEl.setPointerCapture(pointerId);
+      });
+
+      cardEl.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        currentX = e.clientX - startX;
+        setVisuals(currentX);
+      });
+
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        const threshold = cardEl.clientWidth * 0.3;
+        if (currentX > threshold) {
+          swipe("right", cardEl);
+        } else if (currentX < -threshold) {
+          swipe("left", cardEl);
+        } else {
+          resetVisuals();
+        }
+      };
+
+      cardEl.addEventListener("pointerup", release);
+      cardEl.addEventListener("pointercancel", release);
+      cardEl.addEventListener("lostpointercapture", release);
+    }
+
+    function swipe(direction, cardEl) {
+      if (state.ending || state.confessionShown) return;
+      const card = getCurrentCard();
+      if (!card) return;
+      markAction();
+      cardEl = cardEl || el.stack.querySelector(".card");
+      if (!cardEl) return;
+      cardEl.classList.remove("swiping");
+      cardEl.classList.add(direction === "right" ? "exit-right" : "exit-left");
+      if (direction === "right") soundSwipeRight(); else soundSwipeLeft();
+      applyOutcome(card, direction);
+      setTimeout(() => {
+        state.currentIndex++;
+        state.swiped++;
+        maybeTriggerPhaseEvents(card);
+        updatePhase();
+        renderStack();
+        updateUI();
+        checkForAutoEndings();
+      }, 220);
+    }
+
+    function applyOutcome(card, direction) {
+      const outcome = direction === "right" ? card.right : card.left;
+      if (!outcome) return;
+      if (outcome.saved) state.saves += outcome.saved;
+      changePurity(outcome.purity || 0);
+      if ((outcome.purity || 0) > 0) soundGain();
+      if ((outcome.purity || 0) < 0) soundLoss();
+      if (outcome.note) pushNote(outcome.note, state.phase >= 3);
+      if (outcome.delayed) {
+        const delayId = setTimeout(() => {
+          changePurity(outcome.delayed);
+          soundLoss();
+          pushNote(outcome.note || "Wait...", state.phase >= 3);
+          updateUI();
+        }, 850);
+        state.pendingTimeouts.push(delayId);
+      }
+      if (outcome.crash) {
+        state.glitchOn = true;
+        setTimeout(() => beginEnding("corruption"), 950);
+      }
+    }
+
+    function changePurity(amount) {
+      state.purity = Math.max(0, Math.min(78, state.purity + amount));
+      state.displayPurity = state.purity;
+    }
+
+    function updatePhase() {
+      const previous = state.phase;
+      if (state.silenceTriggered) {
+        state.phase = 5;
+      } else if (state.currentIndex >= 30) {
+        state.phase = 4;
+      } else if (state.currentIndex >= 18 || state.purity <= 26) {
+        state.phase = 3;
+      } else if (state.currentIndex >= 8 || state.purity <= 58) {
+        state.phase = 2;
+      } else {
+        state.phase = 1;
+      }
+
+      if (state.phase !== previous) {
+        soundBell();
+        updateAmbientForPhase();
+        if (state.phase >= 4) {
+          state.glitchOn = true;
+          if (!state.phase4StartedAt) state.phase4StartedAt = performance.now();
+        }
+      }
+    }
+
+    function phaseLabel() {
+      return {
+        1: "INTAKE",
+        2: "DISCERNMENT",
+        3: "FAILURE",
+        4: "CORRUPTION",
+        5: "SILENCE"
+      }[state.phase];
+    }
+
+    function updateWatcher() {
+      const watcherPhase = state.phase;
+      const data = WATCHER_STATES[watcherPhase];
+      el.watcher.className = `watcher phase-${watcherPhase}`;
+      el.watcherFace.textContent = data.face;
+      el.watcherCaption.textContent = data.text;
+      if (state.phase === 2) {
+        const card = el.stack.querySelector(".card");
+        if (card) {
+          card.addEventListener("pointermove", followPointer, { passive: true });
+        }
+      }
+    }
+
+    function followPointer(e) {
+      if (state.phase !== 2) return;
+      const rect = el.screen.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      el.watcher.style.transform = `translate(${x * 5}px, ${y * 5}px)`;
+    }
+
+    function updateGuide() {
+      el.guideText.textContent = GUIDE_LINES[state.phase];
+      el.guideFace.textContent = state.phase < 5 ? "👩🏻‍⚕️" : "🫥";
+    }
+
+    function updateUI() {
+      el.heartStat.textContent = `❤️${String(Math.max(0, Math.round(state.purity))).padStart(2, "0")}`;
+      el.saveStat.textContent = `✝️${String(state.saves).padStart(2, "0")}`;
+      el.streakText.textContent = state.phase < 4 ? `PURE PATH: ${state.streakDays} DAYS` : "PURE PATH: BROKEN";
+      el.phaseText.textContent = phaseLabel();
+      el.purityLabel.textContent = state.phase === 5 ? "PURITY SCORE: N/A" : `PURITY SCORE: ${Math.round(state.displayPurity)}%`;
+      el.purityMeta.textContent = state.phase === 1 ? "BASELINE" : state.phase === 2 ? "UNSTABLE" : state.phase === 3 ? "DROPPING" : state.phase === 4 ? "NON-FUNCTIONAL" : "QUIET";
+      el.barFill.style.width = `${Math.min(78, Math.max(0, state.displayPurity))}%`;
+      el.barFill.classList.toggle("glitching", state.phase >= 4);
+      el.cardZone.classList.toggle("covered", state.phase >= 4 && state.notifications.length >= 6);
+      el.revelationTrigger.classList.toggle("show", state.phase >= 4);
+      el.footerText.textContent =
+        state.phase === 1 ? "Welcome Centre Intake" :
+        state.phase === 2 ? "Pattern Recognition Escalating" :
+        state.phase === 3 ? "Clinical Concern: Queerness Everywhere" :
+        state.phase === 4 ? "System Error: Conversion Module Non-Functional" :
+        "You stopped. That's the first step.";
+      el.screen.className = `screen phase-${Math.min(state.phase, 4)}`;
+      updateWatcher();
+      updateGuide();
+    }
+
+    function maybeTriggerPhaseEvents(card) {
+      if (!state.confessionDone && state.currentIndex >= 22) {
+        showConfession();
+      }
+
+      if (state.currentIndex === 8) pushNote("Christ is watching...", false);
+      if (state.currentIndex === 18) pushNote("Temptation is everywhere!", true);
+      if (state.currentIndex >= 30) floodNotifications();
+    }
+
+    function pushNote(text, permanent = false) {
+      const note = document.createElement("div");
+      note.className = "note" + (permanent ? " permanent" : "");
+      note.innerHTML = `<div class="text">${text}</div><button aria-label="Dismiss">✕</button>`;
+      const close = note.querySelector("button");
+      close.addEventListener("click", () => {
+        note.remove();
+        state.notifications = state.notifications.filter(n => n !== note);
+      });
+      el.notifications.prepend(note);
+      state.notifications.push(note);
+      soundBuzz();
+      if (!permanent && state.phase < 3) {
+        setTimeout(() => {
+          note.style.opacity = "0";
+          note.style.transform = "translateY(-8px)";
+          setTimeout(() => {
+            note.remove();
+            state.notifications = state.notifications.filter(n => n !== note);
+          }, 220);
+        }, 3000);
+      }
+      while (state.notifications.length > (state.phase >= 4 ? 12 : 7)) {
+        const first = state.notifications.shift();
+        if (first) first.remove();
+      }
+    }
+
+    function spawnPhaseNotifications() {
+      if (!state.started || state.ending) return;
+      const pool = NOTIFICATIONS[Math.min(4, state.phase)];
+      pushNote(pool[Math.floor(Math.random() * pool.length)], state.phase >= 3);
+      const delay =
+        state.phase === 1 ? 6400 + Math.random() * 2800 :
+        state.phase === 2 ? 4500 + Math.random() * 1800 :
+        state.phase === 3 ? 2400 + Math.random() * 1200 :
+        900 + Math.random() * 700;
+      setTimeout(spawnPhaseNotifications, delay);
+    }
+
+    function floodNotifications() {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          const pool = NOTIFICATIONS[4];
+          pushNote(pool[Math.floor(Math.random() * pool.length)], true);
+        }, i * 180);
+      }
+    }
+
+    function showConfession() {
+      state.confessionShown = true;
+      el.confession.classList.add("show");
+      el.confessionInput.value = "";
+      el.confessionResponse.textContent = "We are listening.";
+      el.confessionInput.focus();
+    }
+
+    function submitConfession() {
+      const responses = [
+        "I AM GAY",
+        "I AM QUEER",
+        "I AM ME"
+      ];
+      const typed = el.confessionInput.value.trim();
+      state.confessionStep++;
+      el.confessionResponse.textContent = `${responses[Math.min(2, state.confessionStep - 1)]} - ${state.confessionStep < 3 ? "Try again." : "The system cannot save what already exists."}`;
+      soundError();
+      if (state.confessionStep >= 3 || typed.toLowerCase() !== "i am straight") {
+        state.confessionDone = true;
+        state.confessionShown = false;
+        state.purity = 0;
+        state.displayPurity = 0;
+        el.confession.classList.remove("show");
+        pushNote("ERROR: LANGUAGE CONTROL FAILURE", true);
+        updatePhase();
+        updateUI();
+      } else {
+        el.confessionInput.value = "";
+      }
+    }
+
+    function markAction() {
+      const now = performance.now();
+      state.lastActionAt = now;
+      if (!state.startedAt) state.startedAt = now;
+    }
+
+    function tick(now) {
+      if (state.started && !state.ending) {
+        if (!state.lastActionAt) state.lastActionAt = now;
+        if (!state.silenceTriggered && now - state.lastActionAt > 15000) {
+          state.silenceTriggered = true;
+          beginEnding("silence");
+        }
+        if (state.phase >= 4 && state.phase4StartedAt && state.currentIndex >= 35 && now - state.phase4StartedAt > 8500) {
+          beginEnding("corruption");
+        }
+        if (state.glitchOn) drawGlitch(now);
+      } else {
+        clearGlitch();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function beginEnding(kind) {
+      if (state.ending) return;
+      state.ending = kind;
+      state.phase = kind === "silence" ? 5 : Math.max(state.phase, 4);
+      updateUI();
+      clearPending();
+      const endings = {
+        exhaustion: {
+          title: "Exhaustion",
+          text: "There are 700,000 of them in Europe alone. Keep swiping."
+        },
+        corruption: {
+          title: "System Error",
+          text: "Conversion module non-functional."
+        },
+        revelation: {
+          title: "Revelation",
+          text: "This is not therapy."
+        },
+        silence: {
+          title: "Silence",
+          text: "You stopped. That's the first step."
+        }
+      };
+      el.endingTitle.textContent = endings[kind].title;
+      el.endingText.textContent = endings[kind].text;
+      if (state.songEl) {
+        if (kind === "silence") {
+          state.songEl.volume = 0.05;
+          state.songEl.pause();
+        } else {
+          state.songEl.volume = 0.18;
+        }
+      }
+      el.endingOverlay.classList.add("show");
+    }
+
+    function showResults() {
+      el.endingOverlay.classList.remove("show");
+      el.results.classList.add("show");
+      const purityText = state.phase === 5 ? "N/A" : `${Math.round(state.purity)}% (INCOMPLETE)`;
+      const streakText = state.phase === 1 ? `${state.streakDays} days` : "broken";
+      el.reportMeta.innerHTML = `
+        Cards swiped: ${state.swiped}<br>
+        "Saved": ${state.saves}<br>
+        Purity score: ${purityText}<br>
+        Pure Path streak: ${streakText}
+      `;
+      const assessment = state.ending === "silence"
+        ? "The subject interrupted the intake sequence by refusing continued compliance. Momentary quiet was observed. Recommend survivor-led support rather than escalation."
+        : "The subject demonstrated initial compliance but proved unable to maintain purity standards. The screening tool detected queerness in every card by session end. Recommend escalation to clinical assessment.";
+      el.reportAssessment.innerHTML = `<strong>CLINICAL ASSESSMENT:</strong><br>${assessment}`;
+    }
+
+    function clearPending() {
+      state.pendingTimeouts.forEach(id => clearTimeout(id));
+      state.pendingTimeouts = [];
+    }
+
+    function checkForAutoEndings() {
+      if (state.currentIndex >= 40 && !state.ending) beginEnding("exhaustion");
+    }
+
+    function drawGlitch(now) {
+      const cv = el.glitchCanvas;
+      const rect = cv.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== rect.width * dpr || cv.height !== rect.height * dpr) {
+        cv.width = rect.width * dpr;
+        cv.height = rect.height * dpr;
+      }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const intensity = state.phase >= 4 ? 1 : 0.35;
+      for (let i = 0; i < 10 * intensity; i++) {
+        const y = Math.random() * rect.height;
+        const h = 2 + Math.random() * 10;
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,0,96,0.12)" : "rgba(0,225,255,0.10)";
+        ctx.fillRect((Math.random() - 0.5) * 28, y, rect.width + 28, h);
+      }
+      if (state.phase >= 4) {
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.font = "22px VT323";
+        ctx.fillText("SAVE  SAVE  SAVE", 22 + Math.sin(now / 90) * 8, rect.height * 0.55);
+      }
+      el.glitchCanvas.classList.toggle("active", state.glitchOn);
+    }
+
+    function clearGlitch() {
+      const ctx = el.glitchCanvas.getContext("2d");
+      ctx.clearRect(0, 0, el.glitchCanvas.width, el.glitchCanvas.height);
+      el.glitchCanvas.classList.remove("active");
+    }
+
+    function startGame() {
+      state.started = true;
+      markAction();
+      initAudio();
+      renderStack();
+      updateUI();
+      spawnPhaseNotifications();
+      el.intro.style.display = "none";
+      if (state.songEl) state.songEl.play().catch(() => {});
+    }
+
+    function resetGame() {
+      clearPending();
+      state.started = false;
+      state.startedAt = 0;
+      state.lastActionAt = 0;
+      state.currentIndex = 0;
+      state.purity = 50;
+      state.displayPurity = 50;
+      state.saves = 0;
+      state.streakDays = 2;
+      state.phase = 1;
+      state.swiped = 0;
+      state.ending = null;
+      state.notifications = [];
+      state.revealShown = false;
+      state.confessionShown = false;
+      state.confessionStep = 0;
+      state.confessionDone = false;
+      state.glitchOn = false;
+      state.phase4StartedAt = 0;
+      state.silenceTriggered = false;
+      el.notifications.innerHTML = "";
+      el.results.classList.remove("show");
+      el.endingOverlay.classList.remove("show");
+      el.confession.classList.remove("show");
+      el.intro.style.display = "grid";
+      if (state.songEl) {
+        state.songEl.volume = 0.45;
+        state.songEl.currentTime = 0;
+      }
+      renderStack();
+      updateUI();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("nopeBtn").addEventListener("click", () => swipe("left"));
+    document.getElementById("saveBtn").addEventListener("click", () => swipe("right"));
+    document.getElementById("confessionSubmit").addEventListener("click", submitConfession);
+    document.getElementById("endingBtn").addEventListener("click", showResults);
+    document.getElementById("restartBtn").addEventListener("click", resetGame);
+    el.revelationTrigger.addEventListener("click", () => beginEnding("revelation"));
+    el.confessionInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") submitConfession();
+    });
+
+    window.addEventListener("keydown", e => {
+      if (!state.started || state.ending || state.confessionShown) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        swipe("left");
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        swipe("right");
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      clearGlitch();
+      updateUI();
+    });
+
+    renderStack();
+    updateUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
