@@ -1,6 +1,6 @@
 // Local smoke test: serve the project root on port 8788, then run this file with
-// the bundled workspace Node runtime.
-import { chromium } from '/Users/sergiogalvaoroxo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+// Node with Playwright installed.
+import { chromium } from 'playwright';
 
 const browser = await chromium.launch({
   headless: true,

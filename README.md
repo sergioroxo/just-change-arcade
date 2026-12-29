@@ -6,10 +6,10 @@ A playtest hub for every game and prototype in the Just Change strand of Survivi
 - `games/<id>/`: playable copies, made on 24 Dec 2026. Games that already have their own GitHub Pages site are **linked, not copied**.
 - Record verdicts and reviews in the project atlas (claude.ai artifact "Just Change project atlas"). Each card names its atlas card.
 
-Run it locally:
+Run it locally, from this folder:
 
 ```bash
-python3 -m http.server 8765 --bind 127.0.0.1 --directory "/Users/sergiogalvaoroxo/Desktop/Whispering/02-public-site/just-change-arcade"
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 Then open http://127.0.0.1:8765/.
@@ -43,13 +43,13 @@ Then open http://127.0.0.1:8765/.
 - `bloom` and `too-much-to-affirm`: duplicate audio files.
 - `the-assessment`: the `v2` folder, PDFs, text dumps, and the book scans (see below).
 - `sissy`: screenshots, Python scripts, `chip-study/Paper-tests.pdf`, and the saved third-party source pages in `chip-study/sources` and `zap-study/sources`. As a result, **one link in `sissy/hetero-royale/casino.js` (to `../chip-study/sources/CNN.html`) goes nowhere.** Point it at the original article URL, or restore the file if rights allow.
-- `seedbed`: `Occupant` (the second piece in `~/Free_SOGICE`) is not included yet.
+- `seedbed`: `Occupant` (the second piece in `Free_SOGICE`) is not included yet.
 - `the-assessment` also excluded `supermarkitdown`.
 
 ## Decisions recorded (24 Dec 2026)
 
 1. **The Assessment**: the Cohen book scans were removed from this copy and replaced by a citation, a paraphrase of the page and a drawing after it (your choice: "replace with a citation and paraphrase"). The original folder still holds them.
-2. **WebSOGICE, Tend and YOUR UPDATE HAS FAILED** are separate projects, not Just Change, so they are not in the arcade (nor YUHF's August WebXR trials, LambyOS, or the two works made for those trials: Fragments of SOGICE, `~/Fragments_SOGICE`, and The Diptych, `~/UnTuned`, taken out on 25 Dec). Lamby, a YUHF character, appears in Lambie Law and Lamb's Dig.
+2. **WebSOGICE, Tend and YOUR UPDATE HAS FAILED** are separate projects, not Just Change, so they are not in the arcade (nor YUHF's August WebXR trials, LambyOS, or the two works made for those trials: Fragments of SOGICE, `Fragments_SOGICE`, and The Diptych, `UnTuned`, taken out on 25 Dec). Lamby, a YUHF character, appears in Lambie Law and Lamb's Dig.
 3. **Public address**: the arcade is public on GitHub Pages. The hub carries `noindex`; the game pages do not.
 4. **Remote audio**: several games stream music from the public `sergioroxo/Just-Change` repository, which must stay public.
 5. **Where To?**: the live build is from 18 Dec, with 28 uncommitted local changes.
