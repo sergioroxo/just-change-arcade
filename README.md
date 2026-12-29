@@ -67,6 +67,16 @@ Then open http://127.0.0.1:8765/.
     - `games/turn-for-me-dynamic-pacing/`: dynamic pacing, 7 Apr, tool unknown.
 
     History: `Whispering/_registry/games/turn-for-me/dossier.md`.
+12. **ZAP! has its earlier versions** (29 Dec, your yes). Play still opens the current version on Just-Change-Star (26 May, commit bd73821). Seven dated buttons open earlier versions. Each is a byte-identical copy of the version file listed in `Whispering/03-games/zap/README.md`. The copies sit directly in `games/`, not in folders, so the builds' own "← ARCADE" link and Esc key (`../index.html`) lead back to this hub:
+    - `games/zap-v11.html`: the first HTML, the overworld plus ZAP! with the song, 19 Mar, claude.ai (model not recorded).
+    - `games/zap-v11-overnight.html`: v11 tuned overnight, the last of its 15 states (20 Mar, 02:14), claude.ai (model not recorded).
+    - `games/zap-v12.html`: v12, the Restoration Springs overworld with ZAP!, 28 Mar, Claude app (model unknown).
+    - `games/zap-standalone.html`: standalone ZAP! for the new overworld hub, 25 Apr, Codex gpt-5.5.
+    - `games/zap-sogicefy.html`: ZAP! in the SOGICEfy arcade, 16 May, Claude (model not recorded). Its "← ARCADE" link and Esc point to `../arcade.html`, which is not in this repo.
+    - `games/zap-conference.html`: the conference edition, 26 May (commit b044c4b), Claude Code with Claude Sonnet 4.6.
+    - `games/zap-drag-to-aim.html`: drag-to-aim on phones, 26 May (commit 5a94154), Claude Code with Claude Sonnet 4.6.
+
+    The first three open on an overworld map: walk to the Testing Lab and press Enter. Builds before 26 May have no touch controls in ZAP!. From the standalone on, finishing a run saves to the same browser storage as the live ZAP! (`justChange.progress`). Copilot's 19 Mar shell is not here: it is an empty page, not a playable version. History: `Whispering/_registry/games/zap/dossier.md`.
 
 ## Not yet in the arcade
 

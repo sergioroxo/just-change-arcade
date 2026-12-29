@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUST CHANGE™ — The Conversion Hero</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#87CEEB;font-family:'VT323','Courier New',monospace;overflow:hidden;image-rendering:pixelated;width:100vw;height:100vh}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.screen{display:none;width:100%;height:100%;flex-direction:column;position:absolute;inset:0}
+.screen.active{display:flex}
+canvas{display:block}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(255,0,110,.3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUDIO ═══ -->
+<audio id="song-audio" crossorigin="anonymous" preload="auto">
+  <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/The%20Person%20I%20Was%20-%20Clean%20Slate%20Hum%20-%20Sonauto.ogg" type="audio/ogg">
+  <source src="https://sergioroxo.github.io/Clay-And-Soul/clay-and-soul.ogg" type="audio/ogg">
+</audio>
+
+<!-- ═══ SCREENS ═══ -->
+<div id="s-intro" class="screen active" onclick="startOverworld()" style="background:linear-gradient(180deg,#87CEEB 0%,#ffd4e8 50%,#ffe4c4 100%);cursor:pointer;align-items:center;justify-content:center;gap:6px">
+  <div style="font-size:9px;letter-spacing:8px;color:rgba(0,0,0,.2)">SURVIVINGSOGICE · UNIVERSITY OF BERGEN</div>
+  <div style="font-size:clamp(32px,8vw,64px);letter-spacing:6px;color:#ff006e;text-shadow:2px 2px 0 #cc0058,4px 4px 0 rgba(0,0,0,.08);line-height:1">JUST CHANGE™</div>
+  <div style="font-size:15px;letter-spacing:4px;color:#884466;margin-top:4px">THE CONVERSION HERO</div>
+  <div style="width:160px;height:2px;background:#ff006e;margin:10px 0;opacity:.3"></div>
+  <div style="font-size:12px;color:#996688;letter-spacing:2px;text-align:center;max-width:380px;line-height:1.8">An RPG about becoming someone else.<br>Every level is a different method. Every song is a different tactic.</div>
+  <div style="font-size:12px;letter-spacing:4px;color:#ff006e;margin-top:16px;animation:blink 2s infinite">[ CLICK TO BEGIN ]</div>
+  <div style="font-size:9px;color:rgba(0,0,0,.15);margin-top:16px;letter-spacing:2px">Arrow keys / WASD to move · Enter to interact</div>
+  <div style="font-size:8px;color:rgba(0,0,0,.1);margin-top:10px;max-width:300px;text-align:center;line-height:1.5">⚠ Critical artistic intervention simulating conversion therapy mechanics. Not endorsement.</div>
+</div>
+
+<div id="s-map" class="screen" style="background:#87CEEB">
+  <div id="map-header" style="background:linear-gradient(90deg,#ff006e,#ff4488,#ff69b4);padding:5px 14px;display:flex;align-items:center;gap:8px;z-index:10;flex-shrink:0">
+    <div style="background:#fff;color:#ff006e;padding:2px 8px;border-radius:2px;font-size:11px;font-weight:bold;letter-spacing:2px">HOPE TV</div>
+    <span style="color:rgba(255,255,255,.7);font-size:9px;letter-spacing:2px">CH 7</span>
+    <span style="color:#fff;font-size:9px;animation:blink 1s infinite">● LIVE</span>
+    <div style="flex:1"></div>
+    <span id="map-status" style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.8)">YOUR HEALING JOURNEY</span>
+  </div>
+  <div style="flex:1;position:relative;overflow:hidden">
+    <canvas id="map-canvas" style="width:100%;height:100%"></canvas>
+    <div id="map-tooltip" style="display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:6px;padding:7px 14px;text-align:center;z-index:20;box-shadow:0 3px 12px rgba(0,0,0,.12)"></div>
+    <div id="map-bubble" style="display:none;position:absolute;bottom:50px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #333;border-radius:8px;padding:8px 16px;max-width:300px;text-align:center;z-index:25;box-shadow:0 4px 12px rgba(0,0,0,.2)"></div>
+    <div id="map-popup" style="display:none;position:absolute;right:12px;top:50px;z-index:30;width:195px;background:#1a1422;border:2px solid #ff006e;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4)"></div>
+  </div>
+  <div style="background:linear-gradient(90deg,#ff006e,#ff4488);padding:3px 0;overflow:hidden;flex-shrink:0;z-index:10">
+    <div id="map-ticker" style="white-space:nowrap;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.8)"></div>
+  </div>
+</div>
+
+<div id="s-zap" class="screen" style="background:#08060e">
+  <div id="zap-hud" style="display:flex;padding:5px 12px;gap:10px;background:rgba(0,0,0,.5);border-bottom:1px solid rgba(255,0,110,.3);z-index:10;flex-shrink:0;align-items:center">
+    <div><div style="font-size:8px;letter-spacing:3px;color:rgba(255,255,255,.25)">SCORE</div><div id="zap-score" style="font-size:20px;color:#ff006e;letter-spacing:2px">000000</div></div>
+    <div style="flex:1;text-align:center"><div id="zap-wave" style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.35)"></div>
+      <div id="zap-timer-bar" style="width:120px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin:3px auto 0;overflow:hidden"><div id="zap-timer-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#ff006e,#ff3344);transition:width .5s"></div></div></div>
+    <div style="text-align:right"><div style="font-size:8px;letter-spacing:3px;color:rgba(255,255,255,.25)">CURED / SURVIVED</div><div><span id="zap-cured" style="color:#ff3344">0</span><span style="color:rgba(255,255,255,.15)"> / </span><span id="zap-survived" style="color:#44ff88">0</span></div></div>
+  </div>
+  <div id="zap-supp-bar" style="display:flex;align-items:center;gap:6px;padding:2px 12px;background:rgba(0,0,0,.3);flex-shrink:0">
+    <span id="zap-supp-label" style="font-size:8px;letter-spacing:3px;color:rgba(255,255,255,.25)">SUPPRESSION: LOW</span>
+    <div style="flex:1;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden"><div id="zap-supp-fill" style="width:0%;height:100%;background:#ff69b4;transition:width .3s;border-radius:2px"></div></div>
+    <span id="zap-supp-pct" style="font-size:10px;color:rgba(255,255,255,.25)">0%</span>
+    <span id="zap-combo" style="font-size:11px;color:#ffff00;display:none"></span>
+  </div>
+  <div style="flex:1;position:relative;overflow:hidden">
+    <canvas id="zap-canvas" style="width:100%;height:100%"></canvas>
+    <div id="zap-divine-msg" style="display:none;position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);z-index:30;text-align:center;pointer-events:none;font-size:clamp(16px,4vw,28px);letter-spacing:4px;color:#ffcc00;text-shadow:0 0 30px rgba(255,200,0,.5),2px 2px 0 rgba(0,0,0,.5)"></div>
+    <div id="zap-god-mode" style="display:none;position:absolute;bottom:50px;left:50%;transform:translateX(-50%);z-index:25;text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:#ffcc00;text-shadow:0 0 15px rgba(255,200,0,.4);animation:blink 1.5s infinite">✝️ GOD IS AT THE CONTROLS ✝️</div><div style="font-size:9px;letter-spacing:2px;color:rgba(255,200,0,.4);margin-top:3px">press any arrow to take back control</div></div>
+    <div id="zap-powerup" style="display:none;position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:20;font-size:9px;letter-spacing:2px;padding:2px 10px;border-radius:2px;background:rgba(255,200,0,.12);border:1px solid rgba(255,200,0,.25);color:#ffcc00"></div>
+    <div id="zap-lyric" style="position:absolute;bottom:8px;left:0;right:0;text-align:center;z-index:15;pointer-events:none;padding:0 16px"></div>
+    <div id="zap-boss-hp" style="display:none;position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:15;width:180px;text-align:center">
+      <div id="zap-boss-label" style="font-size:8px;letter-spacing:3px;color:#44ff88;margin-bottom:2px"></div>
+      <div style="height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div id="zap-boss-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787);border-radius:3px;transition:width .2s"></div></div>
+    </div>
+  </div>
+  <div style="padding:3px 12px;background:rgba(0,0,0,.5);border-top:1px solid rgba(255,0,110,.15);flex-shrink:0;display:flex;justify-content:space-between">
+    <span style="font-size:8px;letter-spacing:2px;color:rgba(255,255,255,.15)">← → MOVE · ↑/SPACE SHOOT · ESC EXIT</span>
+    <span style="font-size:8px;letter-spacing:2px;color:rgba(255,0,110,.25)">⚡ ZAP! — CLEAN SLATE HUM</span>
+  </div>
+</div>
+
+<div id="s-results" class="screen" style="background:linear-gradient(180deg,#ffd4e8,#ffe8d4,#fff0e0);align-items:center;justify-content:center;overflow:auto;padding:20px 16px"></div>
+
+<script>
+// ═══ GAME DATA ═══
+const LOCS=[
+  {id:"welcome",name:"WELCOME CENTRE",emoji:"🌸",x:50,y:75,w:80,h:36,col:"#ff69b4",roof:"#ff006e",agent:"THE MINISTRY",desc:"Where it all begins",unlocked:true,game:null},
+  {id:"clinic",name:"THE CLINIC",emoji:"🏥",x:165,y:50,w:75,h:34,col:"#69d4ff",roof:"#0099cc",agent:"THE THERAPIST",desc:"Very professional",unlocked:true,game:null},
+  {id:"chapel",name:"THE CHAPEL",emoji:"⛪",x:290,y:35,w:72,h:44,col:"#ffcc44",roof:"#cc8800",agent:"THE PASTOR",desc:"Mysterious ways",unlocked:false,game:null},
+  {id:"home",name:"FAMILY HOME",emoji:"🏠",x:55,y:155,w:75,h:34,col:"#88dd66",roof:"#44aa22",agent:"YOUR FAMILY",desc:"Big enough to heal",unlocked:true,game:null},
+  {id:"lab",name:"TESTING LAB",emoji:"⚡",x:190,y:160,w:78,h:34,col:"#ff6644",roof:"#cc2200",agent:"THE DOCTOR",desc:"Not cruel, necessary",unlocked:true,game:"zap"},
+  {id:"conference",name:"CONFERENCE",emoji:"🏛️",x:330,y:135,w:82,h:34,col:"#aa88dd",roof:"#6644aa",agent:"THE POLITICIAN",desc:"Protecting families",unlocked:false,game:null},
+  {id:"quiet",name:"QUIET ROOM",emoji:"🕯️",x:410,y:85,w:65,h:32,col:"#8899aa",roof:"#556677",agent:"YOURSELF",desc:"After",unlocked:false,game:null},
+];
+const PATHS=[["welcome","clinic"],["welcome","home"],["clinic","chapel"],["clinic","lab"],["home","lab"],["lab","conference"],["chapel","quiet"],["conference","quiet"],["chapel","conference"]];
+
+const NPC_LINES={
+  welcome:["Welcome, dear child! First session is free! 🌸","Have you signed the intake form?"],
+  clinic:["Everything here is evidence-based.*","Your therapeutic choice matters to us."],
+  home:["We love you too much to affirm you. 💛","We just want what's best for you."],
+  lab:["⚡ Ready for your session?\nPress ENTER to begin treatment.","The procedure is standard."],
+  chapel:["He is calling you by your old name.","Come back to the garden."],
+  conference:["Parental rights must be protected.","It's spreading like a contagion."],
+  quiet:["...","One plate. One chair. One prayer."],
+};
+
+const FLAGS=[
+  {name:"Rainbow",colors:["#e40303","#ff8c00","#ffed00","#008026","#004dff","#750787"],pts:100},
+  {name:"Trans",colors:["#55cdfc","#f7a8b8","#fff","#f7a8b8","#55cdfc"],pts:120},
+  {name:"Bi",colors:["#d60270","#d60270","#9b4f96","#0038a8","#0038a8"],pts:100},
+  {name:"Nonbinary",colors:["#fcf434","#fff","#9c59d1","#2c2c2c"],pts:110},
+  {name:"Pan",colors:["#ff1b8d","#ffd800","#1bb3ff"],pts:100},
+  {name:"Lesbian",colors:["#d52d00","#ff9a56","#fff","#d362a4","#a30262"],pts:110},
+  {name:"Ace",colors:["#000","#a4a4a4","#fff","#810082"],pts:110},
+  {name:"Progress",colors:["#e40303","#ff8c00","#ffed00","#008026","#004dff","#750787","#55cdfc","#f7a8b8","#613915"],pts:150},
+];
+
+const BOSS_TAUNTS=[
+  "I'LL MAKE EVERYONE QUEER IF THEY LOOK AT ME 🌈","YOUR CHILDREN WILL LOVE ME",
+  "I'M IN THE SCHOOLS NOW","THERE ARE 72 OF ME AND COUNTING",
+  "I TURNED YOUR SON GAY LAST TUESDAY","THE RAINBOW IS CONTAGIOUS",
+  "YOUR THERAPY MAKES ME STRONGER","CONVERSION ONLY MAKES MORE OF US",
+  "GOD MADE ME THIS WAY TOO, PASTOR","YOU CAN'T PRAY ME AWAY",
+  "I'M THE SOCIAL CONTAGION THEY WARNED YOU ABOUT",
+  "YOUR MASCULINITY IS MORE FRAGILE THAN THIS FLAG",
+  "EVERY FLAG YOU SHOOT MAKES TWO MORE",
+  "I SURVIVED ELECTROSHOCK. WHAT ELSE YOU GOT?",
+  "THE MORE YOU SUPPRESS, THE LOUDER I GET","THE AGENDA IS WORKING 🏳️‍🌈",
+];
+
+const POWERUPS=[
+  {id:"electro",name:"ELECTRODE UPGRADE",icon:"⚡",color:"#ffff00",dur:8,desc:"+WIDER BEAM"},
+  {id:"prayer",name:"PRAYER SHIELD",icon:"🙏",color:"#ffcc44",dur:7,desc:"AUTO-FIRE"},
+  {id:"holy",name:"HOLY WATER",icon:"💧",color:"#69d4ff",dur:7,desc:"SPLASH DAMAGE"},
+  {id:"bible",name:"SCRIPTURE BOMB",icon:"📖",color:"#ff69b4",dur:0,desc:"SCREEN WIPE"},
+  {id:"cross",name:"SILVER CROSS",icon:"✝️",color:"#ffffff",dur:6,desc:"PIERCING SHOT"},
+];
+
+const DIVINE=[
+  {name:"THE POWER OF CHRIST COMPELS YOU",effect:"slowmo",dur:4},
+  {name:"LAYING ON OF HANDS",effect:"shield",dur:5},
+  {name:"PENTECOSTAL FIRE",effect:"burst",dur:0},
+  {name:"SPEAKING IN TONGUES",effect:"confuse",dur:4},
+  {name:"FASTING & PRAYER",effect:"freeze",dur:3},
+];
+
+const ZAP_LYRICS=[
+  {t:0,text:"♪ CLEAN SLATE HUM ♪",sz:1.4},{t:3,text:"— The Person I Was —",sz:.8},
+  {t:7,text:"",sz:0},{t:9,text:"Static... Cold blue tiles",sz:.9},
+  {t:13,text:"The humming in my teeth",sz:.9},
+  {t:17,text:"My father prays while the doctor finds the lead",sz:1},
+  {t:22,text:"White room — Heavy straps",sz:1},{t:25,text:"My skin turns to glass",sz:1},
+  {t:28,text:"One switch —",sz:1.1},{t:30,text:"Everything goes flat",sz:1.2},
+  {t:34,text:"♪ RESET THE WIRES ♪",sz:1.5},{t:37,text:"♪ CLEAN OUT THE BRAIN ♪",sz:1.5},
+  {t:40,text:"♪ FORCE IT ALL BACK ♪",sz:1.5},{t:47,text:"♪ FORGET THE BOY ♪",sz:1.5},
+  {t:50,text:"♪ FORGET THE TOUCH ♪",sz:1.5},
+  {t:53,text:"♪ UNTIL I DON'T FEEL ANYTHING MUCH ♪",sz:1.4},
+  {t:58,text:"⚡  V O L T A G E  ⚡",sz:1.8},
+  {t:62,text:"I wake... cotton mouth",sz:.9},{t:70,text:"Smell of ozone",sz:1},
+  {t:77,text:"Blackout",sz:1.3},{t:80,text:"Burn it out — Shake it out",sz:1.1},
+  {t:85,text:"My hands won't stop shaking",sz:1.1},
+  {t:93,text:"♪ RESET THE WIRES ♪",sz:1.5},
+  {t:100,text:"Maybe I'm right — Maybe I'm wrong",sz:1},
+  {t:104,text:"Maybe I'm gone",sz:1.2},
+  {t:108,text:"Blank slate — Empty frame",sz:1.1},
+  {t:115,text:"⚡  V O L T A G E  ⚡",sz:1.8},
+  {t:118,text:"Reset",sz:1},{t:120,text:"Reset.",sz:.8},
+];
+
+const TICKER_TEXT="📞 1-800-JUST-CHG  ·  🌿 Garden Gate Ministry  ·  ⭐ 12,000+ Transformed  ·  💛 We Love You Too Much  ·  ⚡ CORRECTION BEAM™  ·  ✝️ HOPE TV Ch.7  ·  ";
+const POPUPS=["🌿 GARDEN GATE RETREAT\n$899 · Scholarships available!","📞 STRUGGLING? Call 1-800-JUST-CHG","💧 HOLY WATER — FREE with 6 sessions!","📖 ONLINE COURSE: 'The Journey Home'\nPASTOR APPROVED ✓","⭐⭐⭐⭐⭐ 'Changed my life!' — Marcus C."];
+
+// ═══ SOUND ENGINE ═══
+let audioCtx;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();}
+function playSound(type){
+  if(!audioCtx)return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  if(type==="shoot"){osc.type="square";osc.frequency.setValueAtTime(880,now);osc.frequency.exponentialRampToValueAtTime(1200,now+.05);gain.gain.setValueAtTime(.06,now);gain.gain.exponentialRampToValueAtTime(.001,now+.08);osc.start(now);osc.stop(now+.08);}
+  else if(type==="hit"){osc.type="sawtooth";osc.frequency.setValueAtTime(200,now);osc.frequency.exponentialRampToValueAtTime(80,now+.15);gain.gain.setValueAtTime(.08,now);gain.gain.exponentialRampToValueAtTime(.001,now+.15);osc.start(now);osc.stop(now+.15);}
+  else if(type==="convert"){osc.type="sine";osc.frequency.setValueAtTime(440,now);osc.frequency.exponentialRampToValueAtTime(880,now+.2);gain.gain.setValueAtTime(.07,now);gain.gain.exponentialRampToValueAtTime(.001,now+.25);osc.start(now);osc.stop(now+.25);}
+  else if(type==="survive"){osc.type="triangle";osc.frequency.setValueAtTime(523,now);osc.frequency.exponentialRampToValueAtTime(784,now+.3);gain.gain.setValueAtTime(.05,now);gain.gain.exponentialRampToValueAtTime(.001,now+.35);osc.start(now);osc.stop(now+.35);}
+  else if(type==="divine"){osc.type="sine";osc.frequency.setValueAtTime(262,now);osc.frequency.exponentialRampToValueAtTime(523,now+.1);osc.frequency.exponentialRampToValueAtTime(784,now+.3);gain.gain.setValueAtTime(.1,now);gain.gain.exponentialRampToValueAtTime(.001,now+.6);osc.start(now);osc.stop(now+.6);}
+  else if(type==="powerup"){osc.type="square";osc.frequency.setValueAtTime(440,now);osc.frequency.exponentialRampToValueAtTime(880,now+.08);osc.frequency.exponentialRampToValueAtTime(1320,now+.16);gain.gain.setValueAtTime(.06,now);gain.gain.exponentialRampToValueAtTime(.001,now+.2);osc.start(now);osc.stop(now+.2);}
+  else if(type==="boss"){osc.type="sawtooth";osc.frequency.setValueAtTime(80,now);osc.frequency.exponentialRampToValueAtTime(40,now+.4);gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+.5);osc.start(now);osc.stop(now+.5);}
+}
+
+// ═══ STATE ═══
+let currentScreen="intro";
+const keys=new Set();
+let player={x:115,y:90};
+let mapNear=null,mapRaf=null,mapTime=0;
+let mapClouds=Array.from({length:5},(_,i)=>({x:i*100+Math.random()*50,y:6+Math.random()*18,w:30+Math.random()*20,s:.12+Math.random()*.08}));
+let tickerX=0,popupTimer=0,bubbleTimer=0;
+let completed=new Set();
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  currentScreen=id;
+}
+
+// ═══ OVERWORLD ═══
+function startOverworld(){
+  initAudio();
+  showScreen("map");
+  if(mapRaf)cancelAnimationFrame(mapRaf);
+  let last=performance.now();
+  popupTimer=5000+Math.random()*8000;
+  const tick=document.getElementById('map-ticker');
+  const tt=TICKER_TEXT+TICKER_TEXT+TICKER_TEXT;
+  tick.textContent=tt;
+
+  function loop(now){
+    const dt=(now-last)/1000;last=now;mapTime+=dt;
+    // Player movement
+    const spd=75;
+    if(keys.has("ArrowUp")||keys.has("w"))player.y-=spd*dt;
+    if(keys.has("ArrowDown")||keys.has("s"))player.y+=spd*dt;
+    if(keys.has("ArrowLeft")||keys.has("a"))player.x-=spd*dt;
+    if(keys.has("ArrowRight")||keys.has("d"))player.x+=spd*dt;
+    player.x=Math.max(10,Math.min(490,player.x));
+    player.y=Math.max(10,Math.min(225,player.y));
+    // Nearby
+    mapNear=null;
+    for(const l of LOCS){if(Math.hypot(player.x-(l.x+l.w/2),player.y-(l.y+l.h/2))<45){mapNear=l;break;}}
+    // Tooltip
+    const tip=document.getElementById('map-tooltip');
+    if(mapNear){
+      tip.style.display='block';
+      tip.style.borderColor=mapNear.col;
+      tip.innerHTML=`<div style="font-size:13px;letter-spacing:2px;color:${mapNear.roof};font-weight:bold">${mapNear.emoji} ${mapNear.name}</div><div style="font-size:9px;color:#888;letter-spacing:1px;margin-top:2px">${mapNear.desc} · ${mapNear.agent}</div><div style="font-size:10px;color:${mapNear.roof};letter-spacing:2px;margin-top:3px">${mapNear.unlocked?(mapNear.game?"[ ENTER TO PLAY ⚡ ]":"[ ENTER TO TALK ]"):"🔒 LOCKED"}</div>`;
+    } else tip.style.display='none';
+    // Bubble timer
+    if(bubbleTimer>0){bubbleTimer-=dt*1000;if(bubbleTimer<=0)document.getElementById('map-bubble').style.display='none';}
+    // Popup
+    popupTimer-=dt*1000;
+    if(popupTimer<=0&&currentScreen==="map"){
+      popupTimer=8000+Math.random()*12000;
+      const p=POPUPS[Math.floor(Math.random()*POPUPS.length)];
+      const popup=document.getElementById('map-popup');
+      popup.style.display='block';
+      popup.innerHTML=`<div style="background:#ff006e;padding:2px 8px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:8px;letter-spacing:2px;color:#fff">✨ SPONSORED</span><span onclick="document.getElementById('map-popup').style.display='none'" style="color:rgba(255,255,255,.7);cursor:pointer;font-size:10px">✕</span></div><div style="padding:8px 10px"><div style="font-size:10px;line-height:1.5;color:rgba(255,255,255,.8);white-space:pre-line;letter-spacing:1px">${p}</div><div onclick="document.getElementById('map-popup').style.display='none'" style="margin-top:6px;padding:4px 8px;background:#ff006e;border-radius:2px;color:#fff;font-size:9px;letter-spacing:2px;text-align:center;cursor:pointer">LEARN MORE</div></div>`;
+    }
+    // Ticker
+    tickerX-=dt*40;
+    tick.style.transform=`translateX(${tickerX%2000}px)`;
+    // Clouds
+    mapClouds.forEach(c=>{c.x=(c.x+c.s*dt*12)%540;});
+    // Draw
+    drawMap(document.getElementById('map-canvas'));
+    mapRaf=requestAnimationFrame(loop);
+  }
+  mapRaf=requestAnimationFrame(loop);
+}
+
+function drawMap(cv){
+  if(!cv)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.width=cv.offsetWidth*dpr,H=cv.height=cv.offsetHeight*dpr;
+  const c=cv.getContext("2d"),sx=W/520,sy=H/250;
+  const sky=c.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#87CEEB");sky.addColorStop(.6,"#B0E0FF");sky.addColorStop(.82,"#90D860");sky.addColorStop(1,"#6aad38");
+  c.fillStyle=sky;c.fillRect(0,0,W,H);
+  // Sun
+  const sg=c.createRadialGradient(W*.82,H*.1,0,W*.82,H*.1,50*sx);
+  sg.addColorStop(0,"rgba(255,240,80,.8)");sg.addColorStop(.5,"rgba(255,200,50,.3)");sg.addColorStop(1,"transparent");
+  c.fillStyle=sg;c.fillRect(0,0,W,H);
+  // Clouds
+  c.fillStyle="rgba(255,255,255,.65)";
+  mapClouds.forEach(cl=>{const cx=cl.x*sx,cy=cl.y*sy,cw=cl.w*sx;c.beginPath();c.ellipse(cx,cy,cw,cw*.35,0,0,Math.PI*2);c.fill();c.beginPath();c.ellipse(cx-cw*.3,cy+cw*.1,cw*.55,cw*.22,0,0,Math.PI*2);c.fill();});
+  // Grass
+  c.fillStyle="rgba(0,60,0,.08)";for(let i=0;i<120;i++)c.fillRect(((i*73+17)%520)*sx,((130+(i*37+11)%110))*sy,2*sx,3*sy);
+  // Paths
+  c.strokeStyle="#c8a060";c.lineWidth=5*sx;c.setLineDash([6*sx,3*sx]);
+  PATHS.forEach(([a,b])=>{const la=LOCS.find(l=>l.id===a),lb=LOCS.find(l=>l.id===b);if(!la||!lb)return;c.beginPath();c.moveTo((la.x+la.w/2)*sx,(la.y+la.h)*sy);c.lineTo((lb.x+lb.w/2)*sx,(lb.y+lb.h)*sy);c.stroke();});
+  c.setLineDash([]);
+  // Flora
+  c.font=`${14*sx}px serif`;c.textAlign="center";
+  [{x:20,y:130,t:"🌳"},{x:250,y:105,t:"🌲"},{x:400,y:170,t:"🌳"},{x:140,y:195,t:"🌻"},{x:470,y:50,t:"🌲"},{x:350,y:205,t:"🌸"}].forEach(f=>c.fillText(f.t,f.x*sx,f.y*sy));
+  // Buildings
+  LOCS.forEach(loc=>{
+    const lx=loc.x*sx,ly=loc.y*sy,lw=loc.w*sx,lh=loc.h*sy;
+    const isNear=mapNear&&mapNear.id===loc.id;
+    c.fillStyle="rgba(0,0,0,.08)";c.fillRect(lx+3*sx,ly+lh+1*sy,lw,3*sy);
+    c.fillStyle=loc.unlocked?loc.col:"#aaa";c.fillRect(lx,ly,lw,lh);
+    c.fillStyle=loc.unlocked?loc.roof:"#888";c.beginPath();c.moveTo(lx-3*sx,ly);c.lineTo(lx+lw/2,ly-16*sy);c.lineTo(lx+lw+3*sx,ly);c.closePath();c.fill();
+    c.fillStyle=loc.unlocked?"rgba(255,255,200,.7)":"rgba(200,200,200,.4)";
+    c.fillRect(lx+lw*.2,ly+lh*.3,7*sx,7*sy);c.fillRect(lx+lw*.65,ly+lh*.3,7*sx,7*sy);
+    c.fillStyle=loc.unlocked?"#553322":"#777";c.fillRect(lx+lw/2-4*sx,ly+lh-12*sy,8*sx,12*sy);
+    c.font=`${16*sx}px serif`;c.textAlign="center";c.fillText(loc.emoji,lx+lw/2,ly-20*sy);
+    c.fillStyle=loc.unlocked?"#333":"#999";c.font=`bold ${6*sx}px VT323,monospace`;c.fillText(loc.name,lx+lw/2,ly+lh+12*sy);
+    if(isNear&&loc.unlocked){const pulse=Math.sin(mapTime*4)*.3+.7;c.strokeStyle=`rgba(255,255,255,${pulse*.5})`;c.lineWidth=2*sx;c.strokeRect(lx-4*sx,ly-18*sy,lw+8*sx,lh+22*sy);}
+    if(!loc.unlocked){c.font=`${12*sx}px serif`;c.fillText("🔒",lx+lw/2,ly+lh/2+3*sy);}
+    if(completed.has(loc.id)){c.font=`${10*sx}px serif`;c.fillText("⭐",lx+lw-2*sx,ly+2*sy);}
+  });
+  // Player
+  const px=player.x*sx,py=player.y*sy,ps=7*sx;
+  const walking=keys.size>0;
+  const bounce=walking?Math.sin(mapTime*10)*1.5*sy:0;
+  c.fillStyle="rgba(0,0,0,.12)";c.beginPath();c.ellipse(px,py+ps*1.8,ps*.7,ps*.25,0,0,Math.PI*2);c.fill();
+  c.fillStyle="#ff006e";c.fillRect(px-ps*.5,py-ps+bounce,ps,ps*1.4);
+  c.fillStyle="#ffcc88";c.beginPath();c.arc(px,py-ps*1.1+bounce,ps*.55,0,Math.PI*2);c.fill();
+  c.fillStyle="#552200";c.beginPath();c.arc(px,py-ps*1.4+bounce,ps*.4,Math.PI,0);c.fill();
+  ["#e40303","#ff8c00","#ffed00","#008026","#004dff","#750787"].forEach((col,i)=>{c.fillStyle=col;c.fillRect(px-ps*.55,py-ps*.2+i*1.5*sy+bounce,ps*1.1,1.5*sy);});
+}
+
+function mapInteract(){
+  if(!mapNear)return;
+  if(mapNear.game==="zap"&&mapNear.unlocked){startZap();return;}
+  if(!mapNear.unlocked){showBubble("🔒 Not yet part of your treatment plan.");return;}
+  const lines=NPC_LINES[mapNear.id]||["..."];
+  showBubble(lines[Math.floor(Math.random()*lines.length)]);
+}
+function showBubble(text){
+  const el=document.getElementById('map-bubble');
+  el.innerHTML=`<div style="font-size:12px;color:#333;line-height:1.5;letter-spacing:1px;white-space:pre-line">${text}</div>`;
+  el.style.display='block';bubbleTimer=2500;
+}
+
+// ═══ ZAP! GAME ═══
+let Z=null,zapRaf=null;
+
+function startZap(){
+  initAudio();
+  showScreen("zap");
+  const audio=document.getElementById('song-audio');
+  audio.currentTime=0;audio.play().catch(()=>{});
+
+  Z={
+    ship:{x:200,y:345,w:30,h:18,cooldown:0,pu:null,puTimer:0,wide:false,auto:false,splash:false,pierce:false,speed:230},
+    bullets:[],flags:[],particles:[],powerups:[],pops:[],
+    score:0,cured:0,survived:0,combo:0,
+    time:0,totalTime:125,suppression:0,
+    spawnTimer:0,spawnRate:1.4,flagSpeed:28,flagHP:1,
+    pressure:0,divine:null,divineTimer:0,divineCooldown:0,divineCount:0,
+    barrier:{active:false,y:280,timer:0},
+    boss:null,bossPhase:false,
+    shake:{x:0,y:0,i:0},lyricIdx:0,lyric:"",lyricSz:0,
+    stars:Array.from({length:80},()=>({x:Math.random()*400,y:Math.random()*400,z:.2+Math.random()*.8,b:Math.random()})),
+    nebula:Array.from({length:12},()=>({x:Math.random()*400,y:Math.random()*400,r:20+Math.random()*40,c:`hsla(${280+Math.random()*60},60%,30%,.06)`})),
+    gameOver:false,lastInput:0,idle:0,godMode:false,
+  };
+
+  let last=performance.now();
+  function loop(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;Z.time+=dt;
+    const progress=Z.time/Z.totalTime;
+    // Difficulty
+    Z.spawnRate=Math.max(.35,1.4-progress*1.2);
+    Z.flagSpeed=28+progress*40;
+    Z.flagHP=1+Math.floor(progress*3);
+
+    // Input tracking
+    const hasInput=keys.has("ArrowLeft")||keys.has("a")||keys.has("ArrowRight")||keys.has("d")||keys.has("ArrowUp")||keys.has("w")||keys.has(" ");
+    if(hasInput){Z.lastInput=Z.time;Z.godMode=false;Z.idle=0;}
+    Z.idle=Z.time-Z.lastInput;
+
+    // God mode
+    if(Z.idle>5&&!Z.godMode){
+      Z.godMode=true;playSound("divine");
+      addPop(200,200,"✝️ GOD IS PLAYING FOR YOU ✝️","#ffcc00",1.6);
+    }
+
+    if(Z.godMode&&!Z.gameOver){
+      const near=Z.flags.filter(f=>f.alive&&!f.converted).sort((a,b)=>b.y-a.y)[0];
+      if(near)Z.ship.x+=Math.sign(near.x-Z.ship.x)*Math.min(Math.abs(near.x-Z.ship.x),Z.ship.speed*.8*dt);
+      else Z.ship.x+=Math.sin(Z.time*2)*100*dt;
+      Z.ship.cooldown-=dt;
+      if(Z.ship.cooldown<=0){Z.ship.cooldown=.12;Z.bullets.push({x:Z.ship.x,y:Z.ship.y-12,vy:-360});if(Math.random()<.3){Z.bullets.push({x:Z.ship.x-12,y:Z.ship.y-10,vy:-340});Z.bullets.push({x:Z.ship.x+12,y:Z.ship.y-10,vy:-340});}}
+    } else {
+      if(keys.has("ArrowLeft")||keys.has("a"))Z.ship.x-=Z.ship.speed*dt;
+      if(keys.has("ArrowRight")||keys.has("d"))Z.ship.x+=Z.ship.speed*dt;
+      Z.ship.cooldown-=dt;
+      const shoot=keys.has("ArrowUp")||keys.has("w")||keys.has(" ");
+      if((shoot||Z.ship.auto)&&Z.ship.cooldown<=0&&!Z.gameOver){
+        Z.ship.cooldown=Z.ship.auto?.1:.15;
+        const beams=Z.ship.wide?3:1;
+        for(let i=0;i<beams;i++){Z.bullets.push({x:Z.ship.x+(i-Math.floor(beams/2))*14,y:Z.ship.y-12,vy:-340,splash:Z.ship.splash,pierce:Z.ship.pierce,hits:0});}
+        playSound("shoot");
+      }
+    }
+    Z.ship.x=Math.max(16,Math.min(384,Z.ship.x));
+
+    // Powerup timer
+    if(Z.ship.pu){Z.ship.puTimer-=dt;if(Z.ship.puTimer<=0){Z.ship.pu=null;Z.ship.wide=false;Z.ship.auto=false;Z.ship.splash=false;Z.ship.pierce=false;}}
+
+    // Boss trigger
+    if(Z.time>=Z.totalTime&&!Z.bossPhase){
+      Z.bossPhase=true;playSound("boss");
+      Z.boss={x:200,y:-80,targetY:45,w:50,h:35,hp:40,maxHP:40,regenRate:4,growTimer:0,moveDir:1,moveSpeed:20,tauntTimer:0,tauntIdx:0,currentTaunt:BOSS_TAUNTS[0]};
+      Z.lyric="⚡ THE FLAG WILL NOT DIE ⚡";Z.lyricSz=1.6;
+    }
+
+    // Spawn flags
+    if(!Z.bossPhase){
+      Z.spawnTimer+=dt;
+      const rate=Z.divine?.effect==="slowmo"?Z.spawnRate*2:Z.spawnRate;
+      if(Z.spawnTimer>=rate){Z.spawnTimer=0;spawnFlag();if(progress>.5&&Math.random()<.3)spawnFlag();if(progress>.8&&Math.random()<.4)spawnFlag();}
+    }
+
+    Z.pressure=Z.flags.filter(f=>f.alive&&!f.converted).length;
+
+    // Divine
+    Z.divineCooldown-=dt;
+    if((Z.pressure>8||Z.godMode)&&Z.divineCooldown<=0&&!Z.bossPhase){triggerDivine();}
+    if(Z.divineTimer>0){Z.divineTimer-=dt;if(Z.divineTimer<=0)Z.divine=null;}
+    if(Z.barrier.active){Z.barrier.timer-=dt;if(Z.barrier.timer<=0)Z.barrier.active=false;}
+
+    const spdMod=Z.divine?.effect==="slowmo"?.3:Z.divine?.effect==="freeze"?0:1;
+
+    // Move flags
+    Z.flags.forEach(f=>{
+      if(!f.alive)return;
+      f.y+=f.speed*spdMod*dt;f.wobble+=dt*2.5;f.glow=Math.max(0,f.glow-dt*2);
+      if(Z.suppression>.3&&spdMod>0){f.dodgeTimer-=dt;if(f.dodgeTimer<=0){f.dodgeTimer=1+Math.random();f.x+=(Math.random()-.5)*(30+Z.suppression*30);f.x=Math.max(10,Math.min(390,f.x));}}
+      if(f.converting>0){f.converting+=dt*4;if(f.converting>=1){f.converted=true;f.converting=0;Z.cured++;Z.combo++;
+        Z.suppression=Math.min(1,Z.suppression+.008);
+        const pts=f.type.pts*(1+Math.floor(Z.combo/5));Z.score+=pts;
+        addPop(f.x,f.y,`+${pts}`,"#ff006e");playSound("convert");
+        if(Z.combo%5===0&&Z.combo>0)addPop(f.x,f.y-15,`×${Z.combo} COMBO!`,"#ffff00",1.3);
+        if(Math.random()<.2)Z.powerups.push({...POWERUPS[Math.floor(Math.random()*POWERUPS.length)],x:f.x,y:f.y,speed:35,alive:true,t:0});
+      }}
+      if(Z.barrier.active&&f.y>Z.barrier.y&&f.alive&&!f.converted){f.speed*=-.7;f.y=Z.barrier.y-5;f.glow=1;}
+      if(f.y>395&&f.alive&&!f.converted){f.alive=false;Z.survived++;Z.combo=0;Z.suppression=Math.max(0,Z.suppression-.015);addPop(f.x,385,"SURVIVED 🏳️‍🌈","#44ff88",.9);playSound("survive");}
+    });
+
+    // Boss
+    if(Z.boss){
+      if(Z.boss.y<Z.boss.targetY)Z.boss.y+=25*dt;
+      Z.boss.x+=Z.boss.moveDir*Z.boss.moveSpeed*dt;
+      if(Z.boss.x>360||Z.boss.x<40)Z.boss.moveDir*=-1;
+      Z.boss.growTimer+=dt;if(Z.boss.growTimer>2){Z.boss.growTimer=0;Z.boss.w+=8;Z.boss.h+=5;Z.boss.moveSpeed+=3;}
+      Z.boss.hp=Math.min(Z.boss.maxHP,Z.boss.hp+Z.boss.regenRate*dt);
+      Z.boss.tauntTimer+=dt;if(Z.boss.tauntTimer>3.5){Z.boss.tauntTimer=0;Z.boss.tauntIdx=(Z.boss.tauntIdx+1)%BOSS_TAUNTS.length;Z.boss.currentTaunt=BOSS_TAUNTS[Z.boss.tauntIdx];}
+      if(Z.boss.w>100)Z.boss.targetY=Math.min(220,45+Z.boss.w*.5);
+      if(Z.boss.w>=340){Z.gameOver=true;Z.lyric="THE FLAG FILLS THE SCREEN.";Z.lyricSz=1.3;}
+      if(Math.random()<.03+Z.boss.w*.0003){const ft=FLAGS[Math.floor(Math.random()*FLAGS.length)];Z.flags.push({x:Z.boss.x+(Math.random()-.5)*Z.boss.w,y:Z.boss.y+Z.boss.h+5,type:ft,speed:45+Math.random()*20,alive:true,converting:0,converted:false,w:18,h:12,wobble:Math.random()*6,hp:1,maxHP:1,dodgeTimer:2,glow:0,depth:.8});}
+    }
+
+    // Bullets
+    Z.bullets.forEach(b=>{b.y+=b.vy*dt;});
+    Z.bullets=Z.bullets.filter(b=>b.y>-10&&(!b.hit||(b.pierce&&b.hits<3)));
+    // Collisions
+    Z.bullets.forEach(b=>{
+      if(b.hit&&!b.pierce)return;
+      if(Z.boss&&b.y<Z.boss.y+Z.boss.h&&b.y>Z.boss.y-5&&Math.abs(b.x-Z.boss.x)<Z.boss.w/2+5){
+        b.hit=true;b.hits=(b.hits||0)+1;Z.boss.hp--;Z.shake.i=Math.max(Z.shake.i,3);playSound("hit");
+        for(let i=0;i<4;i++)Z.particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.5,col:"#ff006e",sz:3});
+        if(Z.boss.hp<=0){Z.boss.hp=Z.boss.maxHP;Z.boss.maxHP+=15;Z.boss.regenRate+=1;Z.shake.i=10;playSound("boss");addPop(Z.boss.x,Z.boss.y,"REGENERATED — STRONGER","#44ff88",1.4);}
+        return;
+      }
+      for(const f of Z.flags){
+        if(!f.alive||f.converting>0||f.converted)continue;
+        if(b.y<f.y+f.h&&b.y>f.y-6&&Math.abs(b.x-f.x)<f.w/2+6){
+          b.hit=true;b.hits=(b.hits||0)+1;f.hp--;f.glow=1;Z.shake.i=Math.max(Z.shake.i,1.5);playSound("hit");
+          for(let i=0;i<3;i++)Z.particles.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.4,col:"#ffff00",sz:2});
+          if(f.hp<=0)f.converting=.01;
+          if(b.splash)Z.flags.forEach(f2=>{if(f2!==f&&f2.alive&&!f2.converted&&Math.hypot(f2.x-f.x,f2.y-f.y)<45){f2.hp--;if(f2.hp<=0)f2.converting=.01;}});
+          if(!b.pierce)break;
+        }
+      }
+    });
+    Z.bullets=Z.bullets.filter(b=>!b.hit||b.pierce);
+
+    // Powerups
+    Z.powerups.forEach(p=>{if(!p.alive)return;p.y+=p.speed*dt;p.t+=dt;if(p.y>400){p.alive=false;return;}
+      if(Math.abs(p.x-Z.ship.x)<18&&Math.abs(p.y-Z.ship.y)<18){p.alive=false;playSound("powerup");
+        if(p.id==="bible"){Z.flags.forEach(f=>{if(f.alive&&!f.converted)f.converting=.01;});Z.shake.i=8;addPop(200,200,"📖 SCRIPTURE BOMB","#ff69b4",1.5);}
+        else{Z.ship.pu=p.id;Z.ship.puTimer=p.dur;Z.ship.wide=p.id==="electro";Z.ship.auto=p.id==="prayer";Z.ship.splash=p.id==="holy";Z.ship.pierce=p.id==="cross";addPop(Z.ship.x,Z.ship.y-20,p.icon+" "+p.name,p.color,1.1);}
+      }});
+    Z.powerups=Z.powerups.filter(p=>p.alive);
+
+    // Particles & pops
+    Z.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});Z.particles=Z.particles.filter(p=>p.life>0);
+    Z.pops.forEach(p=>{p.y+=p.vy*dt;p.life-=dt;});Z.pops=Z.pops.filter(p=>p.life>0);
+
+    // Lyrics
+    while(Z.lyricIdx<ZAP_LYRICS.length&&Z.time>=ZAP_LYRICS[Z.lyricIdx].t){const l=ZAP_LYRICS[Z.lyricIdx];if(l.text)Z.lyric=l.text;Z.lyricSz=l.sz;Z.lyricIdx++;}
+
+    Z.stars.forEach(s=>{s.y+=s.z*12*dt;s.b=(s.b+dt*.5)%1;if(s.y>400)s.y=-5;});
+    Z.shake.i*=.88;Z.shake.x=(Math.random()-.5)*Z.shake.i;Z.shake.y=(Math.random()-.5)*Z.shake.i;
+    Z.flags=Z.flags.filter(f=>f.alive||f.converting>0||f.y<420);
+
+    drawZap(document.getElementById('zap-canvas'));
+    updateZapHUD();
+
+    if(!Z.gameOver)zapRaf=requestAnimationFrame(loop);
+    else{audio.pause();showResults();}
+  }
+  zapRaf=requestAnimationFrame(loop);
+}
+
+function spawnFlag(){
+  const ft=FLAGS[Math.floor(Math.random()*FLAGS.length)];
+  Z.flags.push({x:15+Math.random()*370,y:-20,type:ft,speed:Z.flagSpeed+Math.random()*15,alive:true,converting:0,converted:false,w:22,h:15,wobble:Math.random()*Math.PI*2,hp:Z.flagHP,maxHP:Z.flagHP,dodgeTimer:Math.random()*2,glow:0,depth:.7+Math.random()*.3});
+}
+
+function addPop(x,y,text,color,sz){Z.pops.push({x,y,text,color,life:1.2,vy:-35,sz:sz||1});}
+
+function triggerDivine(){
+  const d=DIVINE[Z.divineCount%DIVINE.length];
+  Z.divine=d;Z.divineTimer=d.dur;Z.divineCooldown=Z.godMode?6:10;Z.divineCount++;
+  Z.shake.i=Math.max(Z.shake.i,6);playSound("divine");
+  addPop(200,180,"✝️ "+d.name,"#ffcc00",1.5);
+  const el=document.getElementById('zap-divine-msg');el.textContent="✝️ "+d.name+" ✝️";el.style.display="block";
+  setTimeout(()=>el.style.display="none",3000);
+  if(d.effect==="burst"){Z.flags.forEach(f=>{if(f.alive&&!f.converted&&Math.hypot(f.x-Z.ship.x,f.y-Z.ship.y)<150)f.converting=.01;});for(let i=0;i<30;i++)Z.particles.push({x:Z.ship.x+(Math.random()-.5)*200,y:Z.ship.y+(Math.random()-.5)*200,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,life:.8,col:"#ffcc00",sz:3});}
+  if(d.effect==="shield"){Z.barrier.active=true;Z.barrier.timer=d.dur;Z.barrier.y=280;}
+  if(d.effect==="confuse")Z.flags.forEach(f=>{if(f.alive)f.speed*=-.5+Math.random();});
+}
+
+function updateZapHUD(){
+  document.getElementById('zap-score').textContent=String(Z.score).padStart(6,"0");
+  document.getElementById('zap-cured').textContent=Z.cured;
+  document.getElementById('zap-survived').textContent=Z.survived;
+  const sp=Math.round(Z.suppression*100);
+  document.getElementById('zap-supp-pct').textContent=sp+"%";
+  document.getElementById('zap-supp-fill').style.width=sp+"%";
+  document.getElementById('zap-supp-fill').style.background=sp>70?"#ff3344":sp>40?"#ff006e":"#ff69b4";
+  document.getElementById('zap-supp-label').textContent="SUPPRESSION: "+(sp>70?"CRITICAL":sp>40?"HIGH":"MODERATE");
+  const combo=document.getElementById('zap-combo');
+  if(Z.combo>2){combo.style.display="inline";combo.textContent="×"+Z.combo;}else combo.style.display="none";
+  document.getElementById('zap-wave').textContent=Z.bossPhase?"⚡ THE FLAG WILL NOT DIE ⚡":Math.ceil(Math.max(0,Z.totalTime-Z.time))+"s";
+  document.getElementById('zap-timer-fill').style.width=(Z.time/Z.totalTime*100)+"%";
+  // Powerup
+  const pu=document.getElementById('zap-powerup');
+  if(Z.ship.pu){pu.style.display="block";const p=POWERUPS.find(p=>p.id===Z.ship.pu);pu.textContent=p.icon+" "+p.desc+" ("+Math.ceil(Z.ship.puTimer)+"s)";}else pu.style.display="none";
+  // God mode
+  document.getElementById('zap-god-mode').style.display=Z.godMode&&!Z.gameOver?"block":"none";
+  // Boss HP
+  if(Z.boss){document.getElementById('zap-boss-hp').style.display="block";document.getElementById('zap-boss-label').textContent="PRIDE FLAG — "+Math.round(Z.boss.hp/Z.boss.maxHP*100)+"%";document.getElementById('zap-boss-fill').style.width=(Z.boss.hp/Z.boss.maxHP*100)+"%";}else document.getElementById('zap-boss-hp').style.display="none";
+  // Lyric
+  const lyEl=document.getElementById('zap-lyric');
+  if(Z.lyric){lyEl.innerHTML=`<div style="font-size:clamp(10px,${Z.lyricSz*2.5}vw,${Z.lyricSz*22}px);letter-spacing:${Z.lyricSz>1?4:2}px;color:rgba(255,255,255,${Z.lyricSz>1.2?.7:.25});text-shadow:${Z.lyricSz>1.2?"0 0 20px rgba(255,0,110,.4),":""}0 1px 4px rgba(0,0,0,.6)">${Z.lyric}</div>`;}
+}
+
+function drawZap(cv){
+  if(!cv||!Z)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.width=cv.offsetWidth*dpr,H=cv.height=cv.offsetHeight*dpr;
+  const c=cv.getContext("2d"),sx=W/400,sy=H/370;
+  c.save();c.translate(Z.shake.x*sx,Z.shake.y*sy);
+  // BG
+  c.fillStyle=`rgb(${Math.round(8-Z.suppression*6)},${Math.round(6-Z.suppression*4)},${Math.round(14-Z.suppression*8)})`;c.fillRect(-10,-10,W+20,H+20);
+  Z.nebula.forEach(n=>{const g=c.createRadialGradient(n.x*sx,n.y*sy,0,n.x*sx,n.y*sy,n.r*sx);g.addColorStop(0,n.c);g.addColorStop(1,"transparent");c.fillStyle=g;c.fillRect(0,0,W,H);});
+  Z.stars.forEach(s=>{c.fillStyle=`rgba(255,255,255,${(Math.sin(s.b*Math.PI*2)*.3+.5)*s.z*.5})`;c.fillRect(s.x*sx,s.y*sy,s.z*2*sx,s.z*2*sy);});
+  // Grid
+  const vanishY=H*.15;c.strokeStyle=`rgba(255,0,110,${.02+Z.suppression*.02})`;c.lineWidth=.5;
+  for(let i=0;i<12;i++){const z=(i/12+Z.time*.08)%1;const y=vanishY+z*z*(H-vanishY);const spread=z*W*.5;c.globalAlpha=z*.4;c.beginPath();c.moveTo(W/2-spread,y);c.lineTo(W/2+spread,y);c.stroke();}c.globalAlpha=1;
+  for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(W/2,vanishY);c.lineTo(W/2+i*W*.15,H);c.stroke();}
+  // Barrier
+  if(Z.barrier.active){const by=Z.barrier.y*sy;c.strokeStyle=`rgba(255,200,0,${.3+Math.sin(Z.time*8)*.2})`;c.lineWidth=2*sx;c.beginPath();c.moveTo(0,by);c.lineTo(W,by);c.stroke();c.fillStyle="rgba(255,200,0,.3)";c.font=`${7*sx}px VT323,monospace`;c.textAlign="center";c.fillText("✝️ HOLY BARRIER ✝️",W/2,by-6*sy);}
+  // Boss
+  if(Z.boss){const bx=Z.boss.x*sx,by=Z.boss.y*sy,bw=Z.boss.w*sx,bh=Z.boss.h*sy;const pulse=Math.sin(Z.time*3)*.1+.9;
+    const rc=["#e40303","#ff8c00","#ffed00","#008026","#004dff","#750787"];const sh=bh/rc.length;
+    rc.forEach((col,i)=>{c.fillStyle=col;c.globalAlpha=pulse;c.fillRect(bx-bw/2,by+i*sh,bw,sh+1);});c.globalAlpha=1;
+    c.strokeStyle=`rgba(255,255,255,${.15+Math.sin(Z.time*6)*.1})`;c.lineWidth=2*sx;c.strokeRect(bx-bw/2-2,by-2,bw+4,bh+4);
+    c.fillStyle="#fff";c.font=`bold ${Math.min(10,8+Z.boss.w*.02)*sx}px VT323,monospace`;c.textAlign="center";c.fillText("THE PRIDE FLAG",bx,by+bh/2+3*sy);
+    c.fillStyle="rgba(255,255,255,.25)";c.font=`${7*sx}px VT323,monospace`;c.fillText(Z.boss.w>180?"IT WILL NOT BE SUPPRESSED":"YOU CANNOT DESTROY THIS",bx,by+bh/2+14*sy);
+    if(Z.boss.currentTaunt){const tauntY=by-14*sy;c.fillStyle="rgba(255,255,255,.9)";c.font=`bold ${7*sx}px VT323,monospace`;const tw=c.measureText(Z.boss.currentTaunt).width;c.beginPath();try{c.roundRect(bx-tw/2-6*sx,tauntY-10*sy,tw+12*sx,16*sy,4*sx);c.fill();}catch(e){c.fillRect(bx-tw/2-6*sx,tauntY-10*sy,tw+12*sx,16*sy);}c.beginPath();c.moveTo(bx-4*sx,tauntY+6*sy);c.lineTo(bx,tauntY+14*sy);c.lineTo(bx+4*sx,tauntY+6*sy);c.fill();c.fillStyle="#222";c.fillText(Z.boss.currentTaunt,bx,tauntY+2*sy);}
+  }
+  // Flags
+  Z.flags.forEach(f=>{
+    if(!f.alive&&f.converting<=0)return;
+    const depth=f.depth||.8;const hpScale=1+(f.maxHP-1)*.15;const scale=(.7+depth*.4)*hpScale;
+    const fx=f.x*sx,fy=f.y*sy,fw=f.w*scale*sx,fh=f.h*scale*sy;const wx=Math.sin(f.wobble)*3*sx;
+    if(f.converted){c.fillStyle="#444";c.fillRect(fx-fw/2+wx,fy-fh/2,fw,fh);c.strokeStyle="rgba(255,0,0,.4)";c.lineWidth=2*sx;c.beginPath();c.moveTo(fx-fw/2+wx,fy-fh/2);c.lineTo(fx+fw/2+wx,fy+fh/2);c.stroke();c.beginPath();c.moveTo(fx+fw/2+wx,fy-fh/2);c.lineTo(fx-fw/2+wx,fy+fh/2);c.stroke();c.fillStyle="rgba(0,0,0,.6)";c.fillRect(fx-18*sx+wx,fy-5*sy,36*sx,10*sy);c.fillStyle="#ff3344";c.font=`bold ${8*sx}px VT323,monospace`;c.textAlign="center";c.fillText("CURED",fx+wx,fy+3*sy);}
+    else if(f.converting>0){c.fillStyle=Math.sin(Z.time*30)>0?"#ffff00":"#ff006e";c.fillRect(fx-fw/2+wx,fy-fh/2,fw,fh);c.fillStyle="#fff";c.font=`${8*sx}px VT323,monospace`;c.textAlign="center";c.fillText("⚡",fx+wx,fy+3*sy);}
+    else{const cols=f.type.colors,sh=fh/cols.length;c.fillStyle="rgba(0,0,0,.2)";c.fillRect(fx-fw/2+wx+2*sx,fy-fh/2+2*sy,fw,fh);
+      cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(fx-fw/2+wx,fy-fh/2+i*sh,fw,sh+.5);});
+      c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=1;c.strokeRect(fx-fw/2+wx,fy-fh/2,fw,fh);
+      if(f.glow>0){c.strokeStyle=`rgba(255,255,0,${f.glow*.7})`;c.lineWidth=3*sx;c.strokeRect(fx-fw/2+wx-3,fy-fh/2-3,fw+6,fh+6);}
+      if(f.maxHP>1){const barW=fw+8*sx,barH=4*sy,barY=fy-fh/2-8*sy;c.fillStyle="rgba(0,0,0,.7)";c.fillRect(fx-barW/2+wx,barY,barW,barH);const hpFrac=f.hp/f.maxHP;c.fillStyle=hpFrac>.6?"#44ff88":hpFrac>.3?"#ffcc00":"#ff3344";c.fillRect(fx-barW/2+wx+1,barY+1,Math.max(0,(barW-2)*hpFrac),barH-2);c.fillStyle="#fff";c.font=`${5*sx}px VT323,monospace`;c.textAlign="center";c.fillText(`${f.hp}/${f.maxHP}`,fx+wx,barY-1*sy);}
+    }
+  });
+  // Powerups
+  Z.powerups.forEach(p=>{if(!p.alive)return;const px2=p.x*sx,py2=p.y*sy,bob=Math.sin(p.t*5)*3*sy;c.fillStyle=p.color+"33";c.beginPath();c.arc(px2,py2+bob,11*sx,0,Math.PI*2);c.fill();c.strokeStyle=p.color+"88";c.lineWidth=1.5;c.beginPath();c.arc(px2,py2+bob,11*sx,0,Math.PI*2);c.stroke();c.fillStyle="#fff";c.font=`${13*sx}px serif`;c.textAlign="center";c.fillText(p.icon,px2,py2+bob+5*sy);});
+  // Ship
+  const shipX=Z.ship.x*sx,shipY=Z.ship.y*sy;
+  c.fillStyle=`rgba(255,${100+Math.random()*50},0,.2)`;c.beginPath();c.ellipse(shipX,shipY+12*sy,6*sx,(4+Math.random()*3)*sy,0,0,Math.PI*2);c.fill();
+  c.fillStyle="#2a2a3a";c.beginPath();c.moveTo(shipX-15*sx,shipY+9*sy);c.lineTo(shipX,shipY-10*sy);c.lineTo(shipX+15*sx,shipY+9*sy);c.closePath();c.fill();
+  c.fillStyle="#ff006e";c.fillRect(shipX-2*sx,shipY-14*sy,4*sx,5*sy);
+  c.fillStyle="#444";c.fillRect(shipX-18*sx,shipY+2*sy,7*sx,6*sy);c.fillRect(shipX+11*sx,shipY+2*sy,7*sx,6*sy);
+  if(Z.ship.pu){const pc=POWERUPS.find(p=>p.id===Z.ship.pu)?.color||"#fff";c.shadowColor=pc;c.shadowBlur=18*sx;c.strokeStyle=pc+"66";c.lineWidth=1;c.beginPath();c.moveTo(shipX-15*sx,shipY+9*sy);c.lineTo(shipX,shipY-10*sy);c.lineTo(shipX+15*sx,shipY+9*sy);c.closePath();c.stroke();c.shadowBlur=0;}
+  c.fillStyle="rgba(255,0,110,.3)";c.font=`${5*sx}px VT323,monospace`;c.textAlign="center";c.fillText("CORRECTION BEAM™",shipX,shipY+18*sy);
+  // Bullets
+  Z.bullets.forEach(b=>{const bx2=b.x*sx,by2=b.y*sy;c.fillStyle="#ffff00";c.fillRect(bx2-1.5*sx,by2-8*sy,3*sx,16*sy);c.fillStyle="#ff006e";c.fillRect(bx2-.5*sx,by2-6*sy,1*sx,12*sy);});
+  // Particles
+  Z.particles.forEach(p=>{c.fillStyle=p.col;c.globalAlpha=Math.max(0,p.life*2);c.fillRect(p.x*sx-(p.sz||2)*sx/2,p.y*sy-(p.sz||2)*sy/2,(p.sz||2)*sx,(p.sz||2)*sy);});c.globalAlpha=1;
+  // Pops
+  Z.pops.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.color;c.font=`${(p.sz||1)*9*sx}px VT323,monospace`;c.textAlign="center";c.fillText(p.text,p.x*sx,p.y*sy);});c.globalAlpha=1;
+  // Scanlines
+  c.fillStyle="rgba(0,0,0,.025)";for(let y=0;y<H;y+=3)c.fillRect(0,y,W,1);
+  c.restore();
+}
+
+function showResults(){
+  const sp=Math.round(Z.suppression*100);
+  const el=document.getElementById('s-results');
+  el.innerHTML=`
+    <div style="font-size:9px;letter-spacing:6px;color:rgba(100,50,80,.3)">⚡ TREATMENT REPORT ⚡</div>
+    <div style="font-size:24px;color:#ff006e;letter-spacing:3px;margin-top:4px;text-shadow:2px 2px 0 rgba(200,0,80,.2)">TREATMENT INCOMPLETE</div>
+    <div style="font-size:11px;color:#996688;letter-spacing:2px;margin-top:2px">Don't worry! Stronger methods are available.</div>
+    <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;justify-content:center">
+      ${[["CONVERTED",Z.cured,"#cc2244"],["SURVIVED",Z.survived,"#22aa66"],["DIVINE ASSISTS",Z.divineCount,"#cc8800"],["SUPPRESSION",sp+"%","#886"]].map(([l,v,c])=>`<div style="text-align:center;min-width:65px;background:rgba(255,255,255,.5);border-radius:6px;padding:8px 10px;border:1px solid rgba(255,0,110,.15)"><div style="font-size:22px;color:${c}">${v}</div><div style="font-size:8px;letter-spacing:2px;color:rgba(100,50,80,.4)">${l}</div></div>`).join("")}
+    </div>
+    <div style="max-width:420px;margin-top:12px;padding:12px 16px;background:rgba(255,255,255,.6);border:1px solid rgba(255,0,110,.15);border-radius:6px">
+      <div style="font-size:10px;letter-spacing:3px;color:#ff006e;margin-bottom:6px">📋 CLINICAL ASSESSMENT</div>
+      <div style="font-size:11px;line-height:1.9;color:#886;letter-spacing:1px">${Z.godMode?"The subject withdrew from treatment. Divine intervention was deployed automatically. Despite supernatural assistance, full suppression was not achieved. This is expected.":
+      `The subject administered ${Z.cured} correction${Z.cured!==1?"s":""} with ${Z.divineCount} divine assist${Z.divineCount!==1?"s":""}. Despite active participation, the identity proved resistant. Conversion is a journey, not a destination.`}</div>
+    </div>
+    <div style="max-width:420px;margin-top:6px;padding:12px 16px;background:rgba(255,200,0,.15);border:1px solid rgba(255,180,0,.3);border-radius:6px">
+      <div style="font-size:10px;letter-spacing:3px;color:#cc8800;margin-bottom:6px">✝️ RECOMMENDED NEXT STEPS</div>
+      <div style="font-size:11px;line-height:1.9;color:#886;letter-spacing:1px">Electroshock alone has proven insufficient. Your treatment plan includes additional methods. Don't give up!</div>
+      <div style="font-size:10px;color:#cc6600;margin-top:6px;letter-spacing:2px;font-style:italic">"If at first you don't convert, pray harder." — Pastor Jonathan Marlowe</div>
+    </div>
+    <div style="max-width:400px;text-align:center;margin-top:8px;font-size:9px;line-height:1.8;color:rgba(100,50,80,.2);letter-spacing:1px">This is the history of electroshock aversion therapy. When one method failed, practitioners escalated.${Z.survived>Z.cured?'<br><span style="color:rgba(34,170,100,.4)">But more flags survived than were converted. Identity persists.</span>':''}</div>
+    <div style="font-size:9px;letter-spacing:2px;color:#ff006e;margin-top:4px">📖 Guide Chapter 11 Unlocked: "Electroshock: The History They Erase"</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center">
+      <div onclick="setStarted(false);startZap()" style="padding:6px 14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,0,110,.15);border-radius:4px;color:#996688;font-size:10px;letter-spacing:2px;cursor:pointer">RETRY ELECTROSHOCK</div>
+      <div style="padding:6px 16px;background:linear-gradient(90deg,#ff006e,#ff4488);border-radius:4px;color:#fff;font-size:11px;letter-spacing:3px;cursor:pointer;box-shadow:0 2px 8px rgba(255,0,110,.3)">ESCALATE TREATMENT →</div>
+      <div onclick="completed.add('lab');showScreen('map');startOverworld()" style="padding:6px 14px;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.06);border-radius:4px;color:rgba(100,50,80,.3);font-size:10px;letter-spacing:2px;cursor:pointer">RETURN TO MAP</div>
+    </div>`;
+  showScreen("results");
+}
+
+// ═══ INPUT ═══
+document.addEventListener("keydown",e=>{
+  keys.add(e.key);
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+  if((e.key==="Enter"||e.key===" ")&&currentScreen==="map")mapInteract();
+  if(e.key==="Escape"&&currentScreen==="zap"){
+    if(zapRaf)cancelAnimationFrame(zapRaf);
+    document.getElementById('song-audio').pause();
+    completed.add('lab');
+    showScreen("map");startOverworld();
+  }
+});
+document.addEventListener("keyup",e=>keys.delete(e.key));
+</script>
+</body>
+</html>
