@@ -76,7 +76,7 @@ Then open http://127.0.0.1:8765/.
     - `games/zap-conference.html`: the conference edition, 26 May (commit b044c4b), Claude Code with Claude Sonnet 4.6.
     - `games/zap-drag-to-aim.html`: drag-to-aim on phones, 26 May (commit 5a94154), Claude Code with Claude Sonnet 4.6.
 
-    The first three open on an overworld map: walk to the Testing Lab and press Enter. Builds before 26 May have no touch controls in ZAP!. From the standalone on, finishing a run saves to the same browser storage as the live ZAP! (`justChange.progress`). Copilot's 19 Mar shell is not here: it is an empty page, not a playable version. History: `Whispering/_registry/games/zap/dossier.md`.
+    The first three open on an overworld map: walk to the Testing Lab and press Enter. Builds before 26 May have no touch controls in ZAP!. From the standalone on, finishing a run saves to the same browser storage as the live ZAP! (`justChange.progress`). Copilot's 19 Mar shell is not here: it is an empty page, not a playable version. On 30 Dec (your request) the card's dates became 19 Mar – 26 May 2026, the span of its versions, and its tools line now names every tool that made one. History: `Whispering/_registry/games/zap/dossier.md`.
 
 ## Not yet in the arcade
 
