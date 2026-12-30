@@ -77,6 +77,15 @@ Then open http://127.0.0.1:8765/.
     - `games/zap-drag-to-aim.html`: drag-to-aim on phones, 26 May (commit 5a94154), Claude Code with Claude Sonnet 4.6.
 
     The first three open on an overworld map: walk to the Testing Lab and press Enter. Builds before 26 May have no touch controls in ZAP!. From the standalone on, finishing a run saves to the same browser storage as the live ZAP! (`justChange.progress`). Copilot's 19 Mar shell is not here: it is an empty page, not a playable version. On 30 Dec (your request) the card's dates became 19 Mar – 26 May 2026, the span of its versions, and its tools line now names every tool that made one. History: `Whispering/_registry/games/zap/dossier.md`.
+13. **The Cost of Amen has its earlier versions** (31 Dec, your yes). Play still opens the current version on Just-Change-Star (26 May, commit 19d2493). Six dated buttons open earlier versions. Each is a byte-identical copy of the version file listed in `Whispering/03-games/cost-of-amen/README.md`. As for ZAP!, the copies sit directly in `games/`, so the 26 May builds' "← ARCADE" link and end-screen RETURN TO MAP (`../index.html`) lead back to this hub:
+    - `games/cost-of-amen-first-build.html`: the first build, 29 Mar, Claude app (Claude Code per claude.ai's hand-off; model unknown). Its RETURN TO MAP is a placeholder that only shows "Loading overworld…".
+    - `games/cost-of-amen-hub.html`: the overworld hub copy, 25 Apr, Codex gpt-5.5. RETURN TO MAP opens this hub.
+    - `games/cost-of-amen-sogicefy.html`: the SOGICEfy arcade copy, 16 May, Claude (model not recorded). Its "← ARCADE" link and RETURN TO MAP point to `../arcade.html`, which is not in this repo.
+    - `games/cost-of-amen-conference.html`: the conference edition, 26 May (commit b044c4b), Claude Code with Claude Sonnet 4.6.
+    - `games/cost-of-amen-mobile-scaling.html`: smaller cards on phones, 26 May (commit 5a94154), Claude Code with Claude Sonnet 4.6.
+    - `games/cost-of-amen-safe-area.html`: phone safe areas, and the candle moved off the cards on phones, 26 May (commit bd73821), Claude Code with Claude Sonnet 4.6.
+
+    The 52 cards are the same in every version. From the hub copy on, finishing a run saves to the same browser storage as the live game (`justChange.progress`). The card's dates became 28 Mar – 26 May 2026 (claude.ai's spec to the last commit; the old "26 May – 2 Jun" spanned the conference session), and its tools line now names every tool that made a version. History: `Whispering/_registry/games/cost-of-amen/dossier.md`.
 
 ## Not yet in the arcade
 

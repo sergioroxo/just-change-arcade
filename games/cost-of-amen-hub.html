@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cost of Amen — JUST CHANGE™</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #1a1210;
+  font-family: 'VT323', monospace;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+}
+
+/* === CRT Overlay === */
+#crt {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
+}
+#crt::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.04) 3px,
+    rgba(0,0,0,0.04) 4px
+  );
+}
+
+/* === HOPE TV Header === */
+#header {
+  height: 36px;
+  background: #7a2e4a;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  border-bottom: 1px solid #5a1a30;
+  flex-shrink: 0;
+}
+#header .channel { color: #e8a0b8; font-size: 18px; letter-spacing: 1px; }
+#header .live-dot { background: #6a1a28; color: #ffaacc; font-size: 13px; padding: 1px 7px; border-radius: 2px; letter-spacing: 1px; }
+#header .title { color: #cc8899; font-size: 17px; flex: 1; text-align: center; letter-spacing: 3px; opacity: 0.8; }
+
+/* === News Ticker === */
+#ticker-bar {
+  height: 26px;
+  background: #1a0a0e;
+  border-top: 1px solid #4a1a28;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#ticker-text {
+  white-space: nowrap;
+  color: #996677;
+  font-size: 14px;
+  animation: ticker 100s linear infinite;
+  padding-left: 100%;
+}
+@keyframes ticker { to { transform: translateX(-100%); } }
+
+/* === Main Table === */
+#table {
+  background: #1a1210;
+  background-image:
+    radial-gradient(ellipse at 70% 30%, rgba(200,160,64,0.04) 0%, transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px, transparent 30px,
+      rgba(255,255,255,0.005) 30px, rgba(255,255,255,0.005) 31px
+    );
+  height: calc(100vh - 62px);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 24px 14px;
+  gap: 14px;
+}
+
+/* === Candle === */
+#candle-wrap {
+  position: absolute;
+  top: 18px;
+  right: 36px;
+}
+#candle-canvas { display: block; }
+#candle-glow {
+  position: absolute;
+  top: -20px; left: -30px;
+  width: 120px; height: 160px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,160,50,0.12), transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+  transition: opacity 0.3s;
+}
+
+/* === Intro === */
+#intro {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #080604;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  z-index: 100;
+  cursor: pointer;
+}
+.intro-line {
+  opacity: 0;
+  animation: fadeIn 1.8s ease forwards;
+}
+.intro-title { color: #c8a040; font-size: 52px; letter-spacing: 5px; animation-delay: 0.8s; margin-bottom: 8px; }
+.intro-sub   { color: #887766; font-size: 28px; letter-spacing: 2px; animation-delay: 2.5s; margin-bottom: 24px; }
+.intro-desc  { color: #665544; font-size: 21px; letter-spacing: 1px; animation-delay: 4.5s; margin-bottom: 0; }
+.intro-start { color: #776655; font-size: 19px; letter-spacing: 2px; animation-delay: 7s, 8s; animation-name: fadeIn, blink; animation-duration: 1.5s, 2s; animation-fill-mode: forwards; animation-iteration-count: 1, infinite; margin-top: 42px; border: 1px solid #443322; padding: 8px 24px; }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* === Play Row (Deck + Card + Pile) === */
+#play-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 900px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* === Deck === */
+#deck-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#deck {
+  width: 108px; height: 152px;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#deck.shake {
+  animation: shake 0.3s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.deck-layer {
+  position: absolute;
+  width: 108px; height: 152px;
+  border-radius: 7px;
+  background: #6a2030;
+  border: 1.5px solid #8a4050;
+}
+#deck-l3 { top: 6px; left: 4px; background: #4a1420; border-color: #6a3040; }
+#deck-l2 { top: 3px; left: 2px; background: #5a1a28; border-color: #7a3848; }
+#deck-l1 { top: 0; left: 0; }
+#deck-l1 .cross-pat {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: #c8a040;
+  font-size: 36px;
+  opacity: 0.5;
+  text-shadow: 0 0 12px rgba(200,160,64,0.4);
+  pointer-events: none;
+}
+#deck-l1 .corner-tl, #deck-l1 .corner-br {
+  position: absolute; color: #8a4050; font-size: 11px;
+}
+#deck-l1 .corner-tl { top: 5px; left: 7px; }
+#deck-l1 .corner-br { bottom: 5px; right: 7px; transform: rotate(180deg); }
+#deck-empty-msg {
+  width: 108px; height: 152px;
+  border-radius: 7px;
+  border: 1.5px dashed #4a2830;
+  display: none;
+  align-items: center; justify-content: center;
+  color: #4a2830; font-size: 14px; letter-spacing: 1px; text-align: center; line-height: 1.4;
+}
+#deck-count {
+  color: #887766;
+  font-size: 17px;
+  text-align: center;
+  letter-spacing: 1px;
+  min-height: 22px;
+}
+#deck-hint {
+  color: #554433;
+  font-size: 14px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+/* === Current Card Flip Zone === */
+#card-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#card-flip-wrap {
+  width: 200px; height: 280px;
+  perspective: 900px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#card-flip-wrap.visible { opacity: 1; }
+#card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  /* transition set by JS */
+}
+.card-side {
+  position: absolute;
+  width: 100%; height: 100%;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+#card-side-back {
+  /* The playing card's back design (shown when face-down) */
+  background: linear-gradient(135deg, #6a2030 0%, #5a1828 100%);
+  border: 2px solid #9a5060;
+  display: flex; align-items: center; justify-content: center;
+}
+#card-side-back::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #8a3848;
+  border-radius: 5px;
+}
+#card-side-back .back-cross {
+  color: #c8a040;
+  font-size: 52px;
+  opacity: 0.55;
+  text-shadow: 0 0 16px rgba(200,160,64,0.5);
+}
+#card-side-face {
+  /* The playing card's face (shown when flipped) */
+  transform: rotateY(180deg);
+  background: #fffaf0;
+  border: 2px solid #c8b89a;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#card-side-face.amen-face {
+  border: 2.5px solid #c8a040;
+  background: #fdf8ea;
+  box-shadow: 0 0 24px rgba(200,160,64,0.25);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cf-header { display: flex; align-items: baseline; gap: 6px; }
+.cf-suit { font-size: 22px; line-height: 1; }
+.cf-suit.red { color: #cc2244; }
+.cf-suit.black { color: #2a2a2a; }
+.cf-value { font-size: 18px; color: #665544; }
+.cf-title { font-size: 18px; color: #1a1008; font-weight: bold; line-height: 1.25; }
+.cf-desc  { font-size: 15px; color: #554433; font-style: italic; line-height: 1.4; }
+
+.amen-word { font-size: 56px; color: #b89030; letter-spacing: 6px; text-shadow: 0 0 20px rgba(200,160,64,0.4); }
+.amen-desc { font-size: 19px; color: #8a6830; font-style: italic; margin-top: 8px; }
+
+#card-label {
+  color: #665544;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-align: center;
+  min-height: 20px;
+}
+#card-label.prompt {
+  color: #887766;
+  animation: subtlePulse 2.5s ease infinite;
+}
+@keyframes subtlePulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+/* === Pile Zone === */
+#pile-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#pile {
+  width: 108px; height: 152px;
+  position: relative;
+}
+.pile-card {
+  position: absolute;
+  width: 108px; height: 152px;
+  border-radius: 7px;
+  background: #fffaf0;
+  border: 1.5px solid #c8b89a;
+  transition: all 0.3s ease;
+}
+#pile-empty-msg {
+  width: 108px; height: 152px;
+  border-radius: 7px;
+  border: 1.5px dashed #3a2820;
+  display: flex; align-items: center; justify-content: center;
+  color: #3a2820; font-size: 13px; letter-spacing: 1px;
+}
+#pile-count {
+  color: #887766;
+  font-size: 17px;
+  text-align: center;
+  letter-spacing: 1px;
+  min-height: 22px;
+}
+
+/* === Played Cards Grid === */
+#played-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+  max-width: 960px;
+  justify-content: flex-start;
+  align-content: flex-start;
+  overflow: hidden;
+  flex: 1;
+  padding: 4px 2px;
+}
+.mini-card {
+  width: 52px;
+  height: 73px;
+  border-radius: 4px;
+  background: #fffaf0;
+  border: 1px solid #c8b89a;
+  padding: 4px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  transition: opacity 0.8s, transform 0.3s;
+  cursor: default;
+  animation: cardAppear 0.3s ease forwards;
+  position: relative;
+}
+.mini-card:hover { transform: scale(1.08) translateY(-2px); z-index: 10; }
+.mini-card.heavy { opacity: 0.85; }
+.mini-card.dimmed { opacity: 0.3 !important; transition: opacity 1.5s; }
+.mini-card.amen-mini {
+  border: 1px solid #c8a040;
+  background: #fdf8ea;
+  box-shadow: 0 0 8px rgba(200,160,64,0.4);
+}
+@keyframes cardAppear {
+  from { opacity: 0; transform: scale(0.85) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.mini-suit { font-size: 11px; line-height: 1; }
+.mini-suit.red { color: #cc2244; }
+.mini-suit.black { color: #2a2a2a; }
+.mini-val { font-size: 10px; color: #665544; }
+.mini-title {
+  font-size: 8px;
+  color: #443322;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+}
+.mini-title.amen-t { color: #b89030; font-size: 14px; text-align: center; letter-spacing: 2px; }
+
+/* === End Overlay === */
+#end-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  background: rgba(8,6,4,0.9);
+  z-index: 50;
+  overflow-y: auto;
+  padding: 0 24px 40px;
+}
+/* Spacer collapses when chapter opens, pulling content toward center initially */
+#end-spacer {
+  height: 26vh;
+  flex-shrink: 0;
+  transition: height 1.6s ease;
+}
+#end-overlay.open #end-spacer { height: 28px; }
+
+.end-line { opacity: 0; transition: opacity 1.2s; }
+#end-cost  { color: #c8a040; font-size: 44px; letter-spacing: 5px; text-align: center; }
+
+/* Chapter block */
+#chapter-block {
+  max-width: 500px;
+  width: 100%;
+  border-left: 2px solid rgba(200,160,64,0.3);
+  padding: 4px 0 4px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.ch-label {
+  color: #c8a040;
+  font-size: 12px;
+  letter-spacing: 5px;
+  opacity: 0.6;
+}
+.ch-para {
+  color: #998877;
+  font-size: 16px;
+  line-height: 1.75;
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+
+#end-guide-note {
+  color: #887755;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+#end-note {
+  color: #664444;
+  font-size: 14px;
+  font-style: italic;
+  max-width: 460px;
+  text-align: center;
+  line-height: 1.5;
+  border-top: 1px solid #3a2020;
+  padding-top: 14px;
+  width: 100%;
+  max-width: 500px;
+}
+#end-return {
+  color: #554433;
+  font-size: 20px;
+  letter-spacing: 2px;
+  border: 1px solid #554433;
+  padding: 7px 22px;
+  cursor: pointer;
+  transition: opacity 1.2s, color 0.3s, border-color 0.3s;
+}
+#end-return:hover { color: #998877; border-color: #998877; }
+
+/* === Wait Indicator === */
+#wait-bar {
+  position: absolute;
+  bottom: 8px; left: 50%;
+  transform: translateX(-50%);
+  height: 2px;
+  background: #4a3020;
+  border-radius: 1px;
+  overflow: hidden;
+  width: 80px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#wait-bar.active { opacity: 1; }
+#wait-fill {
+  height: 100%;
+  background: #c8a040;
+  width: 0%;
+  transition: width linear;
+}
+</style>
+</head>
+<body>
+
+<div id="crt"></div>
+
+<!-- HOPE TV Header -->
+<div id="header">
+  <span class="channel">CH 7</span>
+  <span class="live-dot">● LIVE</span>
+  <span class="title">✝ &nbsp; THE CHAPEL &nbsp;·&nbsp; THE COST OF AMEN &nbsp; ✝</span>
+  <span class="channel">HOPE TV</span>
+</div>
+
+<!-- Intro -->
+<div id="intro" onclick="startGame()">
+  <div class="intro-line intro-title">The Cost of Amen.</div>
+  <div class="intro-line intro-sub">A game of solitaire.</div>
+  <div class="intro-line intro-desc">Every card is something you gave up.</div>
+  <div class="intro-line intro-start">Click or press Enter to deal.</div>
+</div>
+
+<!-- Table -->
+<div id="table">
+
+  <!-- Candle -->
+  <div id="candle-wrap">
+    <div id="candle-glow"></div>
+    <canvas id="candle-canvas" width="72" height="130"></canvas>
+  </div>
+
+  <!-- Play Row -->
+  <div id="play-row">
+
+    <!-- Deck -->
+    <div id="deck-zone">
+      <div id="deck" onclick="tryFlip()" title="Click to flip a card">
+        <div class="deck-layer" id="deck-l3"></div>
+        <div class="deck-layer" id="deck-l2"></div>
+        <div class="deck-layer" id="deck-l1">
+          <div class="cross-pat">✝</div>
+          <div class="corner-tl">✝</div>
+          <div class="corner-br">✝</div>
+        </div>
+      </div>
+      <div id="deck-empty-msg">— empty —</div>
+      <div id="deck-count">52 remain</div>
+      <div id="deck-hint">click · enter</div>
+    </div>
+
+    <!-- Current Card -->
+    <div id="card-zone">
+      <div id="card-flip-wrap">
+        <div id="card-inner">
+          <div class="card-side" id="card-side-back">
+            <div class="back-cross">✝</div>
+          </div>
+          <div class="card-side" id="card-side-face">
+            <div class="cf-header">
+              <span class="cf-suit" id="cf-suit"></span>
+              <span class="cf-value" id="cf-value"></span>
+            </div>
+            <div class="cf-title" id="cf-title"></div>
+            <div class="cf-desc"  id="cf-desc"></div>
+          </div>
+        </div>
+      </div>
+      <div id="card-label" class="prompt">deal the first card</div>
+    </div>
+
+    <!-- Pile -->
+    <div id="pile-zone">
+      <div id="pile">
+        <div id="pile-empty-msg">—</div>
+      </div>
+      <div id="pile-count"></div>
+    </div>
+
+  </div><!-- /play-row -->
+
+  <!-- Played Grid -->
+  <div id="played-grid"></div>
+
+  <!-- Wait bar -->
+  <div id="wait-bar"><div id="wait-fill"></div></div>
+
+  <!-- End Overlay -->
+  <div id="end-overlay">
+    <div id="end-spacer"></div>
+
+    <div class="end-line" id="end-cost">This is what it cost.</div>
+    <!-- Closing Statement -->
+    <div id="chapter-block">
+      <div class="ch-para" id="ch-p1">Solitaire is a game you play alone. In silence. That loneliness was something they demanded of you. You don't win. You just turn things over, one by one, and watch them accumulate. You cannot put them back.</div>
+      <div class="ch-para" id="ch-p2">Every time you clicked, you chose. You were not watching someone else's loss. You were handling it — card by card — while the table filled.</div>
+      <div class="ch-para" id="ch-p3">The last word is always Amen. Not because something was healed. Not because something was transformed. Because this is how it ends: a word of closure, and a life full of potential that will not be returned.</div>
+    </div>
+
+    <div class="end-line" id="end-guide-note">Chapter 15 has been added to your Guide. Available from the map.</div>
+    <div class="end-line" id="end-note">Patient completed full inventory. 52 items catalogued. Compliance noted.</div>
+    <div class="end-line" id="end-return" onclick="returnToMap()">RETURN TO MAP</div>
+  </div>
+
+</div><!-- /table -->
+
+<!-- Ticker -->
+<div id="ticker-bar">
+  <div id="ticker-text">
+    RESTORATION SPRINGS NEWS &nbsp;·&nbsp; HOPE PROGRAMME ENROLMENTS UP 14% &nbsp;·&nbsp;
+    CONGRUENCE THERAPY NOW AVAILABLE IN 47 STATES &nbsp;·&nbsp;
+    REMEMBER: CHANGE IS POSSIBLE &nbsp;·&nbsp;
+    SSA SUPPORT GROUP MEETS EVERY TUESDAY AT THE CHAPEL &nbsp;·&nbsp;
+    YOUR IDENTITY IS A CHOICE &nbsp;·&nbsp;
+    PASTORAL COUNSELLING: FREE CONSULTATION &nbsp;·&nbsp;
+    THE PROGRAMME WORKS IF YOU WORK THE PROGRAMME &nbsp;·&nbsp;
+    FAITH-BASED SOLUTIONS FOR MODERN STRUGGLES &nbsp;·&nbsp;
+    TESTIMONIALS AVAILABLE AT RECEPTION &nbsp;·&nbsp;
+    RESTORATION SPRINGS: WHERE HEALING BEGINS &nbsp;·&nbsp;
+    NEW SESSIONS STARTING EVERY MONTH &nbsp;·&nbsp;
+    DR. PRUDENCE PRAYMORE WELCOMES ALL SEEKERS &nbsp;·&nbsp;
+    SILENCE IS NOT SUPPRESSION. SILENCE IS PEACE. &nbsp;·&nbsp;
+  </div>
+</div>
+
+<!-- Audio -->
+<audio id="song-audio" loop preload="none">
+  <source src="https://raw.githubusercontent.com/sergioroxo/Just-Change/main/The%20Person%20I%20Was%20-%20The%20Cost%20of%20Amen%20-%20Sonauto.ogg" type="audio/ogg">
+</audio>
+
+<script>
+'use strict';
+
+// ============================================================
+//  CARD DATA
+// ============================================================
+
+const CARD_DATA = [
+  // ♥ Hearts — Loves Lost
+  { suit:'♥', col:'red',   val:'A',  title:"Your first boyfriend's name",        desc:"You trained yourself to forget it." },
+  { suit:'♥', col:'red',   val:'2',  title:"Dancing at Pride",                   desc:"You stopped going in 2019." },
+  { suit:'♥', col:'red',   val:'3',  title:"The feeling of being held",           desc:"Touch became evidence of sin." },
+  { suit:'♥', col:'red',   val:'4',  title:"Your crush on David",                 desc:"You prayed about it every night for a year." },
+  { suit:'♥', col:'red',   val:'5',  title:"That kiss in the rain",               desc:"The last good memory before treatment." },
+  { suit:'♥', col:'red',   val:'6',  title:"Being someone's person",              desc:"The programme said that was attachment disorder." },
+  { suit:'♥', col:'red',   val:'7',  title:"Your Grindr profile",                 desc:"Deleted in front of your counsellor as homework." },
+  { suit:'♥', col:'red',   val:'8',  title:"The wedding you imagined",            desc:"Two chairs. A garden. Now: one chair. One prayer." },
+  { suit:'♥', col:'red',   val:'9',  title:"Saying 'I love you' to a man",       desc:"You haven't said it in four years." },
+  { suit:'♥', col:'red',   val:'10', title:"Butterflies in your stomach",         desc:"You were taught to call them temptation." },
+  { suit:'♥', col:'red',   val:'J',  title:"Your love language",                  desc:"Physical touch. They said that was the problem." },
+  { suit:'♥', col:'red',   val:'Q',  title:"The possibility of a family",         desc:"Not the family they meant." },
+  { suit:'♥', col:'red',   val:'K',  title:"Believing you deserve love",          desc:"The deepest cut. Still healing." },
+
+  // ♦ Diamonds — Things Sold
+  { suit:'♦', col:'red',   val:'A',  title:"$4,200 in session fees",              desc:"Twelve weeks. Thirty-five per hour." },
+  { suit:'♦', col:'red',   val:'2',  title:"Your journal",                        desc:"Surrendered during intake. Never returned." },
+  { suit:'♦', col:'red',   val:'3',  title:"Sunday mornings",                     desc:"Now belonging to the programme, not to rest." },
+  { suit:'♦', col:'red',   val:'4',  title:"Your therapist's respect",            desc:"She referred you. She knew what it was." },
+  { suit:'♦', col:'red',   val:'5',  title:"Two years of your twenties",          desc:"The years that should have been free." },
+  { suit:'♦', col:'red',   val:'6',  title:"Your guitar",                         desc:"You played love songs. They said stop." },
+  { suit:'♦', col:'red',   val:'7',  title:"The clothes you loved",               desc:"Too colourful. Too expressive. Too you." },
+  { suit:'♦', col:'red',   val:'8',  title:"Your bookshelf",                      desc:"Certain authors were contraband." },
+  { suit:'♦', col:'red',   val:'9',  title:"Privacy",                             desc:"Your browsing history was monitored." },
+  { suit:'♦', col:'red',   val:'10', title:"Your phone's photo album",            desc:"Before and after. They kept the before." },
+  { suit:'♦', col:'red',   val:'J',  title:"Donations to the ministry",           desc:"$50/month. For the privilege of being fixed." },
+  { suit:'♦', col:'red',   val:'Q',  title:"A promotion at work",                 desc:"Too distracted by treatment to perform." },
+  { suit:'♦', col:'red',   val:'K',  title:"Your savings account",                desc:"Empty by month eight." },
+
+  // ♣ Clubs — Parts of Self
+  { suit:'♣', col:'black', val:'A',  title:"Your sense of humour",                desc:"They said camp was a symptom." },
+  { suit:'♣', col:'black', val:'2',  title:"Crying",                              desc:"You learned not to. Still can't." },
+  { suit:'♣', col:'black', val:'3',  title:"The word 'gay'",                      desc:"Replaced with 'same-sex attracted.'" },
+  { suit:'♣', col:'black', val:'4',  title:"Your walk",                           desc:"They coached you to walk differently." },
+  { suit:'♣', col:'black', val:'5',  title:"Your handwriting",                    desc:"Too feminine. They noticed." },
+  { suit:'♣', col:'black', val:'6',  title:"Singing in the shower",               desc:"Self-expression drew attention." },
+  { suit:'♣', col:'black', val:'7',  title:"Your favourite colour",               desc:"Purple. You switched to grey." },
+  { suit:'♣', col:'black', val:'8',  title:"Eye contact",                         desc:"You stopped meeting men's eyes." },
+  { suit:'♣', col:'black', val:'9',  title:"Dreaming",                            desc:"You mean the dreams at night? Those were monitored too." },
+  { suit:'♣', col:'black', val:'10', title:"Spontaneity",                         desc:"Every reaction was evaluated." },
+  { suit:'♣', col:'black', val:'J',  title:"Your anger",                          desc:"They said it was misdirected desire." },
+  { suit:'♣', col:'black', val:'Q',  title:"Your intuition",                      desc:"You stopped trusting yourself." },
+  { suit:'♣', col:'black', val:'K',  title:"Your name",                           desc:"Not the one they gave back to you. Your real name." },
+
+  // ♠ Spades — People Gone
+  { suit:'♠', col:'black', val:'A',  title:"Marcus",                              desc:"Your best friend. Stopped answering after month three." },
+  { suit:'♠', col:'black', val:'2',  title:"The group chat",                      desc:"Removed yourself. Pastor's recommendation." },
+  { suit:'♠', col:'black', val:'3',  title:"Your sister",                         desc:"She said: choose the family or choose this." },
+  { suit:'♠', col:'black', val:'4',  title:"Your roommate",                       desc:"He found the pamphlets. Moved out." },
+  { suit:'♠', col:'black', val:'5',  title:"The bartender who remembered your order", desc:"Small kindnesses. Gone." },
+  { suit:'♠', col:'black', val:'6',  title:"Your therapist (the real one)",       desc:"The one before. Who said you were fine." },
+  { suit:'♠', col:'black', val:'7',  title:"Three friends from university",       desc:"They tried to call. You stopped picking up." },
+  { suit:'♠', col:'black', val:'8',  title:"The community",                       desc:"Pride was off-limits. Bars were triggers." },
+  { suit:'♠', col:'black', val:'9',  title:"Your godmother",                      desc:"She disagreed with the programme. They cut her off." },
+  { suit:'♠', col:'black', val:'10', title:"Online friends",                      desc:"Anonymous support group. Deleted the account." },
+  { suit:'♠', col:'black', val:'J',  title:"Your dog's trust",                    desc:"Animals know when you're not yourself." },
+  { suit:'♠', col:'black', val:'Q',  title:"Your mother's certainty",             desc:"She started to wonder if this was right." },
+  { suit:'♠', col:'black', val:'K',  title:"Yourself — age 16",                   desc:"The kid who knew. Before they told him he was broken." },
+
+  // AMEN (always last)
+  { suit:null, col:null, val:'AMEN', title:"AMEN", desc:"This is what it cost.", isAmen:true },
+];
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+
+let deck = [];
+let displayedIdx = -1;   // index in deck of the card currently shown
+let isFlipping   = false;
+let gameStarted  = false;
+let lastFlipTime = 0;
+let amenFlicker  = false;
+let audioCtx     = null;
+let waitTimer    = null;
+const TOTAL_REGULAR = 52;
+
+// ============================================================
+//  BUILD & SHUFFLE DECK
+// ============================================================
+
+function buildDeck() {
+  const regular = CARD_DATA.slice(0, 52);
+  const amen    = CARD_DATA[52];
+  // Fisher-Yates shuffle on regular cards only
+  for (let i = regular.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [regular[i], regular[j]] = [regular[j], regular[i]];
+  }
+  regular.push(amen);
+  return regular;
+}
+
+// ============================================================
+//  WEB AUDIO
+// ============================================================
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playFlipSound() {
+  try {
+    const ctx = getAudioCtx();
+    const dur = 0.05;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) * 0.18;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = 0.22;
+    src.connect(g); g.connect(ctx.destination);
+    src.start();
+  } catch(e) {}
+}
+
+function playLandSound() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(90, now);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.07);
+  } catch(e) {}
+}
+
+function playAmenBell() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(262, now);
+    osc.frequency.exponentialRampToValueAtTime(524, now + 0.12);
+    g.gain.setValueAtTime(0.0, now);
+    g.gain.linearRampToValueAtTime(0.45, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 1.7);
+  } catch(e) {}
+}
+
+// ============================================================
+//  CANDLE ANIMATION
+// ============================================================
+
+const ccanv = document.getElementById('candle-canvas');
+const cctx  = ccanv.getContext('2d');
+let ft = 0; // flame time
+
+function drawCandle() {
+  cctx.clearRect(0, 0, 72, 130);
+  ft += 0.07;
+  const flicker = amenFlicker
+    ? Math.sin(ft * 11.3) * 6 + Math.sin(ft * 7.7) * 5 + (Math.random() - 0.5) * 4
+    : Math.sin(ft * 3.1) * 2.5 + Math.sin(ft * 5.7) * 1.5 + Math.sin(ft * 8.3) * 0.8;
+
+  const flameH = amenFlicker ? 32 + Math.abs(flicker) : 26 + Math.abs(flicker) * 0.5;
+  const fx = 36 + flicker * 0.45;
+  const fy = 78; // base of flame
+
+  // Ambient glow
+  const grd = cctx.createRadialGradient(fx, fy - flameH * 0.6, 2, fx, fy - flameH * 0.6, 38);
+  grd.addColorStop(0, `rgba(255,180,60,${amenFlicker ? 0.22 : 0.14})`);
+  grd.addColorStop(1, 'rgba(255,80,10,0)');
+  cctx.fillStyle = grd;
+  cctx.beginPath();
+  cctx.ellipse(fx, fy - flameH * 0.5, 36, 44, 0, 0, Math.PI * 2);
+  cctx.fill();
+
+  // Outer flame
+  cctx.save();
+  cctx.translate(fx, fy);
+  cctx.beginPath();
+  cctx.moveTo(0, 0);
+  cctx.bezierCurveTo(
+    -10 + flicker * 0.3, -flameH * 0.4,
+    -7  + flicker * 0.2, -flameH * 0.85,
+    0, -flameH
+  );
+  cctx.bezierCurveTo(
+    7  - flicker * 0.2, -flameH * 0.85,
+    10 - flicker * 0.3, -flameH * 0.4,
+    0, 0
+  );
+  const fg1 = cctx.createLinearGradient(0, 0, 0, -flameH);
+  fg1.addColorStop(0, '#dd4400');
+  fg1.addColorStop(0.45, '#ff8800');
+  fg1.addColorStop(1, '#ffdd88');
+  cctx.fillStyle = fg1;
+  cctx.fill();
+
+  // Inner core
+  cctx.beginPath();
+  cctx.moveTo(0, -3);
+  cctx.bezierCurveTo(-5, -flameH * 0.45, -3, -flameH * 0.82, 0, -flameH * 0.92);
+  cctx.bezierCurveTo( 3, -flameH * 0.82,  5, -flameH * 0.45, 0, -3);
+  const fg2 = cctx.createLinearGradient(0, -3, 0, -flameH * 0.92);
+  fg2.addColorStop(0, 'rgba(255,220,100,0.9)');
+  fg2.addColorStop(1, 'rgba(255,255,220,0.95)');
+  cctx.fillStyle = fg2;
+  cctx.fill();
+  cctx.restore();
+
+  // Wick
+  cctx.strokeStyle = '#3a2010';
+  cctx.lineWidth = 1.5;
+  cctx.beginPath();
+  cctx.moveTo(36, fy + 1);
+  cctx.lineTo(36 + flicker * 0.2, fy - 5);
+  cctx.stroke();
+
+  // Candle body
+  const waxGrd = cctx.createLinearGradient(22, 0, 50, 0);
+  waxGrd.addColorStop(0, '#ddd0b0');
+  waxGrd.addColorStop(0.4, '#f0e8d0');
+  waxGrd.addColorStop(1, '#c8bc9a');
+  cctx.fillStyle = waxGrd;
+  cctx.beginPath();
+  cctx.roundRect(22, fy + 2, 28, 46, [2, 2, 0, 0]);
+  cctx.fill();
+
+  // Wax drip
+  cctx.fillStyle = '#e8dcbc';
+  cctx.beginPath();
+  cctx.ellipse(36, fy + 2, 14, 4, 0, 0, Math.PI * 2);
+  cctx.fill();
+
+  // Update ambient glow div
+  const glowEl = document.getElementById('candle-glow');
+  const glowStr = amenFlicker ? 0.25 + Math.abs(flicker) * 0.015 : 0.12 + Math.abs(flicker) * 0.008;
+  glowEl.style.opacity = Math.min(glowStr * 8, 1);
+
+  requestAnimationFrame(drawCandle);
+}
+drawCandle();
+
+// ============================================================
+//  DECK VISUAL UPDATES
+// ============================================================
+
+function updateDeckVisual() {
+  // cardsLeft = physical cards still in deck (including AMEN), used for deck layers visibility
+  const cardsLeft = displayedIdx < 0 ? deck.length : (deck.length - 1 - displayedIdx);
+  // displayCount = regular cards remaining (excludes AMEN from count)
+  const displayCount = TOTAL_REGULAR - Math.max(0, displayedIdx + 1);
+  const el = document.getElementById('deck-count');
+  const l1 = document.getElementById('deck-l1');
+  const l2 = document.getElementById('deck-l2');
+  const l3 = document.getElementById('deck-l3');
+  const empty = document.getElementById('deck-empty-msg');
+  const deckDiv = document.getElementById('deck');
+  const hint = document.getElementById('deck-hint');
+
+  if (cardsLeft <= 0) {
+    // Deck truly empty (after AMEN)
+    deckDiv.style.display = 'none';
+    empty.style.display = 'flex';
+    el.textContent = '— empty —';
+    el.style.color = '#4a3020';
+    hint.style.opacity = '0.3';
+    return;
+  }
+
+  deckDiv.style.display = 'block';
+  empty.style.display = 'none';
+  el.textContent = displayCount > 0
+    ? displayCount + (displayCount === 1 ? ' card' : ' cards') + ' remain'
+    : (cardsLeft > 0 ? 'AMEN' : '— empty —');
+
+  l3.style.display = cardsLeft > 8 ? 'block' : 'none';
+  l2.style.display = cardsLeft > 3 ? 'block' : 'none';
+  l1.style.display = 'block';
+
+  if (cardsLeft <= 5) {
+    l1.style.opacity = '0.8';
+    el.style.color = '#886655';
+  } else {
+    l1.style.opacity = '1';
+    el.style.color = '#887766';
+  }
+}
+
+function updatePileVisual() {
+  const pileEl   = document.getElementById('pile');
+  const emptyMsg = document.getElementById('pile-empty-msg');
+  const countEl  = document.getElementById('pile-count');
+  const played   = displayedIdx; // cards in pile = displayedIdx (they pile up as you flip)
+
+  if (played <= 0) {
+    emptyMsg.style.display = 'flex';
+    countEl.textContent = '';
+    // Remove extra pile cards
+    pileEl.querySelectorAll('.pile-card').forEach(c => c.remove());
+    return;
+  }
+
+  emptyMsg.style.display = 'none';
+  countEl.textContent = played + ' played';
+
+  // Build pile visual layers (max 5 visible)
+  const existing = pileEl.querySelectorAll('.pile-card').length;
+  const target = Math.min(played, 5);
+  while (pileEl.querySelectorAll('.pile-card').length < target) {
+    const pc = document.createElement('div');
+    pc.className = 'pile-card';
+    const n = pileEl.querySelectorAll('.pile-card').length;
+    pc.style.top  = (n * -2) + 'px';
+    pc.style.left = (n * 1) + 'px';
+    pc.style.zIndex = n;
+    pileEl.appendChild(pc);
+  }
+}
+
+// ============================================================
+//  PACING
+// ============================================================
+
+function minDelay(nextIdx) {
+  if (nextIdx < 10) return 1000;
+  if (nextIdx < 30) return 0;
+  if (nextIdx < 50) return 500;
+  return 2000;
+}
+
+function canFlip() {
+  if (!gameStarted || isFlipping) return false;
+  const nextIdx = displayedIdx + 1;
+  if (nextIdx >= deck.length) return false;
+  const delay = minDelay(nextIdx);
+  return (Date.now() - lastFlipTime) >= delay;
+}
+
+// ============================================================
+//  WAIT BAR (visual cue for pacing)
+// ============================================================
+
+function startWaitBar(duration) {
+  const bar  = document.getElementById('wait-bar');
+  const fill = document.getElementById('wait-fill');
+  clearTimeout(waitTimer);
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+  void fill.offsetWidth;
+  bar.classList.add('active');
+  fill.style.transition = `width ${duration}ms linear`;
+  fill.style.width = '100%';
+  waitTimer = setTimeout(() => { bar.classList.remove('active'); }, duration + 100);
+}
+
+// ============================================================
+//  CARD FLIP LOGIC
+// ============================================================
+
+function tryFlip() {
+  if (!gameStarted) return;
+
+  if (isFlipping) return;
+
+  const nextIdx = displayedIdx + 1;
+  if (nextIdx >= deck.length) return;
+
+  const delay = minDelay(nextIdx);
+  const elapsed = Date.now() - lastFlipTime;
+
+  if (elapsed < delay) {
+    // Not ready yet — shake the deck
+    const deckEl = document.getElementById('deck');
+    deckEl.classList.remove('shake');
+    void deckEl.offsetWidth;
+    deckEl.classList.add('shake');
+    deckEl.addEventListener('animationend', () => deckEl.classList.remove('shake'), { once: true });
+    return;
+  }
+
+  doFlip();
+}
+
+function doFlip() {
+  isFlipping = true;
+  lastFlipTime = Date.now();
+
+  const nextIdx = displayedIdx + 1;
+  const card = deck[nextIdx];
+
+  // Move current card to pile (add mini-card)
+  if (displayedIdx >= 0) {
+    addMiniCard(deck[displayedIdx], displayedIdx);
+  }
+
+  displayedIdx = nextIdx;
+
+  // Update the card face content
+  setCardContent(card);
+
+  // Determine flip duration
+  const flipDur = card.isAmen ? 3.0 : (nextIdx >= 30 ? 0.8 : 0.6);
+
+  // Reset card to face-down (no transition)
+  const inner = document.getElementById('card-inner');
+  const wrap  = document.getElementById('card-flip-wrap');
+  inner.style.transition = 'none';
+  inner.style.transform  = 'rotateY(0deg)';
+  void inner.offsetWidth; // force reflow
+  wrap.classList.add('visible');
+
+  // Card enter slide
+  wrap.style.animation = 'none';
+  void wrap.offsetWidth;
+  wrap.style.animation = 'cardSlide 0.3s ease forwards';
+
+  // Update label
+  const label = document.getElementById('card-label');
+  label.classList.remove('prompt');
+  label.textContent = `Card ${nextIdx + 1} of ${TOTAL_REGULAR}${card.isAmen ? '' : ''}`;
+  if (card.isAmen) label.textContent = 'AMEN';
+
+  playFlipSound();
+
+  if (card.isAmen) {
+    amenFlicker = true;
+  }
+
+  // Start flip after enter animation
+  setTimeout(() => {
+    inner.style.transition = `transform ${flipDur}s ease`;
+    inner.style.transform  = 'rotateY(180deg)';
+
+    if (card.isAmen) {
+      setTimeout(playAmenBell, 200);
+    }
+
+    setTimeout(() => {
+      isFlipping = false;
+      playLandSound();
+      updateDeckVisual();
+      updatePileVisual();
+
+      if (card.isAmen) {
+        setTimeout(showEndState, 2000);
+      } else {
+        // Show wait bar if pacing required for next card
+        const nextDelay = minDelay(displayedIdx + 1);
+        if (nextDelay > 0) startWaitBar(nextDelay);
+      }
+    }, flipDur * 1000);
+
+  }, 280);
+}
+
+function setCardContent(card) {
+  const face = document.getElementById('card-side-face');
+
+  if (card.isAmen) {
+    face.innerHTML = `
+      <div class="amen-word">AMEN</div>
+      <div class="amen-desc">This is what it cost.</div>
+    `;
+    face.classList.add('amen-face');
+    return;
+  }
+
+  face.classList.remove('amen-face');
+  face.innerHTML = `
+    <div class="cf-header">
+      <span class="cf-suit ${card.col}">${card.suit}</span>
+      <span class="cf-value">${card.val}</span>
+    </div>
+    <div class="cf-title">${escHtml(card.title)}</div>
+    <div class="cf-desc">${escHtml(card.desc)}</div>
+  `;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
+}
+
+// ============================================================
+//  MINI-CARD IN PLAYED GRID
+// ============================================================
+
+function addMiniCard(card, idx) {
+  const grid = document.getElementById('played-grid');
+  const mc = document.createElement('div');
+  mc.className = 'mini-card';
+  if (idx >= 30) mc.classList.add('heavy');
+  if (card.isAmen) mc.classList.add('amen-mini');
+
+  if (card.isAmen) {
+    mc.innerHTML = `<div class="mini-title amen-t">AMEN</div>`;
+  } else {
+    mc.innerHTML = `
+      <div class="mini-suit ${card.col}">${card.suit}</div>
+      <div class="mini-val">${card.val}</div>
+      <div class="mini-title">${escHtml(card.title)}</div>
+    `;
+  }
+
+  mc.title = card.isAmen ? 'AMEN — This is what it cost.' : `${card.suit}${card.val} — ${card.title}: ${card.desc}`;
+  grid.appendChild(mc);
+}
+
+// ============================================================
+//  END STATE
+// ============================================================
+
+function showEndState() {
+  amenFlicker = false;
+
+  // Dim all mini-cards
+  document.querySelectorAll('.mini-card').forEach(mc => mc.classList.add('dimmed'));
+
+  // Add AMEN mini-card to grid
+  addMiniCard(deck[deck.length - 1], deck.length - 1);
+
+  const overlay = document.getElementById('end-overlay');
+  overlay.style.display = 'flex';
+
+  const cost    = document.getElementById('end-cost');
+  const chapter = document.getElementById('chapter-block');
+  const note    = document.getElementById('end-note');
+  const ret     = document.getElementById('end-return');
+
+  // "This is what it cost."
+  setTimeout(() => { cost.style.opacity = '1'; }, 300);
+
+  // Closing statement opens: spacer collapses, block fades in
+  setTimeout(() => {
+    overlay.classList.add('open');
+    chapter.style.opacity = '1';
+  }, 5000);
+
+  // Paragraphs appear one by one
+  setTimeout(() => { document.getElementById('ch-p1').style.opacity = '1'; }, 6200);
+  setTimeout(() => { document.getElementById('ch-p2').style.opacity = '1'; }, 9000);
+  setTimeout(() => { document.getElementById('ch-p3').style.opacity = '1'; }, 11800);
+
+  // Guide notification
+  setTimeout(() => { document.getElementById('end-guide-note').style.opacity = '1'; }, 13800);
+
+  // Treatment note + return
+  setTimeout(() => { note.style.opacity = '1'; ret.style.opacity = '1'; }, 15800);
+}
+
+function returnToMap() {
+  writeOverworldProgress();
+  document.getElementById('end-overlay').innerHTML = `
+    <div style="color:#887766; font-size:22px; letter-spacing:2px; text-align:center; line-height:2; padding:40px;">
+      RESTORATION SPRINGS<br>
+      <span style="font-size:15px; color:#554433;">Loading overworld…</span>
+    </div>
+  `;
+  setTimeout(() => { window.location.href = '../index.html?returnedFrom=amen'; }, 650);
+}
+
+function writeOverworldProgress() {
+  const progressKey = 'justChange.progress';
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(progressKey) || '{}') || {}; } catch (e) { progress = {}; }
+  progress.completedGames = progress.completedGames || {};
+  progress.completedGames.amen = {
+    completedAt: new Date().toISOString(),
+    compliance: Math.min(1, (typeof nextIdx === 'number' ? nextIdx : deck.length) / deck.length),
+    resistance: Math.max(0, deck.length - (typeof nextIdx === 'number' ? nextIdx : deck.length)),
+    notes: [
+      'Cards turned: ' + (typeof nextIdx === 'number' ? nextIdx : deck.length),
+      'Items catalogued: ' + deck.length,
+      'Amen remained on the table'
+    ]
+  };
+  localStorage.setItem(progressKey, JSON.stringify(progress));
+}
+
+// ============================================================
+//  START GAME
+// ============================================================
+
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+
+  // Build deck
+  deck = buildDeck();
+
+  // Hide intro
+  const intro = document.getElementById('intro');
+  intro.style.transition = 'opacity 1.2s';
+  intro.style.opacity = '0';
+  setTimeout(() => { intro.style.display = 'none'; }, 1200);
+
+  // Start audio (may be blocked by browser; silent fallback is fine)
+  const audio = document.getElementById('song-audio');
+  if (audio) {
+    audio.volume = 0.55;
+    audio.play().catch(() => {});
+  }
+
+  updateDeckVisual();
+  updatePileVisual();
+
+  // Show first-card prompt on deck hint
+  const hint = document.getElementById('deck-hint');
+  hint.textContent = 'click · enter';
+
+  const label = document.getElementById('card-label');
+  label.classList.add('prompt');
+  label.textContent = 'click the deck to begin';
+}
+
+// ============================================================
+//  KEYBOARD
+// ============================================================
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Enter' || e.code === 'Space') {
+    e.preventDefault();
+    if (!gameStarted) {
+      startGame();
+    } else {
+      tryFlip();
+    }
+  }
+});
+
+// ============================================================
+//  CSS KEYFRAME INJECTION (card slide)
+// ============================================================
+
+(function injectStyle() {
+  const s = document.createElement('style');
+  s.textContent = `
+    @keyframes cardSlide {
+      from { transform: translateX(-180px) scale(0.88); opacity: 0.2; }
+      to   { transform: translateX(0) scale(1); opacity: 1; }
+    }
+  `;
+  document.head.appendChild(s);
+})();
+
+// ============================================================
+//  INIT
+// ============================================================
+
+updateDeckVisual();
+
+</script>
+</body>
+</html>
