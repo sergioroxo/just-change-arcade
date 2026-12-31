@@ -87,7 +87,9 @@ Then open http://127.0.0.1:8765/.
 
     The 52 cards are the same in every version. From the hub copy on, finishing a run saves to the same browser storage as the live game (`justChange.progress`). The card's dates became 28 Mar – 26 May 2026 (claude.ai's spec to the last commit; the old "26 May – 2 Jun" spanned the conference session), and its tools line now names every tool that made a version. History: `Whispering/_registry/games/cost-of-amen/dossier.md`.
 
+14. **Fruit Pie Fury has its first build** (31 Dec, your yes). Play still opens the live site, `sergioroxo.github.io/fruit-pie/` (26 May, commit a12181a), because the current build is 644 MB. One dated button opens `games/fruit-pie-first-build/index.html`: the first build, 14 May 2026, Codex gpt-5.5, written from the Codex app's first working-tree snapshot (git tree 5c8a1529ad) to `Whispering/03-games/fruit-pie-fury/versions/2026-05-14-codex-gpt-5.5-first-build/dist/`. The copy differs from that build in one way: its `index.html` loaded `/assets/…` from the site root, and the two paths now read `./assets/…`. The JS, the CSS and `docs/` are byte-identical. The 18 May build (111 MB) is not copied. The card's tools line now names Codex gpt-5.5 as the builder; Claude Code (Sonnet 4.6) only reviewed the game. History: `Whispering/_registry/games/fruit-pie-fury/dossier.md`.
+
 ## Not yet in the arcade
 
-- Fruit Pie Fury: the build is 644 MB, so the hub links the live site.
+- Fruit Pie Fury's current build: it is 644 MB, so Play links the live site. Only the 14 May first build is copied here.
 - Concept bank games (December): concepts only, tracked in the atlas.
