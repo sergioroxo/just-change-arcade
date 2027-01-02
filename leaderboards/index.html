@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Just Change · Leaderboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fbf7ff,#140c1f);
+  --ink:light-dark(#1d1029,#f4ecff);
+  --muted:light-dark(#5e4d70,#b9a8cc);
+  --card:light-dark(#ffffff,#21152f);
+  --line:light-dark(#e4d8f0,#3a2a4d);
+  --pink:#ff2e88; --yellow:#ffd21f; --violet:#7b3cff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 16px;border-bottom:4px solid var(--pink)}
+.back{font-size:14px;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+h1{font-family:Bungee,Rubik,sans-serif;font-weight:400;font-size:clamp(30px,6vw,52px);line-height:1;margin:12px 0 10px}
+h1 span{color:var(--pink)}
+.lede{max-width:70ch;color:var(--muted);margin:0}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:24px 0 8px}
+.game{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.game b{font-size:17px}
+.game small{color:var(--muted);font-size:13px}
+.game[aria-pressed="true"]{border-top-color:var(--pink);outline:2px solid var(--pink);outline-offset:-1px}
+h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,3.4vw,26px);margin:26px 0 4px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 12px;max-width:75ch}
+.boards{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px Rubik,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{color:var(--muted);font-weight:400;margin-left:4px}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.75}
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:500;color:var(--muted);font-size:13px;text-align:left;padding:10px 8px 6px}
+td{padding:9px 8px;border-top:1px solid var(--line)}
+td.place{font-family:Bungee,sans-serif;width:56px}
+tr.top1 td.place{color:var(--pink)}
+td.name{font:700 17px ui-monospace,Menlo,monospace;letter-spacing:2px;width:80px}
+td.num{font-variant-numeric:tabular-nums}
+.fc{display:inline-block;background:var(--yellow);color:#1d1029;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:6px}
+.empty{color:var(--muted);font-style:italic;padding:14px 8px}
+.play{display:inline-block;text-decoration:none;font:700 14px Rubik,sans-serif;border-radius:8px;padding:6px 12px;background:var(--pink);color:#fff;margin:0 0 12px}
+footer{margin:44px 0 0;padding:20px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer li{margin:4px 0}
+@media (prefers-reduced-motion:no-preference){.board{transition:opacity .15s}}
+.loading{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="../">← Playtest arcade</a>
+    <h1>JUST CHANGE <span>leaderboards</span></h1>
+    <p class="lede">The boards of every Just Change game that keeps scores. Pick a game, then a board. Players post with three letters: there are no accounts, and no names, emails or devices are kept.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="games" id="games" role="group" aria-label="Games"></div>
+  <h2 id="gt"></h2>
+  <p class="sub" id="gs"></p>
+  <div id="gp"></div>
+  <div class="boards" id="boards" role="group" aria-label="Boards"></div>
+  <div class="board" id="board" aria-live="polite"></div>
+</main>
+
+<footer class="wrap">
+  <ul>
+    <li>Scores are counted on the player's device, so these are casual boards. The database refuses scores above what a board allows.</li>
+    <li>Each set of three letters appears once per board, with its best score. The same letters from different players count as one.</li>
+    <li>Link to one game's boards with <code>leaderboards/#tap-tap-change</code>, <code>#lesbianka</code> or <code>#sogicefy</code>.</li>
+  </ul>
+</footer>
+
+<script>
+const DB='https://alkbgpmtikwvsqbnutku.supabase.co/rest/v1/';
+const KEY='sb_publishable_mHrtwd127vPnXOlm54SSdg_hoFlizkx';
+const JCS='https://sergioroxo.github.io/Just-Change-Star/';
+const LES=[['nashe','Nashe Schastye'],['oshibka','Ошибка · The Mistake'],['dlya','Dlya Tebya'],['eyes','Not For Your Eyes'],['pop','Purify the Blood · the checkpoint'],['white','White Walls Cold Halls'],['dark','Purify the Blood · DARK'],['soshla','Ya Soshla S Uma · The Camp'],['ochisti','Ochisti Menya'],['normal','Normal for You'],['nothing','Nothing Left Russian']];
+const LEVELS=['easy','medium','hard','extreme'];
+const GAMES=[
+ {id:'tap-tap-change',t:'Tap Tap Change',s:'Rhythm · one board per song and level',
+  about:'A player for all the project\u2019s songs. Scores come from the beta, which isn\u2019t online yet, so the boards fill once it is.'},
+ {id:'lesbianka',t:'Lesbianka · Night Transfer',s:'Night drive · 11 chapters and the full run',
+  about:'One board for each chapter, ranked by points, and one for a full run, ranked by the people who got out. Only runs you drive yourself can be posted. The game is still in development.'},
+ {id:'sogicefy',t:'SOGICEfy',s:'Jukebox · overall and per song',play:JCS+'SOGICEfy/',
+  about:'SOGICEfy\u2019s own board, running since September 2026: overall standings add each set of letters\u2019 best score on every song.'}
+];
+const $=s=>document.querySelector(s);
+const esc=v=>{const d=document.createElement('span');d.textContent=v==null?'':String(v);return d.innerHTML;};
+const num=v=>v==null||v===''?'—':Number(v).toLocaleString('en-GB');
+const title=id=>String(id).split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+async function get(q){const r=await fetch(DB+q,{headers:{apikey:KEY}});if(!r.ok)throw new Error(r.status);return r.json();}
+let cur={game:null,board:null};
+
+function gameButtons(){
+  $('#games').innerHTML=GAMES.map(g=>`<button class="game" data-g="${g.id}" aria-pressed="false"><b>${esc(g.t)}</b><small>${esc(g.s)}</small></button>`).join('');
+  document.querySelectorAll('.game').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.g;}));
+}
+
+async function boardsFor(g){
+  if(g.id==='lesbianka'){
+    let counts={};
+    try{(await get('score_board?select=song&game=eq.lesbianka&limit=5000')).forEach(r=>counts[r.song]=(counts[r.song]||0)+1);}catch(e){}
+    return [{k:'full-run',l:'drive',t:'Full run · people out',n:counts['full-run']||0}].concat(LES.map(([k,t])=>({k,l:'drive',t,n:counts[k]||0})));
+  }
+  if(g.id==='tap-tap-change'){
+    const rows=await get('score_board?select=song,level&game=eq.tap-tap-change&limit=5000');
+    const m=new Map();rows.forEach(r=>{const k=r.song+'|'+r.level;m.set(k,(m.get(k)||0)+1);});
+    return [...m.entries()].map(([k,n])=>{const [s,l]=k.split('|');return {k:s,l,t:title(s)+' · '+title(l),n};})
+      .sort((a,b)=>a.t.localeCompare(b.t)||LEVELS.indexOf(a.l)-LEVELS.indexOf(b.l));
+  }
+  const rows=await get('sogicefy_scores?select=song_id,initials&limit=5000');
+  const m=new Map();rows.forEach(r=>{const s=m.get(r.song_id)||new Set();s.add(r.initials);m.set(r.song_id,s);});
+  const all=new Set(rows.map(r=>r.initials));
+  return [{k:'overall',t:'Overall',n:all.size}].concat([...m.entries()].map(([k,s])=>({k,t:title(k),n:s.size})).sort((a,b)=>a.t.localeCompare(b.t)));
+}
+
+async function showGame(id,boardKey){
+  const g=GAMES.find(x=>x.id===id)||GAMES[0];
+  cur.game=g;
+  document.querySelectorAll('.game').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g.id?'true':'false'));
+  $('#gt').textContent=g.t;$('#gs').textContent=g.about;
+  $('#gp').innerHTML=g.play?`<a class="play" href="${esc(g.play)}">Play ${esc(g.t)}</a>`:'';
+  $('#boards').innerHTML='';$('#board').innerHTML='<p class="empty">Loading the boards…</p>';
+  let list;
+  try{list=await boardsFor(g);}catch(e){$('#board').innerHTML='<p class="empty">Couldn\u2019t reach the boards right now. Try again in a moment.</p>';return;}
+  if(cur.game!==g)return;
+  if(!list.length){$('#board').innerHTML='<p class="empty">No scores yet.</p>';return;}
+  cur.list=list;
+  $('#boards').innerHTML=list.map((b,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(b.t)}<span class="n">${b.n}</span></button>`).join('');
+  document.querySelectorAll('#boards .chip').forEach(c=>c.addEventListener('click',()=>showBoard(list[+c.dataset.i])));
+  showBoard(list.find(b=>b.k===boardKey)||list.find(b=>b.n>0)||list[0]);
+}
+
+function table(head,rows){
+  if(!rows.length)return '<p class="empty">No scores on this board yet.</p>';
+  return `<table><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+const row=(place,name,cells)=>`<tr class="${place===1?'top1':''}"><td class="place">${place}</td><td class="name">${esc(name)}</td>${cells.map(c=>`<td class="num">${c}</td>`).join('')}</tr>`;
+
+async function showBoard(b){
+  const g=cur.game;cur.board=b;
+  document.querySelectorAll('#boards .chip').forEach(c=>c.setAttribute('aria-pressed',cur.list&&cur.list[+c.dataset.i]===b?'true':'false'));
+  const el=$('#board');el.classList.add('loading');
+  let html;
+  try{
+    if(g.id==='sogicefy'){
+      if(b.k==='overall'){
+        const r=await get('sogicefy_overall_leaderboard?select=initials,overall_score,songs_played,avg_best_accuracy&order=overall_score.desc&limit=10');
+        html=table(['Place','Name','Overall','Songs','Accuracy'],r.map((x,i)=>row(i+1,x.initials,[num(x.overall_score),num(x.songs_played),x.avg_best_accuracy==null?'—':Number(x.avg_best_accuracy).toFixed(1)+'%'])));
+      }else{
+        const r=await get('sogicefy_scores?select=initials,score,accuracy&song_id=eq.'+encodeURIComponent(b.k)+'&order=score.desc,accuracy.desc&limit=200');
+        const seen=new Set(),best=r.filter(x=>!seen.has(x.initials)&&seen.add(x.initials)).slice(0,10);
+        html=table(['Place','Name','Score','Accuracy'],best.map((x,i)=>row(i+1,x.initials,[num(x.score),x.accuracy==null?'—':Number(x.accuracy).toFixed(1)+'%'])));
+      }
+    }else{
+      const q=`score_board?select=place,initials,score,accuracy,grade,full_combo,stats&game=eq.${g.id}&song=eq.${encodeURIComponent(b.k)}&level=eq.${encodeURIComponent(b.l)}&order=place.asc,created_at.asc&limit=10`;
+      const r=await get(q);
+      if(g.id==='tap-tap-change'){
+        html=table(['Place','Name','Score','Grade','Accuracy'],r.map(x=>row(x.place,x.initials,[num(x.score),esc(x.grade||'—')+(x.full_combo?'<span class="fc">FC</span>':''),x.accuracy==null?'—':Number(x.accuracy).toFixed(1)+'%'])));
+      }else if(b.k==='full-run'){
+        html=table(['Place','Name','People out','Points','Km','Ending'],r.map(x=>{const s=x.stats||{};return row(x.place,x.initials,[num(x.score),num(s.points),num(s.km),esc(s.ending||'—')]);}));
+      }else{
+        html=table(['Place','Name','Points','People on board','Km','Goal'],r.map(x=>{const s=x.stats||{};return row(x.place,x.initials,[num(x.score),num(s.people),num(s.km),s.goal==null?'—':(s.goal?'met':'missed')]);}));
+      }
+    }
+  }catch(e){html='<p class="empty">Couldn\u2019t load this board right now.</p>';}
+  if(cur.board!==b)return;
+  el.innerHTML=html;el.classList.remove('loading');
+}
+
+function route(){const [g,b]=decodeURIComponent(location.hash.slice(1)).split('/');showGame(GAMES.some(x=>x.id===g)?g:'tap-tap-change',b);}
+gameButtons();
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
